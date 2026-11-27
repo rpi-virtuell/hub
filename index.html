@@ -1409,6 +1409,7 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-ranken.auf .sb-ort{color:#fff;transform:none;height:30px;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),height .25s,color .2s}
 .sb-ort[aria-current]{background:#1B2440}
 .sb-ort.alle{background:#5F6670}
+.sb-ort[data-nachbar] i{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,255,255,.45)}   /* Nachbar des aktuellen Orts: doppelter Ring am Punkt */
 button.sb-ort{border:0;font:inherit;font-weight:600;cursor:pointer}
 /* Auswahl der Ranken: Häkchen je Ort, gemerkt im Browser */
 .sb-wahl{margin:8px 14px 4px 8px;width:min(280px,calc(100vw - 30px));background:var(--card);color:#1B2440;border-radius:14px;padding:12px 14px;box-shadow:0 6px 22px rgba(20,24,40,.3);font-size:15px;white-space:normal}
@@ -7473,6 +7474,19 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Auswahl der Ranken: Gemerkt wird nur, was abgewählt ist, im Browser. Neue Orte erscheinen so von selbst.
   let sbAus = [];
   try { const a = JSON.parse(localStorage.getItem('relihub:orte-aus') || '[]'); sbAus = Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { sbAus = []; }
+  /** Nachbarn eines Orts aus dem Beziehungsgefüge (ADR-0009): Orte, die mit ihm Mitglieder teilen. Gezählt werden Mitgliedslisten (kind:30000, d=communities), die beide Schlüssel nennen. Ohne geladenes Gefüge: leer. */
+  function sbNachbarn(o) {
+    const hx = crHex(o.id), z = {};
+    if (!hx || !bzDaten) return z;
+    const zu = new Map(OEKO_ORTE.map(x => [crHex(x.id), x.id]).filter(x => x[0]));
+    for (const ev of bzDaten.mitgliedschaften) {
+      const ps = new Set(tagWerte(ev, 'p'));
+      if (!ps.has(hx)) continue;
+      for (const p of ps) { const id = zu.get(p); if (id && id !== o.id) z[id] = (z[id] || 0) + 1; }
+    }
+    return z;
+  }
+  let sbBzGeholt = false;   // das Gefüge wird für die Ranken höchstens einmal angefragt
   function sbRender() {
     const v = CUR.split('?')[0].split('/').pop(), k = sbKontext(), bl = k.o && k.o.blume && BLUMEN[k.o.blume] ? BLUMEN[k.o.blume].blaetter : [];
     const eigen = akt => bl.find(x => x.aktion === akt);   // Wörter der Community, wo sie welche eingestellt hat
@@ -7489,8 +7503,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       + ein(`<button type="button" data-sb="ich">${LOGGED ? 'Mein ReliHub' : 'Anmelden'}</button>`, 'ich');
     // Ranken: alle Orte; besuchte rücken nach oben. In Ruhe schauen nur Stummel aus dem Rand.
     const breiten = [18, 26, 20, 34, 40, 30, 36, 22, 28, 16, 38, 24, 32];
-    const orte = OEKO_ORTE.map((o, i) => ({ o, i, b: sbBesuche[o.id] || 0 })).filter(x => !sbAus.includes(x.o.id) || (k.o && k.o.id === x.o.id)).sort((a, b) => !!a.o.ohne - !!b.o.ohne || b.b - a.b || a.i - b.i);   // Orte ohne Schlüssel stehen immer unten, auch wenn sie besucht wurden
-    const zusatz = o => (o.ohne ? ' title="noch ohne Inhalte im Datenraum"' : '') + (o.tab ? ` target="_blank" rel="noopener" aria-label="${esc(o.n)}, öffnet in neuem Tab"` : '');
+    const nb = k.o ? sbNachbarn(k.o) : {}, hier = x => k.o && k.o.id === x.o.id ? 1 : 0;
+    if (k.o && !bzDaten && !sbBzGeholt) { sbBzGeholt = true; bzLaden().then(d => { if (d && d.antwort) sbRender(); }, () => {}); }
+    const orte = OEKO_ORTE.map((o, i) => ({ o, i, b: sbBesuche[o.id] || 0 })).filter(x => !sbAus.includes(x.o.id) || (k.o && k.o.id === x.o.id)).sort((a, b) => !!a.o.ohne - !!b.o.ohne || hier(b) - hier(a) || (nb[b.o.id] || 0) - (nb[a.o.id] || 0) || b.b - a.b || a.i - b.i);   // Orte ohne Schlüssel stehen immer unten; bei einem Ort: er selbst, dann seine Nachbarn, dann Besuchtes
+    const zusatz = o => (o.ohne ? ' title="noch ohne Inhalte im Datenraum"' : nb[o.id] ? ` data-nachbar="${nb[o.id]}" title="${nb[o.id] === 1 ? 'ein gemeinsames Mitglied' : nb[o.id] + ' gemeinsame Mitglieder'} mit ${esc(k.o.n)}"` : '') + (o.tab ? ` target="_blank" rel="noopener" aria-label="${esc(o.n)}, öffnet in neuem Tab"` : '');
     sbRanken.innerHTML = orte.map((x, i) => `<a class="sb-ort" href="${x.o.tab ? esc(sichereUrl(x.o.web)) : '#' + (x.o.web ? 'ort?o=' + x.o.id : x.o.hub)}"${zusatz(x.o)} data-ort="${x.o.id}" style="--c:${x.o.c};--stummel:${breiten[i % breiten.length]};--v:${(i * 0.05).toFixed(2)};--z:${((orte.length - i) * 0.03).toFixed(2)}"${k.o && k.o.id === x.o.id ? ' aria-current="page"' : ''}><i></i>${esc(x.o.n)}${x.o.tab ? '<span aria-hidden="true"> ↗</span>' : ''}</a>`).join('')
       + `<a class="sb-ort alle" href="#partner" style="--c:#fff;--stummel:14;--v:${(orte.length * 0.05).toFixed(2)};--z:0"><i></i>Alle Orte</a>`
       + `<button type="button" class="sb-ort alle wahl" id="sbWahlGriff" aria-expanded="${!sbWahl.hidden}" aria-controls="sbWahl" style="--c:#fff;--stummel:10;--v:${((orte.length + 1) * 0.05).toFixed(2)};--z:0"><i></i>Orte auswählen</button>`;
@@ -7503,7 +7519,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (!auf) return;
     sbWahl.innerHTML = `<fieldset><legend>Welche Orte sollen als Ranken erscheinen?</legend>`
       + OEKO_ORTE.map(o => `<label><input type="checkbox" value="${o.id}"${sbAus.includes(o.id) ? '' : ' checked'}><span>${esc(o.n)}${o.ohne ? '<small>noch ohne Inhalte im Datenraum, führt auf die eigene Webseite</small>' : ''}</span></label>`).join('')
-      + `</fieldset><p>Voreingestellt sind alle Orte in der Rangfolge des Hubs. Was du besuchst, rückt nach oben. Deine Auswahl bleibt in diesem Browser. Weitere Orte stehen unter „Alle Orte“.</p><button type="button" id="sbWahlZu">Fertig</button>`;
+      + `</fieldset><p>Voreingestellt sind alle Orte in der Rangfolge des Hubs. Was du besuchst, rückt nach oben. Bist du bei einem Ort, stehen seine Nachbarn zuerst: Orte, mit denen er Mitglieder teilt. Deine Auswahl bleibt in diesem Browser. Weitere Orte stehen unter „Alle Orte“.</p><button type="button" id="sbWahlZu">Fertig</button>`;
     sbWahl.querySelector('input').focus(); sbWahl.scrollIntoView({ block: 'nearest' });
   }
   function sbTab() { const auf = sbEl.classList.contains('auf'); sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
