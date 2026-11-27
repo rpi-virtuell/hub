@@ -1,108 +1,166 @@
-# Konzept: Blüten, Wege und Nachbarn einer Community als Event
+# Konzept: Orte, Wege und Nachbarn einer Community
 
-Stand: 27.11.2026 · Status: Vorschlag, nicht gebaut · Bezug: ADR-0009 (Zuschnitt), ADR-0016 (einstellbare Blume), ADR-0018 (Wege und Ranken)
+Stand: 27.11.2026, zweite Fassung · Status: Vorschlag zum Lesen, nicht gebaut · Bezug: ADR-0009 (Zuschnitt), ADR-0016 (einstellbare Blume), ADR-0018 (Wege und Ranken)
 
-## Worum es geht
+Die erste Fassung vom selben Tag wollte jeder Community eigene Wörter, eigene Wege und einen eigenen Eintrag als Ort geben. Eine Abstimmung im Projektteam hat die Richtung verschoben. Diese Fassung hält fest, was daraus folgt. Sie hat zwei Teile: die Ranken am Rand und das Event, mit dem eine Community sich selbst beschreibt.
 
-Heute stehen drei Dinge im Code des Hubs, die eigentlich jeder Community selbst gehören:
+## Kurzfassung
 
-- ihre **Wörter** an den Blättern (`BLUMEN`), etwa „Werkstatt eintragen“ statt „Termin eintragen“,
-- ihre **Wege** (`OEKO_ORTE[].wege`), also wohin „Termine finden“ bei ihr führt,
-- ihr **Eintrag als Ort**: Name, Farbe, Webseite, ob die Seite sich einbetten lässt.
+- Der Hub zeigt die vernetzte Suche über alle Orte. Wer einen Fund anklickt, landet bei der Community, zu der er gehört. Rad und Ranken bleiben dabei sichtbar.
+- An einem Ort stehen nur wenige Ranken: der Ort selbst und seine Nachbarn. Alle anderen liegen hinter einem Griff.
+- Aktivität ist kein Ding wie Material oder Termin. Sie zeigt sich am Fund und als Puls am Ort.
+- Die Benennung der Blätter bleibt für alle gleich. Eigene Wörter kommen erst, wenn eine Community sie braucht.
+- Eintragen führt überall zum selben Formular, mit der Community schon gewählt.
+- Das Event wird kleiner. Es sagt je Streifen nur, wo die Community zu Hause ist: im Hub, auf ihrer Seite oder an beiden Orten.
+- Das Zielbild ist die Blume auf der Seite der Community, nicht ihre Seite im Rahmen des Hubs.
 
-Wer etwas ändern will, braucht einen Commit im Hub. Das widerspricht dem Bild vom Hub als Geflecht ohne Mitte: Die Mitte entscheidet, wie die Ränder heißen. Das Konzept legt diese Angaben unter den Schlüssel der Community. Der Hub liest sie und wendet sie an, so wie er heute schon Profil (`kind:0`) und Community-Definition (`kind:10222`) liest.
+## Teil 1: Ranken
 
-## Leitgedanken
+### Was heute gebaut ist
 
-1. **Die Community packt ihren Werkzeugkoffer selbst.** Was in ihrem Event steht, gilt. Was fehlt, füllt der Hub mit seiner Voreinstellung.
-2. **Stufenweise.** Eine Community kann mit einem einzigen Weg anfangen, etwa nur „Termine finden“ auf ihre Webseite. Alles andere bleibt Voreinstellung.
-3. **Kein neues Protokoll.** Das Event nutzt die anwendungsbezogenen Daten nach NIP-78. Andere Clients ignorieren es.
-4. **Der Hub bleibt Leser.** Er schreibt das Event nicht von sich aus. Geschrieben wird nur auf Klick, mit dem Signer der Community.
-5. **Die Regel der echten Schlüssel bleibt.** Ohne Schlüssel gibt es kein Event. Solche Orte bleiben in der Tabelle des Hubs, mit dem Hinweis „noch ohne Inhalte im Datenraum“.
+Auf dem Zweig `pr/ranken-nachbarschaft` ordnet der Hub die Ranken an einem Ort nach gemeinsamen Mitgliedern. Zuerst kommt der Ort selbst, dann seine Nachbarn, dann Besuchtes, dann die Rangfolge. Orte ohne Schlüssel stehen unten. Der Stand ist nicht ausgeliefert.
 
-## Das Event
+### Weniger statt nur sortiert
 
-- **Art:** `kind:30078` (ersetzbar, je Schlüssel und `d` genau eine gültige Fassung)
-- **Absender:** der Schlüssel der Community, derselbe wie bei ihrem `kind:10222`
+Die Rückmeldung zum ersten Eindruck heißt „überladen“. Am Handy fahren die Ranken zu leicht heraus, weil sie dicht an den Blättern liegen. Beides hat dieselbe Antwort:
+
+1. **An einem Ort stehen höchstens fünf Ranken:** der Ort selbst und bis zu vier Nachbarn.
+2. **Ein einziger Griff öffnet alle Orte.** Nur dieser Griff reagiert auf Zeiger und Finger. Die übrigen Ranken fahren erst heraus, wenn er gewählt ist.
+3. **Auf der Startseite** stehen die Orte nach Rangfolge und Besuch, ebenfalls begrenzt, der Rest hinter dem Griff.
+4. Die Auswahl im Browser bleibt. Wer einen Ort abwählt, sieht ihn nie.
+
+### Gegen die Blase
+
+Gemeinsame Mitglieder zeigen das schon Vertraute. Ein Netz ohne steuernden Algorithmus braucht trotzdem Anstöße von außen. Vorschlag: Eine der Ranken ist für einen Ort reserviert, mit dem der aktuelle Ort noch nichts teilt. Sie trägt den Hinweis „noch keine gemeinsamen Mitglieder“. Welcher Ort dort steht, wechselt mit dem Tag, damit niemand ihn festlegt.
+
+### Zweites Maß: gemeinsam Geteiltes
+
+Nähe entsteht auch über Dinge. Zwei Communities, die dasselbe Material oder denselben Termin in ihren Raum geholt haben, sind Nachbarn, auch ohne gemeinsame Mitglieder. Die Daten liegen schon im Gefüge. Vorschlag: beide Maße zählen, gemeinsame Mitglieder zuerst, gemeinsam Geteiltes als zweites. Der Hinweistext nennt, was verbindet.
+
+### Aktivität als Puls am Ort
+
+Offen ist, ob Aktivitäten ein Blatt am Rad bleiben. Material, Termine, Beiträge und Menschen sind Dinge, die man findet oder einbringt. Aktivität ist Handlung und hat immer einen Bezug: zu einem Fund, zu einer Person, zu einer Community. Zugleich soll sichtbar werden, wo gerade viel geschieht. Vorschlag in drei Teilen:
+
+- **Am Fund:** Kommentare, Reaktionen und das Teilen in weitere Communities stehen bei jedem Material, Termin und Beitrag.
+- **Am Ort:** Eine Ranke pulsiert, wenn in der Community in den letzten Stunden viel geschehen ist. Gezählt wird, was das Gefüge schon lädt. Der Hinweistext nennt die Zahl. Wer Bewegung im System abgeschaltet hat, sieht einen ruhenden Punkt.
+- **Der offene Raum:** Das Reden ohne festen Bezug bekommt einen eigenen Ort unter den Ranken. Dort landet, wer „mitreden“ will, ohne schon in einer Community zu sein.
+
+Das Blatt am Rad wird damit frei. Naheliegend ist, Personen und Communities zu trennen, die heute unter „Menschen“ zusammenstehen. Diese Entscheidung ist nicht getroffen.
+
+## Teil 2: Vom Fund zur Community
+
+Das ist die Regel, die das Bild klärt. Sie braucht kein Event.
+
+- Der Hub zieht die Funde aller angeschlossenen Communities zusammen, gefiltert auf den eigenen Kreis.
+- Ein Fund gehört zu einer Community, wenn sie ihn in ihren Raum geholt hat.
+- **Klick auf den Fund:** Gehört er zu genau einer Community, führt er zu ihr. Ziel ist die Adresse des Fundes auf ihrer Seite, wenn sie zu ihrer Webseite gehört. Sonst ist es ihr Ausschnitt im Datenraum.
+- **Mehrere Communities:** Der Fund öffnet sich im Hub und nennt alle Orte, an denen er liegt. Die Person wählt.
+- **Keine Community:** Der Fund öffnet sich im Hub wie heute.
+- Die Blume und die Ranken bleiben auf jedem dieser Wege sichtbar und führen zurück.
+
+Zu klären ist, ob bei mehreren Communities die erste gewinnt, die den Fund eingebracht hat. Das wäre bequemer, bevorzugt aber die Schnelleren.
+
+## Teil 3: Eintragen
+
+- Wer etwas einträgt, findet überall dasselbe Formular. Es schreibt in den Datenraum.
+- Steht die Person an einem Ort, ist dessen Community im Formular schon gewählt.
+- Darf sie dort nicht veröffentlichen, wird der Eintrag eine Anfrage zur Freigabe. Das Formular sagt das vor dem Absenden.
+- Ohne Ort wählt die Person selbst, in welche Community der Eintrag gehört. Ein Eintrag ohne Community ist möglich, aber das Formular rät davon ab, weil er schwer wiederzufinden ist.
+- Fachliche Unterschiede liegen in den hinterlegten Vokabularen, nicht im Aufbau.
+- Eine Community darf Felder ausblenden, die sie nicht braucht.
+
+Ein eigenes Formular auf der Seite einer Community bleibt möglich, wenn es über ein Plugin ohnehin in den Datenraum schreibt. Das ist ein Übergang für Menschen, die ihr gewohntes Formular behalten sollen, kein Ziel.
+
+## Teil 4: Das Event
+
+### Was sich ändert
+
+| Erste Fassung | Diese Fassung |
+|---|---|
+| Eigene Wörter je Blatt | zurückgestellt, bis eine Community sie braucht |
+| Freie Wege je Aktion | je Streifen eine Ausbaustufe, dazu höchstens eine Adresse |
+| Weg zum eigenen Formular | Eintragen führt zum gemeinsamen Formular |
+| Seite im Rahmen als Normalfall | Rahmen als Vorschau, Blume auf der eigenen Seite als Ziel |
+
+### Ausbaustufen
+
+Eine Community muss nicht alles auf einmal umstellen. Je Streifen kann sie an anderer Stelle stehen.
+
+| Stufe | Bedeutung | Was der Hub tut |
+|---|---|---|
+| `zeichen` | Sie gehört dazu, hat aber noch nichts im Datenraum | Ranke führt auf ihre Webseite, mit Hinweis |
+| `seite` | Ihre Inhalte liegen auf ihrer Webseite | „Finden“ führt auf ihre Seite |
+| `beides` | Inhalte liegen im Datenraum und erscheinen auf ihrer Seite | Funde führen auf ihre Seite, der Hub zeigt sie in der Suche |
+| `hub` | Sie lebt im Datenraum und braucht keine eigene Seite | alles im Hub, in ihrem Ausschnitt |
+
+### Form
+
+- **Art:** `kind:30078` nach NIP-78, ersetzbar
+- **Absender:** der Schlüssel der Community
 - **`d`:** `relihub-ort`
-- **Inhalt:** JSON mit einer Versionsnummer
 
 ```json
 {
   "v": 1,
-  "ort": {
-    "name": "reliGlobal",
-    "web": "https://religlobal.org/",
-    "farbe": "#AF4112",
-    "rahmen": true
+  "ort": { "web": "https://example.org/", "rahmen": false },
+  "streifen": {
+    "material": { "stufe": "beides", "web": "https://example.org/material/" },
+    "termine":  { "stufe": "seite",  "web": "https://example.org/termine/" },
+    "news":     { "stufe": "hub" }
   },
-  "blaetter": [
-    { "aktion": "termine.finden", "wort": "Werkstätten finden", "kurz": "finden" },
-    { "aktion": "termine.erstellen", "wort": "Werkstatt eintragen", "kurz": "eintragen" }
-  ],
-  "wege": {
-    "termine.finden": { "web": "https://religlobal.org/termine/" },
-    "material.finden": { "web": "https://religlobal.org/unit/" },
-    "news.finden": { "hub": "community", "filter": { "tab": "art" } }
-  },
-  "teilt": ["material", "termine", "menschen"],
-  "nachbarn": ["npub1…", "npub1…"]
+  "nachbarn": ["npub1…"]
 }
 ```
 
-| Feld | Bedeutung | Fehlt es |
-|---|---|---|
-| `ort.name`, `ort.farbe` | Name und Farbe der Ranke | Name aus `kind:0`, Farbe des Hubs |
-| `ort.web` | eigene Webseite | Feld `website` aus `kind:0` |
-| `ort.rahmen` | Seite darf im Rahmen laden | der Hub öffnet einen neuen Tab |
-| `blaetter` | eigene Wörter je Aktion | Wörter des Hubs |
-| `wege.<aktion>.web` | Navigationspunkt der eigenen Seite | nächster Fall |
-| `wege.<aktion>.hub` | Ansicht im Hub, auf Wunsch mit Filter | Ausschnitt der Community im Datenraum |
-| `teilt` | welche Streifen die Community zeigt | alle fünf |
-| `nachbarn` | Orte, die sie selbst als nah benennt | Nachbarn aus gemeinsamen Mitgliedern |
+Fehlt ein Streifen, gilt `hub`. Name und Farbe kommen aus dem Profil der Community und aus der Tabelle des Hubs, nicht aus diesem Event. Unbekannte Felder überliest der Hub. So lassen sich eigene Wörter später ergänzen, ohne die Form zu brechen.
 
-Die Aktionen sind die, die der Hub schon kennt (`material.finden`, `material.teilen`, `termine.finden`, `termine.erstellen`, `news.finden`, `news.veroeffentlichen`, `gespraeche.oeffentlich`, `gespraeche.communities`, `menschen.personen`, `menschen.communities`). Unbekannte Aktionen überliest der Hub.
+### Lesen und prüfen
 
-## Wie der Hub liest
+1. Eine Abfrage mehr im Gefüge, nur von Schlüsseln, die als Community bekannt sind oder in der Schlüsselliste des Hubs stehen.
+2. Adressen nur mit `https://`. Eine Adresse je Streifen muss zur Herkunft von `ort.web` gehören.
+3. `rahmen` ist ein Wunsch. Der Rahmen lädt weiter nur geprüfte Adressen und bleibt in seiner Sandbox.
+4. Rangfolge der Quellen: Event der Community, dann die Tabelle im Hub, dann die Voreinstellung.
 
-1. **Eine Abfrage mehr im Gefüge.** `bzLaden` fragt schon nach `kind:10222` und `kind:0`. Dazu kommt ein Filter `{ kinds: [30078], '#d': ['relihub-ort'], authors: <bekannte Community-Schlüssel> }`. Es bleibt bei einer Abfrage je Sitzung und bei den beiden eigenen Relays.
-2. **Nur von Community-Schlüsseln.** Ein Event zählt nur, wenn derselbe Schlüssel ein `kind:10222` hat oder in der Schlüsselliste des Hubs steht. Sonst könnte sich jedes Konto als Ort eintragen.
-3. **Prüfen vor dem Anwenden.**
-   - Adressen nur mit `https://`, durch `sichereUrl`.
-   - Ein Weg auf die eigene Seite muss zur Herkunft von `ort.web` gehören. So kann ein Event nicht auf fremde Seiten umleiten.
-   - Wörter werden beim Ausgeben maskiert und auf eine Länge begrenzt (Vorschlag: 40 Zeichen, `kurz` 14).
-   - Farben nur als sechsstelliger Hex-Wert. Der Hub rechnet die Schriftfarbe selbst aus, damit der Kontrast von 4,5 zu 1 hält.
-   - `rahmen: true` ist ein Wunsch. Der Rahmen lädt weiter nur Adressen aus der geprüften Tabelle und bleibt in seiner Sandbox.
-4. **Rangfolge der Quellen.** Event der Community, dann die Tabelle im Hub, dann die Voreinstellung. Die Tabelle bleibt als Rückfall, solange Communities noch kein Event haben, und für Orte ohne Schlüssel.
-5. **Der Zuschnitt nutzt dasselbe Event.** Wer den Hub mit `?c=<npub>` aufruft oder die Konsole auf einer fremden Seite einbindet, bekommt Wörter und Wege aus dem Event. Das heutige Kontextprofil als JSON-Datei bleibt als Export für Seiten, die ohne Relay arbeiten wollen.
+### Schreiben
 
-## Wie eine Community schreibt
+Die Seite „Eigene Instanz“ bekommt eine Tabelle: je Streifen eine Auswahl der Stufe und ein Feld für die Adresse. Das ist die Grundkonfiguration, die eine Community für sich festlegt. Zuerst zeigt die Seite das fertige Event zum Kopieren, später speichert sie es mit dem Signer der Community.
 
-- Die Seite „Eigene Instanz“ zeigt heute Vorschau, Link und Kontextprofil. Sie bekommt einen Abschnitt „Wege und Wörter“ mit einem Formular: je Streifen zwei Felder für das Wort und das Ziel.
-- Der Knopf heißt „Für <Name> speichern“. Er ist nur aktiv, wenn der angemeldete Schlüssel der Schlüssel der Community ist.
-- Gespeichert wird wie bei den Listen: frische Fassung holen, ändern, signieren, an die eigenen Relays senden, Antworten zählen.
-- Viele Communities führen ihren Schlüssel nicht im Browser. Für sie zeigt die Seite das fertige Event als JSON zum Kopieren. Signieren können sie es mit einem Werkzeug ihrer Wahl.
+## Teil 5: Blume auf der eigenen Seite
 
-Offen ist, ob andere Schlüssel für eine Community schreiben dürfen, etwa die Menschen, die sie betreuen. Das wäre bequemer, bräuchte aber eine Regel, wessen Fassung gilt. Vorschlag: zunächst nur der Community-Schlüssel selbst.
+Die Seite einer Community im Rahmen des Hubs war ein erster Versuch. Er hat zwei Grenzen:
 
-## Nachbarn
+- **Manche Seiten lassen sich nicht einbetten.** Sie verbieten es in ihren Kopfzeilen. Der Hub kann das nicht umgehen und soll es nicht.
+- **Statistik.** Der Hub ist kein Proxy: Die Seite wird direkt vom Browser der Person geladen und vom Server der Community gezählt. Statistik mit Cookies kann aber Lücken bekommen, weil Browser sie im Rahmen oft sperren. Das ist nicht an einer echten Seite gemessen.
 
-Seit dem 27.11.2026 ordnet der Hub die Ranken bei einem Ort nach gemeinsamen Mitgliedern. Das ist ein Maß, das niemand festlegt. Das Feld `nachbarn` ergänzt es um eine Aussage der Community selbst: „Diese Orte gehören für uns dazu.“ Vorschlag für die Reihenfolge bei einem Ort: er selbst, dann benannte Nachbarn, dann Nachbarn aus gemeinsamen Mitgliedern, dann Besuchtes, dann die Rangfolge. Die Auswahl der Person im Browser gilt immer zuletzt und kann alles abwählen.
+Das Zielbild dreht die Richtung um: Rad und Ranken liegen als Ebene über der Seite der Community. Sie bleibt Gastgeberin, behält ihre Adresse, ihre Besuche und ihr Aussehen. Der Rahmen im Hub bleibt als Vorschau für Seiten, die die Ebene noch nicht eingebunden haben.
 
-## Stufen der Umsetzung
+Erster Schritt wäre eine Einbindung für eine WordPress-Seite, an der das Projektteam selbst Zugriff hat. Sie liest dasselbe Event wie der Hub.
 
-1. **Lesen der Wege.** `bzLaden` holt das Event, `ortVon` mischt `wege` und `ort` über die Tabelle. Sichtbarer Gewinn: Eine Community ändert ihr Ziel für „Termine finden“ ohne Commit.
-2. **Lesen der Wörter und der geteilten Streifen.** `BLUMEN` wird zur Voreinstellung, das Event überschreibt.
-3. **Schreiben über „Eigene Instanz“**, zuerst als JSON zum Kopieren, dann mit Signer.
-4. **Zuschnitt und eingebettete Konsole** lesen dasselbe Event.
-5. **Benannte Nachbarn.**
+## Reihenfolge
 
-Jede Stufe ist für sich nutzbar. Stufe 1 und 2 brauchen keinen Schreibweg im Hub: Ein erstes Event lässt sich von Hand veröffentlichen und zeigt, ob das Format trägt.
+**Bis zum festgehaltenen Stand vor Weihnachten**
+
+1. Wenige Ranken und ein Griff.
+2. Klick vom Fund zur Community.
+3. Nachbarschaft, wie gebaut.
+4. Entscheidung über das Blatt Aktivitäten. Bis dahin bleibt es, wie es ist.
+
+**Danach, in Schleifen**
+
+5. Gemeinsames Formular mit gewählter Community und Anfrage zur Freigabe.
+6. Puls am Ort und der offene Raum als Ort.
+7. Event lesen, zuerst mit einem von Hand veröffentlichten Beispiel.
+8. Blume auf einer eigenen Seite als Beispiel.
+9. Event schreiben über „Eigene Instanz“.
+10. Eigene Wörter, wenn eine Community sie verlangt.
 
 ## Offene Fragen
 
-- **Eigene Art oder NIP-78?** `kind:30078` ist schnell und stört niemanden, ist aber nur für eine Anwendung gedacht. Wenn auch die edufeed-App die Wege lesen soll, wäre ein Feld im `kind:10222` oder eine abgestimmte eigene Art der bessere Ort. Das sollte mit den Entwicklern der App geklärt werden, bevor Stufe 3 beginnt.
-- **Mehrere Fassungen.** Braucht eine Community verschiedene Wörter je Sprache oder Zielgruppe? Dann trüge `d` einen Zusatz, etwa `relihub-ort:en`.
-- **Einbetten.** Ob eine Seite sich einbetten lässt, kann der Hub nicht verlässlich prüfen. `rahmen` bleibt eine Angabe der Community. Stimmt sie nicht, bleibt der Rahmen leer. Ein Hinweis mit „in neuem Tab öffnen“ steht deshalb immer in der Ortszeile.
-- **Barrierefreiheit fremder Wörter.** Der Hub kann Länge und Kontrast sichern, nicht die Verständlichkeit. Eine kurze Hilfe im Formular sollte Verb plus Ding empfehlen.
-- **Orte ohne Schlüssel.** Sie bleiben in der Tabelle. Offen ist, ob der Hub sie aktiv einlädt, einen Schlüssel anzulegen, und wer das begleitet.
+- **Blatt am Rad:** Bleibt Aktivitäten ein Blatt, oder werden Personen und Communities getrennt?
+- **Mehrere Communities an einem Fund:** Auswahl durch die Person oder Vorrang für die erste?
+- **Freigabe:** Wer in einer Community gibt Anfragen frei, und wo sieht diese Person sie?
+- **Eigene Art oder NIP-78:** Wenn auch die edufeed-App die Stufen lesen soll, wäre ein Feld im `kind:10222` oder eine abgestimmte Art der bessere Ort. Vor dem Schreibweg mit den Entwicklern der App klären.
+- **Der fremde Ort unter den Ranken:** hilfreich oder störend? Das zeigt nur ein Versuch mit Nutzenden.
+- **Puls:** Welche Schwelle macht aus Betrieb eine Häufung? Zu niedrig, und alles pulsiert.
+- **Orte ohne Schlüssel:** Sie bleiben auf der Stufe `zeichen` in der Tabelle. Wer lädt sie ein, einen Schlüssel anzulegen?
+- **Communities mit eigener geschlossener Plattform:** Wie kommen sie dazu, ohne ihre Plattform aufzugeben?
