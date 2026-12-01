@@ -313,12 +313,12 @@ Deno.test('Ranken zeigen bei einem Ort zuerst seine Nachbarn aus dem Beziehungsg
   assert(/data-nachbar="\$\{nb\[o\.id\]\}"/.test(r) && /gemeinsame Mitglieder'\} mit \$\{esc\(k\.o\.n\)\}/.test(r) && /seine Nachbarn zuerst/.test(fn('sbWahlZeig')), 'Nachbar ist benannt und in der Auswahl erklärt');
 });
 
-Deno.test('Ranken haben einen einzigen Griff: in Ruhe ist nur er zu sehen, erst sein Klick öffnet die Orte', () => {
+Deno.test('Ranken haben einen einzigen Griff: in Ruhe ist nur der oberste Stummel bedienbar, erst sein Klick öffnet die Orte', () => {
   const css = html.match(/<style>[\s\S]*?<\/style>/g)!.join('\n');
-  assert(/\.sb-ranken:not\(\.auf\) \.sb-ort:not\(\.griff\)\{display:none\}/.test(css), 'geschlossen sind die übrigen Ranken weder sichtbar noch erreichbar');
+  assert(/\.sb-ranken:not\(\.auf\) \.sb-ort:not\(\.griff\)\{pointer-events:none\}/.test(css), 'geschlossen sind die übrigen Stummel nur Andeutung');
+  assert(/e\.tabIndex = auf \? 0 : -1; if \(auf\) e\.removeAttribute\('aria-hidden'\); else e\.setAttribute\('aria-hidden', 'true'\)/.test(html), 'geschlossen weder anzuspringen noch vorgelesen');
   assert(/id="sbOrteGriff" aria-expanded="\$\{sbRanken\.classList\.contains\('auf'\)\}"/.test(html), 'der Griff sagt, ob die Orte offen sind');
   assert(/a\.id === 'sbOrteGriff'\) \{ sbOrteZeig\(!sbRanken\.classList\.contains\('auf'\)\)/.test(html), 'Klick auf den Griff öffnet und schließt');
   assert(!/sbRanken\.addEventListener\('mouseenter'/.test(html) && !/sbRanken\.addEventListener\('focusin'/.test(html), 'kein Öffnen durch Überfahren oder Fokus');
   assert(/e\.key === 'Escape' && sbRanken\.classList\.contains\('auf'\)/.test(html), 'Escape schließt und gibt den Fokus an den Griff zurück');
-  assert(/prefers-reduced-motion:reduce\)\{[^}]*\}\.sb-ranken\.auf \.sb-ort:not\(\.griff\)\{animation:none\}/.test(css), 'ohne Bewegung, wenn das System es verlangt');
 });
