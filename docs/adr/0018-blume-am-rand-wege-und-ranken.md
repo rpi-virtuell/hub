@@ -78,3 +78,24 @@ Angemeldet und auf der eigenen Profilseite gilt dieselbe Zweiteilung wie an eine
 Zwei Stellen verdeckten die eigene Spalte. Der Klick auf „Mein ReliHub“ schloss das Menü, die neue Spalte war erst nach erneutem Öffnen zu sehen. Jetzt bleibt das Menü offen und zeigt sie gleich. Und wer sich anmeldete, während die Profilseite schon offen war, blieb beim Beispielprofil. Jetzt wechselt die Seite mit der Anmeldung zum eigenen Profil und mit der Abmeldung zurück.
 
 Die Skizze `wuchsformen.html` hat den einen Griff und die zwei Spalten übernommen. Die Auswahl der Orte, die Nachbarschaft und die Spalte „bei mir“ bleiben dem Hub vorbehalten, weil die Skizze keine Daten und keine Anmeldung kennt.
+
+## Fortschreibung 02.12.2026: „Mein ReliHub“ oben, Konsole einstellbar, Rad verworfen
+
+Aus der Abstimmung im Projektteam mit der UX-Beratung:
+
+- **„Mein ReliHub“ steht oben.** Der Knopf unten wirkte verloren. Er steht jetzt gleich unter „ReliHub“, abgemeldet heißt er „Anmelden“. An einem Ort füllt die rechte Seite dieser Zeile der Wechsel des Orts, also „Datenraum“, „Übersicht“ oder „Webseite“.
+- **Steuerkonsole einstellen.** Auf der Profilseite gibt es den Abschnitt „Meine Steuerkonsole“. Dort wählt man, welche Bereiche die Blume zeigt und welche Orte als Ranken erscheinen. Gemerkt wird es im Browser. Ein Speichern im Datenraum, das die Auswahl auf andere Geräte mitnimmt, ist gewollt und noch nicht gebaut.
+- **Schlüsselsatz.** „Keine weitere Plattform: Der ReliHub verbindet, was es gibt.“ steht in einer Zeile im Kopf der Startseite.
+- **Rad mit Knospen ist verworfen.** Die Skizze bietet die Variante nicht mehr an. Es bleibt bei Streifen und Ranken.
+- **Startseite.** Das Feld neben der Blume bleibt an einem festen Platz und erklärt nur. Es wird keine zweite Navigation.
+
+## Fortschreibung 02.12.2026: Die eigene Konsole öffnet sich dort, wo man ist
+
+Die Anmeldung führte von der Startseite auf die Profilseite, und „Mein ReliHub“ im Blumenmenü ebenso. Beides riss aus dem Zusammenhang. Jetzt gilt:
+
+- **Nach der Anmeldung** bleibt man auf der Seite. Die Blume öffnet sich und zeigt rechts die eigene Konsole.
+- **„Mein ReliHub“ im Blumenmenü** ist ein Umschalter. Er zeigt rechts die eigene Konsole, ein zweiter Klick zeigt wieder den Ort. Die Seite wechselt nicht.
+- **Zur Profilseite** führt der eigene Name im Kopf der Konsole, zur Einstellung „Konsole einstellen“.
+- Die eigene Konsole gilt bis zum nächsten Seitenwechsel. Auf der Profilseite ist sie immer da.
+
+Die Mitte der großen Blume auf der Startseite führt weiter zur Profilseite.
