@@ -184,7 +184,7 @@ Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (AD
   assertEquals([...st.matchAll(/ding: '([a-z]+)'/g)].map((m) => m[1]), ['material', 'termine', 'news', 'gespraeche', 'menschen']);
   for (const a of ['material.finden', 'material.teilen', 'termine.finden', 'termine.erstellen', 'news.finden', 'news.veroeffentlichen', 'menschen.personen', 'menschen.communities']) assert(st.includes("'" + a + "'"), 'Weg fehlt: ' + a);
   const r = fn('sbRender');
-  assert(/STREIFEN\.map\(/.test(r) && /class="sb-ort"/.test(r) && /x\.o\.web \? 'ort\?o=' \+ x\.o\.id : x\.o\.hub/.test(r) && /href="#partner"/.test(r), 'Streifen, Ranken und der Weg zu allen Orten');
+  assert(/streifen\.map\(/.test(r) && /STREIFEN\.filter\(s => !sbStreifenAus\.includes\(s\.ding\)\)/.test(r) && /class="sb-ort"/.test(r) && /x\.o\.web \? 'ort\?o=' \+ x\.o\.id : x\.o\.hub/.test(r) && /href="#partner"/.test(r), 'Streifen, Ranken und der Weg zu allen Orten');
   assert(/sbBesuche\[o\.id\]/.test(r) && /NUR_ANGEMELDET\.includes\(w\[1\]\)/.test(r), 'besuchte Orte zuerst, Wege mit Anmeldung gekennzeichnet');
   // Jeder Ort legt seine Wege selbst fest: eigene Seite, Datenraum oder eigener Ausschnitt
   const orte = (s.match(/const OEKO_ORTE = \[[\s\S]*?\n  \];/) || [''])[0];
@@ -329,7 +329,7 @@ Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der 
   assert(/class="sb-ding" data-sb-hub="\$\{s\.raus\[1\]\}"/.test(r) && /aria-label="\$\{esc\(s\.name\)\} im ganzen ReliHub"/.test(r), 'links ist jedes Ding ein Knopf in den ganzen ReliHub');
   assert(/role="group" aria-label="\$\{esc\(s\.name\)\} bei \$\{esc\(on\)\}"/.test(r), 'rechts ist die Gruppe nach dem Ort benannt');
   assert(/h\.dataset\.sbHub, h\.textContent\), 'hub'\)/.test(html), 'die linke Spalte führt immer in den Hub, nie auf die Seite des Orts');
-  assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--o\)/.test(html) && /\.sb-feld\{grid-column:2;grid-row:1\/span 6;[^}]*border:2px solid var\(--o\)/.test(html), 'die rechte Spalte ist ein Feld in der Farbe des Orts');
+  assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--o\)/.test(html) && /\.sb-feld\{grid-column:2;[^}]*border:2px solid var\(--o\)/.test(html) && /grid-row:1\/span \$\{streifen\.length \+ 2\}/.test(r), 'die rechte Spalte ist ein Feld in der Farbe des Orts');
   assert(/\$\{SB_MINI\}ReliHub/.test(r) && /sbLogo\(oid, on\)/.test(r), 'links die kleine Blume, rechts das Zeichen des Orts');
   assert(/bzDaten\.profile\.find\(e => e\.pubkey === hx\)/.test(html) && /JSON\.parse\(ev\.content\)\.picture/.test(html), 'das Zeichen ist das Profilbild aus dem Datenraum, nichts Erfundenes');
   for (const o of ['#6D3BE0', '#AF4112', '#0072AA', '#B02A5B', '#AD5F00']) assert(contrast('#FFFFFF', o) >= 4.5, 'weiße Schrift auf der Ortsfarbe ' + o);
@@ -359,4 +359,15 @@ Deno.test('Skizze der Wuchsformen hat den einen Griff und die zwei Spalten', () 
   assert(!/ranken\.addEventListener\('mouseenter'/.test(sk) && !/ranken\.addEventListener\('focusin'/.test(sk), 'kein Öffnen durch Überfahren oder Fokus');
   assert(/wege\.classList\.toggle\('zw', zw\)/.test(sk) && /\.feld-ort\{grid-column:2;grid-row:1\/span 6;/.test(sk), 'zwei Spalten mit Feld des Orts');
   assert(/ausgeben\(d, 'ganz'\)/.test(sk) && /' bei ' \+ ho\.n/.test(sk), 'links der ganze ReliHub, rechts die Gruppe des Orts');
+});
+
+Deno.test('Mein ReliHub steht oben im Blumenmenü, die Steuerkonsole ist auf der Profilseite einstellbar', () => {
+  const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
+  assert(/class="sb-ding ich" data-sb="ich"/.test(r) && r.indexOf('data-sb="ich"') < r.indexOf('streifen.map('), 'Mein ReliHub steht vor den Streifen');
+  assert(/<a href="#profil\?zu=konsole">Konsole einstellen<\/a>/.test(r) && /<section class="panel" id="konsole">/.test(html), 'Weg zur Einstellung auf der Profilseite');
+  assert(/data-art="streifen" value="\$\{s\.ding\}"/.test(html) && /data-art="ort" value="\$\{o\.id\}"/.test(html), 'Bereiche und Orte wählbar');
+  assert(/localStorage\.setItem\('relihub:streifen-aus'/.test(html), 'Auswahl der Bereiche bleibt im Browser');
+  assert(/<h1>ReliHub<\/h1>\s*<p class="st-leit">Keine weitere Plattform: /.test(html), 'der Schlüsselsatz steht im Kopf der Startseite');
+  const sk = Deno.readTextFileSync(new URL('../wuchsformen.html', import.meta.url));
+  assert(!/data-var="rad"/.test(sk), 'die verworfene Variante Rad mit Knospen ist in der Skizze nicht mehr wählbar');
 });

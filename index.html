@@ -1361,6 +1361,7 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .v-drei li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
 .v-drei b{display:block;margin:0 0 4px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--x-hub)}
 .st-themen{max-width:640px;margin:6px auto 0}
+.st-leit{position:relative;z-index:1;margin:0 auto 10px;max-width:40ch;text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:clamp(20px,2.6vw,26px);line-height:1.2;color:#1B2440}
 .st-themen label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .st-themen input{padding:15px 20px;font-size:19px}
 .st-themen input::placeholder{color:#8A909C;opacity:1}
@@ -1413,12 +1414,14 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-weg.zwei>*{position:relative;z-index:1;grid-row:var(--r);height:40px;box-sizing:border-box;transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
 .sb.auf .sb-weg.zwei>*{transform:none;opacity:1;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),opacity .2s calc(var(--v)*1s)}
 .sb-weg.zwei.ein>*{height:34px}
-.sb-feld{grid-column:2;grid-row:1/span 6;justify-self:stretch;align-self:stretch;margin:-6px -7px;border-radius:22px;background:color-mix(in srgb,var(--o) 15%,#fff);border:2px solid var(--o);box-shadow:0 3px 12px rgba(20,24,40,.22);opacity:0;transition:opacity .2s}
+.sb-feld{grid-column:2;justify-self:stretch;align-self:stretch;margin:-6px -7px;border-radius:22px;background:color-mix(in srgb,var(--o) 15%,#fff);border:2px solid var(--o);box-shadow:0 3px 12px rgba(20,24,40,.22);opacity:0;transition:opacity .2s}
 .sb.auf .sb-feld{opacity:1;transition:opacity .3s .15s}
 .sb-weg.zwei .sb-ding{grid-column:1;justify-self:stretch;min-width:112px;justify-content:space-between;border-radius:0 999px 999px 0;box-shadow:0 3px 10px rgba(20,24,40,.25)}
 .sb-weg.zwei:not(.ein) .sb-ding::after{content:"";width:7px;height:7px;margin-left:10px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);opacity:.85}
 .sb-weg.zwei.ein .sb-ding{justify-content:flex-start;gap:7px;padding-left:9px;font-size:15px}
 .sb-ding svg{flex:none;width:22px;height:22px}
+.sb-weg.zwei.ein .sb-ding.ich,.sb-weg.zwei.ein .sb-ding.ich:hover,.sb-weg.zwei.ein .sb-ding.ich:focus-visible{background:var(--card);color:#2A3B8E;box-shadow:inset 0 0 0 2px #2A3B8E,0 3px 10px rgba(20,24,40,.25)}
+.sb-weg.zwei.ein .sb-ding.ich[aria-current]{background:#E4E8F7}
 .sb-weg.zwei .sb-teil{grid-column:2;display:flex;align-items:stretch;border-radius:999px;margin:0;padding:0 3px;background:var(--o);overflow:hidden}
 .sb-weg.zwei .sb-teil>*{border-left:0;margin:3px 0}
 .sb-weg.zwei .sb-teil>*+*{margin-left:2px}
@@ -1457,6 +1460,14 @@ button.sb-ort{border:0;font:inherit;font-weight:600;cursor:pointer}
 .sb-wahl p{margin:8px 0 10px;color:#5F6670;font-size:13px;line-height:1.35}
 .sb-wahl button{border:0;border-radius:999px;background:#1B2440;color:#fff;font:inherit;font-weight:600;padding:7px 18px;cursor:pointer}
 .sb-wahl :focus-visible{outline:3px solid #1B2440;outline-offset:2px}
+/* Dieselbe Auswahl auf der Profilseite: welche Bereiche und welche Orte die Blume am Rand zeigt */
+.konsole-wahl fieldset{border:0;margin:0 0 14px;padding:0}
+.konsole-wahl legend{font-weight:600;padding:0;margin-bottom:4px}
+.konsole-wahl label{display:flex;gap:9px;align-items:flex-start;min-height:32px;padding:5px 0;cursor:pointer}
+.konsole-wahl input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:#2A3B8E}
+.konsole-wahl small{display:block;color:#5F6670;font-size:13px;line-height:1.3}
+.konsole-wahl p{margin:0;color:#5F6670;font-size:13px;line-height:1.35}
+.konsole-wahl :focus-visible{outline:3px solid #1B2440;outline-offset:2px}
 .sb-ort:hover{filter:brightness(1.12)}
 .sb-ort:focus-visible{outline:3px solid #1B2440;outline-offset:2px}
 @media (pointer:coarse){.sb-ort.griff,.sb-ranken.auf .sb-ort{height:36px}}   /* mehr Fläche für den Finger */
@@ -1556,6 +1567,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
     <span class="deco" style="width:420px;height:420px;background:var(--c-koop);left:-200px;top:260px"></span>
     <span class="deco" style="width:300px;height:300px;background:var(--c-erstellen);right:-60px;bottom:-140px"></span>
     <h1>ReliHub</h1>
+    <p class="st-leit">Keine weitere Plattform: Der ReliHub verbindet, was es schon gibt.</p>
     <form class="st-themen" id="stThemen" role="search" aria-label="Suche im ReliHub">
       <label for="stThemenFeld">Wonach suchst du?</label>
       <span class="st-themen-zeile"><input id="stThemenFeld" type="search" autocomplete="off" maxlength="200" placeholder="Advent, Frieden, relilab" aria-controls="v-oekosystem"><button type="submit" class="btn btn-ghost">Suchen</button></span>
@@ -1642,6 +1654,10 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
         </section>
       </div>
       <div>
+        <section class="panel" id="konsole">
+          <h2><svg viewBox="-205 -205 410 410" data-c="ich"></svg>Meine Steuerkonsole</h2>
+          <div class="konsole-wahl" id="konsoleFeld"></div>
+        </section>
         <section class="panel">
           <h2><svg viewBox="-205 -205 410 410" data-c="communities"></svg>Meine Communities<a class="more" href="#communities">Alle ›</a></h2>
           <div class="comm" id="comm"></div>
@@ -7512,6 +7528,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   let sbBesuche = {};
   try { sbBesuche = JSON.parse(localStorage.getItem('relihub:orte-besuche') || '{}') || {}; } catch (e) { sbBesuche = {}; }
   // Auswahl der Ranken: Gemerkt wird nur, was abgewählt ist, im Browser. Neue Orte erscheinen so von selbst.
+  let sbStreifenAus = [];   // abgewählte Bereiche der Blume am Rand, gemerkt im Browser
+  try { const a = JSON.parse(localStorage.getItem('relihub:streifen-aus') || '[]'); sbStreifenAus = Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { sbStreifenAus = []; }
   let sbAus = [];
   try { const a = JSON.parse(localStorage.getItem('relihub:orte-aus') || '[]'); sbAus = Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { sbAus = []; }
   /** Nachbarn eines Orts aus dem Beziehungsgefüge (ADR-0009): Orte, die mit ihm Mitglieder teilen. Gezählt werden Mitgliedslisten (kind:30000, d=communities), die beide Schlüssel nennen. Ohne geladenes Gefüge: leer. */
@@ -7557,15 +7575,20 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const oid = k.o ? k.o.id : crId, name = `${sbLogo(oid, on)}<span class="n">${esc(on)}</span>`;
     const ichKopf = ich ? `<button type="button" class="sb-name" data-sb-ich="go:profil" data-wort="Mein ReliHub"><span class="sb-logo" aria-hidden="true">ich${ichP && ichP.bild ? `<img src="https://edufeed.org/api/image?url=${encodeURIComponent(ichP.bild)}&amp;w=64&amp;h=64&amp;fit=cover&amp;fmt=webp" alt="" onerror="this.remove()">` : ''}</span><span class="n">${ichName}</span></button>` : '';
     const ichKnopf = w => `<button type="button" data-sb-ich="${w[1]}" data-wort="${esc(w[2])}" title="${esc(w[2])}" aria-label="${esc(w[2])}">${esc(w[0])}</button>`;
-    const ortKopf = ich ? ichKopf : k.o && k.art === 'ort' ? `<b class="sb-name">${name}</b><a href="#${esc(k.o.hub)}">${k.o.ohne ? 'Alle Orte' : 'Datenraum'}</a>`
-      : `<button type="button" class="sb-name" data-sb="raum.home" data-wort="Übersicht bei ${esc(on)}">${name}</button>` + (k.o && k.o.web ? `<a href="#ort?o=${k.o.id}">Webseite</a>` : '');
+    const ortName = ich ? ichKopf : k.o && k.art === 'ort' ? `<b class="sb-name">${name}</b>` : `<button type="button" class="sb-name" data-sb="raum.home" data-wort="Übersicht bei ${esc(on)}">${name}</button>`;
+    const ortLinks = ich ? `<a href="#profil?zu=konsole">Konsole einstellen</a>` : k.o && k.art === 'ort' ? `<a href="#${esc(k.o.hub)}">${k.o.ohne ? 'Alle Orte' : 'Datenraum'}</a>`
+      : `<button type="button" data-sb="raum.home">Übersicht</button>` + (k.o && k.o.web ? `<a href="#ort?o=${k.o.id}">Webseite</a>` : '');
+    // „Mein ReliHub“ steht oben, gleich unter „ReliHub“: Die Blume führt auch zu mir
+    const ichWort = LOGGED ? 'Mein ReliHub' : 'Anmelden', streifen = STREIFEN.filter(s => !sbStreifenAus.includes(s.ding));
     let zeile = 1;
-    const kopf = zwei ? `<i class="sb-feld" style="--o:${oc}" aria-hidden="true"></i><div class="sb-weg ein zwei" style="--c:${D_FARBE.ich[0]};--t:${D_FARBE.ich[1]};--o:${oc};--r:${zeile++};--v:${vz()}"><a class="sb-ding" href="#start" data-wort="Der ganze ReliHub">${SB_MINI}ReliHub</a><span class="sb-teil">${ortKopf}</span></div>`
-      : v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich');
+    const kz = () => `--c:${D_FARBE.ich[0]};--t:${D_FARBE.ich[1]};--o:${oc};--r:${zeile++};--v:${vz()}`;
+    const kopf = zwei ? `<i class="sb-feld" style="--o:${oc};grid-row:1/span ${streifen.length + 2}" aria-hidden="true"></i>`
+        + `<div class="sb-weg ein zwei" style="${kz()}"><a class="sb-ding" href="#start" data-wort="Der ganze ReliHub">${SB_MINI}ReliHub</a><span class="sb-teil">${ortName}</span></div>`
+        + `<div class="sb-weg ein zwei" style="${kz()}"><button type="button" class="sb-ding ich" data-sb="ich"${ich ? ' aria-current="page"' : ''}>${ichWort}</button><span class="sb-teil">${ortLinks}</span></div>`
+      : (v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich')) + ein(`<button type="button" data-sb="ich">${ichWort}</button>`, 'ich');
     sbWege.classList.toggle('zw', zwei);
     sbWege.innerHTML = kopf
-      + STREIFEN.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : knopf(s.raus) + knopf(s.rein)}</span></div>`).join('')
-      + ein(`<button type="button" data-sb="ich">${LOGGED ? 'Mein ReliHub' : 'Anmelden'}</button>`, 'ich');
+      + streifen.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : knopf(s.raus) + knopf(s.rein)}</span></div>`).join('');
     // Ranken: alle Orte; besuchte rücken nach oben. In Ruhe schauen nur Stummel aus dem Rand.
     const breiten = [18, 26, 20, 34, 40, 30, 36, 22, 28, 16, 38, 24, 32];
     const nb = k.o ? sbNachbarn(k.o) : {}, hier = x => k.o && k.o.id === x.o.id ? 1 : 0;
@@ -7600,6 +7623,28 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const auf = sbRanken.classList.contains('auf');
     sbRanken.querySelectorAll('.sb-ort:not(.griff)').forEach(e => { e.tabIndex = auf ? 0 : -1; if (auf) e.removeAttribute('aria-hidden'); else e.setAttribute('aria-hidden', 'true'); });
   }
+  /** Dieselbe Auswahl auf der Profilseite: Bereiche und Orte der Blume am Rand */
+  const konsoleFeld = document.getElementById('konsoleFeld');
+  function konsoleZeichnen() {
+    if (!konsoleFeld) return;
+    konsoleFeld.innerHTML = `<fieldset><legend>Welche Bereiche zeigt die Blume?</legend>`
+      + STREIFEN.map(s => `<label><input type="checkbox" data-art="streifen" value="${s.ding}"${sbStreifenAus.includes(s.ding) ? '' : ' checked'}><span>${esc(s.name)}</span></label>`).join('')
+      + `</fieldset><fieldset><legend>Welche Orte erscheinen als Ranken?</legend>`
+      + OEKO_ORTE.map(o => `<label><input type="checkbox" data-art="ort" value="${o.id}"${sbAus.includes(o.id) ? '' : ' checked'}><span>${esc(o.n)}${o.ohne ? '<small>noch ohne Inhalte im Datenraum, führt auf die eigene Webseite</small>' : ''}</span></label>`).join('')
+      + `</fieldset><p>Die Auswahl gilt für die Blume am linken Rand und bleibt in diesem Browser.</p>`;
+  }
+  if (konsoleFeld) konsoleFeld.addEventListener('change', e => {
+    const id = e.target.value, an = e.target.checked;
+    if (e.target.dataset.art === 'streifen' && STREIFEN.some(s => s.ding === id)) {
+      sbStreifenAus = an ? sbStreifenAus.filter(x => x !== id) : sbStreifenAus.concat(id);
+      try { localStorage.setItem('relihub:streifen-aus', JSON.stringify(sbStreifenAus)); } catch (er) {}
+    } else if (e.target.dataset.art === 'ort' && ortVon(id)) {
+      sbAus = an ? sbAus.filter(x => x !== id) : sbAus.concat(id);
+      try { localStorage.setItem('relihub:orte-aus', JSON.stringify(sbAus)); } catch (er) {}
+    } else return;
+    sbRender();
+  });
+  konsoleZeichnen();
   function sbTab() { const auf = sbEl.classList.contains('auf'); sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
   const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
   sbGriff.addEventListener('click', () => { const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
@@ -7637,7 +7682,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const id = e.target.value; if (!ortVon(id)) return;
     sbAus = e.target.checked ? sbAus.filter(x => x !== id) : sbAus.concat(id);
     try { localStorage.setItem('relihub:orte-aus', JSON.stringify(sbAus)); } catch (er) {}
-    sbRender(); sbOrteZeig(true);
+    sbRender(); sbOrteZeig(true); konsoleZeichnen();
   });
   sbWahl.addEventListener('click', e => { if (e.target.id === 'sbWahlZu') { sbWahlZeig(false); const g = document.getElementById('sbWahlGriff'); if (g) g.focus(); } });
   let sbHalt = false;   // der geklickte Knopf ist nach dem Neuzeichnen nicht mehr im Baum; das Menü soll trotzdem offen bleiben
