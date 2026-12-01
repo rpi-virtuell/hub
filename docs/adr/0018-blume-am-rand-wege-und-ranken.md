@@ -50,3 +50,11 @@ Ziel ist WCAG 2.2 Stufe AA. Schrift auf Streifen und Ranken hält 4,5 zu 1. Die 
 ## Fortschreibung: Ranken sind wählbar (26.11.2026)
 
 Wer die Ranken sieht, soll wählen können, welche Orte erscheinen. Die letzte Ranke „Orte auswählen“ öffnet eine Liste mit einem Häkchen je Ort. Gemerkt wird im Browser nur, was abgewählt ist (`relihub:orte-aus`), neue Orte erscheinen so von selbst. Voreingestellt sind alle Orte in der Reihenfolge der Tabelle, Besuchtes rückt nach oben, die Spalte scrollt. Orte ohne Schlüssel im Datenraum stehen mit in der Tabelle (`ohne`): Ihre Ranke führt nur auf die eigene Webseite und trägt den Hinweis „noch ohne Inhalte im Datenraum“. Sie stehen immer unter den übrigen Orten, auch wenn sie besucht wurden. Verbietet eine Seite das Einbetten (`tab`), öffnet sie in neuem Tab. So gilt weiter: Im Hub selbst stehen nur Inhalte echter Schlüssel.
+
+## Fortschreibung: Nachbarn zuerst (27.11.2026)
+
+Steht die Navigation bei einem Ort, ordnen sich die Ranken nach Nähe: zuerst der Ort selbst, dann seine Nachbarn, dann Besuchtes, dann die Rangfolge. Nachbarn sind Orte, die mit ihm Mitglieder teilen. Gezählt werden Mitgliedslisten (`kind:30000`, `d=communities`) aus dem Beziehungsgefüge (ADR-0009), die beide Schlüssel nennen. Die Ranke eines Nachbarn nennt die Zahl im Hinweistext und trägt einen doppelten Ring am Punkt. Das Gefüge wird dafür höchstens einmal je Sitzung angefragt, und nur bei einem Ort. Auf der Startseite bleibt die Reihenfolge wie zuvor. Wie eine Community Wörter, Wege und Nachbarn künftig selbst festlegt, beschreibt `docs/konzept-blueten-als-event.md` als Vorschlag.
+
+## Fortschreibung 01.12.2026: ein einziger Griff
+
+Rückmeldung aus dem Projektteam: Der Rand wirkt überladen, und am Handy fahren die Ranken zu leicht heraus. In Ruhe deuten die Stummel die Ranken weiter an, damit die Blume das leitende Element bleibt. Bedienbar ist aber nur der oberste Stummel, der Griff. Erst sein Klick lässt die Ranken wachsen. Überfahren und Fokus öffnen nichts mehr. Die übrigen Stummel sind geschlossen weder anklickbar noch mit der Tastatur erreichbar und werden nicht vorgelesen. Der Griff sagt seinen Zustand an, Escape und ein Klick daneben schließen. Die Auswahl der Orte und ihre Reihenfolge bleiben, wie sie sind.
