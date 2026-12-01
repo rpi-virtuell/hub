@@ -1412,8 +1412,8 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-ranken:not(.auf) .sb-ort:not(.griff){pointer-events:none}
 .sb-ranken:not(.auf) .sb-ort.griff:hover,.sb-ranken:not(.auf) .sb-ort.griff:focus-visible{transform:translateX(calc(-100% + var(--stummel)*1px + 10px))}
 .sb-ranken:not(.auf) .sb-ort:not(.griff){opacity:.4;box-shadow:none}   /* die Andeutung tritt zurück, der Griff hebt sich ab */
-.sb-ort.griff{background:#1B2440;padding-right:11px}
-.sb-ort.griff span{color:#fff;font-size:1.5em;line-height:1;font-weight:700;margin-left:2px;transition:transform .2s}
+.sb-ort.griff{padding-right:15px}
+.sb-ort.griff span{display:flex;margin-left:4px;transition:transform .2s}
 .sb-ort.griff[aria-expanded="true"] span{transform:rotate(90deg)}
 .sb-ort.alle{background:#5F6670}
 .sb-ort[data-nachbar] i{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,255,255,.45)}   /* Nachbar des aktuellen Orts: doppelter Ring am Punkt */
@@ -7514,7 +7514,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (k.o && !bzDaten && !sbBzGeholt) { sbBzGeholt = true; bzLaden().then(d => { if (d && d.antwort) sbRender(); }, () => {}); }
     const orte = OEKO_ORTE.map((o, i) => ({ o, i, b: sbBesuche[o.id] || 0 })).filter(x => !sbAus.includes(x.o.id) || (k.o && k.o.id === x.o.id)).sort((a, b) => !!a.o.ohne - !!b.o.ohne || hier(b) - hier(a) || (nb[b.o.id] || 0) - (nb[a.o.id] || 0) || b.b - a.b || a.i - b.i);   // Orte ohne Schlüssel stehen immer unten; bei einem Ort: er selbst, dann seine Nachbarn, dann Besuchtes
     const zusatz = o => (o.ohne ? ' title="noch ohne Inhalte im Datenraum"' : nb[o.id] ? ` data-nachbar="${nb[o.id]}" title="${nb[o.id] === 1 ? 'ein gemeinsames Mitglied' : nb[o.id] + ' gemeinsame Mitglieder'} mit ${esc(k.o.n)}"` : '') + (o.tab ? ` target="_blank" rel="noopener" aria-label="${esc(o.n)}, öffnet in neuem Tab"` : '');
-    sbRanken.innerHTML = `<button type="button" class="sb-ort griff" id="sbOrteGriff" aria-expanded="${sbRanken.classList.contains('auf')}" style="--c:#fff;--stummel:40;--v:0;--z:${((orte.length + 2) * 0.03).toFixed(2)}"><i></i>Orte<span aria-hidden="true">›</span></button>`
+    sbRanken.innerHTML = `<button type="button" class="sb-ort griff" id="sbOrteGriff" aria-expanded="${sbRanken.classList.contains('auf')}" style="--c:#fff;--stummel:40;--v:0;--z:${((orte.length + 2) * 0.03).toFixed(2)}"><i></i>Orte<span aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3 1l4 4-4 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`
       + orte.map((x, i) => `<a class="sb-ort" href="${x.o.tab ? esc(sichereUrl(x.o.web)) : '#' + (x.o.web ? 'ort?o=' + x.o.id : x.o.hub)}"${zusatz(x.o)} data-ort="${x.o.id}" style="--c:${x.o.c};--stummel:${breiten[i % breiten.length]};--v:${(i * 0.05).toFixed(2)};--z:${((orte.length - i) * 0.03).toFixed(2)}"${k.o && k.o.id === x.o.id ? ' aria-current="page"' : ''}><i></i>${esc(x.o.n)}${x.o.tab ? '<span aria-hidden="true"> ↗</span>' : ''}</a>`).join('')
       + `<a class="sb-ort alle" href="#partner" style="--c:#fff;--stummel:14;--v:${(orte.length * 0.05).toFixed(2)};--z:0"><i></i>Alle Orte</a>`
       + `<button type="button" class="sb-ort alle wahl" id="sbWahlGriff" aria-expanded="${!sbWahl.hidden}" aria-controls="sbWahl" style="--c:#fff;--stummel:10;--v:${((orte.length + 1) * 0.05).toFixed(2)};--z:0"><i></i>Orte auswählen</button>`;
