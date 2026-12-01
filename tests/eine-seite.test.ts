@@ -322,3 +322,13 @@ Deno.test('Ranken haben einen einzigen Griff: in Ruhe ist nur der oberste Stumme
   assert(!/sbRanken\.addEventListener\('mouseenter'/.test(html) && !/sbRanken\.addEventListener\('focusin'/.test(html), 'kein Öffnen durch Überfahren oder Fokus');
   assert(/e\.key === 'Escape' && sbRanken\.classList\.contains\('auf'\)/.test(html), 'Escape schließt und gibt den Fokus an den Griff zurück');
 });
+
+Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub, rechts die Wege des Orts', () => {
+  const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
+  assert(/const zwei = !!k\.o \|\| k\.art === 'raum'/.test(r), 'zwei Spalten nur mit Ort oder Raum');
+  assert(/class="sb-ding" data-sb-hub="\$\{s\.raus\[1\]\}"/.test(r) && /aria-label="\$\{esc\(s\.name\)\} im ganzen ReliHub"/.test(r), 'links ist jedes Ding ein Knopf in den ganzen ReliHub');
+  assert(/role="group" aria-label="\$\{esc\(s\.name\)\} bei \$\{esc\(on\)\}"/.test(r), 'rechts ist die Gruppe nach dem Ort benannt');
+  assert(/h\.dataset\.sbHub, h\.textContent\), 'hub'\)/.test(html), 'die linke Spalte führt immer in den Hub, nie auf die Seite des Orts');
+  assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--o\)/.test(html), 'die rechte Spalte ist in der Farbe des Orts gefasst');
+  for (const o of ['#6D3BE0', '#AF4112', '#0072AA', '#B02A5B', '#AD5F00']) assert(contrast('#FFFFFF', o) >= 4.5, 'weiße Schrift auf der Ortsfarbe ' + o);
+});

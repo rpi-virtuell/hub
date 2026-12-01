@@ -58,3 +58,12 @@ Steht die Navigation bei einem Ort, ordnen sich die Ranken nach Nähe: zuerst de
 ## Fortschreibung 01.12.2026: ein einziger Griff
 
 Rückmeldung aus dem Projektteam: Der Rand wirkt überladen, und am Handy fahren die Ranken zu leicht heraus. In Ruhe deuten die Stummel die Ranken weiter an, damit die Blume das leitende Element bleibt. Bedienbar ist aber nur der oberste Stummel, der Griff. Erst sein Klick lässt die Ranken wachsen. Überfahren und Fokus öffnen nichts mehr. Die übrigen Stummel sind geschlossen weder anklickbar noch mit der Tastatur erreichbar und werden nicht vorgelesen. Der Griff sagt seinen Zustand an, Escape und ein Klick daneben schließen. Die Auswahl der Orte und ihre Reihenfolge bleiben, wie sie sind.
+
+## Fortschreibung 01.12.2026: zwei Spalten im Blumenmenü
+
+Bisher stand in jedem Streifen links der Name als Beschriftung, rechts zwei Knöpfe. An einem Ort galten beide Knöpfe für den Ort, ohne dass man es dem Streifen ansah. Jetzt teilt sich das Menü, sobald ein Ort oder Raum gewählt ist:
+
+- **Links** steht der ganze ReliHub. Material, Termine, News, Aktivitäten und Menschen sind farbige Knöpfe mit Pfeil und führen immer in die Ansicht des Hubs.
+- **Rechts** stehen die Wege des gewählten Orts, gefasst in seiner Farbe. Die Kopfzeile nennt ihn.
+
+Ohne gewählten Ort bleibt es bei einer Spalte. Auch dort ist der Name links jetzt ein Knopf.
