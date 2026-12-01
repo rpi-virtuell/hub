@@ -85,6 +85,6 @@ Aus der Abstimmung im Projektteam mit der UX-Beratung:
 
 - **„Mein ReliHub“ steht oben.** Der Knopf unten wirkte verloren. Er steht jetzt gleich unter „ReliHub“, abgemeldet heißt er „Anmelden“. An einem Ort füllt die rechte Seite dieser Zeile der Wechsel des Orts, also „Datenraum“, „Übersicht“ oder „Webseite“.
 - **Steuerkonsole einstellen.** Auf der Profilseite gibt es den Abschnitt „Meine Steuerkonsole“. Dort wählt man, welche Bereiche die Blume zeigt und welche Orte als Ranken erscheinen. Gemerkt wird es im Browser. Ein Speichern im Datenraum, das die Auswahl auf andere Geräte mitnimmt, ist gewollt und noch nicht gebaut.
-- **Schlüsselsatz.** „Keine weitere Plattform: Der ReliHub verbindet, was es schon gibt.“ steht im Kopf der Startseite.
+- **Schlüsselsatz.** „Keine weitere Plattform: Der ReliHub verbindet, was es gibt.“ steht in einer Zeile im Kopf der Startseite.
 - **Rad mit Knospen ist verworfen.** Die Skizze bietet die Variante nicht mehr an. Es bleibt bei Streifen und Ranken.
 - **Startseite.** Das Feld neben der Blume bleibt an einem festen Platz und erklärt nur. Es wird keine zweite Navigation.
