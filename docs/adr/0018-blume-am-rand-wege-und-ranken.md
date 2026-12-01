@@ -58,3 +58,17 @@ Steht die Navigation bei einem Ort, ordnen sich die Ranken nach Nähe: zuerst de
 ## Fortschreibung 01.12.2026: ein einziger Griff
 
 Rückmeldung aus dem Projektteam: Der Rand wirkt überladen, und am Handy fahren die Ranken zu leicht heraus. In Ruhe deuten die Stummel die Ranken weiter an, damit die Blume das leitende Element bleibt. Bedienbar ist aber nur der oberste Stummel, der Griff. Erst sein Klick lässt die Ranken wachsen. Überfahren und Fokus öffnen nichts mehr. Die übrigen Stummel sind geschlossen weder anklickbar noch mit der Tastatur erreichbar und werden nicht vorgelesen. Der Griff sagt seinen Zustand an, Escape und ein Klick daneben schließen. Die Auswahl der Orte und ihre Reihenfolge bleiben, wie sie sind.
+
+## Fortschreibung 01.12.2026: zwei Spalten im Blumenmenü
+
+Bisher stand in jedem Streifen links der Name als Beschriftung, rechts zwei Knöpfe. An einem Ort galten beide Knöpfe für den Ort, ohne dass man es dem Streifen ansah. Jetzt teilt sich das Menü, sobald ein Ort oder Raum gewählt ist:
+
+- **Links** steht der ganze ReliHub. Material, Termine, News, Aktivitäten und Menschen sind farbige Knöpfe mit Pfeil und führen immer in die Ansicht des Hubs.
+- **Rechts** stehen die Wege des gewählten Orts als eigenes Feld in seiner Farbe. Darüber stehen sein Zeichen und sein Name, daneben ein einziger Wechsel: „Datenraum“ auf seiner Webseite, „Webseite“ in seinem Datenraum.
+- **Zeichen:** links die kleine Blume, rechts das Profilbild des Orts aus dem Datenraum. Fehlt es, stehen zwei Buchstaben in seiner Farbe.
+
+Ohne gewählten Ort bleibt es bei einer Spalte. Auch dort ist der Name links jetzt ein Knopf.
+
+## Fortschreibung 01.12.2026: „Mein ReliHub“ als eigener Ort
+
+Angemeldet und auf der eigenen Profilseite gilt dieselbe Zweiteilung wie an einem Ort. Rechts steht dann ein Feld in der Farbe der Mitte, mit dem eigenen Profilbild und Namen. Seine Wege führen zu dem, was für die Person zusammengestellt ist oder ihr gehört: Materialien für mich und die Sammlung, Termine für mich und eintragen, Artikel aus meinen Communities und schreiben, Aktivitäten zu meinen Dingen, mein Netz und meine Communities. Die Spalte erscheint nur auf dieser Seite, nicht überall nach der Anmeldung. Sonst stünden an einem Ort drei Spalten nebeneinander.
