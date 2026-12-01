@@ -1424,6 +1424,7 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-weg.zwei .sb-teil>*+*{margin-left:2px}
 .sb-weg.zwei .sb-teil>:first-child{border-radius:999px 0 0 999px}
 .sb-weg.zwei .sb-teil>:last-child{border-radius:0 999px 999px 0;margin-right:0;padding-right:14px}
+.sb-weg.zwei:not(.ein) .sb-teil>:only-child{border-radius:999px;padding:0 14px}
 .sb-weg.zwei.ein .sb-teil{background:transparent;padding:0;gap:5px;overflow:visible;align-items:center}
 .sb-weg.zwei.ein .sb-teil>*{margin:0;height:28px;border-radius:999px;padding:0 10px;font-size:14px;border:1.5px solid var(--o)}
 .sb-weg.zwei.ein .sb-teil>.sb-name{display:flex;align-items:center;gap:7px;height:34px;border:0;background:transparent;color:#1B2440;font-weight:700;font-size:15px;padding:0 4px 0 0;min-width:0}
@@ -6870,6 +6871,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       ichDaten = { antwort: evs.length > 0, profil: pa ? Object.assign(pa, { zeit: k0.created_at }) : null, liste: null, kontakte: null };
       [neuestes(30000, 'communities'), neuestes(3), vorher && vorher.liste, vorher && vorher.kontakte].forEach(ichListeMerken);   // Gesendetes dieser Sitzung bleibt, wenn es neuer ist
       kopfzeilen(); RelihubLeiste.setItems(leisteItems()); akZeichnen();
+      try { sbRender(); } catch (e) {}   // Name und Bild im Kopf der rechten Spalte
     }, () => {});
   }
   /** Eigene Folge- oder Mitgliedsliste übernehmen, wenn sie neuer ist als die gehaltene */
@@ -7501,6 +7503,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (v === 'ort') { const o = ortVon(new URLSearchParams(qs || '').get('o')); return o ? { art: 'ort', o } : { art: 'hub', o: null }; }
     if (v === 'relilab') return { art: 'relilab', o: ortVon('relilab') };
     if (v === 'community') return { art: 'raum', o: ortVon(crId) };
+    if (v === 'profil' && LOGGED) return { art: 'ich', o: null };   // angemeldet auf „Mein ReliHub“: die rechte Spalte gehört mir
     return { art: 'hub', o: null };
   }
   const raumName = () => BLUMEN[crId] ? BLUMEN[crId].name : ((CY.find(c => c.id === crId) || {}).n || 'dieser Community').replace(/­/g, '');
@@ -7528,6 +7531,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     let bild = ''; if (ev) { try { bild = sichereUrl(String(JSON.parse(ev.content).picture || '').slice(0, 500)); } catch (e) {} }
     return `<span class="sb-logo" aria-hidden="true">${esc(String(n).slice(0, 2))}${bild ? `<img src="https://edufeed.org/api/image?url=${encodeURIComponent(bild)}&amp;w=64&amp;h=64&amp;fit=cover&amp;fmt=webp" alt="" onerror="this.remove()">` : ''}</span>`;
   }
+  // Rechte Spalte auf „Mein ReliHub“: je Ding zwei Wege zu dem, was mir gehört oder für mich zusammengestellt ist. `go:` ist eine Route, sonst eine Aktion.
+  const ICH_WEGE = {
+    material: [['für mich', 'go:profil?zu=mats', 'Materialien für mich'], ['Sammlung', 'material.bearbeiten', 'Meine Sammlung']],
+    termine: [['für mich', 'go:profil?zu=events', 'Termine für mich'], ['eintragen', 'termine.erstellen', 'Termin eintragen']],
+    news: [['für mich', 'go:profil?zu=artikel', 'Artikel aus meinen Communities'], ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben']],
+    gespraeche: [['zu meinen Dingen', 'gespraeche.eigenes', 'Aktivitäten zu meinen Dingen']],
+    menschen: [['mein Netz', 'ich.menschen', 'Menschen in meinem Netz'], ['Communities', 'go:profil?zu=comm', 'Meine Communities']]
+  };
   let sbBzGeholt = false;   // das Gefüge wird für die Ranken höchstens einmal angefragt
   function sbRender() {
     const v = CUR.split('?')[0].split('/').pop(), k = sbKontext(), bl = k.o && k.o.blume && BLUMEN[k.o.blume] ? BLUMEN[k.o.blume].blaetter : [];
@@ -7539,16 +7550,19 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     };
     const ein = (inhalt, ding) => `<div class="sb-weg ein" style="--c:${D_FARBE[ding][0]};--t:${D_FARBE[ding][1]};--v:${vz()}">${inhalt}</div>`;
     // Zwei Spalten, sobald ein Ort oder Raum gewählt ist: links der ganze ReliHub, rechts die Wege des Orts
-    const zwei = !!k.o || k.art === 'raum', oc = k.o ? k.o.c : '#AF4112', on = k.o ? k.o.n : zwei ? raumName() : '';
+    const ich = k.art === 'ich', zwei = !!k.o || k.art === 'raum' || ich, oc = ich ? D_FARBE.ich[0] : k.o ? k.o.c : '#AF4112', on = ich ? 'mir' : k.o ? k.o.n : zwei ? raumName() : '';
+    const ichP = ich && ichDaten && ichDaten.profil, ichName = ichP && ichP.name ? ichP.name : 'Mein ReliHub';   // Name kommt maskiert aus profilAus
     const oid = k.o ? k.o.id : crId, name = `${sbLogo(oid, on)}<span class="n">${esc(on)}</span>`;
-    const ortKopf = k.o && k.art === 'ort' ? `<b class="sb-name">${name}</b><a href="#${esc(k.o.hub)}">${k.o.ohne ? 'Alle Orte' : 'Datenraum'}</a>`
+    const ichKopf = ich ? `<button type="button" class="sb-name" data-sb-ich="go:profil" data-wort="Mein ReliHub"><span class="sb-logo" aria-hidden="true">ich${ichP && ichP.bild ? `<img src="https://edufeed.org/api/image?url=${encodeURIComponent(ichP.bild)}&amp;w=64&amp;h=64&amp;fit=cover&amp;fmt=webp" alt="" onerror="this.remove()">` : ''}</span><span class="n">${ichName}</span></button>` : '';
+    const ichKnopf = w => `<button type="button" data-sb-ich="${w[1]}" data-wort="${esc(w[2])}" title="${esc(w[2])}" aria-label="${esc(w[2])}">${esc(w[0])}</button>`;
+    const ortKopf = ich ? ichKopf : k.o && k.art === 'ort' ? `<b class="sb-name">${name}</b><a href="#${esc(k.o.hub)}">${k.o.ohne ? 'Alle Orte' : 'Datenraum'}</a>`
       : `<button type="button" class="sb-name" data-sb="raum.home" data-wort="Übersicht bei ${esc(on)}">${name}</button>` + (k.o && k.o.web ? `<a href="#ort?o=${k.o.id}">Webseite</a>` : '');
     let zeile = 1;
     const kopf = zwei ? `<i class="sb-feld" style="--o:${oc}" aria-hidden="true"></i><div class="sb-weg ein zwei" style="--c:${D_FARBE.ich[0]};--t:${D_FARBE.ich[1]};--o:${oc};--r:${zeile++};--v:${vz()}"><a class="sb-ding" href="#start" data-wort="Der ganze ReliHub">${SB_MINI}ReliHub</a><span class="sb-teil">${ortKopf}</span></div>`
       : v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich');
     sbWege.classList.toggle('zw', zwei);
     sbWege.innerHTML = kopf
-      + STREIFEN.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${knopf(s.raus)}${knopf(s.rein)}</span></div>`).join('')
+      + STREIFEN.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : knopf(s.raus) + knopf(s.rein)}</span></div>`).join('')
       + ein(`<button type="button" data-sb="ich">${LOGGED ? 'Mein ReliHub' : 'Anmelden'}</button>`, 'ich');
     // Ranken: alle Orte; besuchte rücken nach oben. In Ruhe schauen nur Stummel aus dem Rand.
     const breiten = [18, 26, 20, 34, 40, 30, 36, 22, 28, 16, 38, 24, 32];
@@ -7598,6 +7612,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     return standardAktion(d, 'hub');
   }
   sbWege.addEventListener('click', e => {
+    const m = e.target.closest('[data-sb-ich]');
+    if (m) { const z = m.dataset.sbIch; if (z.startsWith('go:')) go(z.slice(3)); else standardAktion(aktionVon(z, m.dataset.wort || m.textContent), 'hub'); sbZu(); return; }   // rechte Spalte auf „Mein ReliHub“
     const h = e.target.closest('[data-sb-hub]');
     if (h) { standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
     const b = e.target.closest('[data-sb]');

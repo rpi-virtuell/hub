@@ -68,3 +68,7 @@ Bisher stand in jedem Streifen links der Name als Beschriftung, rechts zwei Knö
 - **Zeichen:** links die kleine Blume, rechts das Profilbild des Orts aus dem Datenraum. Fehlt es, stehen zwei Buchstaben in seiner Farbe.
 
 Ohne gewählten Ort bleibt es bei einer Spalte. Auch dort ist der Name links jetzt ein Knopf.
+
+## Fortschreibung 01.12.2026: „Mein ReliHub“ als eigener Ort
+
+Angemeldet und auf der eigenen Profilseite gilt dieselbe Zweiteilung wie an einem Ort. Rechts steht dann ein Feld in der Farbe der Mitte, mit dem eigenen Profilbild und Namen. Seine Wege führen zu dem, was für die Person zusammengestellt ist oder ihr gehört: Materialien für mich und die Sammlung, Termine für mich und eintragen, Artikel aus meinen Communities und schreiben, Aktivitäten zu meinen Dingen, mein Netz und meine Communities. Die Spalte erscheint nur auf dieser Seite, nicht überall nach der Anmeldung. Sonst stünden an einem Ort drei Spalten nebeneinander.

@@ -325,7 +325,7 @@ Deno.test('Ranken haben einen einzigen Griff: in Ruhe ist nur der oberste Stumme
 
 Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub, rechts die Wege des Orts', () => {
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
-  assert(/const zwei = !!k\.o \|\| k\.art === 'raum'/.test(r), 'zwei Spalten nur mit Ort oder Raum');
+  assert(/zwei = !!k\.o \|\| k\.art === 'raum' \|\| ich/.test(r), 'zwei Spalten nur mit Ort, Raum oder auf Mein ReliHub');
   assert(/class="sb-ding" data-sb-hub="\$\{s\.raus\[1\]\}"/.test(r) && /aria-label="\$\{esc\(s\.name\)\} im ganzen ReliHub"/.test(r), 'links ist jedes Ding ein Knopf in den ganzen ReliHub');
   assert(/role="group" aria-label="\$\{esc\(s\.name\)\} bei \$\{esc\(on\)\}"/.test(r), 'rechts ist die Gruppe nach dem Ort benannt');
   assert(/h\.dataset\.sbHub, h\.textContent\), 'hub'\)/.test(html), 'die linke Spalte führt immer in den Hub, nie auf die Seite des Orts');
@@ -333,4 +333,16 @@ Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der 
   assert(/\$\{SB_MINI\}ReliHub/.test(r) && /sbLogo\(oid, on\)/.test(r), 'links die kleine Blume, rechts das Zeichen des Orts');
   assert(/bzDaten\.profile\.find\(e => e\.pubkey === hx\)/.test(html) && /JSON\.parse\(ev\.content\)\.picture/.test(html), 'das Zeichen ist das Profilbild aus dem Datenraum, nichts Erfundenes');
   for (const o of ['#6D3BE0', '#AF4112', '#0072AA', '#B02A5B', '#AD5F00']) assert(contrast('#FFFFFF', o) >= 4.5, 'weiße Schrift auf der Ortsfarbe ' + o);
+});
+
+Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege zu meinen Dingen', () => {
+  const k = html.slice(html.indexOf('function sbKontext()'), html.indexOf('const SB_MINI'));
+  assert(/if \(v === 'profil' && LOGGED\) return \{ art: 'ich', o: null \}/.test(k), 'nur angemeldet und nur auf der Profilseite');
+  const w = (html.match(/const ICH_WEGE = \{[\s\S]*?\n  \};/) || [''])[0];
+  for (const d of ['material', 'termine', 'news', 'gespraeche', 'menschen']) assert(new RegExp('\\n    ' + d + ': \\[').test(w), 'Wege bei mir fehlen: ' + d);
+  for (const z of [...w.matchAll(/'go:profil\?zu=([a-z]+)'/g)].map((m) => m[1])) assert(html.includes('id="' + z + '"'), 'Sprungziel fehlt auf der Profilseite: ' + z);
+  const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
+  assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : knopf\(s\.raus\) \+ knopf\(s\.rein\)/.test(r), 'rechte Spalte wechselt auf meine Wege');
+  assert(/ichP && ichP\.bild/.test(r) && /oc = ich \? D_FARBE\.ich\[0\]/.test(r), 'Kopf mit eigenem Profilbild, Feld in der Farbe der Mitte');
+  assert(/z\.startsWith\('go:'\)\) go\(z\.slice\(3\)\); else standardAktion\(/.test(html), 'Route oder Aktion');
 });
