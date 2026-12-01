@@ -1406,19 +1406,30 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-weg .sb-ding:hover,.sb-weg .sb-ding:focus-visible{background:var(--c);filter:brightness(1.1)}
 .sb-teil{display:contents}
 .sb-teil>:last-child{border-radius:0 999px 999px 0;margin-right:3px;padding-right:16px}
-/* Zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub als farbige Knöpfe, rechts die Wege des Orts, gefasst in seiner Farbe */
-.sb-weg.zwei{background:transparent;box-shadow:none;overflow:visible;gap:8px}
-.sb-weg.zwei .sb-ding{min-width:124px;justify-content:space-between;border-radius:0 999px 999px 0;box-shadow:0 3px 10px rgba(20,24,40,.25)}
-.sb-weg.zwei.ein .sb-ding{justify-content:flex-start;gap:7px}
+/* Zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub unter der kleinen Blume, rechts der Ort unter seinem Logo, als Feld in seiner Farbe */
+#sbWege.zw{display:grid;grid-template-columns:max-content max-content;column-gap:13px;row-gap:7px;justify-items:start;padding:7px 21px 0 0}
+#sbWege.zw>.sb-weg:not(.zwei){grid-column:1/-1;margin-top:5px}
+.sb-weg.zwei{display:contents}
+.sb-weg.zwei>*{position:relative;z-index:1;grid-row:var(--r);height:40px;box-sizing:border-box;transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
+.sb.auf .sb-weg.zwei>*{transform:none;opacity:1;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),opacity .2s calc(var(--v)*1s)}
+.sb-weg.zwei.ein>*{height:34px}
+.sb-feld{grid-column:2;grid-row:1/span 6;justify-self:stretch;align-self:stretch;margin:-6px -7px;border-radius:22px;background:color-mix(in srgb,var(--o) 15%,#fff);border:2px solid var(--o);box-shadow:0 3px 12px rgba(20,24,40,.22);opacity:0;transition:opacity .2s}
+.sb.auf .sb-feld{opacity:1;transition:opacity .3s .15s}
+.sb-weg.zwei .sb-ding{grid-column:1;justify-self:stretch;min-width:112px;justify-content:space-between;border-radius:0 999px 999px 0;box-shadow:0 3px 10px rgba(20,24,40,.25)}
 .sb-weg.zwei:not(.ein) .sb-ding::after{content:"";width:7px;height:7px;margin-left:10px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);opacity:.85}
-.sb-weg.zwei .sb-teil{display:flex;align-items:stretch;border-radius:999px;margin-right:0;padding:0 3px;background:var(--o);box-shadow:0 3px 10px rgba(20,24,40,.25);overflow:hidden}
+.sb-weg.zwei.ein .sb-ding{justify-content:flex-start;gap:7px;padding-left:9px;font-size:15px}
+.sb-ding svg{flex:none;width:22px;height:22px}
+.sb-weg.zwei .sb-teil{grid-column:2;display:flex;align-items:stretch;border-radius:999px;margin:0;padding:0 3px;background:var(--o);overflow:hidden}
 .sb-weg.zwei .sb-teil>*{border-left:0;margin:3px 0}
 .sb-weg.zwei .sb-teil>*+*{margin-left:2px}
 .sb-weg.zwei .sb-teil>:first-child{border-radius:999px 0 0 999px}
 .sb-weg.zwei .sb-teil>:last-child{border-radius:0 999px 999px 0;margin-right:0;padding-right:14px}
-.sb-weg.zwei .sb-teil>:only-child{border-radius:999px}
-.sb-weg.zwei .sb-teil b{color:#fff;font-size:15px;padding:0 10px 0 12px;border-radius:0}
-.sb-weg.ein{height:34px}
+.sb-weg.zwei.ein .sb-teil{background:transparent;padding:0;gap:5px;overflow:visible;align-items:center}
+.sb-weg.zwei.ein .sb-teil>*{margin:0;height:28px;border-radius:999px;padding:0 10px;font-size:14px;border:1.5px solid var(--o)}
+.sb-weg.zwei.ein .sb-teil>.sb-name{display:flex;align-items:center;gap:7px;height:34px;border:0;background:transparent;color:#1B2440;font-weight:700;font-size:15px;padding:0 4px 0 0;min-width:0}
+.sb-name span.n{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.sb-logo{position:relative;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--o);color:#fff;font-size:11px;font-weight:700;overflow:hidden;box-shadow:0 0 0 2px #fff}
+.sb-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .sb-ranken{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:4px 14px 0 0}
 .sb-ort{display:flex;align-items:center;gap:8px;flex:none;height:24px;padding:0 14px 0 12px;border-radius:0 999px 999px 0;background:#2E7B4F;color:transparent;text-decoration:none;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(20,24,40,.25);
   transform:translateX(calc(-100% + var(--stummel)*1px));transition:transform .35s cubic-bezier(.4,0,.6,1) calc(var(--z)*1s),height .25s,color .2s}
@@ -7510,6 +7521,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     }
     return z;
   }
+  const SB_MINI = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle cx="0" cy="-22" r="22" fill="#85992C"/><circle cx="21" cy="-7" r="22" fill="#DAB000"/><circle cx="13" cy="18" r="22" fill="#F1693E"/><circle cx="-13" cy="18" r="22" fill="#B549F0"/><circle cx="-21" cy="-7" r="22" fill="#AF4112"/><circle cx="0" cy="0" r="12" fill="#fff"/></svg>';
+  /** Kleines Zeichen des Orts: sein Profilbild aus dem Datenraum, sonst zwei Buchstaben in seiner Farbe */
+  function sbLogo(id, n) {
+    const hx = crHex(id), ev = hx && bzDaten && bzDaten.profile.find(e => e.pubkey === hx);
+    let bild = ''; if (ev) { try { bild = sichereUrl(String(JSON.parse(ev.content).picture || '').slice(0, 500)); } catch (e) {} }
+    return `<span class="sb-logo" aria-hidden="true">${esc(String(n).slice(0, 2))}${bild ? `<img src="https://edufeed.org/api/image?url=${encodeURIComponent(bild)}&amp;w=64&amp;h=64&amp;fit=cover&amp;fmt=webp" alt="" onerror="this.remove()">` : ''}</span>`;
+  }
   let sbBzGeholt = false;   // das Gefüge wird für die Ranken höchstens einmal angefragt
   function sbRender() {
     const v = CUR.split('?')[0].split('/').pop(), k = sbKontext(), bl = k.o && k.o.blume && BLUMEN[k.o.blume] ? BLUMEN[k.o.blume].blaetter : [];
@@ -7522,16 +7540,20 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const ein = (inhalt, ding) => `<div class="sb-weg ein" style="--c:${D_FARBE[ding][0]};--t:${D_FARBE[ding][1]};--v:${vz()}">${inhalt}</div>`;
     // Zwei Spalten, sobald ein Ort oder Raum gewählt ist: links der ganze ReliHub, rechts die Wege des Orts
     const zwei = !!k.o || k.art === 'raum', oc = k.o ? k.o.c : '#AF4112', on = k.o ? k.o.n : zwei ? raumName() : '';
-    const ortLinks = k.o && k.art === 'ort' ? `<a href="#${esc(k.o.hub)}">${k.o.ohne ? 'Alle Orte' : 'im Datenraum'}</a>` : `<button type="button" data-sb="raum.home">Übersicht</button>` + (k.o && k.o.web ? `<a href="#ort?o=${k.o.id}">Webseite</a>` : '');
-    const kopf = zwei ? `<div class="sb-weg ein zwei" style="--c:${D_FARBE.ich[0]};--t:${D_FARBE.ich[1]};--o:${oc};--v:${vz()}"><a class="sb-ding" href="#start" data-wort="Der ganze ReliHub"><span aria-hidden="true">‹ </span>ReliHub</a><span class="sb-teil"><b>bei ${esc(on)}</b>${ortLinks}</span></div>`
+    const oid = k.o ? k.o.id : crId, name = `${sbLogo(oid, on)}<span class="n">${esc(on)}</span>`;
+    const ortKopf = k.o && k.art === 'ort' ? `<b class="sb-name">${name}</b><a href="#${esc(k.o.hub)}">${k.o.ohne ? 'Alle Orte' : 'Datenraum'}</a>`
+      : `<button type="button" class="sb-name" data-sb="raum.home" data-wort="Übersicht bei ${esc(on)}">${name}</button>` + (k.o && k.o.web ? `<a href="#ort?o=${k.o.id}">Webseite</a>` : '');
+    let zeile = 1;
+    const kopf = zwei ? `<i class="sb-feld" style="--o:${oc}" aria-hidden="true"></i><div class="sb-weg ein zwei" style="--c:${D_FARBE.ich[0]};--t:${D_FARBE.ich[1]};--o:${oc};--r:${zeile++};--v:${vz()}"><a class="sb-ding" href="#start" data-wort="Der ganze ReliHub">${SB_MINI}ReliHub</a><span class="sb-teil">${ortKopf}</span></div>`
       : v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich');
+    sbWege.classList.toggle('zw', zwei);
     sbWege.innerHTML = kopf
-      + STREIFEN.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${knopf(s.raus)}${knopf(s.rein)}</span></div>`).join('')
+      + STREIFEN.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${knopf(s.raus)}${knopf(s.rein)}</span></div>`).join('')
       + ein(`<button type="button" data-sb="ich">${LOGGED ? 'Mein ReliHub' : 'Anmelden'}</button>`, 'ich');
     // Ranken: alle Orte; besuchte rücken nach oben. In Ruhe schauen nur Stummel aus dem Rand.
     const breiten = [18, 26, 20, 34, 40, 30, 36, 22, 28, 16, 38, 24, 32];
     const nb = k.o ? sbNachbarn(k.o) : {}, hier = x => k.o && k.o.id === x.o.id ? 1 : 0;
-    if (k.o && !bzDaten && !sbBzGeholt) { sbBzGeholt = true; bzLaden().then(d => { if (d && d.antwort) sbRender(); }, () => {}); }
+    if (zwei && !bzDaten && !sbBzGeholt) { sbBzGeholt = true; bzLaden().then(d => { if (d && d.antwort) sbRender(); }, () => {}); }
     const orte = OEKO_ORTE.map((o, i) => ({ o, i, b: sbBesuche[o.id] || 0 })).filter(x => !sbAus.includes(x.o.id) || (k.o && k.o.id === x.o.id)).sort((a, b) => !!a.o.ohne - !!b.o.ohne || hier(b) - hier(a) || (nb[b.o.id] || 0) - (nb[a.o.id] || 0) || b.b - a.b || a.i - b.i);   // Orte ohne Schlüssel stehen immer unten; bei einem Ort: er selbst, dann seine Nachbarn, dann Besuchtes
     const zusatz = o => (o.ohne ? ' title="noch ohne Inhalte im Datenraum"' : nb[o.id] ? ` data-nachbar="${nb[o.id]}" title="${nb[o.id] === 1 ? 'ein gemeinsames Mitglied' : nb[o.id] + ' gemeinsame Mitglieder'} mit ${esc(k.o.n)}"` : '') + (o.tab ? ` target="_blank" rel="noopener" aria-label="${esc(o.n)}, öffnet in neuem Tab"` : '');
     sbRanken.innerHTML = `<button type="button" class="sb-ort griff" id="sbOrteGriff" aria-expanded="${sbRanken.classList.contains('auf')}" style="--c:#fff;--stummel:40;--v:0;--z:${((orte.length + 2) * 0.03).toFixed(2)}"><i></i>Orte<span aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3 1l4 4-4 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`

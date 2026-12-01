@@ -155,7 +155,7 @@ Deno.test('reliGLOBAL als zweites Beispiel neben relilab', () => {
   assert(/Werkstätten finden/.test(b) && /wahl\('data-rk-bsp', 'religlobal', rkBsp, 'reliGLOBAL'\)/.test(s), 'Beispiel fehlt in der Auswahl');
   const rg = (s.match(/function rgAktion\(d\) \{[\s\S]*?\n  \}/) || [''])[0];
   for (const z of ["if (d.action === 'material.finden') return zu('katalog');", "if (d.action === 'termine.finden') return zu('kal');", "if (d.action === 'menschen.personen') return zu('mem');", "if (d.action === 'news.finden') return zu('art');", "if (d.action === 'gespraeche.oeffentlich') return zu('chat');"]) assert(rg.includes(z), 'Ziel fehlt: ' + z);
-  assert(/\.cr \.cr-side\{display:none\}/.test(html) && /data-sb="raum\.home">Übersicht<\/button>/.test(s) && /BLUMEN\[k\.o\.blume\]\.blaetter/.test(s), 'Raum hat noch eine zweite linke Leiste oder die Wege tragen seine Wörter nicht');
+  assert(/\.cr \.cr-side\{display:none\}/.test(html) && /class="sb-name" data-sb="raum\.home"/.test(s) && /BLUMEN\[k\.o\.blume\]\.blaetter/.test(s), 'Raum hat noch eine zweite linke Leiste oder die Wege tragen seine Wörter nicht');
   assert(/#rlBlume,\.rl-hubband\{display:none!important\}/.test(html) && /const an = false, box = document\.getElementById\('rlKonfig'\)/.test(s), 'relilab zeigt noch Blume oder Kasten in der Mitte');
   assert(/frieden: \{ name: 'Friedensarbeit', blaetter: \[/.test(s) && !/RAUM_BLAUPAUSE/.test(s) && !/v === 'community' &&/.test((s.match(/function entwStand\(v\) \{.*/) || [''])[0]), 'Räume tragen noch den Hinweis In Entwicklung');
   assert(/<section class="cr-mat"><h2 class="cr-h">Materialien<\/h2><div id="crMat"><\/div><\/section>/.test(s) && /e\.pk === hx \|\| \(g\.kanten\.get\(e\.id\) \|\| new Set\(\)\)\.has\(k\)/.test(s) && /ms\.slice\(0, 6\)/.test(s) && /sicht\.map\(mtKarte\)/.test(s), 'Raum zeigt keine echten Materialien');
@@ -309,7 +309,7 @@ Deno.test('Ranken zeigen bei einem Ort zuerst seine Nachbarn aus dem Beziehungsg
   assert(/bzDaten\.mitgliedschaften/.test(n) && /tagWerte\(ev, 'p'\)/.test(n) && /if \(!hx \|\| !bzDaten\) return z;/.test(n) && !/hubFetch|new WebSocket/.test(n), 'Nachbarn nur aus geladenen Mitgliedslisten, keine eigene Abfrage');
   const r = fn('sbRender');
   assert(/!!a\.o\.ohne - !!b\.o\.ohne \|\| hier\(b\) - hier\(a\) \|\| \(nb\[b\.o\.id\] \|\| 0\) - \(nb\[a\.o\.id\] \|\| 0\) \|\| b\.b - a\.b \|\| a\.i - b\.i/.test(r), 'Reihenfolge: ohne Schlüssel unten, der Ort selbst, Nachbarn, Besuchtes, Rangfolge');
-  assert(/const nb = k\.o \? sbNachbarn\(k\.o\) : \{\}/.test(r) && /if \(k\.o && !bzDaten && !sbBzGeholt\) \{ sbBzGeholt = true; bzLaden\(\)/.test(r), 'nur bei einem Ort, Gefüge höchstens einmal angefragt');
+  assert(/const nb = k\.o \? sbNachbarn\(k\.o\) : \{\}/.test(r) && /if \(zwei && !bzDaten && !sbBzGeholt\) \{ sbBzGeholt = true; bzLaden\(\)/.test(r), 'nur bei einem Ort, Gefüge höchstens einmal angefragt');
   assert(/data-nachbar="\$\{nb\[o\.id\]\}"/.test(r) && /gemeinsame Mitglieder'\} mit \$\{esc\(k\.o\.n\)\}/.test(r) && /seine Nachbarn zuerst/.test(fn('sbWahlZeig')), 'Nachbar ist benannt und in der Auswahl erklärt');
 });
 
@@ -329,6 +329,8 @@ Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der 
   assert(/class="sb-ding" data-sb-hub="\$\{s\.raus\[1\]\}"/.test(r) && /aria-label="\$\{esc\(s\.name\)\} im ganzen ReliHub"/.test(r), 'links ist jedes Ding ein Knopf in den ganzen ReliHub');
   assert(/role="group" aria-label="\$\{esc\(s\.name\)\} bei \$\{esc\(on\)\}"/.test(r), 'rechts ist die Gruppe nach dem Ort benannt');
   assert(/h\.dataset\.sbHub, h\.textContent\), 'hub'\)/.test(html), 'die linke Spalte führt immer in den Hub, nie auf die Seite des Orts');
-  assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--o\)/.test(html), 'die rechte Spalte ist in der Farbe des Orts gefasst');
+  assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--o\)/.test(html) && /\.sb-feld\{grid-column:2;grid-row:1\/span 6;[^}]*border:2px solid var\(--o\)/.test(html), 'die rechte Spalte ist ein Feld in der Farbe des Orts');
+  assert(/\$\{SB_MINI\}ReliHub/.test(r) && /sbLogo\(oid, on\)/.test(r), 'links die kleine Blume, rechts das Zeichen des Orts');
+  assert(/bzDaten\.profile\.find\(e => e\.pubkey === hx\)/.test(html) && /JSON\.parse\(ev\.content\)\.picture/.test(html), 'das Zeichen ist das Profilbild aus dem Datenraum, nichts Erfundenes');
   for (const o of ['#6D3BE0', '#AF4112', '#0072AA', '#B02A5B', '#AD5F00']) assert(contrast('#FFFFFF', o) >= 4.5, 'weiße Schrift auf der Ortsfarbe ' + o);
 });
