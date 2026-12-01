@@ -54,3 +54,7 @@ Wer die Ranken sieht, soll wählen können, welche Orte erscheinen. Die letzte R
 ## Fortschreibung: Nachbarn zuerst (27.11.2026)
 
 Steht die Navigation bei einem Ort, ordnen sich die Ranken nach Nähe: zuerst der Ort selbst, dann seine Nachbarn, dann Besuchtes, dann die Rangfolge. Nachbarn sind Orte, die mit ihm Mitglieder teilen. Gezählt werden Mitgliedslisten (`kind:30000`, `d=communities`) aus dem Beziehungsgefüge (ADR-0009), die beide Schlüssel nennen. Die Ranke eines Nachbarn nennt die Zahl im Hinweistext und trägt einen doppelten Ring am Punkt. Das Gefüge wird dafür höchstens einmal je Sitzung angefragt, und nur bei einem Ort. Auf der Startseite bleibt die Reihenfolge wie zuvor. Wie eine Community Wörter, Wege und Nachbarn künftig selbst festlegt, beschreibt `docs/konzept-blueten-als-event.md` als Vorschlag.
+
+## Fortschreibung 01.12.2026: ein einziger Griff
+
+Rückmeldung aus dem Projektteam: Der Rand wirkt überladen, und am Handy fahren die Ranken zu leicht heraus. In Ruhe ist deshalb nur noch ein Griff mit dem Wort „Orte“ zu sehen. Erst sein Klick lässt die Ranken wachsen. Überfahren und Fokus öffnen nichts mehr. Geschlossene Ranken sind weder sichtbar noch mit der Tastatur erreichbar. Der Griff sagt seinen Zustand an, Escape und ein Klick daneben schließen. Die Auswahl der Orte und ihre Reihenfolge bleiben, wie sie sind.

@@ -1408,6 +1408,13 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-ort i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
 .sb-ranken.auf .sb-ort{color:#fff;transform:none;height:30px;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),height .25s,color .2s}
 .sb-ort[aria-current]{background:#1B2440}
+/* Der eine Griff: in Ruhe ist nur er zu sehen. Erst sein Klick lässt die Ranken wachsen, kein Überfahren, kein versehentliches Antippen. */
+.sb-ort.griff{color:#fff;transform:none;height:30px}
+.sb-ort.griff span{font-size:.8em;transition:transform .2s}
+.sb-ort.griff[aria-expanded="true"] span{transform:rotate(90deg)}
+.sb-ranken:not(.auf) .sb-ort:not(.griff){display:none}
+.sb-ranken.auf .sb-ort:not(.griff){animation:sbWachs .45s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s) both}
+@keyframes sbWachs{from{transform:translateX(-100%)}to{transform:none}}
 .sb-ort.alle{background:#5F6670}
 .sb-ort[data-nachbar] i{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,255,255,.45)}   /* Nachbar des aktuellen Orts: doppelter Ring am Punkt */
 button.sb-ort{border:0;font:inherit;font-weight:600;cursor:pointer}
@@ -1423,8 +1430,8 @@ button.sb-ort{border:0;font:inherit;font-weight:600;cursor:pointer}
 .sb-wahl :focus-visible{outline:3px solid #1B2440;outline-offset:2px}
 .sb-ort:hover{filter:brightness(1.12)}
 .sb-ort:focus-visible{outline:3px solid #1B2440;outline-offset:2px}
-@media (pointer:coarse){.sb-ranken.auf .sb-ort{height:36px}}   /* mehr Fläche für den Finger */
-@media (prefers-reduced-motion:reduce){.sb-blume,.sb-blume svg,.sb-weg,.sb-wege,.sb-ort{transition:none!important}}
+@media (pointer:coarse){.sb-ort.griff,.sb-ranken.auf .sb-ort{height:36px}}   /* mehr Fläche für den Finger */
+@media (prefers-reduced-motion:reduce){.sb-blume,.sb-blume svg,.sb-weg,.sb-wege,.sb-ort{transition:none!important}.sb-ranken.auf .sb-ort:not(.griff){animation:none}}
 /* Ort im Rahmen: Die Seite einer Community lädt unter die Navigation, Blume, Wege, Ranken und Flowi bleiben stehen */
 #v-ort iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:20}
 .ort-zeile{position:fixed;z-index:7100;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;max-width:calc(100vw - 190px);margin:0;background:#1B2440;color:#fff;border-radius:999px;padding:8px 18px;font-size:15px;box-shadow:0 6px 22px rgba(20,24,40,.35)}
@@ -7507,7 +7514,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (k.o && !bzDaten && !sbBzGeholt) { sbBzGeholt = true; bzLaden().then(d => { if (d && d.antwort) sbRender(); }, () => {}); }
     const orte = OEKO_ORTE.map((o, i) => ({ o, i, b: sbBesuche[o.id] || 0 })).filter(x => !sbAus.includes(x.o.id) || (k.o && k.o.id === x.o.id)).sort((a, b) => !!a.o.ohne - !!b.o.ohne || hier(b) - hier(a) || (nb[b.o.id] || 0) - (nb[a.o.id] || 0) || b.b - a.b || a.i - b.i);   // Orte ohne Schlüssel stehen immer unten; bei einem Ort: er selbst, dann seine Nachbarn, dann Besuchtes
     const zusatz = o => (o.ohne ? ' title="noch ohne Inhalte im Datenraum"' : nb[o.id] ? ` data-nachbar="${nb[o.id]}" title="${nb[o.id] === 1 ? 'ein gemeinsames Mitglied' : nb[o.id] + ' gemeinsame Mitglieder'} mit ${esc(k.o.n)}"` : '') + (o.tab ? ` target="_blank" rel="noopener" aria-label="${esc(o.n)}, öffnet in neuem Tab"` : '');
-    sbRanken.innerHTML = orte.map((x, i) => `<a class="sb-ort" href="${x.o.tab ? esc(sichereUrl(x.o.web)) : '#' + (x.o.web ? 'ort?o=' + x.o.id : x.o.hub)}"${zusatz(x.o)} data-ort="${x.o.id}" style="--c:${x.o.c};--stummel:${breiten[i % breiten.length]};--v:${(i * 0.05).toFixed(2)};--z:${((orte.length - i) * 0.03).toFixed(2)}"${k.o && k.o.id === x.o.id ? ' aria-current="page"' : ''}><i></i>${esc(x.o.n)}${x.o.tab ? '<span aria-hidden="true"> ↗</span>' : ''}</a>`).join('')
+    sbRanken.innerHTML = `<button type="button" class="sb-ort griff" id="sbOrteGriff" aria-expanded="${sbRanken.classList.contains('auf')}" style="--c:#fff;--stummel:0;--v:0;--z:0"><i></i>Orte<span aria-hidden="true">▸</span></button>`
+      + orte.map((x, i) => `<a class="sb-ort" href="${x.o.tab ? esc(sichereUrl(x.o.web)) : '#' + (x.o.web ? 'ort?o=' + x.o.id : x.o.hub)}"${zusatz(x.o)} data-ort="${x.o.id}" style="--c:${x.o.c};--stummel:${breiten[i % breiten.length]};--v:${(i * 0.05).toFixed(2)};--z:${((orte.length - i) * 0.03).toFixed(2)}"${k.o && k.o.id === x.o.id ? ' aria-current="page"' : ''}><i></i>${esc(x.o.n)}${x.o.tab ? '<span aria-hidden="true"> ↗</span>' : ''}</a>`).join('')
       + `<a class="sb-ort alle" href="#partner" style="--c:#fff;--stummel:14;--v:${(orte.length * 0.05).toFixed(2)};--z:0"><i></i>Alle Orte</a>`
       + `<button type="button" class="sb-ort alle wahl" id="sbWahlGriff" aria-expanded="${!sbWahl.hidden}" aria-controls="sbWahl" style="--c:#fff;--stummel:10;--v:${((orte.length + 1) * 0.05).toFixed(2)};--z:0"><i></i>Orte auswählen</button>`;
     sbTab();
@@ -7522,8 +7530,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       + `</fieldset><p>Voreingestellt sind alle Orte in der Rangfolge des Hubs. Was du besuchst, rückt nach oben. Bist du bei einem Ort, stehen seine Nachbarn zuerst: Orte, mit denen er Mitglieder teilt. Deine Auswahl bleibt in diesem Browser. Weitere Orte stehen unter „Alle Orte“.</p><button type="button" id="sbWahlZu">Fertig</button>`;
     sbWahl.querySelector('input').focus(); sbWahl.scrollIntoView({ block: 'nearest' });
   }
+  /** Der eine Griff öffnet und schließt die Ranken */
+  function sbOrteZeig(auf) {
+    sbRanken.classList.toggle('auf', auf);
+    const g = document.getElementById('sbOrteGriff'); if (g) g.setAttribute('aria-expanded', String(auf));
+    if (!auf) sbWahlZeig(false);
+  }
   function sbTab() { const auf = sbEl.classList.contains('auf'); sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
-  const sbZu = () => { sbEl.classList.remove('auf'); sbRanken.classList.remove('auf'); sbWahlZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
+  const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
   sbGriff.addEventListener('click', () => { const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
   /** Ein Weg: erst gilt, was der Ort selbst festgelegt hat (eigene Seite im Rahmen oder Route im Hub), sonst sein Ausschnitt des Datenraums, sonst der ganze Hub */
   function sbWeg(akt, label) {
@@ -7542,12 +7556,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   });
   const sbZeig = e => { const b = e.target.closest && e.target.closest('[data-wort]'); if (b) { sbWortEl.textContent = b.dataset.wort; sbWortEl.hidden = false; } else sbWortEl.hidden = true; };
   sbWege.addEventListener('mouseover', sbZeig); sbWege.addEventListener('focusin', sbZeig); sbWege.addEventListener('mouseleave', () => { sbWortEl.hidden = true; });
-  sbRanken.addEventListener('mouseenter', () => sbRanken.classList.add('auf'));
-  sbRanken.addEventListener('mouseleave', () => sbRanken.classList.remove('auf'));
-  sbRanken.addEventListener('focusin', () => sbRanken.classList.add('auf'));
+  sbRanken.addEventListener('keydown', e => { if (e.key === 'Escape' && sbRanken.classList.contains('auf')) { sbOrteZeig(false); const g = document.getElementById('sbOrteGriff'); if (g) g.focus(); } });
   sbRanken.addEventListener('click', e => {
     const a = e.target.closest('.sb-ort'); if (!a) return;
-    if (!sbRanken.classList.contains('auf')) { e.preventDefault(); sbRanken.classList.add('auf'); return; }   // erstes Antippen lässt die Ranken wachsen
+    if (a.id === 'sbOrteGriff') { sbOrteZeig(!sbRanken.classList.contains('auf')); return; }
     if (a.id === 'sbWahlGriff') { sbWahlZeig(sbWahl.hidden); return; }
     if (a.dataset.ort) { sbBesuche[a.dataset.ort] = (sbBesuche[a.dataset.ort] || 0) + 1; try { localStorage.setItem('relihub:orte-besuche', JSON.stringify(sbBesuche)); } catch (er) {} }
     sbZu();
@@ -7556,10 +7568,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const id = e.target.value; if (!ortVon(id)) return;
     sbAus = e.target.checked ? sbAus.filter(x => x !== id) : sbAus.concat(id);
     try { localStorage.setItem('relihub:orte-aus', JSON.stringify(sbAus)); } catch (er) {}
-    sbRanken.classList.add('auf'); sbRender();
+    sbRender(); sbOrteZeig(true);
   });
   sbWahl.addEventListener('click', e => { if (e.target.id === 'sbWahlZu') { sbWahlZeig(false); const g = document.getElementById('sbWahlGriff'); if (g) g.focus(); } });
-  document.addEventListener('click', e => { if (!sbEl.contains(e.target)) { if (sbEl.classList.contains('auf')) sbZu(); sbRanken.classList.remove('auf'); } });
+  document.addEventListener('click', e => { if (!sbEl.contains(e.target)) { if (sbEl.classList.contains('auf')) sbZu(); else if (sbRanken.classList.contains('auf')) sbOrteZeig(false); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && (sbEl.classList.contains('auf') || sbRanken.classList.contains('auf'))) { sbZu(); sbGriff.focus(); } });
 
   // ---------- Ort im Rahmen (ADR-0018): Die eigene Seite eines Orts lädt unter die Navigation. Geladen werden nur Adressen aus der Tabelle OEKO_ORTE. ----------
