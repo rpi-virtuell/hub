@@ -337,7 +337,7 @@ Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der 
 
 Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege zu meinen Dingen', () => {
   const k = html.slice(html.indexOf('function sbKontext()'), html.indexOf('const SB_MINI'));
-  assert(/if \(v === 'profil' && LOGGED\) return \{ art: 'ich', o: null \}/.test(k), 'nur angemeldet und nur auf der Profilseite');
+  assert(/if \(\(v === 'profil' \|\| sbIch\) && LOGGED\) return \{ art: 'ich', o: null \}/.test(k), 'nur angemeldet: auf der Profilseite oder mit geöffneter eigener Konsole');
   const w = (html.match(/const ICH_WEGE = \{[\s\S]*?\n  \};/) || [''])[0];
   for (const d of ['material', 'termine', 'news', 'gespraeche', 'menschen']) assert(new RegExp('\\n    ' + d + ': \\[').test(w), 'Wege bei mir fehlen: ' + d);
   for (const z of [...w.matchAll(/'go:profil\?zu=([a-z]+)'/g)].map((m) => m[1])) assert(html.includes('id="' + z + '"'), 'Sprungziel fehlt auf der Profilseite: ' + z);
@@ -348,7 +348,9 @@ Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege z
 });
 
 Deno.test('Mein ReliHub zeigt sich sofort: Das Menü bleibt offen, und die offene Profilseite wechselt mit der Anmeldung', () => {
-  assert(/b\.dataset\.sb === 'ich' && LOGGED\) \{ sbHalt = true; sbTab\(\); return; \}/.test(html), 'Klick auf Mein ReliHub schließt das Menü nicht');
+  assert(/b\.dataset\.sb === 'ich' && LOGGED\) \{[^\n]*\n\s*sbIch = !sbIch; sbHalt = true; sbRender\(\); sbTab\(\);/.test(html), 'Klick auf Mein ReliHub wechselt nicht die Seite und schließt das Menü nicht');
+  assert(/route\(\); sbMeineKonsole\(\);/.test(html) && !/=== 'start'\) go\('profil'\); else route\(\)/.test(html), 'nach der Anmeldung bleibt man, wo man ist, die eigene Konsole öffnet sich');
+  assert(/\(v === 'profil' \|\| sbIch\) && LOGGED/.test(html) && /function route\(\) \{\n[^\n]*\n    sbIch = false;/.test(html), 'eigene Konsole gilt bis zum nächsten Seitenwechsel');
   assert(/if \(sbHalt\) \{ sbHalt = false; return; \}/.test(html), 'der Klick daneben gilt erst beim nächsten Mal');
   assert(/leseHash\(\)\.split\('\?'\)\[0\] === 'profil' && \(LOGGED \? \/\[\?&\]beispiel=1\/\.test\(CUR\) : CUR\.split\('\?'\)\[0\] === 'profil'\)\) \{ CUR = 'profil'; route\(\); \}/.test(html), 'Profilseite wechselt zwischen Beispielprofil und eigenem Profil');
 });

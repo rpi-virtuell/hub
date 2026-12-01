@@ -88,3 +88,14 @@ Aus der Abstimmung im Projektteam mit der UX-Beratung:
 - **Schlüsselsatz.** „Keine weitere Plattform: Der ReliHub verbindet, was es gibt.“ steht in einer Zeile im Kopf der Startseite.
 - **Rad mit Knospen ist verworfen.** Die Skizze bietet die Variante nicht mehr an. Es bleibt bei Streifen und Ranken.
 - **Startseite.** Das Feld neben der Blume bleibt an einem festen Platz und erklärt nur. Es wird keine zweite Navigation.
+
+## Fortschreibung 02.12.2026: Die eigene Konsole öffnet sich dort, wo man ist
+
+Die Anmeldung führte von der Startseite auf die Profilseite, und „Mein ReliHub“ im Blumenmenü ebenso. Beides riss aus dem Zusammenhang. Jetzt gilt:
+
+- **Nach der Anmeldung** bleibt man auf der Seite. Die Blume öffnet sich und zeigt rechts die eigene Konsole.
+- **„Mein ReliHub“ im Blumenmenü** ist ein Umschalter. Er zeigt rechts die eigene Konsole, ein zweiter Klick zeigt wieder den Ort. Die Seite wechselt nicht.
+- **Zur Profilseite** führt der eigene Name im Kopf der Konsole, zur Einstellung „Konsole einstellen“.
+- Die eigene Konsole gilt bis zum nächsten Seitenwechsel. Auf der Profilseite ist sie immer da.
+
+Die Mitte der großen Blume auf der Startseite führt weiter zur Profilseite.

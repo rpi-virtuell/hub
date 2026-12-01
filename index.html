@@ -1421,7 +1421,7 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-weg.zwei.ein .sb-ding{justify-content:flex-start;gap:7px;padding-left:9px;font-size:15px}
 .sb-ding svg{flex:none;width:22px;height:22px}
 .sb-weg.zwei.ein .sb-ding.ich,.sb-weg.zwei.ein .sb-ding.ich:hover,.sb-weg.zwei.ein .sb-ding.ich:focus-visible{background:var(--card);color:#2A3B8E;box-shadow:inset 0 0 0 2px #2A3B8E,0 3px 10px rgba(20,24,40,.25)}
-.sb-weg.zwei.ein .sb-ding.ich[aria-current]{background:#E4E8F7}
+.sb-weg.zwei.ein .sb-ding.ich[aria-pressed="true"]{background:#2A3B8E;color:#fff}
 .sb-weg.zwei .sb-teil{grid-column:2;display:flex;align-items:stretch;border-radius:999px;margin:0;padding:0 3px;background:var(--o);overflow:hidden}
 .sb-weg.zwei .sb-teil>*{border-left:0;margin:3px 0}
 .sb-weg.zwei .sb-teil>*+*{margin-left:2px}
@@ -6939,7 +6939,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function anFertig(hex, kann) {
     ichSetzen(hex, kann); anDialogZu();
     toast(kann ? 'Angemeldet. Mitmachen geht jetzt mit deinem Schlüssel.' : 'Nur ansehen: Mitmachen geht mit Schlüssel.');
-    if (CUR.split('?')[0] === 'start') go('profil'); else route();
+    route(); sbMeineKonsole();   // bleibt, wo man ist: Die Blume öffnet sich mit der eigenen Konsole
   }
   function abmelden() {
     ichSetzen(null, false); toast('Abgemeldet.');
@@ -7207,6 +7207,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const BEISPIEL_NPUB = 'npub17z3g7c3ef38mfpl3h3v0m5fu3n40j63vs7yj9ndne64eznzaqazq6n8ywp';
   function route() {
     exEl.classList.remove('sheet');   // jeder Routenwechsel schließt das Sheet
+    sbIch = false;   // die eigene Konsole gilt für den Ort, an dem sie geöffnet wurde
     exPinned = false;
     CUR = zuschnittUmleiten(CUR);
     if (CUR.split('?')[0] === 'profil' && !LOGGED) CUR = 'person?p=' + BEISPIEL_NPUB + '&beispiel=1';   // statt der erfundenen Person
@@ -7516,12 +7517,19 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   ];
   const ortVon = id => OEKO_ORTE.find(o => o.id === id) || null;
   /** Wo die Navigation gerade steht: { art: 'hub' | 'ort' | 'relilab' | 'raum', o: Ort oder null }. Im Rahmen und in der Hub-Ansicht eines Orts gelten seine Wege und seine Wörter. */
+  var sbIch = false;   // „Mein ReliHub“ im Blumenmenü: zeigt die eigene Konsole dort, wo man gerade ist, ohne die Seite zu wechseln
+  /** Eigene Konsole öffnen, ohne die Seite zu wechseln (nach der Anmeldung und auf Klick) */
+  function sbMeineKonsole() {
+    if (!LOGGED) return;
+    sbIch = true; sbRender();
+    sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab();
+  }
   function sbKontext() {
     const [v, qs] = CUR.split('?');
+    if ((v === 'profil' || sbIch) && LOGGED) return { art: 'ich', o: null };   // angemeldet auf der Profilseite oder mit geöffneter eigener Konsole: die rechte Spalte gehört mir
     if (v === 'ort') { const o = ortVon(new URLSearchParams(qs || '').get('o')); return o ? { art: 'ort', o } : { art: 'hub', o: null }; }
     if (v === 'relilab') return { art: 'relilab', o: ortVon('relilab') };
     if (v === 'community') return { art: 'raum', o: ortVon(crId) };
-    if (v === 'profil' && LOGGED) return { art: 'ich', o: null };   // angemeldet auf „Mein ReliHub“: die rechte Spalte gehört mir
     return { art: 'hub', o: null };
   }
   const raumName = () => BLUMEN[crId] ? BLUMEN[crId].name : ((CY.find(c => c.id === crId) || {}).n || 'dieser Community').replace(/­/g, '');
@@ -7584,8 +7592,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const kz = () => `--c:${D_FARBE.ich[0]};--t:${D_FARBE.ich[1]};--o:${oc};--r:${zeile++};--v:${vz()}`;
     const kopf = zwei ? `<i class="sb-feld" style="--o:${oc};grid-row:1/span ${streifen.length + 2}" aria-hidden="true"></i>`
         + `<div class="sb-weg ein zwei" style="${kz()}"><a class="sb-ding" href="#start" data-wort="Der ganze ReliHub">${SB_MINI}ReliHub</a><span class="sb-teil">${ortName}</span></div>`
-        + `<div class="sb-weg ein zwei" style="${kz()}"><button type="button" class="sb-ding ich" data-sb="ich"${ich ? ' aria-current="page"' : ''}>${ichWort}</button><span class="sb-teil">${ortLinks}</span></div>`
-      : (v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich')) + ein(`<button type="button" data-sb="ich">${ichWort}</button>`, 'ich');
+        + `<div class="sb-weg ein zwei" style="${kz()}"><button type="button" class="sb-ding ich" data-sb="ich"${LOGGED ? ` aria-pressed="${ich}"` : ''}>${ichWort}</button><span class="sb-teil">${ortLinks}</span></div>`
+      : (v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich')) + ein(`<button type="button" data-sb="ich"${LOGGED ? ' aria-pressed="false"' : ''}>${ichWort}</button>`, 'ich');
     sbWege.classList.toggle('zw', zwei);
     sbWege.innerHTML = kopf
       + streifen.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : knopf(s.raus) + knopf(s.rein)}</span></div>`).join('');
@@ -7664,8 +7672,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const h = e.target.closest('[data-sb-hub]');
     if (h) { standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
     const b = e.target.closest('[data-sb]');
+    if (b && b.dataset.sb === 'ich' && LOGGED) {   // „Mein ReliHub“ wechselt nicht die Seite: Es zeigt rechts die eigene Konsole, ein zweiter Klick wieder den Ort
+      sbIch = !sbIch; sbHalt = true; sbRender(); sbTab();
+      const n = sbWege.querySelector('[data-sb="ich"]'); if (n) n.focus();
+      return;
+    }
     if (b) sbWeg(b.dataset.sb, b.dataset.wort || b.textContent);
-    if (b && b.dataset.sb === 'ich' && LOGGED) { sbHalt = true; sbTab(); return; }   // „Mein ReliHub“ lässt das Menü offen: Es zeigt jetzt rechts die eigenen Wege
     if (b || e.target.closest('a')) sbZu();
   });
   const sbZeig = e => { const b = e.target.closest && e.target.closest('[data-wort]'); if (b) { sbWortEl.textContent = b.dataset.wort; sbWortEl.hidden = false; } else sbWortEl.hidden = true; };
