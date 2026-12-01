@@ -72,3 +72,9 @@ Ohne gewählten Ort bleibt es bei einer Spalte. Auch dort ist der Name links jet
 ## Fortschreibung 01.12.2026: „Mein ReliHub“ als eigener Ort
 
 Angemeldet und auf der eigenen Profilseite gilt dieselbe Zweiteilung wie an einem Ort. Rechts steht dann ein Feld in der Farbe der Mitte, mit dem eigenen Profilbild und Namen. Seine Wege führen zu dem, was für die Person zusammengestellt ist oder ihr gehört: Materialien für mich und die Sammlung, Termine für mich und eintragen, Artikel aus meinen Communities und schreiben, Aktivitäten zu meinen Dingen, mein Netz und meine Communities. Die Spalte erscheint nur auf dieser Seite, nicht überall nach der Anmeldung. Sonst stünden an einem Ort drei Spalten nebeneinander.
+
+## Fortschreibung 01.12.2026: „Mein ReliHub“ zeigt sich sofort, Skizze nachgezogen
+
+Zwei Stellen verdeckten die eigene Spalte. Der Klick auf „Mein ReliHub“ schloss das Menü, die neue Spalte war erst nach erneutem Öffnen zu sehen. Jetzt bleibt das Menü offen und zeigt sie gleich. Und wer sich anmeldete, während die Profilseite schon offen war, blieb beim Beispielprofil. Jetzt wechselt die Seite mit der Anmeldung zum eigenen Profil und mit der Abmeldung zurück.
+
+Die Skizze `wuchsformen.html` hat den einen Griff und die zwei Spalten übernommen. Die Auswahl der Orte, die Nachbarschaft und die Spalte „bei mir“ bleiben dem Hub vorbehalten, weil die Skizze keine Daten und keine Anmeldung kennt.

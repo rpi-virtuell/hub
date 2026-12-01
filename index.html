@@ -6859,6 +6859,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     ichDaten = null; ichInhalte = null; ichLauf++;
     try { if (ICH.hex) sessionStorage.setItem('relihub-ich', JSON.stringify({ hex: ICH.hex, kann: ICH.kann })); else sessionStorage.removeItem('relihub-ich'); } catch (e) {}
     kopfzeilen(); mitteStand();
+    // Steht die Profilseite offen, wechselt sie mit: nach dem Anmelden vom Beispielprofil zum eigenen, nach dem Abmelden zurück
+    try { if (leseHash().split('?')[0] === 'profil' && (LOGGED ? /[?&]beispiel=1/.test(CUR) : CUR.split('?')[0] === 'profil')) { CUR = 'profil'; route(); } } catch (e) {}
     if (ICH.hex) ichLaden();
   }
   /** Profil, Mitgliedsliste (kind 30000, d=communities) und Folgeliste (kind 3) der angemeldeten Person in einer Abfrage je Relay */
@@ -7618,6 +7620,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (h) { standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
     const b = e.target.closest('[data-sb]');
     if (b) sbWeg(b.dataset.sb, b.dataset.wort || b.textContent);
+    if (b && b.dataset.sb === 'ich' && LOGGED) { sbHalt = true; sbTab(); return; }   // „Mein ReliHub“ lässt das Menü offen: Es zeigt jetzt rechts die eigenen Wege
     if (b || e.target.closest('a')) sbZu();
   });
   const sbZeig = e => { const b = e.target.closest && e.target.closest('[data-wort]'); if (b) { sbWortEl.textContent = b.dataset.wort; sbWortEl.hidden = false; } else sbWortEl.hidden = true; };
@@ -7637,7 +7640,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     sbRender(); sbOrteZeig(true);
   });
   sbWahl.addEventListener('click', e => { if (e.target.id === 'sbWahlZu') { sbWahlZeig(false); const g = document.getElementById('sbWahlGriff'); if (g) g.focus(); } });
-  document.addEventListener('click', e => { if (!sbEl.contains(e.target)) { if (sbEl.classList.contains('auf')) sbZu(); else if (sbRanken.classList.contains('auf')) sbOrteZeig(false); } });
+  let sbHalt = false;   // der geklickte Knopf ist nach dem Neuzeichnen nicht mehr im Baum; das Menü soll trotzdem offen bleiben
+  document.addEventListener('click', e => { if (sbHalt) { sbHalt = false; return; } if (!sbEl.contains(e.target)) { if (sbEl.classList.contains('auf')) sbZu(); else if (sbRanken.classList.contains('auf')) sbOrteZeig(false); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && (sbEl.classList.contains('auf') || sbRanken.classList.contains('auf'))) { sbZu(); sbGriff.focus(); } });
 
   // ---------- Ort im Rahmen (ADR-0018): Die eigene Seite eines Orts lädt unter die Navigation. Geladen werden nur Adressen aus der Tabelle OEKO_ORTE. ----------
