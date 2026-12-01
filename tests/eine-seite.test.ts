@@ -346,3 +346,17 @@ Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege z
   assert(/ichP && ichP\.bild/.test(r) && /oc = ich \? D_FARBE\.ich\[0\]/.test(r), 'Kopf mit eigenem Profilbild, Feld in der Farbe der Mitte');
   assert(/z\.startsWith\('go:'\)\) go\(z\.slice\(3\)\); else standardAktion\(/.test(html), 'Route oder Aktion');
 });
+
+Deno.test('Mein ReliHub zeigt sich sofort: Das Menü bleibt offen, und die offene Profilseite wechselt mit der Anmeldung', () => {
+  assert(/b\.dataset\.sb === 'ich' && LOGGED\) \{ sbHalt = true; sbTab\(\); return; \}/.test(html), 'Klick auf Mein ReliHub schließt das Menü nicht');
+  assert(/if \(sbHalt\) \{ sbHalt = false; return; \}/.test(html), 'der Klick daneben gilt erst beim nächsten Mal');
+  assert(/leseHash\(\)\.split\('\?'\)\[0\] === 'profil' && \(LOGGED \? \/\[\?&\]beispiel=1\/\.test\(CUR\) : CUR\.split\('\?'\)\[0\] === 'profil'\)\) \{ CUR = 'profil'; route\(\); \}/.test(html), 'Profilseite wechselt zwischen Beispielprofil und eigenem Profil');
+});
+
+Deno.test('Skizze der Wuchsformen hat den einen Griff und die zwei Spalten', () => {
+  const sk = Deno.readTextFileSync(new URL('../wuchsformen.html', import.meta.url));
+  assert(/\.ranken:not\(\.auf\) \.ort:not\(\.griff\)\{pointer-events:none;opacity:\.4/.test(sk) && /id="orteGriff" aria-expanded=/.test(sk), 'Griff als einziger bedienbarer Stummel');
+  assert(!/ranken\.addEventListener\('mouseenter'/.test(sk) && !/ranken\.addEventListener\('focusin'/.test(sk), 'kein Öffnen durch Überfahren oder Fokus');
+  assert(/wege\.classList\.toggle\('zw', zw\)/.test(sk) && /\.feld-ort\{grid-column:2;grid-row:1\/span 6;/.test(sk), 'zwei Spalten mit Feld des Orts');
+  assert(/ausgeben\(d, 'ganz'\)/.test(sk) && /' bei ' \+ ho\.n/.test(sk), 'links der ganze ReliHub, rechts die Gruppe des Orts');
+});

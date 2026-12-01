@@ -96,6 +96,26 @@ button,input,select{font:inherit;color:inherit}
 .weg button{border:0;border-left:2px solid var(--c);background:var(--karte);color:var(--tinte);font-weight:500;font-size:15px;padding:0 14px;cursor:pointer;margin:3px 0}
 .weg button:last-child{border-radius:0 999px 999px 0;margin-right:3px;padding-right:16px}
 .weg button:hover,.weg button:focus-visible{background:color-mix(in srgb,var(--c) 26%,var(--karte))}
+/* Zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub unter der kleinen Blume, rechts der Ort als Feld in seiner Farbe */
+#wege.zw{display:grid;grid-template-columns:max-content max-content;column-gap:13px;row-gap:7px;justify-items:start;padding:7px 21px 0 0}
+.weg.zwei{display:contents}
+.weg.zwei>*{position:relative;z-index:1;grid-row:var(--r);height:40px;box-sizing:border-box;transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
+.wuchs.auf .weg.zwei>*{transform:none;opacity:1;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),opacity .2s calc(var(--v)*1s)}
+.weg.zwei.kopf>*{height:34px}
+.feld-ort{grid-column:2;grid-row:1/span 6;justify-self:stretch;align-self:stretch;margin:-6px -7px;border-radius:22px;background:color-mix(in srgb,var(--o) 15%,var(--karte));border:2px solid var(--o);box-shadow:0 3px 12px var(--schatten);opacity:0;transition:opacity .2s}
+.wuchs.auf .feld-ort{opacity:1;transition:opacity .3s .15s}
+.weg.zwei button.ding{grid-column:1;justify-self:stretch;display:flex;align-items:center;justify-content:space-between;min-width:112px;margin:0;border:0;border-radius:0 999px 999px 0;padding:0 12px 0 14px;background:var(--c);color:var(--t);font-weight:600;font-size:16px;box-shadow:0 3px 10px var(--schatten)}
+.weg.zwei button.ding:hover,.weg.zwei button.ding:focus-visible{background:var(--c);filter:brightness(1.1)}
+.weg.zwei:not(.kopf) button.ding::after{content:"";width:7px;height:7px;margin-left:10px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);opacity:.85}
+.weg.zwei.kopf button.ding{justify-content:flex-start;gap:7px;padding-left:9px;font-size:15px}
+.ding svg{flex:none;width:22px;height:22px}
+.weg.zwei .teil{grid-column:2;display:flex;align-items:stretch;border-radius:999px;padding:0 3px;background:var(--o);overflow:hidden}
+.weg.zwei .teil button{border-left:0;margin:3px 0}
+.weg.zwei .teil button+button{margin-left:2px}
+.weg.zwei .teil button:first-child{border-radius:999px 0 0 999px}
+.weg.zwei .teil button:last-child{border-radius:0 999px 999px 0;margin-right:0;padding-right:14px}
+.weg.zwei.kopf .teil{background:transparent;padding:0;overflow:visible;align-items:center;gap:7px;color:var(--tinte);font-weight:700;font-size:15px}
+.logo{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--o);color:#fff;font-size:11px;font-weight:700;box-shadow:0 0 0 2px var(--karte)}
 .wortlaut{position:absolute;left:116px;top:30px;width:max-content;max-width:min(300px,calc(100vw - 132px));background:var(--tinte);color:var(--grund);border-radius:12px;padding:7px 12px;font-size:15px;font-weight:600;z-index:4}
 .zettel{position:absolute;left:116px;top:0;width:min(300px,calc(100vw - 132px));background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:14px 16px;box-shadow:0 8px 28px var(--schatten);z-index:4}
 .zettel b{display:block;font:700 21px/1.15 var(--titel);margin-bottom:4px}
@@ -127,13 +147,19 @@ button,input,select{font:inherit;color:inherit}
 .wuchs.auf .rad-trieb.links.zeig{transform:translate(calc(-100% + 17px),-50%) scale(1)}
 .schleier{position:fixed;inset:0;z-index:49;background:color-mix(in srgb,var(--tinte) 30%,transparent)}
 @media (prefers-reduced-motion: reduce){ .rad,.rad-trieb{transition:none!important} }
-/* Ranken: alle Orte des Ökosystems. In Ruhe schauen nur Stummel aus dem Rand, beim Überfahren oder Antippen wachsen sie heraus */
+/* Ranken: alle Orte des Ökosystems. In Ruhe deuten Stummel sie an, erst der Klick auf den obersten, den Griff, lässt sie wachsen */
 .ranken{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:4px 14px 0 0}
 .ort{display:flex;align-items:center;gap:8px;flex:none;height:24px;padding:0 14px 0 12px;border:0;border-radius:0 999px 999px 0;background:var(--ort);color:transparent;text-decoration:none;font:600 15px/1 var(--text);white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px var(--schatten);
   transform:translateX(calc(-100% + var(--stummel)*1px));transition:transform .35s cubic-bezier(.4,0,.6,1) calc(var(--z)*1s),height .25s,color .2s}
 .ort i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--ort-tinte)}
 .ranken.auf .ort{color:var(--ort-tinte);transform:none;height:30px;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),height .25s,color .2s}
-@media (pointer:coarse){.ranken.auf .ort{height:36px}}
+@media (pointer:coarse){.ort.griff,.ranken.auf .ort{height:36px}}
+/* Der eine Griff: In Ruhe deuten blasse Stummel die Ranken nur an. Bedienbar ist allein der oberste. */
+.ranken:not(.auf) .ort:not(.griff){pointer-events:none;opacity:.4;box-shadow:none}
+.ranken:not(.auf) .ort.griff:hover,.ranken:not(.auf) .ort.griff:focus-visible{transform:translateX(calc(-100% + var(--stummel)*1px + 10px))}
+.ort.griff{padding-right:15px}
+.ort.griff span{display:flex;margin-left:4px;transition:transform .2s}
+.ort.griff[aria-expanded="true"] span{transform:rotate(90deg)}
 .ort.hier{background:var(--tinte);color:var(--grund)}
 .ranken:not(.auf) .ort.hier{color:transparent}
 .ort:hover{filter:brightness(1.12)}
@@ -312,16 +338,30 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
     wege.innerHTML = ''; wortlaut.hidden = true;
     if (bedienbar) {
       zettel.hidden = true;
+      // Zwei Spalten, sobald ein Ort im Rahmen geladen ist: links der ganze ReliHub, rechts die Wege dieses Orts
+      var ho = stufe === 'ranke' && hier ? ORTE.filter(function (o) { return o.n === hier; })[0] : null, zw = !!ho;
+      wege.classList.toggle('zw', zw);
+      if (zw) {
+        wege.insertAdjacentHTML('beforeend', '<i class="feld-ort" style="--o:' + ho.c + '" aria-hidden="true"></i><div class="weg zwei kopf" style="--c:#2A3B8E;--t:#FFFFFF;--o:' + ho.c + ';--r:1;--v:.22"><button type="button" class="ding" id="zurHub">' + MINI + 'ReliHub</button><span class="teil"><span class="logo" aria-hidden="true">' + esc(ho.n.slice(0, 2)) + '</span>' + esc(ho.n) + '</span></div>');
+        $('zurHub').addEventListener('click', function () { laden(null); });
+      }
       ds.forEach(function (d, i) {
-        var z = document.createElement('div'); z.className = 'weg'; z.style.setProperty('--v', (0.28 + i * 0.07).toFixed(2));
+        var z = document.createElement('div'); z.className = 'weg' + (zw ? ' zwei' : ''); z.style.setProperty('--v', (0.28 + i * 0.07).toFixed(2));
         z.style.setProperty('--c', 'var(--d-' + d.id + ')'); z.style.setProperty('--t', 'var(--t-' + d.id + ')');
-        z.innerHTML = '<b>' + esc(d.id === 'gespraeche' ? 'Aktivitäten' : d.name) + '</b>';
+        var dn = d.id === 'gespraeche' ? 'Aktivitäten' : d.name, ziel = z;
+        if (zw) {
+          z.style.setProperty('--o', ho.c); z.style.setProperty('--r', i + 2);
+          var g = document.createElement('button'); g.type = 'button'; g.className = 'ding'; g.textContent = dn; g.setAttribute('aria-label', dn + ' im ganzen ReliHub');
+          g.addEventListener('click', function () { ausgeben(d, 'ganz'); });
+          z.appendChild(g);
+          ziel = document.createElement('span'); ziel.className = 'teil'; ziel.setAttribute('role', 'group'); ziel.setAttribute('aria-label', dn + ' bei ' + ho.n); z.appendChild(ziel);
+        } else z.innerHTML = '<b>' + esc(dn) + '</b>';
         ['raus', 'rein'].forEach(function (r) {
           var b = document.createElement('button'); b.type = 'button'; b.textContent = d[r][0]; b.title = wort(d, r); b.setAttribute('aria-label', wort(d, r));
           var zeig = function () { wortlaut.textContent = wort(d, r); wortlaut.hidden = false; };
           b.addEventListener('mouseenter', zeig); b.addEventListener('focus', zeig); b.addEventListener('mouseleave', function () { wortlaut.hidden = true; });
           b.addEventListener('click', function () { ausgeben(d, r); });
-          z.appendChild(b);
+          ziel.appendChild(b);
         });
         wege.appendChild(z);
       });
@@ -348,10 +388,15 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
       + (ds.length ? '<div class="teilt">' + ds.map(function (d) { return '<span style="--c:var(--d-' + d.id + ');--t:var(--t-' + d.id + ')">' + esc(d.id === 'gespraeche' ? 'Aktivitäten' : d.name) + '</span>'; }).join('') + '</div>' : '<p>Noch ist nichts angebunden.</p>')
       + '<a href="https://hub.rpi-virtuell.net/" target="_blank" rel="noopener">Was ist das Ökosystem? ›</a>';
   }
+  var MINI = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle cx="0" cy="-22" r="22" fill="#85992C"/><circle cx="21" cy="-7" r="22" fill="#DAB000"/><circle cx="13" cy="18" r="22" fill="#F1693E"/><circle cx="-13" cy="18" r="22" fill="#B549F0"/><circle cx="-21" cy="-7" r="22" fill="#AF4112"/><circle cx="0" cy="0" r="12" fill="#fff"/></svg>';
   function ausgeben(d, richtung) {
-    var titel = wort(d, richtung);
+    var titel = richtung === 'ganz' ? (d.id === 'gespraeche' ? 'Aktivitäten' : d.name) + ' im ganzen ReliHub' : wort(d, richtung);
     ausgabe.style.setProperty('--c', 'var(--d-' + d.id + ')');
-    if (richtung === 'raus') {
+    if (richtung === 'ganz') {
+      ausgabe.innerHTML = '<h3>' + esc(titel) + '</h3><p class="wo">Die linke Spalte führt immer in den ReliHub: alle Einträge aus dem gemeinsamen Datenraum, nicht gefiltert auf einen Ort.</p>'
+        + '<div class="platz"><div>Platzhalter für einen Eintrag aus dem Datenraum</div><div>Platzhalter für einen Eintrag aus dem Datenraum</div><div>Platzhalter für einen Eintrag aus dem Datenraum</div></div>'
+        + '<p class="status">Jeder Eintrag nennt seine Quelle und führt dorthin.</p>';
+    } else if (richtung === 'raus') {
       ausgabe.innerHTML = '<h3>' + esc(titel) + '</h3><p class="wo">' + (hier ? 'Erscheint über der Seite von ' + esc(hier) + ', in ihrem Design. ' : 'Erscheint hier, auf der Seite der Community und in ihrem Design. ') + 'Die Einträge kommen aus dem gemeinsamen Datenraum, gefiltert auf diese Community.</p>'
         + '<div class="platz"><div>Platzhalter für einen Eintrag aus dem Datenraum</div><div>Platzhalter für einen Eintrag aus dem Datenraum</div><div>Platzhalter für einen Eintrag aus dem Datenraum</div></div>'
         + '<p class="status">Jeder Eintrag nennt seine Quelle und führt dorthin.</p>';
@@ -379,10 +424,10 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
     document.documentElement.style.setProperty('--gast', b.dataset.farbe); $('mitte').setAttribute('fill', b.dataset.farbe);
     document.querySelectorAll('[data-farbe]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
   }); });
-  // Ranken: alle Orte; in Ruhe Stummel, beim Überfahren, Fokus oder ersten Antippen wachsen sie heraus. Besuchte Orte rücken nach oben.
+  // Ranken: alle Orte; in Ruhe Stummel, der Klick auf den Griff lässt sie wachsen. Besuchte Orte rücken nach oben.
   function rankenZeichnen() {
     var breiten = [18, 26, 20, 34, 40, 30, 36, 22, 28, 16, 38, 24, 32];
-    ranken.innerHTML = '';
+    ranken.innerHTML = '<button type="button" class="ort griff" id="orteGriff" aria-expanded="' + ranken.classList.contains('auf') + '" style="--c:#fff;--stummel:40;--v:0;--z:' + ((ORTE.length + 1) * 0.03).toFixed(2) + '"><i></i>Orte<span aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M3 1l4 4-4 4" fill="none" stroke="var(--ort-tinte)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>';
     ORTE.map(function (o, i) { return { o: o, i: i, b: besuche[o.n] || 0 }; }).sort(function (a, b) { return b.b - a.b || a.i - b.i; }).forEach(function (x, i) {
       var a = document.createElement('a'); a.className = 'ort' + (x.o.n === hier ? ' hier' : ''); a.href = x.o.u; a.target = '_blank'; a.rel = 'noopener'; a.title = x.o.art; a.dataset.ort = x.o.n;
       if (x.o.n === hier) a.setAttribute('aria-current', 'page');
@@ -390,6 +435,17 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
       a.innerHTML = '<i></i>' + esc(x.o.n);
       ranken.appendChild(a);
     });
+    rankenTab();
+  }
+  /** Geschlossen sind die Stummel nur Andeutung: nicht anzuspringen, nicht vorgelesen */
+  function rankenTab() {
+    var offen = ranken.classList.contains('auf');
+    ranken.querySelectorAll('.ort:not(.griff)').forEach(function (e) { e.tabIndex = offen ? 0 : -1; if (offen) e.removeAttribute('aria-hidden'); else e.setAttribute('aria-hidden', 'true'); });
+  }
+  function rankenZeig(offen) {
+    ranken.classList.toggle('auf', offen);
+    var g = $('orteGriff'); if (g) g.setAttribute('aria-expanded', String(offen));
+    rankenTab();
   }
   // Mitnehmen: Der Ort lädt in den Rahmen, das Element bleibt darüber stehen
   function laden(o) {
@@ -402,20 +458,18 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
       ortszeile.innerHTML = '<span>Du bist bei <b>' + esc(o.n) + '</b></span><a href="' + esc(o.u) + '" target="_blank" rel="noopener">in neuem Tab öffnen</a><button type="button" id="zurSkizze">zurück zur Skizze</button>';
       $('zurSkizze').addEventListener('click', function () { laden(null); });
     } else { rahmen.removeAttribute('src'); ortszeile.innerHTML = ''; }
-    rankenZeichnen();
+    rankenZeig(false); zeichnen();   // die Wege zeigen jetzt zwei Spalten oder wieder eine
   }
-  ranken.addEventListener('mouseenter', function () { ranken.classList.add('auf'); });
-  ranken.addEventListener('mouseleave', function () { ranken.classList.remove('auf'); });
-  ranken.addEventListener('focusin', function () { ranken.classList.add('auf'); });
+  ranken.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ranken.classList.contains('auf')) { rankenZeig(false); $('orteGriff').focus(); } });
   ranken.addEventListener('click', function (e) {
+    if (e.target.closest('#orteGriff')) { rankenZeig(!ranken.classList.contains('auf')); return; }   // nur der Griff öffnet und schließt
     var a = e.target.closest('[data-ort]'); if (!a) return;
-    if (!ranken.classList.contains('auf')) { e.preventDefault(); ranken.classList.add('auf'); return; }   // erstes Antippen lässt die Ranken wachsen
     besuche[a.dataset.ort] = (besuche[a.dataset.ort] || 0) + 1;
     try { localStorage.setItem('wuchs-besuche', JSON.stringify(besuche)); } catch (er) {}
     if (!RAHMEN) return;   // ohne Rahmen öffnet sich der Ort in einem neuen Tab
     e.preventDefault(); laden(ORTE.filter(function (o) { return o.n === a.dataset.ort; })[0]);
   });
-  document.addEventListener('click', function (e) { if (!e.target.closest('#ranken')) ranken.classList.remove('auf'); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('#ranken') && ranken.classList.contains('auf')) rankenZeig(false); });
 
   // Variante „Rad mit Knospen“: Blätter rings um die Mitte, an jedem zwei Knospen für Raus und Rein. Winkel 0 zeigt nach oben, gezählt im Uhrzeigersinn.
   function radZeichnen(ds) {
