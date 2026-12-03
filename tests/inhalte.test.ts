@@ -104,7 +104,7 @@ Deno.test('Spielregeln: vier Seiten mit Vorbereitungs-Rückfall', async () => {
 
 Deno.test('Materialpool live: Karten ohne unsichere Adressen, Zähler, Rückfall', () => {
   const mp = block(/function mpLaden\(\)[\s\S]*?\n  \}/);
-  assert(/hubFetch\('materialpool', \[\{ kinds: \[30142\], limit: 200 \}\]/.test(mp), 'ein Filter, alle Relays');
+  assert(/hubFetch\('materialpool', \[\{ kinds: \[30142\], limit: MP_GRENZE \}\]/.test(mp) && /const MP_GRENZE = 500;/.test(html), 'ein Filter, alle Relays, bis zu 500 je Relay');
   const m = block(/function mpMaterial\(ev\)[\s\S]*?\n  \}/);
   assert(/sichereUrl\(/.test(m) && /lizenzStand\(/.test(m) && /lizenzLabel\(/.test(m) && /vollstaendig/.test(m), 'Felder');
   const r = block(/function mpRender\(\)[\s\S]*?\n  \}/);

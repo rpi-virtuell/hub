@@ -180,3 +180,17 @@ Deno.test('relilab als Labor: Kriterien, Trias, Menschen nur mit Profil', () => 
   assert(!/Auf Instagram folgen/.test(html) && !/data-todo="Suche"/.test(html), 'Attrappen entfernt');
   assert(/id="v-relilab" data-stand="stand:/.test(html), 'Startwert bleibt ein Stand');
 });
+
+Deno.test('Suche im Ökosystem: Materialien auch über Beschreibung und Schlagworte, Relay-Funde passen immer', () => {
+  const mpMaterial = (ev: any) => ({ t: tagWert(ev, 'name'), x: tagWert(ev, 'description'), fach: '', stufe: '', art: '' });
+  const baue = (fund: any) => new Function('tagWerte', 'mpMaterial', 'ozName', 'ozEntesc', 'ozSuchFund', fn('ozSuchtext') + fn('ozPasst') + '; return ozPasst;')(tagWerte, mpMaterial, (e: any) => e.titel || tagWert(e.ev, 'name'), (t: string) => t, fund);
+  const passt = baue({ q: '', ids: new Set() });
+  const mat = { id: 'm:1', typ: 'material', ev: { kind: 30142, tags: [['name', 'Schulgottesdienst'], ['description', 'Wie buchstabiert man Advent?'], ['keywords', 'Kirchenjahr']] } };
+  const person = { id: 'p:1', typ: 'person', titel: 'Advent Beispiel' }, andere = { id: 'p:2', typ: 'person', titel: 'Jemand' };
+  assert(passt(mat, 'advent') && passt(mat, 'kirchenjahr') && passt(mat, 'schulgottesdienst advent'), 'Material: Titel, Beschreibung, Schlagwort, mehrere Wörter');
+  assert(!passt(mat, 'advent ostern') && passt(person, 'advent') && !passt(andere, 'advent') && passt(andere, 'a'), 'jedes Wort muss passen; Personen über den Namen; unter zwei Zeichen passt alles');
+  assert(baue({ q: 'frieden', ids: new Set(['p:2']) })(andere, 'frieden') && !baue({ q: 'krieg', ids: new Set(['p:2']) })(andere, 'frieden'), 'Fund des Relays gilt nur für sein Wort');
+  const l = fn('ozSuchLaden');
+  assert(/search: q, limit: 100/.test(l) && /relays: \[OZ_SUCH_RELAY\]/.test(l) && /q\.length < 3/.test(l) && /setTimeout\(/.test(l) && /istHex64\(ev\.pubkey\)/.test(l), 'Wortsuche: ein Relay, ab drei Zeichen, verzögert, nur gültige Schlüssel');
+  assert(/\.\.\.ozSuchMat\.values\(\)/.test(fn('bzQuellen')) && /ozPasst\(e, q\)/.test(fn('ozListe')) && /ozPasst\(e, q\)/.test(fn('ozSucheRender')), 'Funde fließen ins Gefüge, Blätter und Suchblatt nutzen dieselbe Regel');
+});
