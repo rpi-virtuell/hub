@@ -94,7 +94,7 @@ Deno.test('Communities live: echter Knopf „Beitreten“ statt Beispiel-Folgen,
 
 Deno.test('Ökosystem als Blume: Kelch, fünf Blätter, ähnlich Verbundene, Aktionen im Kelch', () => {
   assert(/id="ozBuehne"/.test(html) && /id="ozWeg"/.test(html) && /<dialog id="ozAlle"/.test(html) && !/id="ozReihen"/.test(html) && !/oz-karte/.test(html), 'Bühne, Weg und Dialog statt Reihen');
-  assert(/\['suche', \.\.\.OZ_TYPEN\]/.test(fn('ozBuehne')) && /const OZ_TYPEN = \['material', 'event', 'community', 'person'\]/.test(s) && /const OZ_WINKEL = \{ material: 0, event: 72, suche: 144, community: 216, person: 288 \}/.test(s) && /bl-calyx/.test(fn('ozBuehne')), 'fünf Blätter und Kelch');
+  assert(/OZ_TYPEN\.forEach\(k =>/.test(fn('ozBuehne')) && /const OZ_TYPEN = \['material', 'event', 'news', 'aktiv', 'menschen'\]/.test(s) && /const OZ_WINKEL = \{ material: 0, event: 72, news: 144, aktiv: 216, menschen: 288 \}/.test(s) && /bl-calyx/.test(fn('ozBuehne')), 'fünf Blätter wie die Grundnavigation und Kelch');
   const ae = bau('ozAehnlich');
   const ents = new Map(['p:a', 'p:b', 'p:c', 'c:x', 'c:y', 'm:1'].map((id) => [id, { id, typ: id[0] === 'p' ? 'person' : id[0] === 'c' ? 'community' : 'material' }]));
   const kanten = new Map<string, Set<string>>();
@@ -102,8 +102,8 @@ Deno.test('Ökosystem als Blume: Kelch, fünf Blätter, ähnlich Verbundene, Akt
   assertEquals(ae(kanten, ents, 'p:a', 'person'), [['p:b', 2], ['p:c', 1]]);
   assertEquals(ae(kanten, ents, 'c:x', 'community'), [['c:y', 2]]);
   assertEquals(ae(kanten, ents, 'm:1', 'material'), []);
-  const l = fn('ozListe');
-  assert(/'start' : 'treffer'/.test(l) && /art: 'nachbar'/.test(l) && /ozAehnlich\(/.test(l) && (l.match(/ozSichtbar/g) || []).length >= 4 && /direkt verbunden/.test(l), 'drei Arten, jede mit Sichtbarkeitsregel');
+  const l = fn('ozListeTyp');
+  assert(/'start' : 'treffer'/.test(l) && /art: 'nachbar'/.test(l) && /ozAehnlich\(/.test(l) && (l.match(/hier\(|\(hier\)/g) || []).length >= 4 && /ozSichtbar\(e\) && ozBlattVon\(e\) === blatt/.test(l) && /direkt verbunden/.test(l), 'drei Arten, jede mit Sichtbarkeitsregel');
   const k = fn('ozKelch');
   assert(/akKnopf\('folgen'/.test(k) && /akKnopf\('beitreten'/.test(k) && /akKnopf\('zusagen'/.test(k) && /akKnopf\('vielleicht'/.test(k) && /akKnopf\('gefaellt'/.test(k) && /esc\(href\)/.test(k) && /rel="noopener"/.test(k), 'Aktionen und Link im Kelch');
   assert(/prefers-reduced-motion/.test(fn('ozFliegen')) && /ozWeg\.length > 7/.test(fn('ozWegMerken')) && /'\?wahl=' \+ encodeURIComponent\(ozWahl\)/.test(fn('ozRoute')), 'Bewegung abschaltbar, Weg begrenzt, Route');
@@ -192,7 +192,7 @@ Deno.test('Suche im Ökosystem: Materialien auch über Beschreibung und Schlagwo
   assert(baue({ q: 'frieden', ids: new Set(['p:2']) })(andere, 'frieden') && !baue({ q: 'krieg', ids: new Set(['p:2']) })(andere, 'frieden'), 'Fund des Relays gilt nur für sein Wort');
   const l = fn('ozSuchLaden');
   assert(/search: q, limit: 100/.test(l) && /relays: \[OZ_SUCH_RELAY\]/.test(l) && /q\.length < 3/.test(l) && /setTimeout\(/.test(l) && /istHex64\(ev\.pubkey\)/.test(l), 'Wortsuche: ein Relay, ab drei Zeichen, verzögert, nur gültige Schlüssel');
-  assert(/\.\.\.ozSuchMat\.values\(\)/.test(fn('bzQuellen')) && /ozPasst\(e, q\)/.test(fn('ozListe')) && /ozPasst\(e, q\)/.test(fn('ozSucheRender')), 'Funde fließen ins Gefüge, Blätter und Suchblatt nutzen dieselbe Regel');
+  assert(/\.\.\.ozSuchMat\.values\(\)/.test(fn('bzQuellen')) && /ozPasst\(e, q\)/.test(fn('ozListeTyp')) && /ozPasst\(e, q\)/.test(fn('ozSucheRender')), 'Funde fließen ins Gefüge, Blätter und Suchblatt nutzen dieselbe Regel');
 });
 
 Deno.test('Termine nennen ihre Mitwirkenden, wie sie am Termin stehen', () => {
@@ -226,4 +226,18 @@ Deno.test('Materialblatt: Filter nach Stufe und Art, Einklappen auf schmalen Sch
   assert(/MP_GRENZE/.test(h) && /ozSuchFund\.voll/.test(h) && /voll: evs\.length >= 100/.test(fn('ozSuchLaden')), 'Hinweis nur, wenn die Grenze erreicht ist');
   const sz = fn('ozSatz');
   assert(/Veröffentlicht von/.test(sz) && /ozSichtbar\(von\)/.test(sz) && /bzNachbarn\(/.test(sz) && /ozSatz\(e\)/.test(fn('ozKelch')), 'Kelch nennt Herkunft und Communities nur aus sichtbaren Kanten');
+});
+
+Deno.test('Ökosystem-Blume gleicht der Grundnavigation: Blätter, Farben, Zuordnung, Beschriftung der Links', () => {
+  const blatt = new Function(fn('ozBlattVon') + '; return ozBlattVon;')();
+  assertEquals(['person', 'community', 'event'].map((typ) => blatt({ typ })), ['menschen', 'menschen', 'event']);
+  assertEquals([blatt({ typ: 'material', ev: { kind: 30023 } }), blatt({ typ: 'material', ev: { kind: 30142 } }), blatt({ typ: 'material' })], ['news', 'material', 'material']);
+  assert(/const OZ_BLATT = \{ material: 'Material', event: 'Termine', news: 'News', aktiv: 'Aktivitäten', menschen: 'Menschen' \}/.test(s), 'Namen wie in der Grundnavigation');
+  for (const [typ, farbe] of [['material', 'material'], ['event', 'termine'], ['news', 'news'], ['aktiv', 'gespraeche'], ['menschen', 'menschen']]) assert(new RegExp(`#v-oekosystem \\[data-typ="${typ}"\\]\\{--tc:var\\(--n-${farbe}\\)`).test(html), 'Farbe ' + typ);
+  const wort = new Function(fn('ozLinkWort') + '; return ozLinkWort;')();
+  assertEquals([wort('#material?d=x'), wort('https://oer.community/alpika-tagung-2026/'), wort('https://edufeed.org/naddr1x')], ['Ansehen', 'Zur Quelle', 'Im Datenraum ansehen']);
+  assert(!/Bei edufeed ansehen ›<\/a>/.test(s) && !/Details auf edufeed/.test(s) && /t\.src \|\| sichereUrl\(t\.u\)/.test(fn('ozLink')) && /'#community\?c=' \+ k\.id/.test(fn('ozLink')), 'Links nennen die Quelle, Termine führen zuerst dorthin, Hub-Communities bleiben im Hub');
+  const a = fn('ozAktivListe'), li = fn('ozListe');
+  assert(/pkListe\.filter/.test(a) && /e\.bezug\.includes\(ozWahl\)/.test(a) && /blatt === 'aktiv'/.test(li) && /teile\[teil\]/.test(li) && /zahl:/.test(li), 'Aktivitäten aus dem Protokoll, Menschen mit zwei Hälften');
+  assert(/id="ozSuche"/.test(html) && /id="ozTrefferZeile" role="status"/.test(html) && /ozTreffer\[0\]\.id/.test(s), 'Suchfeld über der Blume, Zahl der Treffer als Meldung, Eingabetaste wählt den ersten');
 });
