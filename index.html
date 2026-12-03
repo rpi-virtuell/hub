@@ -3565,6 +3565,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const AN_HINWEIS = 'geht nach der Anmeldung';   // Hinweis an allen Knöpfen zum Mitmachen, solange niemand mit Schlüssel angemeldet ist
   let ozGefuege = null, ozLive = false;   // Gefüge der Ökosystem-Ansicht { ents, kanten } und ob es vom Relay kommt
   const cyProfile = new Map();   // Profile (profilAus) der Community-Konten aus cyLaden
+  const ozSuchMat = new Map();   // Materialien, die erst die Wortsuche beim Relay gefunden hat (Adresse → Event); bzQuellen trägt sie nach
   const pkLive = [];   // Events der Protokoll-Subscription (nur Live-Zugänge dieser Sitzung); bzQuellen trägt sie nach, bzDaten und coDaten bleiben unverändert
   /** Mitgliedschaften, Community-Konten, deren Profile, Zusagen und Reaktionen in einer Abfrage; einmal je Sitzung (leere Antwort wird nicht gehalten) */
   function bzLaden() {
@@ -3612,7 +3613,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const co = [...coDaten.values()].map(p => p.fertig).filter(Boolean), direkt = art => co.flatMap(d => d.direkt.filter(ev => art.includes(ev.kind)));
     const oc = ocDaten, bz = bzDaten, liste = peDaten && peDaten.liste, live = art => pkLive.filter(ev => art.includes(ev.kind));
     return {
-      materialien: [...(mpDaten || []).map(m => m.ev), ...direkt([30142]), ...live([30142])],
+      materialien: [...(mpDaten || []).map(m => m.ev), ...direkt([30142]), ...live([30142]), ...ozSuchMat.values()],
       beitraege: [...(oc ? [...oc.seiten.values(), ...oc.beitraege] : []), ...direkt([30023]), ...live([30023])],
       termine: [...kalFertig, ...(oc ? oc.termine : []), ...direkt([31922, 31923]), ...live([31922, 31923])],
       reposts: [...co.flatMap(d => d.reposts), ...live([6, 16])],
@@ -4104,11 +4105,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function istHex64(x) {
     return typeof x === 'string' && /^[0-9a-f]{64}$/.test(x);
   }
+  const MP_GRENZE = 500;   // je Relay; bei 200 fehlte mehr als die Hälfte des Bestands in Suche und Ökosystem
   /** Materialien von allen drei Relays in einer Abfrage (ein REQ je Relay), einmal je Sitzung; je Adresse (pubkey:d) gilt das neueste created_at */
   function mpLaden() {
     if (mpDaten) return Promise.resolve(mpDaten);
     if (mpLauf) return mpLauf;
-    mpLauf = hubFetch('materialpool', [{ kinds: [30142], limit: 200 }]).then(events => {
+    mpLauf = hubFetch('materialpool', [{ kinds: [30142], limit: MP_GRENZE }]).then(events => {
       const neu = new Map();
       for (const ev of events) {
         if (!istHex64(ev.pubkey)) continue;   // Herausgeber-Schlüssel kommt vom Relay: nur gültiger Hex-Wert
@@ -5042,10 +5044,48 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     (kanten.get(id) || []).forEach(n => (kanten.get(n) || []).forEach(x => { const e = ents.get(x); if (x !== id && e && e.typ === typ) zahl.set(x, (zahl.get(x) || 0) + 1); }));
     return [...zahl].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }
+  /** Text, in dem ein Suchwort stehen darf: bei Materialien wie im Materialpool auch Beschreibung, Fach, Stufe, Art und Schlagworte, sonst der Name. Material ist oft das erste Kriterium der Suche */
+  function ozSuchtext(e) {
+    if (e.suchtext === undefined) {
+      const m = e.typ === 'material' && e.ev && e.ev.kind === 30142 ? mpMaterial(e.ev) : null;
+      e.suchtext = (m ? [m.t, m.x, m.fach, m.stufe, m.art, ...tagWerte(e.ev, 'keywords'), ...tagWerte(e.ev, 't'), ...tagWerte(e.ev, 'about:prefLabel:de')].join('\n') : ozEntesc(ozName(e)) + (e.sub ? '\n' + e.sub : '')).toLowerCase();
+    }
+    return e.suchtext;
+  }
+  /** Passt der Eintrag zum Suchwort? Jedes Wort muss im Suchtext stehen; was das Relay zu genau diesem Wort gefunden hat, passt immer */
+  function ozPasst(e, q) {
+    return q.length < 2 || (ozSuchFund.q === q && ozSuchFund.ids.has(e.id)) || q.split(/\s+/).every(w => ozSuchtext(e).includes(w));
+  }
+  /** Wortsuche beim Material-Relay (NIP-50): holt zum Suchwort auch Materialien, die nicht unter den zuletzt geladenen sind. Nur lesend, einmal je Wort, verzögert, damit nicht jeder Tastendruck fragt */
+  const OZ_SUCH_RELAY = 'wss://amb-relay.edufeed.org';
+  let ozSuchFund = { q: '', ids: new Set() }, ozSuchT = 0, ozSuchLauf = '';
+  function ozSuchLaden() {
+    const q = ozQ.trim().toLowerCase();
+    clearTimeout(ozSuchT);
+    if (q.length < 3 || q === ozSuchFund.q || q === ozSuchLauf) return;
+    ozSuchT = setTimeout(() => {
+      ozSuchLauf = q;
+      hubFetch('suche:' + q, [{ kinds: [30142], search: q, limit: 100 }], { relays: [OZ_SUCH_RELAY] }).then(evs => {
+        if (ozSuchLauf === q) ozSuchLauf = '';
+        const ids = new Set();
+        evs.forEach(ev => {
+          const d = tagWert(ev, 'd'); if (ev.kind !== 30142 || !istHex64(ev.pubkey) || !d) return;
+          const a = '30142:' + ev.pubkey + ':' + d, alt = ozSuchMat.get(a);
+          if (!alt || ev.created_at > alt.created_at) ozSuchMat.set(a, ev);
+          ids.add('m:' + a);
+        });
+        if (ozQ.trim().toLowerCase() !== q) return;   // inzwischen steht ein anderes Wort im Feld
+        ozSuchFund = { q, ids };
+        if (!ids.size || !ozGefuege || !ozBlaetter) return;
+        if (ozLive) ozBauen();
+        if (!ozWahl) { ozSucheRender(); ozBlaetterNeu(); }
+      }, () => { if (ozSuchLauf === q) ozSuchLauf = ''; });
+    }, 450);
+  }
   /** Inhalt eines Blatts: ohne Auswahl alle sichtbaren Einträge des Typs, bei fremdem Typ die Nachbarn der Auswahl, im Blatt des eigenen Typs die ähnlich Verbundenen */
   function ozListe(typ) {
     const g = ozGefuege, wahl = ozWahl ? g.ents.get(ozWahl) : null;
-    const q = ozQ.toLowerCase(), passt = e => q.length < 2 || ozEntesc(ozName(e)).toLowerCase().includes(q);   // Suchwort ohne Auswahl: Treffer in jedem Blatt
+    const q = ozQ.trim().toLowerCase(), passt = e => ozPasst(e, q);   // Suchwort ohne Auswahl: Treffer in jedem Blatt
     if (!wahl) return { art: q.length < 2 ? 'start' : 'treffer', zeilen: ozSortiert([...g.ents.values()].filter(e => e.typ === typ && ozSichtbar(e) && passt(e)), typ).map(e => ({ e })) };
     if (wahl.typ !== typ) return { art: 'nachbar', zeilen: ozSortiert(bzNachbarn(g.kanten, g.ents, wahl.id, typ).filter(ozSichtbar), typ).map(e => ({ e })) };
     const direkt = ozSortiert(bzNachbarn(g.kanten, g.ents, wahl.id, typ).filter(ozSichtbar), typ), schon = new Set(direkt.map(e => e.id));   // im Blatt des eigenen Typs: erst direkt Verbundene, dann ähnlich Verbundene
@@ -5083,7 +5123,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     buehne.appendChild(ozKelchEl); buehne.dataset.h = Math.ceil(unten + 14); buehne.style.height = buehne.dataset.h + 'px';
     const s = ozBlaetter.suche;
     s.kopf.innerHTML = `<div class="bl-shead"><i class="d"></i><h2>Suche</h2><button type="button" class="bl-clear" data-aufheben hidden>Auswahl aufheben ✕</button></div>`
-      + `<div class="bl-search"><label class="bl-sr" for="ozSuche">Im Ökosystem suchen</label><input id="ozSuche" type="search" autocomplete="off" placeholder="Name oder Titel …" aria-controls="ozTreffer"></div>`;
+      + `<div class="bl-search"><label class="bl-sr" for="ozSuche">Im Ökosystem suchen</label><input id="ozSuche" type="search" autocomplete="off" placeholder="Name, Titel oder Thema …" aria-controls="ozTreffer"></div>`;
     s.liste.id = 'ozTreffer'; s.liste.setAttribute('role', 'listbox'); s.liste.setAttribute('aria-label', 'Suchergebnisse');
   }
   /** Liste eines Blatts so einrücken, dass die Zeilen im nutzbaren Bereich der Blattform stehen (auf schmalen Schirmen ohne Blattform: nichts) */
@@ -5140,9 +5180,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       return (k ? '<span class="sep" aria-hidden="true">›</span>' : '') + `<button type="button" class="bl-chip" data-typ="${e.typ}" data-weg="${i}"${hier ? ' aria-current="true"' : ''} title="${ozName(e)}"><i></i><span>${ozName(e)}</span></button>`;
     }).join('');
   }
-  /** Suchblatt: ohne Eingabe acht Vorschläge (die am stärksten Vernetzten, höchstens zwei je Typ), sonst Treffer im Namen (Wortanfang zuerst, dann nach Zahl der Verbindungen, höchstens 50) */
+  /** Suchblatt: ohne Eingabe acht Vorschläge (die am stärksten Vernetzten, höchstens zwei je Typ), sonst Treffer nach ozPasst (Wortanfang im Namen zuerst, dann Name, dann übriger Text; darin nach Zahl der Verbindungen, höchstens 50) */
   function ozSucheRender() {
-    ozWortLesen();
+    ozWortLesen(); ozSuchLaden();
     const g = ozGefuege, feld = document.getElementById('ozSuche'), q = feld.value.trim().toLowerCase(), grad = e => (g.kanten.get(e.id) || new Set()).size;
     const sicht = [...g.ents.values()].filter(ozSichtbar), name = e => ozEntesc(ozName(e)).toLowerCase();
     let kopf;
@@ -5151,13 +5191,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       sicht.map(e => [grad(e), name(e), e]).sort((a, b) => b[0] - a[0] || a[1].localeCompare(b[1], 'de')).forEach(x => { const t = x[2].typ; if (ozTreffer.length < 8 && (je[t] || 0) < 2) { je[t] = (je[t] || 0) + 1; ozTreffer.push(x[2]); } });
       kopf = ozTreffer.length ? 'Vorschläge' : '';
     } else {
-      const alle = sicht.map(e => [name(e).indexOf(q), grad(e), e]).filter(x => x[0] >= 0).sort((a, b) => (a[0] ? 1 : 0) - (b[0] ? 1 : 0) || b[1] - a[1]);
+      const rang = e => { const i = name(e).indexOf(q); return i === 0 ? 0 : i > 0 ? 1 : 2; };
+      const alle = sicht.filter(e => ozPasst(e, q)).map(e => [rang(e), grad(e), e]).sort((a, b) => a[0] - b[0] || b[1] - a[1]);
       ozTreffer = alle.slice(0, 50).map(x => x[2]); kopf = alle.length ? alle.length + ' Treffer' : '';
     }
     if (ozMarkiert >= ozTreffer.length) ozMarkiert = 0;
     const l = ozBlaetter.suche.liste;
     l.innerHTML = (kopf ? `<p class="bl-sugg">${kopf}</p>` : '') + (ozTreffer.length ? ozTreffer.map((e, k) => ozZeile(e, `${OZ_ART[e.typ]} · ${esc(ozPille(e))}`, ` role="option" aria-selected="${q.length >= 2 && k === ozMarkiert}"`)).join('')
-      : `<p class="bl-empty">${q.length < 2 ? 'Noch keine Einträge.' : 'Kein Treffer. Versuch einen anderen Namen oder Titel.'}</p>`);
+      : `<p class="bl-empty">${q.length < 2 ? 'Noch keine Einträge.' : 'Kein Treffer. Versuch ein anderes Wort.'}</p>`);
     l.scrollTop = 0; ozPolster('suche');
   }
   /** Liste „Alle ›“ eines Blatts im Dialog, mit eigenem Filter */
