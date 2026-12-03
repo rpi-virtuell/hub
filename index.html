@@ -1248,6 +1248,7 @@ relihub-steuerkonsole[hidden]{display:none}
 .rl-trias .rl-termin{text-decoration:none;color:inherit;border:1px solid #E6E6E6;border-radius:12px;background:#fff}
 .rl-trias .rl-termin b{display:block;font-size:15px;line-height:1.3}
 .rl-trias .rl-termin span{font-size:13.5px;color:#4B515A}
+.t-kurz{display:block;margin:4px 0 0;font-size:13.5px;line-height:1.4;color:#4B515A;overflow-wrap:anywhere}
 .rl-trias .rl-leer{margin:0;color:#4B515A;font-size:15px}
 .rl-trias .rl-mehr{display:inline-block;margin-top:6px;color:#B23BD8;font-weight:600;text-decoration:none}
 .rl-trias a:focus-visible,.rl-krit a:focus-visible{outline:3px solid var(--c-hub);outline-offset:2px}
@@ -4011,6 +4012,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     return { id: d, k: ev.kind, t: tag('title'), s: +tag('start'), e: +tag('end') || 0, x, l: /zoom/i.test(loc) ? 'Online (Zoom)' : /^https?:/.test(loc) ? 'Online' : loc,
       g: ev.tags.filter(t => t[0] === 't' && t[1] !== 'relilab').map(t => t[1]), i: sichereUrl(tag('image')), u: 'https://edufeed.org/' + n, src: sichereUrl(tag('r')), a: RT_HEX[ev.pubkey] || ev.pubkey.slice(0, 8), n };
   }
+  /** Kurztext eines Termins für die kurzen Listen: höchstens rund 140 Zeichen, am Wort gekürzt; leer, wenn der Termin keinen trägt oder er nur den Titel wiederholt */
+  function terminKurz(t) {
+    let x = (t && t.x || '').trim(); if (!x || x === (t.t || '').trim()) return '';
+    if (x.length > 140) x = x.slice(0, x.lastIndexOf(' ', 140)).replace(/[\s,;:.…]+$/, '') + ' …';
+    return x;
+  }
   // Termine: Schnappschuss der Nostr-Kalenderereignisse (NIP-52) aller Quellen in KAL_QUELLEN; die relilab-Ansicht liest daraus nur ihre drei Schlüssel (RT_HEX).
   // Rohe Events zwischen den Markern; erneuern mit `deno task schnappschuss` (tools/schnappschuss.ts). Live-Daten ersetzen sie in rtOpen.
   /* schnappschuss:termine */
@@ -5643,7 +5650,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const archiv = termine.length
       ? `<ul class="oc-termine">${termine.map(e => (e.e || e.s) < jetzt
         ? `<li class="oc-termin vergangen"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> <b>${esc(e.t)}</b> · vergangen</li>`
-        : `<li class="oc-termin"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> ${ocExt(esc(e.u), esc(e.t))}</li>`).join('')}</ul>`
+        : `<li class="oc-termin"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> ${ocExt(esc(e.u), esc(e.t))}${terminKurz(e) ? `<span class="t-kurz">${esc(terminKurz(e))}</span>` : ''}</li>`).join('')}</ul>`
       : '<p>Unter dem Schaufenster-Schlüssel liegen noch keine Termine; Tagungen stehen auf der <a href="#oercommunity/tagungen">Tagungsseite</a>.</p>';
     const team = OC_TEAM.map(g => `<h3 class="oc-g">${ocExt(g.url, g.g)}</h3><div class="oc-team">${g.p.map(m => `<div class="oc-person"><span class="oc-av" aria-hidden="true">${ocInit(m.n)}</span><div><b>${m.n}</b><small>${m.f}</small></div></div>`).join('')}</div>`).join('');
     const start = daten && sf.has('startseite')
@@ -6024,7 +6031,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const reihe = (inhalt, sonst) => inhalt ? `<div class="rl-reihe">${inhalt}</div>` : sonst;
     const comms = CY.filter(c => c.rl && crHex(c.id)), newsAlle = antwort ? daten.beitraege : [], news = newsAlle.slice(0, 3);   // Communities nur mit echtem Schlüssel; News sind die Beiträge, die ins relilab geteilt sind
     tr.innerHTML = `<section id="rlMitmachen" aria-label="Termine"><h2>Termine</h2><p class="rl-hint">Die nächsten Labortermine.</p>`
-      + reihe(termine.map(t => `<a class="rl-termin" href="${esc(sichereUrl(t.u))}"><b>${esc(t.t || t.id)}</b><span>${esc(fZeit.format(new Date(t.s * 1000)))}</span></a>`).join(''), leer(!daten || antwort ? 'Keine bevorstehenden Termine.' : stumm))
+      + reihe(termine.map(t => `<a class="rl-termin" href="${esc(sichereUrl(t.u))}"><b>${esc(t.t || t.id)}</b><span>${esc(fZeit.format(new Date(t.s * 1000)))}</span>${terminKurz(t) ? `<span class="t-kurz">${esc(terminKurz(t))}</span>` : ''}</a>`).join(''), leer(!daten || antwort ? 'Keine bevorstehenden Termine.' : stumm))
       + `<a class="rl-mehr" href="${esc('#relilab?tab=termine&von=konsole')}">Alle Labortermine ›</a></section>`
       + `<section id="rlCommunities" aria-label="Communities im relilab"><h2>Communities im relilab</h2><p class="rl-hint">Gruppen mit eigenem Schlüssel, die im relilab veröffentlichen.</p>`
       + reihe(comms.map(c => `<a class="pe-card rl-person" href="${esc('#relilab?room=' + c.id)}">${cyAv(c)}<div><b>${esc(c.n)}</b>${c.bio ? `<p>${esc(c.bio)}</p>` : ''}</div></a>`).join(''), leer('Noch keine Communities.'))
@@ -6207,7 +6214,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const jetzt = Date.now() / 1000;
     let list = termine.filter(e => e.s >= jetzt).sort((a, b) => a.s - b.s);
     if (rvThemen.length) list = list.filter(e => rvThemen.some(t => (e.t + ' ' + e.g.join(' ')).toLowerCase().includes(t.toLowerCase())));
-    tEl.innerHTML = list.length ? list.slice(0, 40).map(e => `<div class="rv-row"><time>${fRvD.format(e.s * 1000)}<br>${fRvZ.format(e.s * 1000)} Uhr</time><div><b><a href="${rtEsc(e.u)}" target="_blank" rel="noopener">${rtEsc(e.t || 'ohne Titel')}</a></b><small>${rtEsc(e.a)}${e.l ? ' · ' + rtEsc(e.l) : ''}</small></div></div>`).join('')
+    tEl.innerHTML = list.length ? list.slice(0, 40).map(e => `<div class="rv-row"><time>${fRvD.format(e.s * 1000)}<br>${fRvZ.format(e.s * 1000)} Uhr</time><div><b><a href="${rtEsc(e.u)}" target="_blank" rel="noopener">${rtEsc(e.t || 'ohne Titel')}</a></b>${terminKurz(e) ? `<p class="t-kurz">${rtEsc(terminKurz(e))}</p>` : ''}<small>${rtEsc(e.a)}${e.l ? ' · ' + rtEsc(e.l) : ''}</small></div></div>`).join('')
       : '<p class="rv-leer">Keine bevorstehenden Termine gefunden.</p>';
     nEl.innerHTML = news.length ? news.map(n => `<div class="rv-row"><time>${fRvD.format(n.d * 1000)}</time><div><b><a href="${rtEsc(n.u)}" target="_blank" rel="noopener">${rtEsc(n.t)}</a></b>${n.x ? `<p>${rtEsc(n.x)}</p>` : ''}<small>News-Redaktion rpi-virtuell</small></div></div>`).join('')
       : '<p class="rv-leer">Gerade keine News von der Redaktion.</p>';

@@ -373,3 +373,17 @@ Deno.test('Mein ReliHub steht oben im Blumenmenü, die Steuerkonsole ist auf der
   const sk = Deno.readTextFileSync(new URL('../wuchsformen.html', import.meta.url));
   assert(!/data-var="rad"/.test(sk), 'die verworfene Variante Rad mit Knospen ist in der Skizze nicht mehr wählbar');
 });
+
+Deno.test('Kurze Terminlisten zeigen den Kurztext des Termins', () => {
+  const f = (s.match(/function terminKurz\(t\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(f, 'Helfer terminKurz fehlt');
+  const kurz = new Function(f + '; return terminKurz;')() as (t: { t?: string; x?: string }) => string;
+  assertEquals(kurz({ t: 'Titel', x: '' }), '');
+  assertEquals(kurz({ t: 'Titel', x: 'Titel' }), '', 'wiederholt der Kurztext nur den Titel, bleibt er weg');
+  assertEquals(kurz({ t: 'Titel', x: 'Ein kurzer Satz.' }), 'Ein kurzer Satz.');
+  const lang = kurz({ t: 'Titel', x: 'Wort '.repeat(60) });
+  assert(lang.length <= 142 && lang.endsWith(' …') && !/ \s…$/.test(lang), 'am Wort gekürzt');
+  assert(/class="rl-termin"[^\n]*terminKurz\(t\)[^\n]*class="t-kurz">\$\{esc\(terminKurz\(t\)\)\}/.test(s), 'relilab-Übersicht');
+  assert(/class="rv-row"[^\n]*<p class="t-kurz">\$\{rtEsc\(terminKurz\(e\)\)\}/.test(s), 'Termine bei rpi-virtuell');
+  assert(/class="oc-termin">[^\n]*<span class="t-kurz">\$\{esc\(terminKurz\(e\)\)\}/.test(s), 'Termine im Schaufenster');
+});
