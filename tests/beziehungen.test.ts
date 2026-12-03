@@ -194,3 +194,36 @@ Deno.test('Suche im Ökosystem: Materialien auch über Beschreibung und Schlagwo
   assert(/search: q, limit: 100/.test(l) && /relays: \[OZ_SUCH_RELAY\]/.test(l) && /q\.length < 3/.test(l) && /setTimeout\(/.test(l) && /istHex64\(ev\.pubkey\)/.test(l), 'Wortsuche: ein Relay, ab drei Zeichen, verzögert, nur gültige Schlüssel');
   assert(/\.\.\.ozSuchMat\.values\(\)/.test(fn('bzQuellen')) && /ozPasst\(e, q\)/.test(fn('ozListe')) && /ozPasst\(e, q\)/.test(fn('ozSucheRender')), 'Funde fließen ins Gefüge, Blätter und Suchblatt nutzen dieselbe Regel');
 });
+
+Deno.test('Termine nennen ihre Mitwirkenden, wie sie am Termin stehen', () => {
+  const mit = new Function(fn('terminMit') + '; return terminMit;')();
+  assertEquals(mit({ m: [] }), ''); assertEquals(mit({}), '');
+  assertEquals(mit({ m: ['A'] }), 'Mit A'); assertEquals(mit({ m: ['A', 'B', 'C'] }), 'Mit A, B und C');
+  assertEquals(mit({ m: ['A', 'B', 'C', 'D', 'E', 'F'] }), 'Mit A, B, C, D und 2 weiteren');
+  const t = fn('evToTermin');
+  assert(/'performer:name'/.test(t) && /'contributor:name'/.test(t) && /new Set\(/.test(t), 'Namen aus performer und contributor, ohne Doppelte');
+  assert((s.match(/class=\\?"t-mit\\?"/g) || []).length >= 4 && /\.t-mit\{/.test(html), 'kurze Listen und Terminkarte zeigen die Zeile');
+});
+
+Deno.test('Materialblatt: Filter nach Stufe und Art, Einklappen auf schmalen Schirmen, Hinweis auf mehr', () => {
+  const ambWerte = (ev: any, feld: string) => tagWerte(ev, feld + ':prefLabel:de').map((label: string) => ({ id: label, label }));
+  const F = { stufe: '', art: '' };
+  const filtern = new Function('ambWerte', 'ozMatF', 'OZ_MATF', fn('ozMatWerte') + fn('ozMatFiltern') + '; return ozMatFiltern;')(ambWerte, F, { stufe: 'educationalLevel', art: 'learningResourceType' });
+  const m = (id: string, stufe: string[], art: string) => ({ e: { id, ev: { kind: 30142, tags: [...stufe.map((x) => ['educationalLevel:prefLabel:de', x]), ['learningResourceType:prefLabel:de', art]] } } });
+  const l = { art: 'start', zeilen: [m('1', ['Primarstufe'], 'Arbeitsblatt'), m('2', ['Primarstufe', 'Sekundarstufe I'], 'Video'), m('3', ['Sekundarstufe I'], 'Video'), { e: { id: '4', ev: { kind: 30023, tags: [] } } }] };
+  assertEquals(filtern('event', l), l);
+  let r = filtern('material', l);
+  assertEquals([r.zeilen.length, r.alle, r.wahl.stufe.length, r.wahl.art[0]], [4, 4, 2, ['Video', 2]]);
+  F.stufe = 'Primarstufe'; r = filtern('material', l);
+  assertEquals(r.zeilen.map((x: any) => x.e.id), ['1', '2']);
+  F.art = 'Video'; assertEquals(filtern('material', l).zeilen.map((x: any) => x.e.id), ['2']);
+  F.stufe = 'Gibt es nicht'; F.art = ''; assertEquals([filtern('material', l).zeilen.length, F.stufe], [4, '']);
+  const zu = (schmal: boolean, wahl: string, q: string, klapp: Record<string, boolean>) => new Function('ozSchmal', 'ozWahl', 'ozQ', 'ozKlapp', fn('ozZu') + '; return ozZu;')(() => schmal, wahl, q, klapp);
+  assert(!zu(false, '', '', {})('event') && zu(true, '', '', {})('event') && !zu(true, '', '', {})('material'), 'breit nie zu; schmal ohne Auswahl nur Material offen');
+  assert(!zu(true, 'm:1', '', {})('person') && !zu(true, '', 'advent', {})('person') && !zu(true, '', '', { event: false })('event') && zu(true, 'm:1', '', { person: true })('person'), 'Auswahl und Suchwort öffnen; eigene Wahl gilt');
+  const b = fn('ozBlatt'), h = fn('ozMehrHinweis');
+  assert(/data-oz-f=/.test(b) && /aria-expanded=/.test(b) && /aria-controls=/.test(b) && /b\.liste\.hidden = zu/.test(b) && /ozMehrHinweis\(l\)/.test(b), 'Blatt: Filterfelder, Klappknopf mit Zustand, Hinweis');
+  assert(/MP_GRENZE/.test(h) && /ozSuchFund\.voll/.test(h) && /voll: evs\.length >= 100/.test(fn('ozSuchLaden')), 'Hinweis nur, wenn die Grenze erreicht ist');
+  const sz = fn('ozSatz');
+  assert(/Veröffentlicht von/.test(sz) && /ozSichtbar\(von\)/.test(sz) && /bzNachbarn\(/.test(sz) && /ozSatz\(e\)/.test(fn('ozKelch')), 'Kelch nennt Herkunft und Communities nur aus sichtbaren Kanten');
+});
