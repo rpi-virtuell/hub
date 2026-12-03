@@ -982,6 +982,11 @@ relihub-steuerkonsole[hidden]{display:none}
 .bl-list:focus-visible{outline:3px solid var(--c-hub);outline-offset:-6px}
 .bl-empty{margin:4px 0;padding:12px;border:1.5px dashed rgba(29,29,27,.18);border-radius:14px;color:var(--muted);font-size:14px;text-align:center}
 .bl-rest{border:0}
+.bl-list[hidden]{display:none!important}
+.bl-filter{display:flex;gap:6px;margin:5px 0 0}
+.bl-filter select{flex:1 1 0;min-width:0;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;border:1.5px solid rgba(29,29,27,.28);border-radius:999px;padding:4px 8px;min-height:30px}
+.bl-filter select:focus-visible{outline:3px solid var(--tx);outline-offset:1px}
+.bl-klapp{display:none}
 .bl-row{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:12px;padding:5px 6px;cursor:pointer;margin:0}
 .bl-row:hover{background:rgba(255,255,255,.8)}
 .bl-row:focus-visible,.bl-chip:focus-visible,.bl-all:focus-visible,.bl-clear:focus-visible,.bl-mehr:focus-visible{outline:3px solid var(--c-hub);outline-offset:-2px}
@@ -1014,6 +1019,7 @@ relihub-steuerkonsole[hidden]{display:none}
 .bl-cc .pill{font-size:12px;font-weight:600;color:var(--tx);background:var(--tt);border-radius:999px;padding:1px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bl-cc h2{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:22px;line-height:1.06;margin:0;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .bl-cc .stat{font-size:12px;font-weight:600;color:var(--muted);line-height:1.25}
+.bl-cc .satz{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .bl-cc .big{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:44px;line-height:1;color:var(--x-hub)}
 .bl-cc p{margin:0;font-size:13px;color:var(--muted);line-height:1.3}
 .bl-cc .an-zeile{margin:3px 0 0;gap:6px;justify-content:center}
@@ -1041,6 +1047,11 @@ relihub-steuerkonsole[hidden]{display:none}
   .bl-hd{position:static!important;width:auto!important;padding:8px 8px 4px}
   .bl-list{position:static!important;inset:auto;padding:0 2px!important;max-height:300px;-webkit-mask-image:none;mask-image:none}
   .bl-pw[data-typ="suche"]{order:-2}
+  .bl-klapp{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;margin:-8px -4px -8px 0;font:inherit;font-size:16px;color:var(--tx);background:none;border:0;border-radius:10px;cursor:pointer}
+  .bl-klapp:focus-visible{outline:3px solid var(--tx);outline-offset:-3px}
+  .bl-all+.bl-klapp{margin-left:0}
+  .bl-row+.bl-klapp,.bl-count+.bl-klapp{margin-left:auto}
+  .bl-filter select{min-height:40px;font-size:14px}
   .bl-calyx{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;border-radius:20px;box-shadow:0 2px 10px rgba(29,29,27,.14);padding:14px 10px;order:-1}
   .bl-calyx::before{border-radius:20px;border-width:0 0 0 7px}
   .bl-cc{width:100%}
@@ -1248,6 +1259,7 @@ relihub-steuerkonsole[hidden]{display:none}
 .rl-trias .rl-termin{text-decoration:none;color:inherit;border:1px solid #E6E6E6;border-radius:12px;background:#fff}
 .rl-trias .rl-termin b{display:block;font-size:15px;line-height:1.3}
 .rl-trias .rl-termin span{font-size:13.5px;color:#4B515A}
+.t-mit{display:block;margin:4px 0 0;font-size:13.5px;line-height:1.4;font-weight:600;color:#3A4048;overflow-wrap:anywhere}
 .t-kurz{display:block;margin:4px 0 0;font-size:13.5px;line-height:1.4;color:#4B515A;overflow-wrap:anywhere}
 .rl-trias .rl-leer{margin:0;color:#4B515A;font-size:15px}
 .rl-trias .rl-mehr{display:inline-block;margin-top:6px;color:#B23BD8;font-weight:600;text-decoration:none}
@@ -4011,9 +4023,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const tag = k => (ev.tags.find(t => t[0] === k) || [])[1] || '', d = tag('d'), n = naddr(d, ev.pubkey, ev.kind), loc = tag('location');
     let x = (tag('summary') || ev.content).replace(/\s+/g, ' ').trim(); if (x.length > 300) x = x.slice(0, x.lastIndexOf(' ', 300)) + ' …';
     return { id: d, k: ev.kind, t: tag('title'), s: +tag('start'), e: +tag('end') || 0, x, l: /zoom/i.test(loc) ? 'Online (Zoom)' : /^https?:/.test(loc) ? 'Online' : loc,
-      g: ev.tags.filter(t => t[0] === 't' && t[1] !== 'relilab').map(t => t[1]), i: sichereUrl(tag('image')), u: 'https://edufeed.org/' + n, src: sichereUrl(tag('r')), a: RT_HEX[ev.pubkey] || ev.pubkey.slice(0, 8), n };
+      g: ev.tags.filter(t => t[0] === 't' && t[1] !== 'relilab').map(t => t[1]), m: [...new Set(ev.tags.filter(t => t[0] === 'performer:name' || t[0] === 'contributor:name').sort((a, b) => (a[0] === 'performer:name' ? 0 : 1) - (b[0] === 'performer:name' ? 0 : 1)).map(t => String(t[1] || '').replace(/\s+/g, ' ').trim()).filter(Boolean))], i: sichereUrl(tag('image')), u: 'https://edufeed.org/' + n, src: sichereUrl(tag('r')), a: RT_HEX[ev.pubkey] || ev.pubkey.slice(0, 8), n };
   }
   /** Kurztext eines Termins für die kurzen Listen: höchstens rund 140 Zeichen, am Wort gekürzt; leer, wenn der Termin keinen trägt oder er nur den Titel wiederholt */
+  /** Mitwirkende eines Termins, so wie sie am Termin stehen (erst performer, dann contributor): „Mit A, B und C“, ab fünf Namen „und n weiteren“. Ohne Angabe leer */
+  function terminMit(t) {
+    const m = (t && t.m) || []; if (!m.length) return '';
+    const z = m.slice(0, 4);
+    return 'Mit ' + (m.length > 4 ? z.join(', ') + ' und ' + (m.length - 4) + ' weiteren' : z.length > 1 ? z.slice(0, -1).join(', ') + ' und ' + z[z.length - 1] : z[0]);
+  }
   function terminKurz(t) {
     let x = (t && t.x || '').trim(); if (!x || x === (t.t || '').trim()) return '';
     if (x.length > 140) x = x.slice(0, x.lastIndexOf(' ', 140)).replace(/[\s,;:.…]+$/, '') + ' …';
@@ -5075,7 +5093,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
           ids.add('m:' + a);
         });
         if (ozQ.trim().toLowerCase() !== q) return;   // inzwischen steht ein anderes Wort im Feld
-        ozSuchFund = { q, ids };
+        ozSuchFund = { q, ids, voll: evs.length >= 100 };
         if (!ids.size || !ozGefuege || !ozBlaetter) return;
         if (ozLive) ozBauen();
         if (!ozWahl) { ozSucheRender(); ozBlaetterNeu(); }
@@ -5090,6 +5108,35 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (wahl.typ !== typ) return { art: 'nachbar', zeilen: ozSortiert(bzNachbarn(g.kanten, g.ents, wahl.id, typ).filter(ozSichtbar), typ).map(e => ({ e })) };
     const direkt = ozSortiert(bzNachbarn(g.kanten, g.ents, wahl.id, typ).filter(ozSichtbar), typ), schon = new Set(direkt.map(e => e.id));   // im Blatt des eigenen Typs: erst direkt Verbundene, dann ähnlich Verbundene
     return { art: 'aehnlich', zeilen: [...direkt.map(e => ({ e, note: 'direkt verbunden' })), ...ozAehnlich(g.kanten, g.ents, wahl.id, typ).filter(x => !schon.has(x[0])).map(([id, n]) => ({ e: g.ents.get(id), note: n + ' gemeinsam' })).filter(x => ozSichtbar(x.e))] };
+  }
+  /** Filter im Materialblatt: Stufe und Art aus den Angaben der Materialien selbst. Die Auswahlwerte kommen aus der ungefilterten Liste (die zwölf häufigsten); ein gewählter Wert, den die Liste nicht mehr kennt, fällt weg */
+  const ozMatF = { stufe: '', art: '' }, OZ_MATF = { stufe: 'educationalLevel', art: 'learningResourceType' };
+  function ozMatWerte(e, feld) {
+    return e.ev && e.ev.kind === 30142 ? ambWerte(e.ev, feld).map(w => w.label).filter(Boolean) : [];
+  }
+  function ozMatFiltern(typ, l) {
+    if (typ !== 'material') return l;
+    const wahl = {};
+    for (const k of Object.keys(OZ_MATF)) {
+      const z = new Map(); l.zeilen.forEach(x => new Set(ozMatWerte(x.e, OZ_MATF[k])).forEach(w => z.set(w, (z.get(w) || 0) + 1)));
+      if (ozMatF[k] && !z.has(ozMatF[k])) ozMatF[k] = '';
+      wahl[k] = [...z].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de')).filter((w, i) => i < 12 || w[0] === ozMatF[k]);
+    }
+    const zeilen = l.zeilen.filter(x => Object.keys(OZ_MATF).every(k => !ozMatF[k] || ozMatWerte(x.e, OZ_MATF[k]).includes(ozMatF[k])));
+    return Object.assign({}, l, { zeilen, wahl, alle: l.zeilen.length });
+  }
+  /** Schmale Schirme: Blätter lassen sich einklappen. Ohne Auswahl und ohne Suchwort ist nur das Materialblatt offen; was die Person selbst auf- oder zuklappt, gilt für die Sitzung */
+  const ozKlapp = {};
+  function ozZu(typ) {
+    if (!ozSchmal()) return false;
+    return typ in ozKlapp ? ozKlapp[typ] : !ozWahl && ozQ.trim().length < 2 && typ !== 'material';
+  }
+  /** Hinweis am Ende des Materialblatts, wenn es mehr gibt als geladen: die Grundmenge ist je Relay begrenzt, die Wortsuche auf 100 Funde */
+  function ozMehrHinweis(l) {
+    if (ozWahl) return '';
+    const q = ozQ.trim().toLowerCase();
+    if (l.art === 'treffer') return ozSuchFund.q === q && ozSuchFund.voll ? 'Das Relay kennt zu diesem Wort mehr als 100 Materialien. Ein genaueres Wort grenzt ein.' : '';
+    return mpDaten && mpDaten.length >= MP_GRENZE ? `Geladen sind die ${mpDaten.length} neuesten Materialien. Ältere findest du über ein Suchwort.` : '';
   }
   /** Form eines Blatts: Ei mit schmalem Ansatz, um `winkel` Grad um die Mitte gedreht. Liefert Lage und Größe des Rahmens, den Pfad darin und die Ecke des nutzbaren Bereichs (um den Schwerpunkt) */
   function ozBlattForm(winkel) {
@@ -5138,10 +5185,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ozBlatt(typ) {
     const l = ozListen[typ], n = l.zeilen.length, b = ozBlaetter[typ], wahl = ozWahl ? ozGefuege.ents.get(ozWahl) : null, nm = wahl ? ozName(wahl) : '', titel = OZ_TITEL[typ];
     const hinweis = l.art === 'treffer' ? `Treffer zu „${esc(ozQ)}“` : !wahl ? (typ === 'person' || typ === 'community' ? 'Am stärksten vernetzt zuerst' : typ === 'event' ? 'Nächste Termine zuerst' : 'Neueste zuerst') : l.art === 'aehnlich' ? `Direkt oder über Gemeinsames verbunden mit „${nm}“` : `Verbunden mit „${nm}“`;
-    b.kopf.innerHTML = `<div class="row"><i class="d"></i><h2>${titel}</h2><span class="bl-count">${n}</span>${n > 5 ? `<button type="button" class="bl-all" data-alle="${typ}" aria-label="Alle ${titel} anzeigen">Alle ›</button>` : ''}</div><p class="bl-note">${hinweis}</p>`;
+    const zu = ozZu(typ), aktiv = !!(l.wahl && (ozMatF.stufe || ozMatF.art));
+    const wahlfeld = (k, wort) => l.wahl[k].length < 2 && !ozMatF[k] ? '' : `<select data-oz-f="${k}" aria-label="Materialien nach ${wort} filtern"><option value="">${wort}: alle</option>${l.wahl[k].map(w => `<option value="${esc(w[0])}"${w[0] === ozMatF[k] ? ' selected' : ''}>${esc(w[0])} (${w[1]})</option>`).join('')}</select>`;
+    const filter = l.wahl && !zu && (l.alle > 8 || aktiv) ? wahlfeld('stufe', 'Stufe') + wahlfeld('art', 'Art') : '';
+    if (!b.liste.id) b.liste.id = 'ozBlatt-' + typ;
+    b.kopf.innerHTML = `<div class="row"><i class="d"></i><h2>${titel}</h2><span class="bl-count">${aktiv ? n + ' von ' + l.alle : n}</span>${n > 5 && !zu ? `<button type="button" class="bl-all" data-alle="${typ}" aria-label="Alle ${titel} anzeigen">Alle ›</button>` : ''}${ozSchmal() ? `<button type="button" class="bl-klapp" data-klapp="${typ}" aria-expanded="${!zu}" aria-controls="${b.liste.id}" aria-label="${titel} ${zu ? 'aufklappen' : 'einklappen'}"><span aria-hidden="true">${zu ? '▾' : '▴'}</span></button>` : ''}</div>${zu ? '' : `<p class="bl-note">${hinweis}</p>`}${filter ? `<div class="bl-filter">${filter}</div>` : ''}`;
+    b.liste.hidden = zu;
     const oben = ozGezeichnet === ozWahl ? b.liste.scrollTop : 0;   // nur bei neuer Auswahl nach oben springen, nicht beim Nachzeichnen
-    b.liste.innerHTML = n ? l.zeilen.slice(0, OZ_MAX).map(x => ozZeile(x.e, x.note)).join('') + (n > OZ_MAX ? `<p class="bl-empty bl-rest">… und ${n - OZ_MAX} weitere unter „Alle ›“</p>` : '')
-      : `<p class="bl-empty">${l.art === 'treffer' ? 'Hier kein Treffer.' : !wahl ? 'Keine Einträge.' : l.art === 'aehnlich' ? `Keine ähnlich verbundenen ${titel}.` : `Keine Verbindung zu „${nm}“.`}</p>`;
+    b.liste.innerHTML = n ? l.zeilen.slice(0, OZ_MAX).map(x => ozZeile(x.e, x.note)).join('') + (n > OZ_MAX ? `<p class="bl-empty bl-rest">… und ${n - OZ_MAX} weitere unter „Alle ›“</p>` : '') + (typ === 'material' && ozMehrHinweis(l) ? `<p class="bl-empty bl-rest bl-mehrhinweis">${esc(ozMehrHinweis(l))}</p>` : '')
+      : `<p class="bl-empty">${aktiv ? 'Kein Material mit diesem Filter.' : l.art === 'treffer' ? 'Hier kein Treffer.' : !wahl ? 'Keine Einträge.' : l.art === 'aehnlich' ? `Keine ähnlich verbundenen ${titel}.` : `Keine Verbindung zu „${nm}“.`}</p>`;
     b.liste.setAttribute('aria-label', titel + (wahl ? ' zu ' + ozEntesc(nm) : ''));
     ozPolster(typ); b.liste.scrollTop = oben;
   }
@@ -5162,6 +5214,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     return OZ_TYPEN.map(t => { const n = bzNachbarn(g.kanten, g.ents, e.id, t).filter(ozSichtbar).length; return n || alle ? n + ' ' + (n === 1 ? OZ_EINZAHL[t] : OZ_TITEL[t]) : ''; }).filter(Boolean);
   }
   /** Kelch: der gewählte Eintrag mit Marke (Termine ohne, ihr Datum steht in der Kurzangabe), Art, Name, Zahl der Verbindungen und dem, was du mit ihm tun kannst (Folgen, Beitreten, Zusagen, Gefällt mir, Ansehen); ohne Auswahl die Zahl der Einträge */
+  /** Ein Satz zum Gefüge von Material und Termin (schon maskiert): wer es veröffentlicht hat und in welchen Communities es liegt. Nur aus vorhandenen Kanten; ohne sie leer, dann bleiben die Zahlen */
+  function ozSatz(e) {
+    if (e.typ !== 'material' && e.typ !== 'event') return '';
+    const g = ozGefuege, von = g.ents.get('c:' + e.pk) || g.ents.get('p:' + e.pk), teile = [];
+    if (von && ozSichtbar(von)) teile.push('Veröffentlicht von ' + ozName(von));
+    const co = ozSortiert(bzNachbarn(g.kanten, g.ents, e.id, 'community').filter(c => ozSichtbar(c) && c !== von), 'community');
+    if (co.length) teile.push((von && von.typ === 'community' ? 'auch in ' : 'in ') + co.slice(0, 2).map(ozName).join(', ') + (co.length > 2 ? ` und ${co.length - 2} weiteren` : ''));
+    return teile.join(' · ');
+  }
   function ozKelch() {
     const g = ozGefuege, e = ozWahl ? g.ents.get(ozWahl) : null;
     ozKelchEl.dataset.typ = e ? e.typ : 'suche';
@@ -5169,7 +5230,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const href = ozLink(e), extern = /^https?:/.test(href), adr = e.ev ? akMerken(e.ev) : '';
     const ak = e.typ === 'person' && istHex64(e.pk) ? akKnopf('folgen', e.pk, 'Folgen') : e.typ === 'community' && istHex64(e.pk) ? akKnopf('beitreten', e.pk, 'Beitreten')
       : e.typ === 'event' && adr ? akKnopf('zusagen', adr, 'Zusagen') + akKnopf('vielleicht', adr, 'Vielleicht') : e.typ === 'material' && adr ? akKnopf('gefaellt', adr, 'Gefällt mir') : '';
-    ozKelchEl.innerHTML = `<div class="bl-cc">${e.typ === 'event' ? '' : ozMarke(e)}<span class="pill">${OZ_ART[e.typ]} · ${esc(ozPille(e))}</span><h2>${ozName(e)}</h2><span class="stat">${ozZahlen(e).join(' · ') || 'Noch keine Verbindungen'}</span>`
+    ozKelchEl.innerHTML = `<div class="bl-cc">${e.typ === 'event' ? '' : ozMarke(e)}<span class="pill">${OZ_ART[e.typ]} · ${esc(ozPille(e))}</span><h2>${ozName(e)}</h2>${ozSatz(e) ? `<span class="stat satz">${ozSatz(e)}</span>` : `<span class="stat">${ozZahlen(e).join(' · ') || 'Noch keine Verbindungen'}</span>`}`
       + (ak ? `<span class="an-zeile">${ak}</span>` : '') + (href ? `<a class="bl-mehr" href="${esc(href)}"${extern ? ' target="_blank" rel="noopener"' : ''}>${extern ? 'Bei edufeed ansehen' : 'Ansehen'} ›</a>` : '') + `</div>`;
   }
   /** Weg: die letzten sieben gewählten Einträge als Kette, der aktuelle ist markiert */
@@ -5238,7 +5299,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ozRender() {
     if (!ozGefuege) return;
     ozBuehne(); ozWortLesen();
-    OZ_TYPEN.forEach(t => { ozListen[t] = ozListe(t); ozBlatt(t); });
+    OZ_TYPEN.forEach(t => { ozListen[t] = ozMatFiltern(t, ozListe(t)); ozBlatt(t); });
     ozGezeichnet = ozWahl;
     ozKelch(); ozWegRender(); ozSucheRender();
     const e = ozWahl ? ozGefuege.ents.get(ozWahl) : null;
@@ -5252,7 +5313,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const feld = document.getElementById('ozSuche'); if (!feld) return;
     if (document.body.classList.contains('oz-pop')) feld.value = ozQ; else ozQ = feld.value.trim();
   }
-  function ozBlaetterNeu() { if (!ozGefuege || !ozBlaetter) return; OZ_TYPEN.forEach(t => { ozListen[t] = ozListe(t); ozBlatt(t); }); ozPassen(); }
+  function ozBlaetterNeu() { if (!ozGefuege || !ozBlaetter) return; OZ_TYPEN.forEach(t => { ozListen[t] = ozMatFiltern(t, ozListe(t)); ozBlatt(t); }); ozPassen(); }
   /** Tippen im Suchschlitz der Startseite: Das Ökosystem geht darunter auf, der Schlitz bleibt das Eingabefeld */
   function ozPopAuf(text) {
     const q = String(text || '').replace(/#/g, '').trim();
@@ -5326,6 +5387,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       ozWaehlen(w.dataset.wahl, von); return;
     }
     if (e.target.closest('[data-aufheben]')) { ozWaehlen(''); document.getElementById('ozSuche').focus({ preventScroll: true }); return; }
+    const kl = e.target.closest('[data-klapp]');
+    if (kl) { const t = kl.dataset.klapp; ozKlapp[t] = !ozZu(t); ozBlatt(t); const neu = ozBlaetter[t].kopf.querySelector('[data-klapp]'); if (neu) neu.focus({ preventScroll: true }); return; }
     if (a) { ozAlleOeffnen(a.dataset.alle); return; }
     if (c && !c.hasAttribute('aria-current')) { const i = +c.dataset.weg, id = ozWeg[i]; ozWeg = ozWeg.slice(0, i); ozWahl = ''; ozWaehlen(id); return; }
     if (e.target.closest('[data-alle-zu]') || e.target === d) d.close();
@@ -5333,6 +5396,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   document.getElementById('v-oekosystem').addEventListener('input', e => {
     if (e.target.id === 'ozSuche') { ozMarkiert = 0; ozSucheRender(); ozBlaetterNeu(); }
     if (e.target.id === 'ozAlleFilter') ozAlleFuellen();
+  });
+  document.getElementById('v-oekosystem').addEventListener('change', e => {   // Filter im Materialblatt
+    const k = e.target.dataset && e.target.dataset.ozF; if (!k || !(k in ozMatF)) return;
+    ozMatF[k] = e.target.value; ozListen.material = ozMatFiltern('material', ozListe('material')); ozBlatt('material');
+    const neu = ozBlaetter.material.kopf.querySelector(`[data-oz-f="${k}"]`); if (neu) neu.focus({ preventScroll: true });
   });
   document.getElementById('v-oekosystem').addEventListener('keydown', e => {   // Pfeiltasten und Eingabe im Suchfeld
     if (e.target.id !== 'ozSuche') return;
@@ -5348,7 +5416,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (document.getElementById('ozAlle').open || (e.target.id === 'ozSuche' && e.target.value)) return;   // Escape schließt erst den Dialog oder leert das Suchfeld
     ozWaehlen('');
   });
-  window.addEventListener('resize', () => { if (document.getElementById('v-oekosystem').classList.contains('on')) ozPassen(); });
+  let ozWarSchmal = ozSchmal();
+  window.addEventListener('resize', () => { if (!document.getElementById('v-oekosystem').classList.contains('on')) return; if (ozWarSchmal !== ozSchmal()) { ozWarSchmal = ozSchmal(); ozBlaetterNeu(); } else ozPassen(); });
   document.getElementById('v-oekosystem').addEventListener('focusout', () => {   // zurückgestelltes Neuzeichnen, wenn der Fokus das Ökosystem verlässt
     if (ozVeraltet) setTimeout(() => { if (ozVeraltet) ozNachzeichnen(); }, 0);   // prüft selbst, ob jetzt ein Feld darin den Fokus hat
   });
@@ -5691,7 +5760,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const archiv = termine.length
       ? `<ul class="oc-termine">${termine.map(e => (e.e || e.s) < jetzt
         ? `<li class="oc-termin vergangen"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> <b>${esc(e.t)}</b> · vergangen</li>`
-        : `<li class="oc-termin"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> ${ocExt(esc(e.u), esc(e.t))}${terminKurz(e) ? `<span class="t-kurz">${esc(terminKurz(e))}</span>` : ''}</li>`).join('')}</ul>`
+        : `<li class="oc-termin"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> ${ocExt(esc(e.u), esc(e.t))}${terminKurz(e) ? `<span class="t-kurz">${esc(terminKurz(e))}</span>` : ''}${terminMit(e) ? `<span class="t-mit">${esc(terminMit(e))}</span>` : ''}</li>`).join('')}</ul>`
       : '<p>Unter dem Schaufenster-Schlüssel liegen noch keine Termine; Tagungen stehen auf der <a href="#oercommunity/tagungen">Tagungsseite</a>.</p>';
     const team = OC_TEAM.map(g => `<h3 class="oc-g">${ocExt(g.url, g.g)}</h3><div class="oc-team">${g.p.map(m => `<div class="oc-person"><span class="oc-av" aria-hidden="true">${ocInit(m.n)}</span><div><b>${m.n}</b><small>${m.f}</small></div></div>`).join('')}</div>`).join('');
     const start = daten && sf.has('startseite')
@@ -6072,7 +6141,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const reihe = (inhalt, sonst) => inhalt ? `<div class="rl-reihe">${inhalt}</div>` : sonst;
     const comms = CY.filter(c => c.rl && crHex(c.id)), newsAlle = antwort ? daten.beitraege : [], news = newsAlle.slice(0, 3);   // Communities nur mit echtem Schlüssel; News sind die Beiträge, die ins relilab geteilt sind
     tr.innerHTML = `<section id="rlMitmachen" aria-label="Termine"><h2>Termine</h2><p class="rl-hint">Die nächsten Labortermine.</p>`
-      + reihe(termine.map(t => `<a class="rl-termin" href="${esc(sichereUrl(t.u))}"><b>${esc(t.t || t.id)}</b><span>${esc(fZeit.format(new Date(t.s * 1000)))}</span>${terminKurz(t) ? `<span class="t-kurz">${esc(terminKurz(t))}</span>` : ''}</a>`).join(''), leer(!daten || antwort ? 'Keine bevorstehenden Termine.' : stumm))
+      + reihe(termine.map(t => `<a class="rl-termin" href="${esc(sichereUrl(t.u))}"><b>${esc(t.t || t.id)}</b><span>${esc(fZeit.format(new Date(t.s * 1000)))}</span>${terminKurz(t) ? `<span class="t-kurz">${esc(terminKurz(t))}</span>` : ''}${terminMit(t) ? `<span class="t-mit">${esc(terminMit(t))}</span>` : ''}</a>`).join(''), leer(!daten || antwort ? 'Keine bevorstehenden Termine.' : stumm))
       + `<a class="rl-mehr" href="${esc('#relilab?tab=termine&von=konsole')}">Alle Labortermine ›</a></section>`
       + `<section id="rlCommunities" aria-label="Communities im relilab"><h2>Communities im relilab</h2><p class="rl-hint">Gruppen mit eigenem Schlüssel, die im relilab veröffentlichen.</p>`
       + reihe(comms.map(c => `<a class="pe-card rl-person" href="${esc('#relilab?room=' + c.id)}">${cyAv(c)}<div><b>${esc(c.n)}</b>${c.bio ? `<p>${esc(c.bio)}</p>` : ''}</div></a>`).join(''), leer('Noch keine Communities.'))
@@ -6110,7 +6179,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     return `<article class="rt-ev" id="rt-${i}">
       <div class="rt-img">${e.i ? `<img src="${rtEsc(e.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="dt"><b>${fD.format(e.s * 1000)}</b><small>${fM.format(e.s * 1000).replace('.', '').toUpperCase()}</small></span></div>
       <div><div class="rt-meta"><b>${fWD.format(e.s * 1000)}</b><span>${fT.format(e.s * 1000)}${e.e ? '–' + fT.format(e.e * 1000) : ''} Uhr</span><span>${rtEsc(e.l)}</span><span>via ${e.a}</span></div>
-        <h3>${rtEsc(e.t)}</h3><p>${rtEsc(e.x)}</p>
+        <h3>${rtEsc(e.t)}</h3><p>${rtEsc(e.x)}</p>${terminMit(e) ? `<p class="t-mit">${rtEsc(terminMit(e))}</p>` : ''}
         <div class="rt-tags">${e.g.slice(0, 6).map(g => `<button type="button" data-rtf="${rtEsc(g)}">#${rtEsc(g)}</button>`).join('')}</div>
         <div class="rt-act"><a class="pri" href="${e.u}" target="_blank" rel="noopener">Details auf edufeed ›</a>${e.src ? `<a href="${rtEsc(e.src)}" target="_blank" rel="noopener">Zur Anmeldung</a>` : ''}<button type="button" data-rtics="${i}">In Kalender (.ics)</button><button type="button" data-rtn="${i}">naddr kopieren</button></div>
       </div></article>`;
@@ -6255,7 +6324,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const jetzt = Date.now() / 1000;
     let list = termine.filter(e => e.s >= jetzt).sort((a, b) => a.s - b.s);
     if (rvThemen.length) list = list.filter(e => rvThemen.some(t => (e.t + ' ' + e.g.join(' ')).toLowerCase().includes(t.toLowerCase())));
-    tEl.innerHTML = list.length ? list.slice(0, 40).map(e => `<div class="rv-row"><time>${fRvD.format(e.s * 1000)}<br>${fRvZ.format(e.s * 1000)} Uhr</time><div><b><a href="${rtEsc(e.u)}" target="_blank" rel="noopener">${rtEsc(e.t || 'ohne Titel')}</a></b>${terminKurz(e) ? `<p class="t-kurz">${rtEsc(terminKurz(e))}</p>` : ''}<small>${rtEsc(e.a)}${e.l ? ' · ' + rtEsc(e.l) : ''}</small></div></div>`).join('')
+    tEl.innerHTML = list.length ? list.slice(0, 40).map(e => `<div class="rv-row"><time>${fRvD.format(e.s * 1000)}<br>${fRvZ.format(e.s * 1000)} Uhr</time><div><b><a href="${rtEsc(e.u)}" target="_blank" rel="noopener">${rtEsc(e.t || 'ohne Titel')}</a></b>${terminKurz(e) ? `<p class="t-kurz">${rtEsc(terminKurz(e))}</p>` : ''}${terminMit(e) ? `<p class="t-mit">${rtEsc(terminMit(e))}</p>` : ''}<small>${rtEsc(e.a)}${e.l ? ' · ' + rtEsc(e.l) : ''}</small></div></div>`).join('')
       : '<p class="rv-leer">Keine bevorstehenden Termine gefunden.</p>';
     nEl.innerHTML = news.length ? news.map(n => `<div class="rv-row"><time>${fRvD.format(n.d * 1000)}</time><div><b><a href="${rtEsc(n.u)}" target="_blank" rel="noopener">${rtEsc(n.t)}</a></b>${n.x ? `<p>${rtEsc(n.x)}</p>` : ''}<small>News-Redaktion rpi-virtuell</small></div></div>`).join('')
       : '<p class="rv-leer">Gerade keine News von der Redaktion.</p>';
