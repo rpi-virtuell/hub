@@ -188,5 +188,5 @@ Deno.test('Nacharbeit: ehrliche Wortwahl in README und rpi-virtuell', async () =
   const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
   assert(!/Ansichten laden live/.test(r) && /relilab-Termine und rpi-virtuell laden live/.test(r), 'README');
   const foot = hblock(/<footer class="rv-foot">[\s\S]*?<\/footer>/);
-  assert(/Quelle: relay\.edufeed\.org, relay-rpi\.edufeed\.org/.test(foot) && !/live von/.test(foot), 'Fußzeile rpi-virtuell');
+  assert(/Quelle: offener Datenraum, zwei Relays/.test(foot) && !/edufeed/.test(foot) && !/live von/.test(foot), 'Fußzeile rpi-virtuell');
 });
