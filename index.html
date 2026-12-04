@@ -1473,7 +1473,8 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 /* Der eine Griff: In Ruhe deuten Stummel die Ranken nur an. Bedienbar ist allein der oberste. Erst sein Klick lässt die Ranken wachsen, kein Überfahren, kein versehentliches Antippen. */
 .sb-ranken:not(.auf) .sb-ort:not(.griff){pointer-events:none}
 .sb-ranken:not(.auf) .sb-ort.griff:hover,.sb-ranken:not(.auf) .sb-ort.griff:focus-visible{transform:translateX(calc(-100% + var(--stummel)*1px + 10px))}
-.sb-ranken:not(.auf) .sb-ort:not(.griff){opacity:.4;box-shadow:none}   /* die Andeutung tritt zurück, der Griff hebt sich ab */
+.sb-ranken:not(.auf) .sb-ort:not(.griff){opacity:.4;box-shadow:none}
+@media (max-width:640px){.sb-ranken:not(.auf) .sb-ort:not(.griff){display:none}}   /* schmal: Die Andeutungen lägen über den Zeilenanfängen, es bleibt der Griff */   /* die Andeutung tritt zurück, der Griff hebt sich ab */
 .sb-ort.griff{padding-right:15px}
 .sb-ort.griff span{display:flex;margin-left:4px;transition:transform .2s}
 .sb-ort.griff[aria-expanded="true"] span{transform:rotate(90deg)}
@@ -7383,8 +7384,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (v === 'person') prOpen(qs);
     window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', () => { CUR = leseHash(); route(); });
-  window.addEventListener('popstate', () => { CUR = leseHash(); route(); });
+  // Wechselt die Seite, schließt die Navigation am Rand: auch bei „Zurück“ und bei Links im Inhalt, nicht nur nach einem Klick auf einen Streifen
+  window.addEventListener('hashchange', () => { CUR = leseHash(); sbZu(); route(); });
+  window.addEventListener('popstate', () => { CUR = leseHash(); sbZu(); route(); });
   // ---------- Eine Seite (ADR-0017): vier Belegungen der Blume, je nach Sicht und Anmeldung; dazu die einstellbare Blume einer Community (ADR-0016) ----------
   const D_FARBE = RelihubSteuerkonsole.farben, D_NAME = { menschen: 'Menschen', material: 'Material', termine: 'Termine', news: 'Artikel' };
   const blatt = (id, label, ding, mehr) => Object.assign({ id, label, color: D_FARBE[ding][0], text: D_FARBE[ding][1] }, mehr);
@@ -7817,7 +7819,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (b) sbWeg(b.dataset.sb, b.dataset.wort || b.textContent);
     if (b || e.target.closest('a')) sbZu();
   });
-  const sbZeig = e => { const b = e.target.closest && e.target.closest('[data-wort]'); if (b) { sbWortEl.textContent = b.dataset.wort; sbWortEl.hidden = false; } else sbWortEl.hidden = true; };
+  const sbZeig = e => { const b = !window.matchMedia('(hover:none)').matches && e.target.closest && e.target.closest('[data-wort]'); if (b) {   // ohne Zeiger bliebe das Wortschild stehen: am Handy gar nicht erst zeigen
+    sbWortEl.textContent = b.dataset.wort; sbWortEl.hidden = false; } else sbWortEl.hidden = true; };
   sbWege.addEventListener('mouseover', sbZeig); sbWege.addEventListener('focusin', sbZeig); sbWege.addEventListener('mouseleave', () => { sbWortEl.hidden = true; });
   sbRanken.addEventListener('keydown', e => { if (e.key === 'Escape' && sbRanken.classList.contains('auf')) { sbOrteZeig(false); const g = document.getElementById('sbOrteGriff'); if (g) g.focus(); } });
   sbRanken.addEventListener('click', e => {
