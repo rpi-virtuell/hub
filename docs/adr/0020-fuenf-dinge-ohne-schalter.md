@@ -8,12 +8,12 @@ Auf der Startseite stand über der Blume ein Schalter zwischen zwei Sichten: von
 
 ## Entscheidung
 1. **Nur von den Dingen her.** Der Schalter steht nicht mehr auf der Startseite. Er liegt zum Ausprobieren bei der Einstellung der Konsole auf der Profilseite, mit dem Hinweis, dass die Sicht noch nicht voll nutzbar ist. Ohne Anmeldung gilt immer die Sicht von den Dingen her. Was zur Sicht vom Tun her vorliegt, hält [vom-tun-her.md](../vom-tun-her.md) fest.
-2. **Fünf Blätter ohne Knospen.** Material, Termine, News, Personen, Communities, in dieser Reihenfolge im Uhrzeigersinn, Material oben. Jedes Blatt führt direkt zu seinem Ding.
+2. **Fünf Blätter ohne Knospen.** Material oben, dann im Uhrzeigersinn Termine, News, Communities, Personen. Zeilenweise von links nach rechts gelesen ergibt das Material, Personen, Termine, Communities, News; in dieser Reihenfolge stehen auch die Streifen am Rand. Jedes Blatt führt direkt zu seinem Ding.
 3. **Personen und Communities statt Menschen.** Personen tragen das Rotbraun, das bisher Menschen trug. Communities tragen das Violett, das bisher Aktivitäten trug.
 4. **Aktivitäten ist kein Blatt.** Interaktion gehört zu jedem Ding. Die Seite der Aktivitäten bleibt bestehen; wo das öffentliche Gespräch sichtbar wird, ist offen.
 5. **Streifen am Rand.** Personen: finden und kontaktieren. Communities: finden und mitgestalten.
 6. **Ein kurzer Satz je Blatt.** Die Erläuterung neben der Blume sagt, was man dort erwarten kann. Beispiel-Einträge und Listen mit Neuem entfallen.
-7. **Versuch: der passende Streifen schaut heraus.** Fährt der Zeiger auf der Startseite über ein Blatt, fährt links der Streifen dieses Dings heraus. Nur mit Maus und breitem Schirm, nur solange die Navigation geschlossen ist. Trägt der Versuch nicht, entfällt er.
+7. **Versuch: die große Blume stellt die kleine vor.** Fährt der Zeiger auf der Startseite über ein Blatt, fährt die kleine Blume am Rand heraus und dreht dieses Blatt zu den Streifen. Alle fünf Streifen stehen da, nur der des Blatts trägt Farbe, die anderen sind grau. Nur mit Maus und breitem Schirm, nur solange die Navigation geschlossen ist. Trägt der Versuch nicht, entfällt er.
 8. **Die Blume im Ökosystem folgt.** Sie zeigt dieselben fünf Blätter in denselben Farben. Die Wahl zwischen Personen und Communities in einem Blatt entfällt, das Blatt Aktivitäten ebenso.
 
 ## Folgen

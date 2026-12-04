@@ -31,7 +31,7 @@ Deno.test('Umschalter nur in der Einstellung der Konsole: ein Schalter, gilt nur
 
 Deno.test('Von den Dingen her direkt zum Ding: fünf Blätter ohne Knospen; vom Tun her ausdifferenziert; grau ohne Anmeldung', () => {
   const d = (s.match(/registerBelegung\('eins-dinge-' \+ wer, \[[\s\S]*?\n    \]\);/) || [''])[0], t = (s.match(/registerBelegung\('eins-tun-' \+ wer, \[[\s\S]*?\n    \]\);/) || [''])[0];
-  assertEquals([...d.matchAll(/blatt\('e-[a-z]+', '([^']+)', '([a-z]+)', \{ (aktion|subs)/g)].map((m) => [m[1], m[2], m[3]]), [['Material', 'material', 'aktion'], ['Termine', 'termine', 'aktion'], ['News', 'news', 'aktion'], ['Personen', 'menschen', 'aktion'], ['Communities', 'communities', 'aktion']], 'von den Dingen her führt ein Blatt nicht direkt zum Ding');
+  assertEquals([...d.matchAll(/blatt\('e-[a-z]+', '([^']+)', '([a-z]+)', \{ (aktion|subs)/g)].map((m) => [m[1], m[2], m[3]]), [['Material', 'material', 'aktion'], ['Termine', 'termine', 'aktion'], ['News', 'news', 'aktion'], ['Communities', 'communities', 'aktion'], ['Personen', 'menschen', 'aktion']], 'von den Dingen her führt ein Blatt nicht direkt zum Ding');
   assertEquals([...t.matchAll(/(?:tun|blatt)\('t-[a-z]+', '([a-z]+)'/g)].map((m) => m[1]), ['finden', 'teilen', 'erstellen', 'mitreden', 'bearbeiten']);
   assert(/\[false, true\]\.forEach\(an => \{/.test(s) && /!an && NUR_ANGEMELDET\.includes\(id\) \? \{ stand: 'anmelden' \} : null/.test(s), 'ohne Anmeldung sind die Erweiterungen nicht ausgegraut');
   assert(/anmelden: \{ fill: '#C9CED6', text: '#2B2F36' \}/.test(c) && /anmelden: 'anmelden' \}/.test(c), 'graue Knospe sagt nicht, dass die Anmeldung fehlt');
@@ -59,8 +59,9 @@ Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispie
   for (const b of ['e-material', 'e-termine', 'e-news', 'e-personen', 'e-communities']) assert(new RegExp(`'${b}': '[A-Z][a-zä]+: [^']{20,110}\\.'`).test(s), 'Satz fehlt oder ist zu lang: ' + b);
   assert(/gebündelt aus vielen Instituten und Communities/.test(s) && !/'e-menschen'|'e-gespraeche'/.test(s), 'Wortlaut oder alte Blätter');
   const l = (s.match(/  function sbLug\(aktion\) \{[\s\S]*?\n  \}/) || [''])[0];
-  assert(/\(hover:hover\) and \(min-width:900px\)/.test(l) && /!sbEl\.classList\.contains\('auf'\)/.test(l) && /n\.dataset\.streifen === ding/.test(l), 'Streifen schaut nicht nur am Desktop und bei geschlossener Navigation heraus');
-  assert(/sbLug\(e\.detail\.action\)/.test(s) && /startBlume\.addEventListener\('mouseleave', \(\) => sbLug\(''\)\)/.test(s) && /\.sb\.lugt:not\(\.auf\) \.sb-weg\.lug\{transform:none;opacity:1/.test(html), 'Streifen folgt der Blume nicht oder bleibt stehen');
+  assert(/\(hover:hover\) and \(min-width:900px\)/.test(l) && /!sbEl\.classList\.contains\('auf'\)/.test(l) && /n\.dataset\.streifen === l\[0\]/.test(l), 'Streifen schaut nicht nur am Desktop und bei geschlossener Navigation heraus');
+  assert(/sbLug\(e\.detail\.action\)/.test(s) && /startBlume\.addEventListener\('mouseleave', \(\) => sbLug\(''\)\)/.test(s) && /\.sb\.lugt:not\(\.auf\) \.sb-weg\{transform:none;opacity:\.5;filter:grayscale\(1\)/.test(html) && /\.sb\.lugt:not\(\.auf\) \.sb-weg\.lug\{opacity:1;filter:none\}/.test(html), 'alle Streifen stehen da, nur der des Blatts trägt Farbe');
+  assert(/'e-communities': \['communities', 3\], 'e-personen': \['menschen', 4\]/.test(s) && /setProperty\('--dreh', \(90 - 72 \* l\[1\]\) \+ 'deg'\)/.test(l) && /\.sb\.lugt:not\(\.auf\) \.sb-blume svg\{transform:rotate\(var\(--dreh,0deg\)\)\}/.test(html), 'kleine Blume dreht das Blatt nicht zu den Streifen');
 });
 
 Deno.test('Blüten am linken Rand ersetzen Leiste und kleine Blume', () => {
@@ -184,7 +185,7 @@ Deno.test('Räume und relilab zeigen nur, was unter echten Schlüsseln im Netz s
 Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (ADR-0018)', () => {
   const fn = (n: string) => (s.match(new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}')) || [''])[0];
   const st = (s.match(/const STREIFEN = \[[\s\S]*?\n  \];/) || [''])[0];
-  assertEquals([...st.matchAll(/ding: '([a-z]+)'/g)].map((m) => m[1]), ['material', 'termine', 'news', 'menschen', 'communities']);
+  assertEquals([...st.matchAll(/ding: '([a-z]+)'/g)].map((m) => m[1]), ['material', 'menschen', 'termine', 'communities', 'news']);
   assert(/name: 'Personen', raus: \['finden', 'menschen\.personen', 'Personen finden'\], rein: \['kontaktieren'/.test(st) && /name: 'Communities', raus: \['finden', 'menschen\.communities', 'Communities finden'\], rein: \['mitgestalten'/.test(st), 'Personen: finden und kontaktieren; Communities: finden und mitgestalten');
   for (const a of ['material.finden', 'material.teilen', 'termine.finden', 'termine.erstellen', 'news.finden', 'news.veroeffentlichen', 'menschen.personen', 'menschen.communities']) assert(st.includes("'" + a + "'"), 'Weg fehlt: ' + a);
   const r = fn('sbRender');

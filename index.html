@@ -1413,8 +1413,11 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-spalte{position:absolute;left:0;top:104px;width:max-content;max-width:100vw;display:flex;flex-direction:column;align-items:flex-start;max-height:calc(100vh - clamp(96px,19vh,180px) - 120px);overflow-y:auto;overflow-x:hidden;padding:2px 0 12px;scrollbar-width:none}
 .sb-wege{display:grid;grid-template-columns:max-content;grid-template-rows:0fr;transition:grid-template-rows .35s}
 .sb.auf .sb-wege,.sb.lugt .sb-wege{grid-template-rows:1fr}
-.sb.lugt:not(.auf) .sb-weg.lug{transform:none;opacity:1;transition:transform .4s cubic-bezier(.2,1.35,.4,1),opacity .2s}
-@media (prefers-reduced-motion:reduce){.sb.lugt:not(.auf) .sb-weg.lug{transition:none}}
+.sb.lugt:not(.auf) .sb-weg{transform:none;opacity:.5;filter:grayscale(1);pointer-events:none;transition:transform .45s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*.6s),opacity .25s,filter .25s}
+.sb.lugt:not(.auf) .sb-weg.lug{opacity:1;filter:none}
+.sb.lugt:not(.auf) .sb-blume{transform:translateX(8px)}
+.sb.lugt:not(.auf) .sb-blume svg{transform:rotate(var(--dreh,0deg))}
+@media (prefers-reduced-motion:reduce){.sb.lugt:not(.auf) .sb-weg{transition:none}}
 .sb-wege>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0 14px 0 0}
 .sb.auf .sb-wege>div{padding-bottom:12px}
 .sb-weg{display:flex;align-items:stretch;flex:none;height:40px;border-radius:0 999px 999px 0;background:var(--c);color:var(--t,#fff);overflow:hidden;white-space:nowrap;box-shadow:0 3px 10px rgba(20,24,40,.25);transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
@@ -4977,12 +4980,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Im Kelch liegt der gewählte Eintrag, die vier Blätter (Menschen, Communities, Materialien, Termine) zeigen, womit er verbunden ist; das obere Blatt sucht.
   // Ohne Antwort des Relays zeigt die Ansicht die Schnappschuss-Einträge ohne Kanten und sagt es; Kanten gelten wie geteilt, ohne Rollenprüfung.
   const OZ_ENT = ['material', 'event', 'community', 'person'];   // Arten von Einträgen im Gefüge
-  const OZ_TYPEN = ['material', 'event', 'news', 'person', 'community'];   // die Blätter: dieselben fünf wie in der Grundnavigation, Material oben (ADR-0019, ADR-0020)
+  const OZ_TYPEN = ['material', 'event', 'news', 'community', 'person'];   // die Blätter: dieselben fünf wie in der Grundnavigation, Material oben (ADR-0019, ADR-0020)
   const OZ_BLATT = { material: 'Material', event: 'Termine', news: 'News', person: 'Personen', community: 'Communities' };
   const OZ_TITEL = { person: 'Menschen', event: 'Termine', community: 'Communities', material: 'Materialien' };
   const OZ_ART = { person: 'Mensch', event: 'Termin', community: 'Community', material: 'Material' };
   const OZ_EINZAHL = { person: 'Person', event: 'Termin', community: 'Community', material: 'Material' };
-  const OZ_WINKEL = { material: 0, event: 72, news: 144, person: 216, community: 288 };   // Lage wie in der Grundnavigation: Material oben, dann im Uhrzeigersinn Termine, News, Personen, Communities
+  const OZ_WINKEL = { material: 0, event: 72, news: 144, community: 216, person: 288 };   // Lage wie in der Grundnavigation: Material oben, dann im Uhrzeigersinn Termine, News, Communities, Personen. Zeilenweise gelesen: Material, Personen, Termine, Communities, News
   /** In welchem Blatt steht ein Eintrag? Personen und Communities haben je ein Blatt, längere Beiträge (kind 30023) stehen unter News */
   function ozBlattVon(e) {
     return e.typ === 'person' || e.typ === 'community' || e.typ === 'event' ? e.typ : e.ev && e.ev.kind === 30023 ? 'news' : 'material';
@@ -7400,8 +7403,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       blatt('e-material', 'Material', 'material', { aktion: 'material.finden' }),
       blatt('e-termine', 'Termine', 'termine', { aktion: 'termine.finden' }),
       blatt('e-news', 'News', 'news', { aktion: 'news.finden' }),
-      blatt('e-personen', 'Personen', 'menschen', { aktion: 'menschen.personen' }),
-      blatt('e-communities', 'Communities', 'communities', { aktion: 'menschen.communities' })
+      blatt('e-communities', 'Communities', 'communities', { aktion: 'menschen.communities' }),
+      blatt('e-personen', 'Personen', 'menschen', { aktion: 'menschen.personen' })
     ]);
     // Vom Tun her: die vier Wege des bisherigen Stands, dazu mitreden
     RelihubSteuerkonsole.registerBelegung('eins-tun-' + wer, [
@@ -7598,13 +7601,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // ---------- Navigation am linken Rand (ADR-0018): Blume, Wege als Streifen, Orte als Ranken ----------
   const sbEl = document.getElementById('sb'), sbFeld = document.getElementById('sbFeld'), sbGriff = document.getElementById('sbGriff'), sbWege = document.getElementById('sbWege'), sbRanken = document.getElementById('sbRanken'), sbWahl = document.getElementById('sbWahl'), sbWortEl = document.getElementById('sbWort');
   function sbOrt() { const v = CUR.split('?')[0]; return v === 'relilab' ? 'relilab' : v === 'community' ? 'raum' : ''; }
-  // Je Inhaltsart ein Streifen mit zwei Wegen: einer holt etwas heraus, einer gibt etwas hinein
+  // Je Inhaltsart ein Streifen mit zwei Wegen: einer holt etwas heraus, einer gibt etwas hinein. Reihenfolge wie die Blume zeilenweise gelesen: Material, Personen, Termine, Communities, News
   const STREIFEN = [
     { ding: 'material', name: 'Material', raus: ['finden', 'material.finden', 'Material finden'], rein: ['teilen', 'material.teilen', 'Material teilen'] },
-    { ding: 'termine', name: 'Termine', raus: ['finden', 'termine.finden', 'Termine finden'], rein: ['eintragen', 'termine.erstellen', 'Termin eintragen'] },
-    { ding: 'news', name: 'News', raus: ['lesen', 'news.finden', 'News lesen'], rein: ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben'] },
     { ding: 'menschen', name: 'Personen', raus: ['finden', 'menschen.personen', 'Personen finden'], rein: ['kontaktieren', 'menschen.personen', 'Person kontaktieren'] },
-    { ding: 'communities', name: 'Communities', raus: ['finden', 'menschen.communities', 'Communities finden'], rein: ['mitgestalten', 'menschen.communities', 'Community mitgestalten'] }
+    { ding: 'termine', name: 'Termine', raus: ['finden', 'termine.finden', 'Termine finden'], rein: ['eintragen', 'termine.erstellen', 'Termin eintragen'] },
+    { ding: 'communities', name: 'Communities', raus: ['finden', 'menschen.communities', 'Communities finden'], rein: ['mitgestalten', 'menschen.communities', 'Community mitgestalten'] },
+    { ding: 'news', name: 'News', raus: ['lesen', 'news.finden', 'News lesen'], rein: ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben'] }
   ];
   // Orte des Ökosystems. `web`: die eigene Seite, sie lädt im Rahmen. `hub`: was der Ort im Datenraum teilt, als Ansicht im Hub.
   // `wege`: Jeder Ort legt selbst fest, wohin ein Weg führt: auf einen Navigationspunkt seiner eigenen Seite (https-Adresse) oder in den Datenraum (Route im Hub, auch mit eigenem Filter).
@@ -7662,7 +7665,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     }
     return z;
   }
-  const SB_MINI = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle cx="0" cy="-22" r="22" fill="#85992C"/><circle cx="21" cy="-7" r="22" fill="#DAB000"/><circle cx="13" cy="18" r="22" fill="#F1693E"/><circle cx="-13" cy="18" r="22" fill="#AF4112"/><circle cx="-21" cy="-7" r="22" fill="#B549F0"/><circle cx="0" cy="0" r="12" fill="#fff"/></svg>';
+  const SB_MINI = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle cx="0" cy="-22" r="22" fill="#85992C"/><circle cx="21" cy="-7" r="22" fill="#DAB000"/><circle cx="13" cy="18" r="22" fill="#F1693E"/><circle cx="-13" cy="18" r="22" fill="#B549F0"/><circle cx="-21" cy="-7" r="22" fill="#AF4112"/><circle cx="0" cy="0" r="12" fill="#fff"/></svg>';
   /** Kleines Zeichen des Orts: sein Profilbild aus dem Datenraum, sonst zwei Buchstaben in seiner Farbe */
   function sbLogo(id, n) {
     const hx = crHex(id), ev = hx && bzDaten && bzDaten.profile.find(e => e.pubkey === hx);
@@ -7763,12 +7766,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     sbRender();
   });
   konsoleZeichnen();
-  /** Versuch (ADR-0020): Fährt der Zeiger auf der Startseite über ein Blatt, schaut links der passende Streifen heraus. Nur mit Maus und breitem Schirm, nur solange die Navigation zu ist */
-  const SB_LUG = { 'e-material': 'material', 'e-termine': 'termine', 'e-news': 'news', 'e-personen': 'menschen', 'e-communities': 'communities' };
+  /** Versuch (ADR-0020): Fährt der Zeiger auf der Startseite über ein Blatt, stellt die große Blume die kleine am Rand vor: Die kleine fährt heraus und dreht das Blatt zu den Streifen,
+   *  alle Streifen stehen da, nur der des Blatts trägt Farbe. Nur mit Maus und breitem Schirm, nur solange die Navigation zu ist */
+  const SB_LUG = { 'e-material': ['material', 0], 'e-termine': ['termine', 1], 'e-news': ['news', 2], 'e-communities': ['communities', 3], 'e-personen': ['menschen', 4] };   // Streifen und Platz des Blatts in der Blume
   function sbLug(aktion) {
-    const ding = SB_LUG[aktion] || '', geht = ding && !sbEl.classList.contains('auf') && window.matchMedia('(hover:hover) and (min-width:900px)').matches;
-    sbEl.classList.toggle('lugt', !!geht);
-    sbWege.querySelectorAll('.sb-weg').forEach(n => n.classList.toggle('lug', !!geht && n.dataset.streifen === ding));
+    const l = SB_LUG[aktion], geht = !!l && !sbEl.classList.contains('auf') && window.matchMedia('(hover:hover) and (min-width:900px)').matches;
+    sbEl.classList.toggle('lugt', geht);
+    if (geht) sbEl.style.setProperty('--dreh', (90 - 72 * l[1]) + 'deg');   // das Blatt zeigt nach rechts, zu seinem Streifen
+    sbWege.querySelectorAll('.sb-weg').forEach(n => n.classList.toggle('lug', geht && n.dataset.streifen === l[0]));
   }
   function sbTab() { const auf = sbEl.classList.contains('auf'); sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
   const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
