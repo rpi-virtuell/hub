@@ -204,7 +204,7 @@ Rückfall: Fehlt die Liste, zeigt die Seite die Teamseite aus dem Schaufenster (
 
 Der Link „Im Datenraum ansehen“ führt auf `https://edufeed.org/<npub>`; die App bedient diese Adresse (geprüft am 04.12.2026).
 
-**Benennung:** Die Oberfläche nennt den Dienst nicht beim Namen. Der Ort heißt „Datenraum“, das Werkzeug „App des Datenraums“; die Links führen unverändert dorthin (ADR-0019). Quellenzeilen mit Relay-Adressen bleiben.
+**Benennung:** Die Oberfläche nennt den Dienst nicht beim Namen. Der Ort heißt „Datenraum“, das Werkzeug „App des Datenraums“; die Links führen unverändert dorthin (ADR-0019). Quellenzeilen nennen den offenen Datenraum und die Zahl der Relays, keine Adressen.
 
 ## Beziehungsgefüge
 
