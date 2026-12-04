@@ -33,7 +33,7 @@ Deno.test('Belegung: Knospen je Blatt, vier Wege, Reagieren ist kein Menüpunkt'
   // Farbpunkte: eine Knospe, die zu einem anderen Ding gehört als ihr Blatt, trägt dessen Farbe
   const farbe = Object.fromEntries(FUNCS.flatMap((f) => f.subs).filter((u) => u.farbe).map((u) => [u.id, u.farbe]));
   assertEquals(farbe, { 'ich.communities': 'communities', 'ich.menschen': 'menschen', 'ich.materialien': 'material', 'ich.termine': 'termine', 'material.bearbeiten': 'ich', 'termine.bearbeiten': 'ich', 'news.bearbeiten': 'ich' });
-  assert(/const fb = s\.farbe && FARBE\[s\.farbe\]/.test(c) && /menschen: \['#AF4112', '#FFFFFF'\], communities: \['#AF4112', '#FFFFFF'\]/.test(c) && /material: \['#85992C', '#1B2400'\]/.test(c) && /ich: \['#2A3B8E', '#FFFFFF'\]/.test(c), 'Communities tragen die Farbe der Menschen, Eigenes ist blau');
+  assert(/const fb = s\.farbe && FARBE\[s\.farbe\]/.test(c) && /menschen: \['#AF4112', '#FFFFFF'\], communities: \['#B549F0', '#1B0A2A'\]/.test(c) && /material: \['#85992C', '#1B2400'\]/.test(c) && /ich: \['#2A3B8E', '#FFFFFF'\]/.test(c), 'Personen rotbraun, Communities violett (ADR-0020), Eigenes ist blau');
   assert(!/reagieren|Rückmeldung geben|teilnehmen|folgen'/.test(JSON.stringify(FUNCS)), 'Reagieren, Teilnehmen oder Folgen als Menüpunkt');
   for (const f of FUNCS) for (const u of f.subs) assert(u.label.split(' ').length <= 3 && (u.kurz || '').length > 0 && (u.kurz || '').length <= 11, `${u.id}: Name oder Kurzname passt nicht`);
   assert(/d\.stand === 'offen'\) \{ toast\(/.test(fn('standardAktion')), 'Hellgraue Knospe ohne Hinweis');
@@ -103,10 +103,10 @@ Deno.test('Sicht vom Tun her: dieselbe Belegung, Blätter sind die vier Wege, Kn
   assert(/const FUNCS_F = \[FUNCS\[0\]\]\.concat\(FORM_ORDER\.map\(/.test(c) && /f\.subs\.filter\(u => u\.form === k\)/.test(c), 'Zweite Sicht wird nicht aus der Belegung abgeleitet');
   assert(/'sicht', 'mitte', 'stiel'\]/.test(c) && /get funcs\(\) \{ return this\.belegung \|\| \(this\.sicht === 'formen' \? FUNCS_F : FUNCS\); \}/.test(c), 'Attribut sicht fehlt');
   assert(/sicht: this\.sicht/.test(c) && /'data-form', s\.form/.test(c) && /s\.form \? FORMEN\[s\.form\]\.d/.test(c), 'Ereignis ohne Sicht oder Knospe ohne Zeichen ihres Wegs');
-  assert(/<div class="st-sicht" id="stSicht" role="group"[^>]*>.*data-sicht="dinge".*role="switch" aria-checked="false".*data-sicht="formen"/.test(html), 'Umschalter fehlt');
+  assert(/<div class="st-sicht st-sicht-probe" id="stSicht" role="group"[^>]*>.*data-sicht="dinge".*role="switch" aria-checked="false".*data-sicht="formen"/.test(html), 'Umschalter fehlt');
   const z = fn('sichtSetzen');
-  assert(/speicher\('relihub-sicht', SICHT\)/.test(z) && /mitteStand\(\)/.test(z) && /aria-checked/.test(z), 'Umschalter merkt oder setzt die Sicht nicht');
-  assert(/\n  sichtSetzen\(speicher\('relihub-sicht'\)\);\n  themenRender\(\);/.test(s), 'Gemerkte Sicht wird beim Start nicht gesetzt');
+  assert(/speicher\('relihub-sicht-2', SICHT\)/.test(z) && /mitteStand\(\)/.test(z) && /aria-checked/.test(z), 'Umschalter merkt oder setzt die Sicht nicht');
+  assert(/\n  sichtSetzen\(speicher\('relihub-sicht-2'\)\);\n  themenRender\(\);/.test(s), 'Gemerkte Sicht wird beim Start nicht gesetzt');
   const zahl: Record<string, number> = { suchen: 5, teilen: 3, anlegen: 3, bearbeiten: 3 };
   assert(/k === 'bearbeiten' \? \[Object\.assign\(\{ ding: 'ich', name: 'mein Profil' \}/.test(c) && /subs:\['material\.bearbeiten','termine\.bearbeiten','news\.bearbeiten','ich\.profil'\]/.test(s), 'unter bearbeiten steht zuletzt das eigene Profil');
   assert(/s\.ding \? \(s\.name \|\| DING\[s\.ding\]\.label\)/.test(c) && /name: 'Personen'/.test(c) && /name: 'Communities'/.test(c), 'vom Tun her trägt die Knospe den Namen ihres Dings, bei Menschen Personen und Communities');

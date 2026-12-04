@@ -8,8 +8,8 @@ Deno.test('Eine Seite: kein Entwurfsvergleich mehr, kein sichtbarer Claim', () =
   assert(!/id="vz"|id="vLinks"|data-v="/.test(html) && !/\bVERSIONEN\b|versionSetzen|\bVERSION ===/.test(s), 'Reste des Entwurfsvergleichs');
   assert(!/Miteinander Bildung religionsbezogen machen<\/h1>/.test(html) && /\.stage h1\{position:absolute;width:1px;height:1px/.test(html), 'Claim kostet noch Platz');
   const stage = (html.match(/<section class="stage">[\s\S]*?<\/section>/) || [''])[0];
-  const pos = ['id="stThemen"', 'id="stSicht"', 'id="startFlower"', 'id="vDrei"'].map((x) => stage.indexOf(x));
-  assert(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1])), 'Reihenfolge: Suche, Umschalter, Blume, vier Antworten');
+  const pos = ['id="stThemen"', 'id="startFlower"', 'id="vDrei"'].map((x) => stage.indexOf(x));
+  assert(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1])) && !stage.includes('id="stSicht"'), 'Reihenfolge: Suche, Blume, vier Antworten; kein Umschalter auf der Startseite (ADR-0020)');
 });
 
 Deno.test('Suchschlitz: Beispiele als Platzhalter, beim Tippen geht das Ökosystem auf', () => {
@@ -21,16 +21,17 @@ Deno.test('Suchschlitz: Beispiele als Platzhalter, beim Tippen geht das Ökosyst
   assert(/if \(v !== 'oekosystem' && document\.body\.classList\.contains\('oz-pop'\)\)/.test(s) && /data-oz-zu/.test(html) && /e\.key === 'Escape'/.test(s), 'Schließen fehlt');
 });
 
-Deno.test('Umschalter über der Blume: ein Schalter, keine zwei Knöpfe', () => {
+Deno.test('Umschalter nur in der Einstellung der Konsole: ein Schalter, gilt nur angemeldet', () => {
   assert(/<button type="button" class="st-schalter" id="stSchalter" role="switch" aria-checked="false"/.test(html), 'Schalter fehlt');
-  assertEquals((html.match(/<div class="st-sicht"[\s\S]*?<\/div>/) || [''])[0].match(/<button/g)!.length, 1);
+  assertEquals((html.match(/<div class="st-sicht st-sicht-probe"[\s\S]*?<\/div>/) || [''])[0].match(/<button/g)!.length, 1);
+  assert(/id="konsoleFeld"><\/div>\s*<div class="st-sicht st-sicht-probe" id="stSicht"/.test(html) && /noch nicht voll nutzbar/.test(html), 'Schalter steht nicht bei der Einstellung der Konsole oder ohne Hinweis');
   assert(/setAttribute\('aria-checked', String\(SICHT === 'formen'\)\)/.test(s), 'Schalter zeigt die Sicht nicht');
-  assert(/const beleg = 'eins-' \+ \(SICHT === 'formen' \? 'tun' : 'dinge'\) \+ '-' \+ \(LOGGED \? 'ich' : 'gast'\);/.test(s), 'Belegung folgt nicht Sicht und Anmeldung');
+  assert(/const beleg = 'eins-' \+ \(SICHT === 'formen' && LOGGED \? 'tun' : 'dinge'\) \+ '-' \+ \(LOGGED \? 'ich' : 'gast'\);/.test(s), 'Belegung folgt nicht Sicht und Anmeldung');
 });
 
-Deno.test('Von den Dingen her direkt zum Ding, vom Tun her ausdifferenziert; grau ohne Anmeldung; fünftes Blatt Gespräche', () => {
+Deno.test('Von den Dingen her direkt zum Ding: fünf Blätter ohne Knospen; vom Tun her ausdifferenziert; grau ohne Anmeldung', () => {
   const d = (s.match(/registerBelegung\('eins-dinge-' \+ wer, \[[\s\S]*?\n    \]\);/) || [''])[0], t = (s.match(/registerBelegung\('eins-tun-' \+ wer, \[[\s\S]*?\n    \]\);/) || [''])[0];
-  assertEquals([...d.matchAll(/blatt\('e-[a-z]+', '([^']+)', '([a-z]+)', \{ (aktion|subs)/g)].map((m) => [m[1], m[2], m[3]]), [['Material', 'material', 'aktion'], ['Termine', 'termine', 'aktion'], ['News', 'news', 'aktion'], ['Aktivitäten', 'gespraeche', 'aktion'], ['Menschen', 'menschen', 'subs']], 'von den Dingen her führt ein Blatt nicht direkt zum Ding');
+  assertEquals([...d.matchAll(/blatt\('e-[a-z]+', '([^']+)', '([a-z]+)', \{ (aktion|subs)/g)].map((m) => [m[1], m[2], m[3]]), [['Material', 'material', 'aktion'], ['Termine', 'termine', 'aktion'], ['News', 'news', 'aktion'], ['Communities', 'communities', 'aktion'], ['Personen', 'menschen', 'aktion']], 'von den Dingen her führt ein Blatt nicht direkt zum Ding');
   assertEquals([...t.matchAll(/(?:tun|blatt)\('t-[a-z]+', '([a-z]+)'/g)].map((m) => m[1]), ['finden', 'teilen', 'erstellen', 'mitreden', 'bearbeiten']);
   assert(/\[false, true\]\.forEach\(an => \{/.test(s) && /!an && NUR_ANGEMELDET\.includes\(id\) \? \{ stand: 'anmelden' \} : null/.test(s), 'ohne Anmeldung sind die Erweiterungen nicht ausgegraut');
   assert(/anmelden: \{ fill: '#C9CED6', text: '#2B2F36' \}/.test(c) && /anmelden: 'anmelden' \}/.test(c), 'graue Knospe sagt nicht, dass die Anmeldung fehlt');
@@ -53,11 +54,18 @@ Deno.test('Farbnavigation: eine Farbe je Inhaltsart aus dem Erscheinungsbild des
   assert(/vInfo\.style\.setProperty\('--hc', blattFarbe\(e\.detail\.action\)\)/.test(s) && /@media \(min-width:1100px\)\{\.v-info\{position:absolute;left:calc\(50% \+ 268px\)/.test(html), 'Erläuterung steht nicht neben dem Blatt in dessen Farbe');
 });
 
-Deno.test('Vorschau um die Erläuterung: echte Einträge als Kreise mit Ring in der Farbe des Dings', () => {
-  assert(/const VOR_TYP = \{ material: 'material', termine: 'event', menschen: 'person', communities: 'community' \};/.test(s) && /stVorschau\(VOR_TYP\[k\], 24\)/.test(s) && /gesehen\.has\(n\)/.test(s) && /stLaden\(\);/.test(s), 'Vorschau nutzt nicht die echten Einträge des Gefüges');
-  assert(/OC_RAW\.filter\(e => e\.kind === 30023/.test(s), 'News ohne Vorschau');
-  assert(/\.vk-ring\{[^}]*border-radius:50%[^}]*background:linear-gradient\([^;]*var\(--hc\)/.test(html) && /onerror="this\.remove\(\)"/.test(s), 'Kreis ohne Ring in der Farbe des Dings oder ohne Rückfall bei fehlendem Bild');
-  assert(/<div class="vk-reihe" id="vVor"><\/div>/.test(html), 'Platz für die Vorschau fehlt');
+Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispiel-Einträge; links schaut der passende Streifen heraus', () => {
+  assert(!/id="vVor"|id="vVorKopf"|function vorZeigen|VOR_TYP/.test(html), 'Vorschau mit Beispielen steht noch');
+  for (const b of ['e-material', 'e-termine', 'e-news', 'e-personen', 'e-communities']) assert(new RegExp(`'${b}': '[A-Z][a-zä]+: [^']{20,110}\\.'`).test(s), 'Satz fehlt oder ist zu lang: ' + b);
+  assert(/gebündelt aus vielen Instituten und Communities/.test(s) && !/'e-menschen'|'e-gespraeche'/.test(s), 'Wortlaut oder alte Blätter');
+  const l = (s.match(/  function sbLugSetz\(ding, schmal\) \{[\s\S]*?\n  \}/) || [''])[0], st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/\(hover:hover\) and \(min-width:900px\)/.test(l) && /!sbEl\.classList\.contains\('auf'\)/.test(l) && /n\.dataset\.streifen === ding/.test(l), 'Streifen zeigen sich nicht nur am Desktop und bei geschlossener Navigation');
+  assert(/sbLug\(e\.detail\.action\)/.test(s) && !/startBlume\.addEventListener\('mouseleave'/.test(s), 'Streifen verschwinden, wenn der Zeiger die Blume verlässt');
+  assert(/\.sb\.lugt:not\(\.auf\) \.sb-weg\{transform:none;opacity:\.5;filter:grayscale\(1\);transition/.test(html) && /\.sb-weg\.lug,\.sb\.lugt:not\(\.auf\) \.sb-weg:hover,\.sb\.lugt:not\(\.auf\) \.sb-weg:focus-within\{opacity:1;filter:none\}/.test(html), 'alle Streifen stehen da und sind bedienbar, nur der des Blatts trägt Farbe');
+  assert(/setProperty\('--dreh', \(90 - 72 \* SB_PLATZ\[ding\]\) \+ 'deg'\)/.test(l) && /const SB_PLATZ = \{ material: 0, termine: 1, news: 2, communities: 3, menschen: 4 \}/.test(s) && /\.sb\.lugt:not\(\.auf\) \.sb-blume svg\{transform:rotate\(var\(--dreh,0deg\)\)\}/.test(html), 'kleine Blume dreht das Blatt nicht zu den Streifen');
+  assert(/const SB_SEITE = \{ material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' \}/.test(s) && /sbFest && SB_SEITE\[v\] \? SB_SEITE\[v\] : '', v !== 'start'\)/.test(st) && /\(hover:hover\) and \(min-width:1400px\)/.test(l) && /\.sb\.lugt\.schmal:not\(\.auf\) \.sb-weg:not\(:hover\):not\(:focus-within\) \.sb-ding~\*\{display:none\}/.test(html) && /sbLugStand\(v\);\n  \}/.test(s), 'Standort auf der Seite des Dings fehlt');
+  assert(/startBlume\.addEventListener\('click', \(\) => \{ sbFest = true; \}, true\)/.test(s) && /\{ sbFest = false; sbLugDing = ''; sbLugSetz\(''\); return; \}/.test(s), 'Standort folgt nicht dem Klick oder lässt sich nicht wegräumen');
+  assert(/rein: \['kontaktieren', 'menschen\.personen', 'Person kontaktieren', true\]/.test(s) && /rein: \['mitgestalten', 'menschen\.communities', 'Community mitgestalten', true\]/.test(s) && /NUR_ANGEMELDET\.includes\(w\[1\]\) \|\| !!w\[3\]/.test(s) && /b\.dataset\.sbAn && !LOGGED\) \{ anDialogAuf\(\)/.test(s), 'kontaktieren und mitgestalten sind ohne Anmeldung nicht grau oder führen nicht zur Anmeldung');
 });
 
 Deno.test('Blüten am linken Rand ersetzen Leiste und kleine Blume', () => {
@@ -88,7 +96,7 @@ Deno.test('Anmelden ohne Fachwörter; Wege vom Tun her als Blau-Treppe; Randblü
 Deno.test('Aktivitäten: ein Name, eine Liste; Zusagen nur auf Wunsch, Gefolgte nach Anmeldung', () => {
   assert(/<h1>Aktivitäten<\/h1>/.test(s) && /<section class="pk-eins" aria-label="Aktivitäten">\$\{gespr\}\$\{prot\}<\/section>/.test(s), 'Ansicht ist nicht eine Liste unter einem Namen');
   assert(!/<h2>Protokoll<\/h2>|<h2>Feed<\/h2>|Was sonst passiert|<h1>Mitmachen<\/h1>|<h1>Gespräche<\/h1>/.test(s), 'alte Namen oder Zwischenüberschriften stehen noch');
-  assert(/blatt\('e-gespraeche', 'Aktivitäten', 'gespraeche'/.test(s) && /\{ ding: 'gespraeche', name: 'Aktivitäten', raus: \['ansehen', 'gespraeche\.oeffentlich'/.test(s), 'Blatt und Streifen heißen anders als die Seite');
+  assert(!/blatt\('e-gespraeche'/.test(s) && !/\{ ding: 'gespraeche', name:/.test(s) && /mitmachen: \['gespraeche', 'Aktivitäten'/.test(s), 'Aktivitäten ist kein Blatt und kein Streifen mehr, die Seite bleibt (ADR-0020)');
   assert(/const rest = liste\.filter\(e => e\.ev\.kind !== 1111 && e\.ev\.kind !== 1\);/.test(s), 'Kommentare stehen doppelt');
   assert(/pkMitLeisem \? alle : alle\.filter\(e => e\.ev\.kind !== 31925 && e\.ev\.kind !== 7\)/.test(s), 'Zusagen und Reaktionen stehen ungefragt in der Liste');
   assert(/new Set\(tagWerte\(ichDaten\.kontakte, 'p'\)\)/.test(s) && /!pkNurFolge \|\| folge\.has\(e\.ev\.pubkey\)/.test(s) && /w\.dataset\.pkwer === 'folge' && !LOGGED\) \{ anDialogAuf\(\);/.test(s), 'Eingrenzen auf Gefolgte fehlt oder geht ohne Anmeldung');
@@ -181,7 +189,8 @@ Deno.test('Räume und relilab zeigen nur, was unter echten Schlüsseln im Netz s
 Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (ADR-0018)', () => {
   const fn = (n: string) => (s.match(new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}')) || [''])[0];
   const st = (s.match(/const STREIFEN = \[[\s\S]*?\n  \];/) || [''])[0];
-  assertEquals([...st.matchAll(/ding: '([a-z]+)'/g)].map((m) => m[1]), ['material', 'termine', 'news', 'gespraeche', 'menschen']);
+  assertEquals([...st.matchAll(/ding: '([a-z]+)'/g)].map((m) => m[1]), ['material', 'menschen', 'termine', 'communities', 'news']);
+  assert(/name: 'Personen', raus: \['finden', 'menschen\.personen', 'Personen finden'\], rein: \['kontaktieren'/.test(st) && /name: 'Communities', raus: \['finden', 'menschen\.communities', 'Communities finden'\], rein: \['mitgestalten'/.test(st), 'Personen: finden und kontaktieren; Communities: finden und mitgestalten');
   for (const a of ['material.finden', 'material.teilen', 'termine.finden', 'termine.erstellen', 'news.finden', 'news.veroeffentlichen', 'menschen.personen', 'menschen.communities']) assert(st.includes("'" + a + "'"), 'Weg fehlt: ' + a);
   const r = fn('sbRender');
   assert(/streifen\.map\(/.test(r) && /STREIFEN\.filter\(s => !sbStreifenAus\.includes\(s\.ding\)\)/.test(r) && /class="sb-ort"/.test(r) && /x\.o\.web \? 'ort\?o=' \+ x\.o\.id : x\.o\.hub/.test(r) && /href="#partner"/.test(r), 'Streifen, Ranken und der Weg zu allen Orten');
@@ -339,7 +348,7 @@ Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege z
   const k = html.slice(html.indexOf('function sbKontext()'), html.indexOf('const SB_MINI'));
   assert(/if \(\(v === 'profil' \|\| sbIch\) && LOGGED\) return \{ art: 'ich', o: null \}/.test(k), 'nur angemeldet: auf der Profilseite oder mit geöffneter eigener Konsole');
   const w = (html.match(/const ICH_WEGE = \{[\s\S]*?\n  \};/) || [''])[0];
-  for (const d of ['material', 'termine', 'news', 'gespraeche', 'menschen']) assert(new RegExp('\\n    ' + d + ': \\[').test(w), 'Wege bei mir fehlen: ' + d);
+  for (const d of ['material', 'termine', 'news', 'menschen', 'communities']) assert(new RegExp('\\n    ' + d + ': \\[').test(w), 'Wege bei mir fehlen: ' + d);
   for (const z of [...w.matchAll(/'go:profil\?zu=([a-z]+)'/g)].map((m) => m[1])) assert(html.includes('id="' + z + '"'), 'Sprungziel fehlt auf der Profilseite: ' + z);
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
   assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : knopf\(s\.raus\) \+ knopf\(s\.rein\)/.test(r), 'rechte Spalte wechselt auf meine Wege');

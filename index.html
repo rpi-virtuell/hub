@@ -947,13 +947,11 @@ relihub-steuerkonsole[hidden]{display:none}
 .oz-meldung{min-height:21px}
 /* Ökosystem als Blume (ADR-0012, ADR-0019): fünf Blätter wie die Grundnavigation, in deren Farben; das Suchfeld darüber ist blau */
 #v-oekosystem [data-typ="person"]{--tc:var(--n-menschen);--tx:var(--nx-menschen);--tt:var(--nt-menschen)}
-#v-oekosystem [data-typ="community"]{--tc:var(--n-menschen);--tx:var(--nx-menschen);--tt:var(--nt-menschen)}
+#v-oekosystem [data-typ="community"]{--tc:var(--n-gespraeche);--tx:var(--nx-gespraeche);--tt:var(--nt-gespraeche)}
 #v-oekosystem [data-typ="material"]{--tc:var(--n-material);--tx:var(--nx-material);--tt:var(--nt-material)}
 #v-oekosystem [data-typ="event"]{--tc:var(--n-termine);--tx:var(--nx-termine);--tt:var(--nt-termine)}
 #v-oekosystem [data-typ="suche"]{--tc:var(--c-hub);--tx:var(--x-hub);--tt:var(--t-hub)}
-#v-oekosystem [data-typ="menschen"]{--tc:var(--n-menschen);--tx:var(--nx-menschen);--tt:var(--nt-menschen)}
 #v-oekosystem [data-typ="news"]{--tc:var(--n-news);--tx:var(--nx-news);--tt:var(--nt-news)}
-#v-oekosystem [data-typ="aktiv"]{--tc:var(--n-gespraeche);--tx:var(--nx-gespraeche);--tt:var(--nt-gespraeche)}
 .bl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bl-trail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:34px;margin:0 0 4px}
 .bl-trail .lbl{font-size:13px;color:var(--muted);margin-right:2px}
@@ -991,12 +989,6 @@ relihub-steuerkonsole[hidden]{display:none}
 .bl-filter select:focus-visible{outline:3px solid var(--tx);outline-offset:1px}
 .bl-klapp{display:none}
 a.bl-all{text-decoration:none}
-.bl-teil{display:flex;gap:6px;margin:5px 0 0}
-.bl-teil button{font:inherit;font-size:12.5px;font-weight:600;min-height:28px;padding:2px 10px;border-radius:999px;border:1.5px solid var(--tc);background:#fff;color:var(--tx);cursor:pointer}
-.bl-teil button[aria-pressed="true"]{background:var(--tx);border-color:var(--tx);color:#fff}
-.bl-teil button:disabled{opacity:.55;cursor:default}
-.bl-teil button:focus-visible{outline:3px solid var(--c-hub);outline-offset:1px}
-.bl-teil small{font-weight:600;opacity:.85}
 .bl-akt{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-bottom:1px solid rgba(29,29,27,.1);font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
 .bl-akt .pk-zeit{min-width:0;font-size:11.5px}
 .bl-akt a{color:var(--tx);font-weight:600}
@@ -1068,8 +1060,7 @@ a.bl-all{text-decoration:none}
   .bl-all+.bl-klapp{margin-left:0}
   .bl-row+.bl-klapp,.bl-count+.bl-klapp{margin-left:auto}
   .bl-filter select{min-height:40px;font-size:14px}
-  .bl-teil button{min-height:40px;font-size:14px}
-  .bl-calyx{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;border-radius:20px;box-shadow:0 2px 10px rgba(29,29,27,.14);padding:14px 10px;order:-1}
+    .bl-calyx{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;border-radius:20px;box-shadow:0 2px 10px rgba(29,29,27,.14);padding:14px 10px;order:-1}
   .bl-calyx::before{border-radius:20px;border-width:0 0 0 7px}
   .bl-cc{width:100%}
 }
@@ -1400,6 +1391,8 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .st-sicht{gap:10px;margin:20px auto 0;font-size:16px;color:var(--ink)}
 .st-sicht .st-seite{font-weight:600;color:var(--muted);cursor:pointer;padding:10px 2px}
 .st-sicht .st-seite.an{color:var(--x-hub)}
+.st-sicht-probe{justify-content:flex-start;margin:18px 0 0}
+.st-sicht-hinweis{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .st-schalter{position:relative;flex:none;width:58px;height:32px;padding:0;border:0;border-radius:999px;background:var(--c-hub);cursor:pointer}
 .st-schalter::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s}
 .st-schalter[aria-checked="true"]::after{transform:translateX(26px)}
@@ -1419,7 +1412,14 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-wort{position:absolute;left:112px;top:28px;width:max-content;max-width:min(300px,calc(100vw - 128px));background:#1B2440;color:#fff;border-radius:12px;padding:7px 12px;font-weight:600;z-index:4}
 .sb-spalte{position:absolute;left:0;top:104px;width:max-content;max-width:100vw;display:flex;flex-direction:column;align-items:flex-start;max-height:calc(100vh - clamp(96px,19vh,180px) - 120px);overflow-y:auto;overflow-x:hidden;padding:2px 0 12px;scrollbar-width:none}
 .sb-wege{display:grid;grid-template-columns:max-content;grid-template-rows:0fr;transition:grid-template-rows .35s}
-.sb.auf .sb-wege{grid-template-rows:1fr}
+.sb.auf .sb-wege,.sb.lugt .sb-wege{grid-template-rows:1fr}
+.sb.lugt:not(.auf) .sb-weg{transform:none;opacity:.5;filter:grayscale(1);transition:transform .45s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*.6s),opacity .25s,filter .25s}
+.sb.lugt:not(.auf) .sb-weg.lug,.sb.lugt:not(.auf) .sb-weg:hover,.sb.lugt:not(.auf) .sb-weg:focus-within{opacity:1;filter:none}
+.sb.lugt.schmal:not(.auf) .sb-weg:not(:hover):not(:focus-within) .sb-ding~*{display:none}
+.sb.lugt.schmal:not(.auf) .sb-weg.ein{display:none}
+.sb.lugt:not(.auf) .sb-blume{transform:translateX(8px)}
+.sb.lugt:not(.auf) .sb-blume svg{transform:rotate(var(--dreh,0deg))}
+@media (prefers-reduced-motion:reduce){.sb.lugt:not(.auf) .sb-weg{transition:none}}
 .sb-wege>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0 14px 0 0}
 .sb.auf .sb-wege>div{padding-bottom:12px}
 .sb-weg{display:flex;align-items:stretch;flex:none;height:40px;border-radius:0 999px 999px 0;background:var(--c);color:var(--t,#fff);overflow:hidden;white-space:nowrap;box-shadow:0 3px 10px rgba(20,24,40,.25);transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
@@ -1603,8 +1603,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
       <span class="st-themen-zeile"><input id="stThemenFeld" type="search" autocomplete="off" maxlength="200" placeholder="Advent, Frieden, relilab" aria-controls="v-oekosystem"><button type="submit" class="btn btn-ghost">Suchen</button></span>
       <p class="st-chips" id="stThemenChips" aria-live="polite"></p>
     </form>
-    <div class="st-sicht" id="stSicht" role="group" aria-label="Ordnung der Blume"><span>Ich denke</span><span class="st-seite an" data-sicht="dinge">von den Dingen her</span><button type="button" class="st-schalter" id="stSchalter" role="switch" aria-checked="false" aria-label="Vom Tun her denken statt von den Dingen her"></button><span class="st-seite" data-sicht="formen">vom Tun her</span></div>
-    <div class="flower-wrap"><relihub-steuerkonsole id="startFlower" size="320" context="hub-start" variant="knospen"></relihub-steuerkonsole><div class="v-info" id="vInfo"><p class="v-hinweis" id="vHinweis" aria-live="polite"></p><p class="vk-kopf" id="vVorKopf" hidden></p><div class="vk-reihe" id="vVor"></div></div></div>
+    <div class="flower-wrap"><relihub-steuerkonsole id="startFlower" size="320" context="hub-start" variant="knospen"></relihub-steuerkonsole><div class="v-info" id="vInfo"><p class="v-hinweis" id="vHinweis" aria-live="polite"></p></div></div>
     <ul class="v-drei" id="vDrei">
       <li><b>Was du hier findest</b>Material, Termine und Artikel aus den religionspädagogischen Instituten und Communities, an einem Ort.</li>
       <li><b>Was du hier tun kannst</b>Suchen, Eigenes teilen, Termine eintragen und Menschen finden, die an deinen Themen arbeiten.</li>
@@ -1687,6 +1686,8 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
         <section class="panel" id="konsole">
           <h2><svg viewBox="-205 -205 410 410" data-c="ich"></svg>Meine Steuerkonsole</h2>
           <div class="konsole-wahl" id="konsoleFeld"></div>
+          <div class="st-sicht st-sicht-probe" id="stSicht" role="group" aria-label="Ordnung der Blume"><span>Ich denke</span><span class="st-seite an" data-sicht="dinge">von den Dingen her</span><button type="button" class="st-schalter" id="stSchalter" role="switch" aria-checked="false" aria-label="Vom Tun her denken statt von den Dingen her"></button><span class="st-seite" data-sicht="formen">vom Tun her</span></div>
+          <p class="st-sicht-hinweis">Zum Ausprobieren: Die Sicht vom Tun her ist noch nicht voll nutzbar. Sie gilt nur für die Blume auf der Startseite und nur, solange du angemeldet bist.</p>
         </section>
         <section class="panel">
           <h2><svg viewBox="-205 -205 410 410" data-c="communities"></svg>Meine Communities<a class="more" href="#communities">Alle ›</a></h2>
@@ -2371,7 +2372,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   const FORM_ORDER = ['suchen', 'teilen', 'anlegen', 'bearbeiten'];
   // Farbe einer Knospe, wenn sie zu einem anderen Ding gehört als ihr Blatt: „Materialien“ am Blatt „ich“ trägt die Farbe der Materialien
   // Communities gehören zu den Menschen und tragen deren Farbe; Violett steht für Artikel. Blau heißt: Das mache ich mit meinen eigenen Dingen.
-  const FARBE = { ich: ['#2A3B8E', '#FFFFFF'], menschen: ['#AF4112', '#FFFFFF'], communities: ['#AF4112', '#FFFFFF'], material: ['#85992C', '#1B2400'], termine: ['#DAB000', '#2B1A00'], news: ['#F1693E', '#2B1000'], gespraeche: ['#B549F0', '#1B0A2A'] };   // Werte aus dem Erscheinungsbild des Instituts (ADR-0017)
+  const FARBE = { ich: ['#2A3B8E', '#FFFFFF'], menschen: ['#AF4112', '#FFFFFF'], communities: ['#B549F0', '#1B0A2A'], material: ['#85992C', '#1B2400'], termine: ['#DAB000', '#2B1A00'], news: ['#F1693E', '#2B1000'], gespraeche: ['#B549F0', '#1B0A2A'] };   // Werte aus dem Erscheinungsbild des Instituts (ADR-0017)
   // Belegung nach ADR-0015: ich, Menschen, Materialien, Termine, Artikel. Die Knospen sind die Wege zu dem, was im Datenraum liegt:
   // finden, teilen, erstellen, bearbeiten. label: Verb plus Ding; kurz: nur das Verb, für enge Schirme; ding: Name des Dings in der Sicht vom Tun her.
   // Blatt „ich“: aufgeklappt steht „mein(e)“ auf dem Blatt, das Profil in der Mitte, daneben Materialien und Termine, außen Personen und Communities.
@@ -3810,7 +3811,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Sicht der Konsole umschalten: alle Konsolen der Seite zeigen dieselbe Matrix von der gewählten Seite her; bleibt im Browser */
   function sichtSetzen(sicht, merken) {
     SICHT = sicht === 'formen' ? 'formen' : 'dinge';
-    if (merken) speicher('relihub-sicht', SICHT);
+    if (merken) speicher('relihub-sicht-2', SICHT);
     document.getElementById('stSchalter').setAttribute('aria-checked', String(SICHT === 'formen'));
     document.querySelectorAll('#stSicht .st-seite').forEach(b => b.classList.toggle('an', b.dataset.sicht === SICHT));
     mitteStand();
@@ -4981,15 +4982,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Im Kelch liegt der gewählte Eintrag, die vier Blätter (Menschen, Communities, Materialien, Termine) zeigen, womit er verbunden ist; das obere Blatt sucht.
   // Ohne Antwort des Relays zeigt die Ansicht die Schnappschuss-Einträge ohne Kanten und sagt es; Kanten gelten wie geteilt, ohne Rollenprüfung.
   const OZ_ENT = ['material', 'event', 'community', 'person'];   // Arten von Einträgen im Gefüge
-  const OZ_TYPEN = ['material', 'event', 'news', 'aktiv', 'menschen'];   // die Blätter: dieselben fünf wie in der Grundnavigation, Material oben (ADR-0019)
-  const OZ_BLATT = { material: 'Material', event: 'Termine', news: 'News', aktiv: 'Aktivitäten', menschen: 'Menschen' };
+  const OZ_TYPEN = ['material', 'event', 'news', 'community', 'person'];   // die Blätter: dieselben fünf wie in der Grundnavigation, Material oben (ADR-0019, ADR-0020)
+  const OZ_BLATT = { material: 'Material', event: 'Termine', news: 'News', person: 'Personen', community: 'Communities' };
   const OZ_TITEL = { person: 'Menschen', event: 'Termine', community: 'Communities', material: 'Materialien' };
   const OZ_ART = { person: 'Mensch', event: 'Termin', community: 'Community', material: 'Material' };
   const OZ_EINZAHL = { person: 'Person', event: 'Termin', community: 'Community', material: 'Material' };
-  const OZ_WINKEL = { material: 0, event: 72, news: 144, aktiv: 216, menschen: 288 };   // Lage wie in der Grundnavigation: Material oben, dann im Uhrzeigersinn Termine, News, Aktivitäten, Menschen
-  /** In welchem Blatt steht ein Eintrag? Personen und Communities unter Menschen, längere Beiträge (kind 30023) unter News */
+  const OZ_WINKEL = { material: 0, event: 72, news: 144, community: 216, person: 288 };   // Lage wie in der Grundnavigation: Material oben, dann im Uhrzeigersinn Termine, News, Communities, Personen. Zeilenweise gelesen: Material, Personen, Termine, Communities, News
+  /** In welchem Blatt steht ein Eintrag? Personen und Communities haben je ein Blatt, längere Beiträge (kind 30023) stehen unter News */
   function ozBlattVon(e) {
-    return e.typ === 'person' || e.typ === 'community' ? 'menschen' : e.typ === 'event' ? 'event' : e.ev && e.ev.kind === 30023 ? 'news' : 'material';
+    return e.typ === 'person' || e.typ === 'community' || e.typ === 'event' ? e.typ : e.ev && e.ev.kind === 30023 ? 'news' : 'material';
   }
   /** Wort für die Art eines Eintrags */
   function ozArt(e) {
@@ -5138,20 +5139,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     return { art: 'aehnlich', zeilen: [...direkt.map(e => ({ e, note: 'direkt verbunden' })), ...ozAehnlich(g.kanten, g.ents, wahl.id, typ).filter(x => !schon.has(x[0])).map(([id, n]) => ({ e: g.ents.get(id), note: n + ' gemeinsam' })).filter(x => hier(x.e))] };
   }
   /** Aktivitäten als Blatt: die Zeilen des Protokolls (pkListe). Ohne Auswahl die neuesten, mit Auswahl nur, was den gewählten Eintrag nennt, mit Suchwort nur passende Sätze */
-  function ozAktivListe() {
-    const q = ozQ.trim().toLowerCase(), text = e => e.text || (e.text = ozEntesc(String(e.html).replace(/<[^>]+>/g, ' ')).toLowerCase());
-    const basis = pkListe.filter(e => pkPasst(e, HUB_C || ''));
-    const zeilen = ozWahl ? basis.filter(e => e.bezug.includes(ozWahl)) : q.length < 2 ? basis : basis.filter(e => q.split(/\s+/).every(w => text(e).includes(w)));
-    return { art: ozWahl ? 'nachbar' : q.length < 2 ? 'start' : 'treffer', zeilen, akt: true, laedt: !pkGeladen };
-  }
-  /** Inhalt eines Blatts der Blume. Menschen trägt Personen und Communities; gezeigt wird die gewählte Hälfte (ozMenschArt), ist sie leer, die andere */
-  let ozMenschArt = 'person';
+  /** Inhalt eines Blatts der Blume */
   function ozListe(blatt) {
-    if (blatt === 'aktiv') return ozAktivListe();
-    if (blatt !== 'menschen') return ozListeTyp(blatt === 'event' ? 'event' : 'material', blatt);
-    const teile = { person: ozListeTyp('person', blatt), community: ozListeTyp('community', blatt) }, andere = ozMenschArt === 'person' ? 'community' : 'person';
-    const teil = teile[ozMenschArt].zeilen.length || !teile[andere].zeilen.length ? ozMenschArt : andere;
-    return Object.assign({}, teile[teil], { teil, zahl: { person: teile.person.zeilen.length, community: teile.community.zeilen.length } });
+    return ozListeTyp(blatt === 'news' ? 'material' : blatt, blatt);
   }
   /** Filter im Materialblatt: Stufe und Art aus den Angaben der Materialien selbst. Die Auswahlwerte kommen aus der ungefilterten Liste (die zwölf häufigsten); ein gewählter Wert, den die Liste nicht mehr kennt, fällt weg */
   const ozMatF = { stufe: '', art: '' }, OZ_MATF = { stufe: 'educationalLevel', art: 'learningResourceType' };
@@ -5224,19 +5214,16 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Ein Blatt zeichnen: Kopf mit Zahl und „Alle ›“, Hinweiszeile, höchstens OZ_MAX Zeilen. Aktivitäten stehen als Sätze, Menschen mit der Wahl zwischen Personen und Communities */
   function ozBlatt(typ) {
     const l = ozListen[typ], n = l.zeilen.length, b = ozBlaetter[typ], wahl = ozWahl ? ozGefuege.ents.get(ozWahl) : null, nm = wahl ? ozName(wahl) : '', titel = OZ_BLATT[typ];
-    const hinweis = l.art === 'treffer' ? `Treffer zu „${esc(ozQ)}“` : !wahl ? (typ === 'menschen' ? 'Am stärksten vernetzt zuerst' : typ === 'event' ? 'Nächste Termine zuerst' : 'Neueste zuerst') : l.art === 'aehnlich' ? `Direkt oder über Gemeinsames verbunden mit „${nm}“` : `Verbunden mit „${nm}“`;
+    const hinweis = l.art === 'treffer' ? `Treffer zu „${esc(ozQ)}“` : !wahl ? (typ === 'person' || typ === 'community' ? 'Am stärksten vernetzt zuerst' : typ === 'event' ? 'Nächste Termine zuerst' : 'Neueste zuerst') : l.art === 'aehnlich' ? `Direkt oder über Gemeinsames verbunden mit „${nm}“` : `Verbunden mit „${nm}“`;
     const zu = ozZu(typ), aktiv = !!(l.wahl && (ozMatF.stufe || ozMatF.art));
     const wahlfeld = (k, wort) => l.wahl[k].length < 2 && !ozMatF[k] ? '' : `<select data-oz-f="${k}" aria-label="Materialien nach ${wort} filtern"><option value="">${wort}: alle</option>${l.wahl[k].map(w => `<option value="${esc(w[0])}"${w[0] === ozMatF[k] ? ' selected' : ''}>${esc(w[0])} (${w[1]})</option>`).join('')}</select>`;
     const filter = l.wahl && !zu && (l.alle > 8 || aktiv) ? wahlfeld('stufe', 'Stufe') + wahlfeld('art', 'Art') : '';
-    const teile = l.zahl && !zu ? `<div class="bl-teil" role="group" aria-label="Menschen eingrenzen">${[['person', 'Personen'], ['community', 'Communities']].map(([k, wort]) => `<button type="button" data-oz-m="${k}" aria-pressed="${l.teil === k}"${l.zahl[k] ? '' : ' disabled'}>${wort} <small>${l.zahl[k]}</small></button>`).join('')}</div>` : '';
-    const alle = n <= 5 || zu ? '' : l.akt ? `<a class="bl-all" href="#mitmachen" aria-label="Alle Aktivitäten anzeigen">Alle ›</a>` : `<button type="button" class="bl-all" data-alle="${typ}" aria-label="Alle ${titel} anzeigen">Alle ›</button>`;
+    const alle = n <= 5 || zu ? '' : `<button type="button" class="bl-all" data-alle="${typ}" aria-label="Alle ${titel} anzeigen">Alle ›</button>`;
     if (!b.liste.id) b.liste.id = 'ozBlatt-' + typ;
-    b.kopf.innerHTML = `<div class="row"><i class="d"></i><h2>${titel}</h2><span class="bl-count">${aktiv ? n + ' von ' + l.alle : n}</span>${alle}${ozSchmal() ? `<button type="button" class="bl-klapp" data-klapp="${typ}" aria-expanded="${!zu}" aria-controls="${b.liste.id}" aria-label="${titel} ${zu ? 'aufklappen' : 'einklappen'}"><span aria-hidden="true">${zu ? '▾' : '▴'}</span></button>` : ''}</div>${zu ? '' : `<p class="bl-note">${hinweis}</p>`}${filter ? `<div class="bl-filter">${filter}</div>` : ''}${teile}`;
+    b.kopf.innerHTML = `<div class="row"><i class="d"></i><h2>${titel}</h2><span class="bl-count">${aktiv ? n + ' von ' + l.alle : n}</span>${alle}${ozSchmal() ? `<button type="button" class="bl-klapp" data-klapp="${typ}" aria-expanded="${!zu}" aria-controls="${b.liste.id}" aria-label="${titel} ${zu ? 'aufklappen' : 'einklappen'}"><span aria-hidden="true">${zu ? '▾' : '▴'}</span></button>` : ''}</div>${zu ? '' : `<p class="bl-note">${hinweis}</p>`}${filter ? `<div class="bl-filter">${filter}</div>` : ''}`;
     b.liste.hidden = zu;
     const oben = ozGezeichnet === ozWahl ? b.liste.scrollTop : 0;   // nur bei neuer Auswahl nach oben springen, nicht beim Nachzeichnen
-    if (l.akt) b.liste.innerHTML = n ? l.zeilen.slice(0, OZ_MAX).map(e => `<div class="bl-akt"><span class="pk-zeit">${esc(pkZeit(e.zeit))}</span><span class="pk-satz">${e.html}</span></div>`).join('') + (n > OZ_MAX ? `<p class="bl-empty bl-rest">… und ${n - OZ_MAX} weitere unter „Alle ›“</p>` : '')
-      : `<p class="bl-empty">${l.laedt ? 'Aktivitäten werden geladen …' : l.art === 'treffer' ? 'Hier kein Treffer.' : wahl ? `Noch keine Aktivität zu „${nm}“.` : 'Noch keine Aktivität.'}</p>`;
-    else b.liste.innerHTML = n ? l.zeilen.slice(0, OZ_MAX).map(x => ozZeile(x.e, x.note)).join('') + (n > OZ_MAX ? `<p class="bl-empty bl-rest">… und ${n - OZ_MAX} weitere unter „Alle ›“</p>` : '') + (typ === 'material' && ozMehrHinweis(l) ? `<p class="bl-empty bl-rest bl-mehrhinweis">${esc(ozMehrHinweis(l))}</p>` : '')
+    b.liste.innerHTML = n ? l.zeilen.slice(0, OZ_MAX).map(x => ozZeile(x.e, x.note)).join('') + (n > OZ_MAX ? `<p class="bl-empty bl-rest">… und ${n - OZ_MAX} weitere unter „Alle ›“</p>` : '') + (typ === 'material' && ozMehrHinweis(l) ? `<p class="bl-empty bl-rest bl-mehrhinweis">${esc(ozMehrHinweis(l))}</p>` : '')
       : `<p class="bl-empty">${aktiv ? 'Kein Material mit diesem Filter.' : l.art === 'treffer' ? 'Hier kein Treffer.' : !wahl ? 'Keine Einträge.' : l.art === 'aehnlich' ? `Keine ähnlich Verbundenen in ${titel}.` : `Keine Verbindung zu „${nm}“.`}</p>`;
     b.liste.setAttribute('aria-label', titel + (wahl ? ' zu ' + ozEntesc(nm) : ''));
     ozPolster(typ); b.liste.scrollTop = oben;
@@ -5424,8 +5411,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       ozWaehlen(w.dataset.wahl, von); return;
     }
     if (e.target.closest('[data-aufheben]')) { ozWaehlen(''); document.getElementById('ozSuche').focus({ preventScroll: true }); return; }
-    const kl = e.target.closest('[data-klapp]'), mt = e.target.closest('[data-oz-m]');
-    if (mt) { ozMenschArt = mt.dataset.ozM; ozListen.menschen = ozListe('menschen'); ozBlatt('menschen'); const neu = ozBlaetter.menschen.kopf.querySelector(`[data-oz-m="${ozMenschArt}"]`); if (neu) neu.focus({ preventScroll: true }); return; }
+    const kl = e.target.closest('[data-klapp]');
     if (kl) { const t = kl.dataset.klapp; ozKlapp[t] = !ozZu(t); ozBlatt(t); const neu = ozBlaetter[t].kopf.querySelector('[data-klapp]'); if (neu) neu.focus({ preventScroll: true }); return; }
     if (a) { ozAlleOeffnen(a.dataset.alle); return; }
     if (c && !c.hasAttribute('aria-current')) { const i = +c.dataset.weg, id = ozWeg[i]; ozWeg = ozWeg.slice(0, i); ozWahl = ''; ozWaehlen(id); return; }
@@ -5701,7 +5687,6 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function pkStreifen() {
     const el = document.getElementById('ozProtokoll'); if (el) { el.hidden = true; el.innerHTML = ''; }
     if (!ozBlaetter || !ozGefuege || !document.getElementById('v-oekosystem').classList.contains('on')) return;
-    ozListen.aktiv = ozListe('aktiv'); ozBlatt('aktiv');
   }
   /** Route `#mitmachen?c=<Community>`: ohne Angabe gilt der Zuschnitt (HUB_C) */
   function pkOpen(qs) {
@@ -6654,7 +6639,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
    *  die Mitte heißt „ReliHub · anmelden“. Angemeldet heißt sie „Mein ReliHub“, und die Blätter tragen auch Veröffentlichen, Erstellen, Sammeln, Folgen und Beitreten. */
   function mitteStand() {
     const setze = (n, a, w) => { if (w === null) n.removeAttribute(a); else if (n.getAttribute(a) !== w) n.setAttribute(a, w); };
-    const beleg = 'eins-' + (SICHT === 'formen' ? 'tun' : 'dinge') + '-' + (LOGGED ? 'ich' : 'gast');
+    const beleg = 'eins-' + (SICHT === 'formen' && LOGGED ? 'tun' : 'dinge') + '-' + (LOGGED ? 'ich' : 'gast');
     document.querySelectorAll('relihub-steuerkonsole').forEach(k => {
       if (k.closest('.ei-vorschau')) return;
       const schwebt = k.hasAttribute('floating'), imLab = k.id === 'rlBlume' || k.id === 'rlFlower', start = k.id === 'startFlower' || k.id === 'startFloat';
@@ -7415,13 +7400,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const kn = (an, id, ding, name) => sub(an, id, name, { ding, name });
   [false, true].forEach(an => {
     const wer = an ? 'ich' : 'gast';
-    // Von den Dingen her: reduziert. Ein Klick führt direkt zum Ding; was man damit tun kann, steht dort als Knopf (TUN).
+    // Von den Dingen her: fünf Dinge ohne Knospen (ADR-0020). Ein Klick führt direkt zum Ding; was man damit tun kann, steht dort als Knopf (TUN).
     RelihubSteuerkonsole.registerBelegung('eins-dinge-' + wer, [
       blatt('e-material', 'Material', 'material', { aktion: 'material.finden' }),
       blatt('e-termine', 'Termine', 'termine', { aktion: 'termine.finden' }),
       blatt('e-news', 'News', 'news', { aktion: 'news.finden' }),
-      blatt('e-gespraeche', 'Aktivitäten', 'gespraeche', { aktion: 'gespraeche.oeffentlich' }),
-      blatt('e-menschen', 'Menschen', 'menschen', { subs: [sub(an, 'menschen.personen', 'Personen'), sub(an, 'menschen.communities', 'Communities')] })
+      blatt('e-communities', 'Communities', 'communities', { aktion: 'menschen.communities' }),
+      blatt('e-personen', 'Personen', 'menschen', { aktion: 'menschen.personen' })
     ]);
     // Vom Tun her: die vier Wege des bisherigen Stands, dazu mitreden
     RelihubSteuerkonsole.registerBelegung('eins-tun-' + wer, [
@@ -7471,10 +7456,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     'menschen.personen': 'Sieh, wer hier mitarbeitet, und nimm Kontakt auf.', 'menschen.communities': 'Finde Communities, die an deinen Themen arbeiten.',
     'material.finden': 'Suche Material aus allen Instituten und Communities.', 'material.teilen': 'Gib eigenes Material weiter. Es erscheint überall, wo es gebraucht wird.',
     'termine.erstellen': 'Trag einen Termin einmal ein. Er erscheint in jedem Kalender, der dazu passt.', 'termine.finden': 'Finde Fortbildungen und Treffen, meist online.',
-    'e-material': 'Material: Unterrichtsideen, Entwürfe und Medien aus allen Instituten und Communities.', 'e-termine': 'Termine: Fortbildungen, Werkstätten und Treffen, meist online.',
-    'e-news': 'News: Artikel und Neuigkeiten aus dem Ökosystem.', 'e-menschen': 'Menschen: Personen und Communities.',
+    'e-material': 'Material: Unterrichtsideen, Entwürfe und Medien, gebündelt aus vielen Instituten und Communities.', 'e-termine': 'Termine: Fortbildungen, Werkstätten und Treffen, meist online.',
+    'e-news': 'News: Artikel und Neuigkeiten aus den Instituten und Communities.', 'e-personen': 'Personen: Finde Menschen, die an deinen Themen arbeiten, und nimm Kontakt auf.', 'e-communities': 'Communities: Finde Gruppen zu deinen Themen und gestalte mit.',
     't-finden': 'Finden: Material, Termine, News, Personen und Communities.',
-    'e-gespraeche': 'Aktivitäten: was gerade geteilt und besprochen wird.', 't-mitreden': 'Mitreden: Kommentare, Reaktionen, Antworten und Zusagen, öffentlich oder aus deinen Communities.',
+    't-mitreden': 'Mitreden: Kommentare, Reaktionen, Antworten und Zusagen, öffentlich oder aus deinen Communities.',
     'gespraeche.oeffentlich': 'Aktivitäten: was gerade geteilt und besprochen wird, aus allen Communities.', 'gespraeche.communities': 'Aktivitäten aus deinen Communities.', 'gespraeche.eigenes': 'Kommentare, Reaktionen, Antworten, Erwähnungen und Zusagen zu deinen Dingen.', 'gespraeche.chat': 'Chat aus den edufeed-Räumen: gewollt und noch nicht gebaut.',
     't-teilen': 'Teilen: Gib weiter, was du hast.', 't-erstellen': 'Erstellen: Material, Termin oder Beitrag neu anlegen.', 't-bearbeiten': 'Bearbeiten: deine eigenen Dinge und dein Profil.',
     'material.erstellen': 'Erstelle Material auf deinem Schreibtisch.', 'material.bearbeiten': 'Sammle Material in deinen Listen.', 'news.finden': 'Längere Beiträge aus den Instituten und Communities.', 'news.veroeffentlichen': 'Schreib einen Beitrag.', 'ich': 'Die Mitte führt zur Anmeldung oder zu deinem ReliHub.'
@@ -7490,30 +7475,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     }));
   });
   const vHinweis = document.getElementById('vHinweis'), startBlume = document.getElementById('startFlower');
-  const blattFarbe = a => { const k = String(a).replace(/^e-/, '').split('.')[0]; return (D_FARBE[k] || [/^t-/.test(a) ? FORM_C[{ 't-finden': 'suchen', 't-teilen': 'teilen', 't-erstellen': 'anlegen', 't-bearbeiten': 'bearbeiten' }[a]] || D_FARBE.gespraeche[0] : D_FARBE.ich[0]])[0]; };
-  const vInfo = document.getElementById('vInfo'), vVor = document.getElementById('vVor'), vVorKopf = document.getElementById('vVorKopf');
-  // Vorschau zur Erläuterung: drei echte, aktuelle Einträge des Dings als Kreise mit Ring in seiner Farbe. Quelle ist das Gefüge des Ökosystems, für News die Artikel der OER-Community.
-  const VOR_TYP = { material: 'material', termine: 'event', menschen: 'person', communities: 'community' };
-  let vorDing = '';
-  function vorZeigen(aktion) {
-    const a = String(aktion).replace(/^e-/, ''), k = a === 'menschen.communities' ? 'communities' : a.split('.')[0];
-    vorDing = k;
-    const kreis = (href, name, bild, text) => `<a class="vk" href="${href}"><span class="vk-ring"><span class="vk-bild">${esc(text)}${bild ? `<img src="${esc(bild)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span></span><b>${name}</b></a>`;
-    let html = '', kopf = '';
-    if (VOR_TYP[k]) {
-      stLaden();
-      const gesehen = new Set();   // Reihen tragen denselben Titel mehrfach: je Titel nur ein Kreis
-      html = stVorschau(VOR_TYP[k], 24).liste.filter(e => { const n = ozName(e); if (gesehen.has(n)) return false; gesehen.add(n); return true; }).slice(0, 3).map(e => { const nm = ozName(e), dat = k === 'termine' ? (String(ozPille(e)).match(/\d{1,2}\.\d{1,2}\./) || [''])[0] : ''; return kreis('#oekosystem?wahl=' + encodeURIComponent(e.id), nm, dat ? '' : sichereUrl(ozBild(e)), dat || ozIni(nm)); }).join('');
-      kopf = k === 'termine' ? 'Die nächsten Termine' : k === 'material' ? 'Neu im Material' : k === 'communities' ? 'Communities' : 'Menschen im Netz';
-    } else if (k === 'news') {
-      html = OC_RAW.filter(e => e.kind === 30023 && tagWert(e, 'title') && !tagWerte(e, 'l').includes('seite')).sort((x, y) => y.created_at - x.created_at).slice(0, 3)
-        .map(e => kreis('#oercommunity/' + encodeURIComponent(tagWert(e, 'd')), esc(tagWert(e, 'title')), sichereUrl(tagWert(e, 'image')), 'N')).join('');
-      kopf = 'Neueste Artikel';
-    }
-    vVor.innerHTML = html; vVorKopf.textContent = kopf; vVorKopf.hidden = !html;
-  }
-  startBlume.addEventListener('relihub-activate', e => { if (V_SATZ[e.detail.action]) { vHinweis.textContent = V_SATZ[e.detail.action]; vInfo.style.setProperty('--hc', blattFarbe(e.detail.action)); vorZeigen(e.detail.action); } });
-  // Die Vorschau bleibt stehen, wenn der Zeiger die Blume verlässt: Man soll die Kreise erreichen und anklicken können
+  const blattFarbe = a => { const k0 = String(a).replace(/^e-/, ''), k = k0 === 'personen' ? 'menschen' : k0 === 'menschen.communities' ? 'communities' : k0.split('.')[0]; return (D_FARBE[k] || [/^t-/.test(a) ? FORM_C[{ 't-finden': 'suchen', 't-teilen': 'teilen', 't-erstellen': 'anlegen', 't-bearbeiten': 'bearbeiten' }[a]] || D_FARBE.gespraeche[0] : D_FARBE.ich[0]])[0]; };
+  const vInfo = document.getElementById('vInfo');
+  startBlume.addEventListener('relihub-activate', e => { if (V_SATZ[e.detail.action]) { vHinweis.textContent = V_SATZ[e.detail.action]; vInfo.style.setProperty('--hc', blattFarbe(e.detail.action)); sbLug(e.detail.action); } });
+  startBlume.addEventListener('click', () => { sbFest = true; }, true);   // wer über die Blume zu einem Ding geht, findet dort links seinen Standort
 
   /** Aktion wie aus der Blume: mit der aufgelösten Adresse, die navTo braucht */
   function aktionVon(action, label) { let url = 'https://relihub.example/'; try { url = RelihubSteuerkonsole.resolve(action, 'hub-start') || url; } catch (e) {} return { action, label, url, stand: null }; }
@@ -7638,13 +7603,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // ---------- Navigation am linken Rand (ADR-0018): Blume, Wege als Streifen, Orte als Ranken ----------
   const sbEl = document.getElementById('sb'), sbFeld = document.getElementById('sbFeld'), sbGriff = document.getElementById('sbGriff'), sbWege = document.getElementById('sbWege'), sbRanken = document.getElementById('sbRanken'), sbWahl = document.getElementById('sbWahl'), sbWortEl = document.getElementById('sbWort');
   function sbOrt() { const v = CUR.split('?')[0]; return v === 'relilab' ? 'relilab' : v === 'community' ? 'raum' : ''; }
-  // Je Inhaltsart ein Streifen mit zwei Wegen: einer holt etwas heraus, einer gibt etwas hinein
+  // Je Inhaltsart ein Streifen mit zwei Wegen: einer holt etwas heraus (geht immer), einer gibt etwas hinein (erst nach Anmeldung, bis dahin grau; das vierte Feld sagt es, wo die Aktion selbst es nicht tut). Reihenfolge wie die Blume zeilenweise gelesen: Material, Personen, Termine, Communities, News
   const STREIFEN = [
     { ding: 'material', name: 'Material', raus: ['finden', 'material.finden', 'Material finden'], rein: ['teilen', 'material.teilen', 'Material teilen'] },
+    { ding: 'menschen', name: 'Personen', raus: ['finden', 'menschen.personen', 'Personen finden'], rein: ['kontaktieren', 'menschen.personen', 'Person kontaktieren', true] },
     { ding: 'termine', name: 'Termine', raus: ['finden', 'termine.finden', 'Termine finden'], rein: ['eintragen', 'termine.erstellen', 'Termin eintragen'] },
-    { ding: 'news', name: 'News', raus: ['lesen', 'news.finden', 'News lesen'], rein: ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben'] },
-    { ding: 'gespraeche', name: 'Aktivitäten', raus: ['ansehen', 'gespraeche.oeffentlich', 'Aktivitäten ansehen'], rein: ['mitreden', 'gespraeche.communities', 'Mitreden'] },
-    { ding: 'menschen', name: 'Menschen', raus: ['Personen', 'menschen.personen', 'Personen finden'], rein: ['Communities', 'menschen.communities', 'Communities ansehen'] }
+    { ding: 'communities', name: 'Communities', raus: ['finden', 'menschen.communities', 'Communities finden'], rein: ['mitgestalten', 'menschen.communities', 'Community mitgestalten', true] },
+    { ding: 'news', name: 'News', raus: ['lesen', 'news.finden', 'News lesen'], rein: ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben'] }
   ];
   // Orte des Ökosystems. `web`: die eigene Seite, sie lädt im Rahmen. `hub`: was der Ort im Datenraum teilt, als Ansicht im Hub.
   // `wege`: Jeder Ort legt selbst fest, wohin ein Weg führt: auf einen Navigationspunkt seiner eigenen Seite (https-Adresse) oder in den Datenraum (Route im Hub, auch mit eigenem Filter).
@@ -7714,8 +7679,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     material: [['für mich', 'go:profil?zu=mats', 'Materialien für mich'], ['Sammlung', 'material.bearbeiten', 'Meine Sammlung']],
     termine: [['für mich', 'go:profil?zu=events', 'Termine für mich'], ['eintragen', 'termine.erstellen', 'Termin eintragen']],
     news: [['für mich', 'go:profil?zu=artikel', 'Artikel aus meinen Communities'], ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben']],
-    gespraeche: [['zu meinen Dingen', 'gespraeche.eigenes', 'Aktivitäten zu meinen Dingen']],
-    menschen: [['mein Netz', 'ich.menschen', 'Menschen in meinem Netz'], ['Communities', 'go:profil?zu=comm', 'Meine Communities']]
+    menschen: [['mein Netz', 'ich.menschen', 'Menschen in meinem Netz'], ['Aktivitäten', 'gespraeche.eigenes', 'Aktivitäten zu meinen Dingen']],
+    communities: [['meine', 'go:profil?zu=comm', 'Meine Communities']]
   };
   let sbBzGeholt = false;   // das Gefüge wird für die Ranken höchstens einmal angefragt
   function sbRender() {
@@ -7723,8 +7688,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const eigen = akt => bl.find(x => x.aktion === akt);   // Wörter der Community, wo sie welche eingestellt hat
     let nr = 0; const vz = () => (0.22 + nr++ * 0.06).toFixed(2);
     const knopf = (w) => {
-      const e = eigen(w[1]), ziel = k.o && k.o.wege[w[1]], grau = !LOGGED && !ziel && NUR_ANGEMELDET.includes(w[1]), voll = (e ? e.wort : w[2]) + (grau ? ' · nach Anmeldung' : '');
-      return `<button type="button"${grau ? ' class="grau"' : ''} data-sb="${w[1]}" data-wort="${esc(voll)}" title="${esc(voll)}" aria-label="${esc(voll)}">${esc(e && e.kurz ? e.kurz : w[0])}</button>`;
+      const e = eigen(w[1]), ziel = k.o && k.o.wege[w[1]], grau = !LOGGED && !ziel && (NUR_ANGEMELDET.includes(w[1]) || !!w[3]), voll = (e ? e.wort : w[2]) + (grau ? ' · nach Anmeldung' : '');
+      return `<button type="button"${grau ? ' class="grau"' : ''}${grau && w[3] ? ' data-sb-an="1"' : ''} data-sb="${w[1]}" data-wort="${esc(voll)}" title="${esc(voll)}" aria-label="${esc(voll)}">${esc(e && e.kurz ? e.kurz : w[0])}</button>`;
     };
     const ein = (inhalt, ding) => `<div class="sb-weg ein" style="--c:${D_FARBE[ding][0]};--t:${D_FARBE[ding][1]};--v:${vz()}">${inhalt}</div>`;
     // Zwei Spalten, sobald ein Ort oder Raum gewählt ist: links der ganze ReliHub, rechts die Wege des Orts
@@ -7746,7 +7711,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       : (v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich')) + ein(`<button type="button" data-sb="ich"${LOGGED ? ' aria-pressed="false"' : ''}>${ichWort}</button>`, 'ich');
     sbWege.classList.toggle('zw', zwei);
     sbWege.innerHTML = kopf
-      + streifen.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : knopf(s.raus) + knopf(s.rein)}</span></div>`).join('');
+      + streifen.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" data-streifen="${s.ding}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : knopf(s.raus) + knopf(s.rein)}</span></div>`).join('');
     // Ranken: alle Orte; besuchte rücken nach oben. In Ruhe schauen nur Stummel aus dem Rand.
     const breiten = [18, 26, 20, 34, 40, 30, 36, 22, 28, 16, 38, 24, 32];
     const nb = k.o ? sbNachbarn(k.o) : {}, hier = x => k.o && k.o.id === x.o.id ? 1 : 0;
@@ -7757,7 +7722,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       + orte.map((x, i) => `<a class="sb-ort" href="${x.o.tab ? esc(sichereUrl(x.o.web)) : '#' + (x.o.web ? 'ort?o=' + x.o.id : x.o.hub)}"${zusatz(x.o)} data-ort="${x.o.id}" style="--c:${x.o.c};--stummel:${breiten[i % breiten.length]};--v:${(i * 0.05).toFixed(2)};--z:${((orte.length - i) * 0.03).toFixed(2)}"${k.o && k.o.id === x.o.id ? ' aria-current="page"' : ''}><i></i>${esc(x.o.n)}${x.o.tab ? '<span aria-hidden="true"> ↗</span>' : ''}</a>`).join('')
       + `<a class="sb-ort alle" href="#partner" style="--c:#fff;--stummel:14;--v:${(orte.length * 0.05).toFixed(2)};--z:0"><i></i>Alle Orte</a>`
       + `<button type="button" class="sb-ort alle wahl" id="sbWahlGriff" aria-expanded="${!sbWahl.hidden}" aria-controls="sbWahl" style="--c:#fff;--stummel:10;--v:${((orte.length + 1) * 0.05).toFixed(2)};--z:0"><i></i>Orte auswählen</button>`;
-    sbTab(); sbOrteTab();
+    sbTab(); sbOrteTab(); sbLugStand(v);
   }
   /** Auswahl der Ranken: ein Häkchen je Ort. Die Voreinstellung zeigt alle; die Reihenfolge ist die Rangfolge des Hubs, Besuchtes rückt nach oben. */
   function sbWahlZeig(auf) {
@@ -7803,9 +7768,29 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     sbRender();
   });
   konsoleZeichnen();
+  /** Versuch (ADR-0020): Fährt der Zeiger auf der Startseite über ein Blatt, stellt die große Blume die kleine am Rand vor: Die kleine fährt heraus und dreht das Blatt zu den Streifen,
+   *  alle Streifen stehen da, nur der des Blatts trägt Farbe. Nur mit Maus und breitem Schirm, nur solange die Navigation zu ist */
+  const SB_LUG = { 'e-material': ['material', 0], 'e-termine': ['termine', 1], 'e-news': ['news', 2], 'e-communities': ['communities', 3], 'e-personen': ['menschen', 4] };   // Streifen und Platz des Blatts in der Blume
+  const SB_SEITE = { material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' };   // Ansicht → Streifen: Hier bin ich
+  const SB_PLATZ = { material: 0, termine: 1, news: 2, communities: 3, menschen: 4 };
+  var sbLugDing = '', sbFest = false;   // sbLugDing: Streifen, den die Startblume zuletzt gezeigt hat; sbFest: über Blume oder Streifen zu einem Ding gegangen, dort bleibt der Standort stehen
+  function sbLug(aktion) { const l = SB_LUG[aktion]; if (l) { sbLugDing = l[0]; sbLugSetz(sbLugDing); } }
+  /** Zeichnet den Zustand: alle Streifen, grau bis auf einen. Bleibt stehen, bis die Blume am Rand angeklickt wird oder die Seite kein Ding ist */
+  function sbLugSetz(ding, schmal) {
+    const geht = !!ding && !sbEl.classList.contains('auf') && window.matchMedia(schmal ? '(hover:hover) and (min-width:1400px)' : '(hover:hover) and (min-width:900px)').matches;   // neben dem Inhalt einer Seite ist erst auf breiten Schirmen Platz
+    sbEl.classList.toggle('lugt', geht); sbEl.classList.toggle('schmal', geht && !!schmal);   // schmal: nur die Namen, die Wege zeigen sich beim Überfahren
+    if (geht) sbEl.style.setProperty('--dreh', (90 - 72 * SB_PLATZ[ding]) + 'deg');   // das Blatt zeigt nach rechts, zu seinem Streifen
+    sbWege.querySelectorAll('.sb-weg').forEach(n => n.classList.toggle('lug', geht && n.dataset.streifen === ding));
+  }
+  /** Nach jedem Neuzeichnen: auf der Startseite gilt, was die Blume zuletzt gezeigt hat; auf der Seite eines Dings sein Streifen als Standort */
+  function sbLugStand(v) {
+    if (v !== 'start') sbLugDing = '';
+    sbLugSetz(v === 'start' ? sbLugDing : sbFest && SB_SEITE[v] ? SB_SEITE[v] : '', v !== 'start');
+  }
   function sbTab() { const auf = sbEl.classList.contains('auf'); sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
   const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
-  sbGriff.addEventListener('click', () => { const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
+  sbGriff.addEventListener('click', () => { if (sbEl.classList.contains('lugt') && !sbEl.classList.contains('auf')) { sbFest = false; sbLugDing = ''; sbLugSetz(''); return; }   // gezeigte Streifen: der Klick räumt sie weg
+    const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
   /** Ein Weg: erst gilt, was der Ort selbst festgelegt hat (eigene Seite im Rahmen oder Route im Hub), sonst sein Ausschnitt des Datenraums, sonst der ganze Hub */
   function sbWeg(akt, label) {
     const k = sbKontext(), ziel = k.o && k.o.wege[akt], d = aktionVon(akt, label);
@@ -7820,13 +7805,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const m = e.target.closest('[data-sb-ich]');
     if (m) { const z = m.dataset.sbIch; if (z.startsWith('go:')) go(z.slice(3)); else standardAktion(aktionVon(z, m.dataset.wort || m.textContent), 'hub'); sbZu(); return; }   // rechte Spalte auf „Mein ReliHub“
     const h = e.target.closest('[data-sb-hub]');
-    if (h) { standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
+    if (h) { sbFest = true; standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
     const b = e.target.closest('[data-sb]');
     if (b && b.dataset.sb === 'ich' && LOGGED) {   // „Mein ReliHub“ wechselt nicht die Seite: Es zeigt rechts die eigene Konsole, ein zweiter Klick wieder den Ort
       sbIch = !sbIch; sbHalt = true; sbRender(); sbTab();
       const n = sbWege.querySelector('[data-sb="ich"]'); if (n) n.focus();
       return;
     }
+    if (b && b.dataset.sbAn && !LOGGED) { anDialogAuf(); anMeldung('Dafür melde dich bitte an. Finden und Lesen geht ohne Anmeldung.'); return; }
+    if (b && b.dataset.sb !== 'ich') sbFest = true;
     if (b) sbWeg(b.dataset.sb, b.dataset.wort || b.textContent);
     if (b || e.target.closest('a')) sbZu();
   });
@@ -7928,7 +7915,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const neu = document.querySelector(`#rlKonfig [${b.dataset.rkBsp ? 'data-rk-bsp' : 'data-rk-art'}][aria-pressed="true"]`); if (neu) neu.focus();
   });
   rlKonfigRender();
-  sichtSetzen(speicher('relihub-sicht'));
+  sichtSetzen(speicher('relihub-sicht-2'));
   themenRender();   // gespeicherte Themen der Startseite
   route();
 })();
