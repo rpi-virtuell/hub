@@ -241,3 +241,12 @@ Deno.test('Ökosystem-Blume gleicht der Grundnavigation: Blätter, Farben, Zuord
   assert(/pkListe\.filter/.test(a) && /e\.bezug\.includes\(ozWahl\)/.test(a) && /blatt === 'aktiv'/.test(li) && /teile\[teil\]/.test(li) && /zahl:/.test(li), 'Aktivitäten aus dem Protokoll, Menschen mit zwei Hälften');
   assert(/id="ozSuche"/.test(html) && /id="ozTrefferZeile" role="status"/.test(html) && /ozTreffer\[0\]\.id/.test(s), 'Suchfeld über der Blume, Zahl der Treffer als Meldung, Eingabetaste wählt den ersten');
 });
+
+Deno.test('Oberfläche nennt den Dienst nicht beim Namen: Datenraum statt edufeed, Links bleiben', () => {
+  const s = html;
+  for (const alt of ['Bei edufeed', 'bei edufeed', 'n der edufeed-App', 'Eigene edufeed-App', 'Betrieb der edufeed-App', '<b>Chat aus den edufeed-Räumen', 'edufeed-Logik', 'edufeed-Dokumentation', 'auf edufeed', '(edufeed)', '(edufeed.org)']) assert(!s.includes(alt), alt);
+  assert(!/\['edufeed', 'offene Bildungsdaten/.test(s) && !/'edufeed': \[\['Infrastruktur'\]/.test(s), 'kein Partner-Eintrag');
+  assert(/Im Datenraum öffnen ›/.test(s) && /Im Datenraum ändern/.test(s) && /Das Konto legst du einmal im Datenraum an/.test(s), 'neue Wörter');
+  assert(/class="pe-hinweis"><a href="\$\{esc\(sichereUrl\('https:\/\/edufeed\.org\/' \+ npub\)\)\}"/.test(s), 'Personenseite verlinkt das Profil');
+});
+

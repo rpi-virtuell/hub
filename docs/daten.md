@@ -202,7 +202,9 @@ Rückfall: Fehlt die Liste, zeigt die Seite die Teamseite aus dem Schaufenster (
 
 `#person?p=<npub>` zeigt Profil, Mitgliedschaften und Veröffentlichungen eines Schlüssels. `prOpen(qs)` prüft den npub (`npubToHex`, Rückprobe mit `bech32`; sonst „Kein gültiges Profil in der Adresse.“ mit Rückweg) und fragt in einer Abfrage je Relay `{kinds:[30142, 30023, 31923], authors:[<hex>], limit:30}`, bei nicht zwischengespeichertem Profil zusätzlich `kind:0` und `kind:30000` mit `d=communities` des Schlüssels. Ein weiterer Filter `{kinds:[0], authors:[<Schaufenster-Schlüssel>], limit:1}` ist der Gesundheitsblick. Liegt das Profil schon im Cache von `peLaden()`, entfallen die beiden Filter für `kind:0` und `kind:30000` des Schlüssels (der Gesundheitsblick bleibt). Die Veröffentlichungen laufen über `eintragKarte` (neueste 10 je Abschnitt Materialien, Beiträge, Termine; leere Abschnitte sagen „noch nichts veröffentlicht“). Antwort leer (auch der Gesundheitsblick fehlt): „Die Relays antworten gerade nicht.“ mit Rückweg, Stand-Zeile `Nachbau · Relays nicht erreichbar`; Gesundheitsblick da, aber kein Profil der Person: „Zu diesem Schlüssel liegt kein Profil vor.“. Stand-Zeile: `live · Profil vom <Datum>` oder `Nachbau · Profil nicht gefunden`. Die Persona-Ansicht `#profil` bleibt Nachbau und verweist auf die Personen.
 
-Offen: Der Link „Bei edufeed ansehen“ (`https://edufeed.org/<npub>`) steht nur als Text, bis die Route der App für Profile geklärt ist.
+Der Link „Im Datenraum ansehen“ führt auf `https://edufeed.org/<npub>`; die App bedient diese Adresse (geprüft am 04.12.2026).
+
+**Benennung:** Die Oberfläche nennt den Dienst nicht beim Namen. Der Ort heißt „Datenraum“, das Werkzeug „App des Datenraums“; die Links führen unverändert dorthin (ADR-0019). Quellenzeilen mit Relay-Adressen bleiben.
 
 ## Beziehungsgefüge
 
