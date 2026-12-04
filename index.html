@@ -1413,8 +1413,10 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-spalte{position:absolute;left:0;top:104px;width:max-content;max-width:100vw;display:flex;flex-direction:column;align-items:flex-start;max-height:calc(100vh - clamp(96px,19vh,180px) - 120px);overflow-y:auto;overflow-x:hidden;padding:2px 0 12px;scrollbar-width:none}
 .sb-wege{display:grid;grid-template-columns:max-content;grid-template-rows:0fr;transition:grid-template-rows .35s}
 .sb.auf .sb-wege,.sb.lugt .sb-wege{grid-template-rows:1fr}
-.sb.lugt:not(.auf) .sb-weg{transform:none;opacity:.5;filter:grayscale(1);pointer-events:none;transition:transform .45s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*.6s),opacity .25s,filter .25s}
-.sb.lugt:not(.auf) .sb-weg.lug{opacity:1;filter:none}
+.sb.lugt:not(.auf) .sb-weg{transform:none;opacity:.5;filter:grayscale(1);transition:transform .45s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*.6s),opacity .25s,filter .25s}
+.sb.lugt:not(.auf) .sb-weg.lug,.sb.lugt:not(.auf) .sb-weg:hover,.sb.lugt:not(.auf) .sb-weg:focus-within{opacity:1;filter:none}
+.sb.lugt.schmal:not(.auf) .sb-weg:not(:hover):not(:focus-within) .sb-ding~*{display:none}
+.sb.lugt.schmal:not(.auf) .sb-weg.ein{display:none}
 .sb.lugt:not(.auf) .sb-blume{transform:translateX(8px)}
 .sb.lugt:not(.auf) .sb-blume svg{transform:rotate(var(--dreh,0deg))}
 @media (prefers-reduced-motion:reduce){.sb.lugt:not(.auf) .sb-weg{transition:none}}
@@ -7476,7 +7478,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const blattFarbe = a => { const k0 = String(a).replace(/^e-/, ''), k = k0 === 'personen' ? 'menschen' : k0 === 'menschen.communities' ? 'communities' : k0.split('.')[0]; return (D_FARBE[k] || [/^t-/.test(a) ? FORM_C[{ 't-finden': 'suchen', 't-teilen': 'teilen', 't-erstellen': 'anlegen', 't-bearbeiten': 'bearbeiten' }[a]] || D_FARBE.gespraeche[0] : D_FARBE.ich[0]])[0]; };
   const vInfo = document.getElementById('vInfo');
   startBlume.addEventListener('relihub-activate', e => { if (V_SATZ[e.detail.action]) { vHinweis.textContent = V_SATZ[e.detail.action]; vInfo.style.setProperty('--hc', blattFarbe(e.detail.action)); sbLug(e.detail.action); } });
-  startBlume.addEventListener('mouseleave', () => sbLug(''));
+  startBlume.addEventListener('click', () => { sbFest = true; }, true);   // wer über die Blume zu einem Ding geht, findet dort links seinen Standort
 
   /** Aktion wie aus der Blume: mit der aufgelösten Adresse, die navTo braucht */
   function aktionVon(action, label) { let url = 'https://relihub.example/'; try { url = RelihubSteuerkonsole.resolve(action, 'hub-start') || url; } catch (e) {} return { action, label, url, stand: null }; }
@@ -7601,12 +7603,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // ---------- Navigation am linken Rand (ADR-0018): Blume, Wege als Streifen, Orte als Ranken ----------
   const sbEl = document.getElementById('sb'), sbFeld = document.getElementById('sbFeld'), sbGriff = document.getElementById('sbGriff'), sbWege = document.getElementById('sbWege'), sbRanken = document.getElementById('sbRanken'), sbWahl = document.getElementById('sbWahl'), sbWortEl = document.getElementById('sbWort');
   function sbOrt() { const v = CUR.split('?')[0]; return v === 'relilab' ? 'relilab' : v === 'community' ? 'raum' : ''; }
-  // Je Inhaltsart ein Streifen mit zwei Wegen: einer holt etwas heraus, einer gibt etwas hinein. Reihenfolge wie die Blume zeilenweise gelesen: Material, Personen, Termine, Communities, News
+  // Je Inhaltsart ein Streifen mit zwei Wegen: einer holt etwas heraus (geht immer), einer gibt etwas hinein (erst nach Anmeldung, bis dahin grau; das vierte Feld sagt es, wo die Aktion selbst es nicht tut). Reihenfolge wie die Blume zeilenweise gelesen: Material, Personen, Termine, Communities, News
   const STREIFEN = [
     { ding: 'material', name: 'Material', raus: ['finden', 'material.finden', 'Material finden'], rein: ['teilen', 'material.teilen', 'Material teilen'] },
-    { ding: 'menschen', name: 'Personen', raus: ['finden', 'menschen.personen', 'Personen finden'], rein: ['kontaktieren', 'menschen.personen', 'Person kontaktieren'] },
+    { ding: 'menschen', name: 'Personen', raus: ['finden', 'menschen.personen', 'Personen finden'], rein: ['kontaktieren', 'menschen.personen', 'Person kontaktieren', true] },
     { ding: 'termine', name: 'Termine', raus: ['finden', 'termine.finden', 'Termine finden'], rein: ['eintragen', 'termine.erstellen', 'Termin eintragen'] },
-    { ding: 'communities', name: 'Communities', raus: ['finden', 'menschen.communities', 'Communities finden'], rein: ['mitgestalten', 'menschen.communities', 'Community mitgestalten'] },
+    { ding: 'communities', name: 'Communities', raus: ['finden', 'menschen.communities', 'Communities finden'], rein: ['mitgestalten', 'menschen.communities', 'Community mitgestalten', true] },
     { ding: 'news', name: 'News', raus: ['lesen', 'news.finden', 'News lesen'], rein: ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben'] }
   ];
   // Orte des Ökosystems. `web`: die eigene Seite, sie lädt im Rahmen. `hub`: was der Ort im Datenraum teilt, als Ansicht im Hub.
@@ -7686,8 +7688,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const eigen = akt => bl.find(x => x.aktion === akt);   // Wörter der Community, wo sie welche eingestellt hat
     let nr = 0; const vz = () => (0.22 + nr++ * 0.06).toFixed(2);
     const knopf = (w) => {
-      const e = eigen(w[1]), ziel = k.o && k.o.wege[w[1]], grau = !LOGGED && !ziel && NUR_ANGEMELDET.includes(w[1]), voll = (e ? e.wort : w[2]) + (grau ? ' · nach Anmeldung' : '');
-      return `<button type="button"${grau ? ' class="grau"' : ''} data-sb="${w[1]}" data-wort="${esc(voll)}" title="${esc(voll)}" aria-label="${esc(voll)}">${esc(e && e.kurz ? e.kurz : w[0])}</button>`;
+      const e = eigen(w[1]), ziel = k.o && k.o.wege[w[1]], grau = !LOGGED && !ziel && (NUR_ANGEMELDET.includes(w[1]) || !!w[3]), voll = (e ? e.wort : w[2]) + (grau ? ' · nach Anmeldung' : '');
+      return `<button type="button"${grau ? ' class="grau"' : ''}${grau && w[3] ? ' data-sb-an="1"' : ''} data-sb="${w[1]}" data-wort="${esc(voll)}" title="${esc(voll)}" aria-label="${esc(voll)}">${esc(e && e.kurz ? e.kurz : w[0])}</button>`;
     };
     const ein = (inhalt, ding) => `<div class="sb-weg ein" style="--c:${D_FARBE[ding][0]};--t:${D_FARBE[ding][1]};--v:${vz()}">${inhalt}</div>`;
     // Zwei Spalten, sobald ein Ort oder Raum gewählt ist: links der ganze ReliHub, rechts die Wege des Orts
@@ -7720,7 +7722,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       + orte.map((x, i) => `<a class="sb-ort" href="${x.o.tab ? esc(sichereUrl(x.o.web)) : '#' + (x.o.web ? 'ort?o=' + x.o.id : x.o.hub)}"${zusatz(x.o)} data-ort="${x.o.id}" style="--c:${x.o.c};--stummel:${breiten[i % breiten.length]};--v:${(i * 0.05).toFixed(2)};--z:${((orte.length - i) * 0.03).toFixed(2)}"${k.o && k.o.id === x.o.id ? ' aria-current="page"' : ''}><i></i>${esc(x.o.n)}${x.o.tab ? '<span aria-hidden="true"> ↗</span>' : ''}</a>`).join('')
       + `<a class="sb-ort alle" href="#partner" style="--c:#fff;--stummel:14;--v:${(orte.length * 0.05).toFixed(2)};--z:0"><i></i>Alle Orte</a>`
       + `<button type="button" class="sb-ort alle wahl" id="sbWahlGriff" aria-expanded="${!sbWahl.hidden}" aria-controls="sbWahl" style="--c:#fff;--stummel:10;--v:${((orte.length + 1) * 0.05).toFixed(2)};--z:0"><i></i>Orte auswählen</button>`;
-    sbTab(); sbOrteTab();
+    sbTab(); sbOrteTab(); sbLugStand(v);
   }
   /** Auswahl der Ranken: ein Häkchen je Ort. Die Voreinstellung zeigt alle; die Reihenfolge ist die Rangfolge des Hubs, Besuchtes rückt nach oben. */
   function sbWahlZeig(auf) {
@@ -7769,15 +7771,26 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Versuch (ADR-0020): Fährt der Zeiger auf der Startseite über ein Blatt, stellt die große Blume die kleine am Rand vor: Die kleine fährt heraus und dreht das Blatt zu den Streifen,
    *  alle Streifen stehen da, nur der des Blatts trägt Farbe. Nur mit Maus und breitem Schirm, nur solange die Navigation zu ist */
   const SB_LUG = { 'e-material': ['material', 0], 'e-termine': ['termine', 1], 'e-news': ['news', 2], 'e-communities': ['communities', 3], 'e-personen': ['menschen', 4] };   // Streifen und Platz des Blatts in der Blume
-  function sbLug(aktion) {
-    const l = SB_LUG[aktion], geht = !!l && !sbEl.classList.contains('auf') && window.matchMedia('(hover:hover) and (min-width:900px)').matches;
-    sbEl.classList.toggle('lugt', geht);
-    if (geht) sbEl.style.setProperty('--dreh', (90 - 72 * l[1]) + 'deg');   // das Blatt zeigt nach rechts, zu seinem Streifen
-    sbWege.querySelectorAll('.sb-weg').forEach(n => n.classList.toggle('lug', geht && n.dataset.streifen === l[0]));
+  const SB_SEITE = { material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' };   // Ansicht → Streifen: Hier bin ich
+  const SB_PLATZ = { material: 0, termine: 1, news: 2, communities: 3, menschen: 4 };
+  var sbLugDing = '', sbFest = false;   // sbLugDing: Streifen, den die Startblume zuletzt gezeigt hat; sbFest: über Blume oder Streifen zu einem Ding gegangen, dort bleibt der Standort stehen
+  function sbLug(aktion) { const l = SB_LUG[aktion]; if (l) { sbLugDing = l[0]; sbLugSetz(sbLugDing); } }
+  /** Zeichnet den Zustand: alle Streifen, grau bis auf einen. Bleibt stehen, bis die Blume am Rand angeklickt wird oder die Seite kein Ding ist */
+  function sbLugSetz(ding, schmal) {
+    const geht = !!ding && !sbEl.classList.contains('auf') && window.matchMedia(schmal ? '(hover:hover) and (min-width:1400px)' : '(hover:hover) and (min-width:900px)').matches;   // neben dem Inhalt einer Seite ist erst auf breiten Schirmen Platz
+    sbEl.classList.toggle('lugt', geht); sbEl.classList.toggle('schmal', geht && !!schmal);   // schmal: nur die Namen, die Wege zeigen sich beim Überfahren
+    if (geht) sbEl.style.setProperty('--dreh', (90 - 72 * SB_PLATZ[ding]) + 'deg');   // das Blatt zeigt nach rechts, zu seinem Streifen
+    sbWege.querySelectorAll('.sb-weg').forEach(n => n.classList.toggle('lug', geht && n.dataset.streifen === ding));
+  }
+  /** Nach jedem Neuzeichnen: auf der Startseite gilt, was die Blume zuletzt gezeigt hat; auf der Seite eines Dings sein Streifen als Standort */
+  function sbLugStand(v) {
+    if (v !== 'start') sbLugDing = '';
+    sbLugSetz(v === 'start' ? sbLugDing : sbFest && SB_SEITE[v] ? SB_SEITE[v] : '', v !== 'start');
   }
   function sbTab() { const auf = sbEl.classList.contains('auf'); sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
   const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
-  sbGriff.addEventListener('click', () => { const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
+  sbGriff.addEventListener('click', () => { if (sbEl.classList.contains('lugt') && !sbEl.classList.contains('auf')) { sbFest = false; sbLugDing = ''; sbLugSetz(''); return; }   // gezeigte Streifen: der Klick räumt sie weg
+    const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
   /** Ein Weg: erst gilt, was der Ort selbst festgelegt hat (eigene Seite im Rahmen oder Route im Hub), sonst sein Ausschnitt des Datenraums, sonst der ganze Hub */
   function sbWeg(akt, label) {
     const k = sbKontext(), ziel = k.o && k.o.wege[akt], d = aktionVon(akt, label);
@@ -7792,13 +7805,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const m = e.target.closest('[data-sb-ich]');
     if (m) { const z = m.dataset.sbIch; if (z.startsWith('go:')) go(z.slice(3)); else standardAktion(aktionVon(z, m.dataset.wort || m.textContent), 'hub'); sbZu(); return; }   // rechte Spalte auf „Mein ReliHub“
     const h = e.target.closest('[data-sb-hub]');
-    if (h) { standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
+    if (h) { sbFest = true; standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
     const b = e.target.closest('[data-sb]');
     if (b && b.dataset.sb === 'ich' && LOGGED) {   // „Mein ReliHub“ wechselt nicht die Seite: Es zeigt rechts die eigene Konsole, ein zweiter Klick wieder den Ort
       sbIch = !sbIch; sbHalt = true; sbRender(); sbTab();
       const n = sbWege.querySelector('[data-sb="ich"]'); if (n) n.focus();
       return;
     }
+    if (b && b.dataset.sbAn && !LOGGED) { anDialogAuf(); anMeldung('Dafür melde dich bitte an. Finden und Lesen geht ohne Anmeldung.'); return; }
+    if (b && b.dataset.sb !== 'ich') sbFest = true;
     if (b) sbWeg(b.dataset.sb, b.dataset.wort || b.textContent);
     if (b || e.target.closest('a')) sbZu();
   });
