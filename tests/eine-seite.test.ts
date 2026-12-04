@@ -57,6 +57,7 @@ Deno.test('Farbnavigation: eine Farbe je Inhaltsart aus dem Erscheinungsbild des
 Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispiel-Einträge; links schaut der passende Streifen heraus', () => {
   assert(!/id="vVor"|id="vVorKopf"|function vorZeigen|VOR_TYP/.test(html), 'Vorschau mit Beispielen steht noch');
   for (const b of ['e-material', 'e-termine', 'e-news', 'e-personen', 'e-communities']) assert(new RegExp(`'${b}': '[A-Z][a-zä]+: [^']{20,110}\\.'`).test(s), 'Satz fehlt oder ist zu lang: ' + b);
+  assert(/<h2>Fünf Dinge und du<\/h2><p>Material, Personen, Termine, Communities und News:/.test(s) && !/Vier Dinge und du|Klick auf eine Knospe öffnet/.test(s), 'Hilfetext nennt nicht die fünf Blätter');
   assert(/gebündelt aus vielen Instituten und Communities/.test(s) && !/'e-menschen'|'e-gespraeche'/.test(s), 'Wortlaut oder alte Blätter');
   const l = (s.match(/  function sbLugSetz\(ding, schmal\) \{[\s\S]*?\n  \}/) || [''])[0], st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/\(hover:hover\) and \(min-width:900px\)/.test(l) && /!sbEl\.classList\.contains\('auf'\)/.test(l) && /n\.dataset\.streifen === ding/.test(l), 'Streifen zeigen sich nicht nur am Desktop und bei geschlossener Navigation');
