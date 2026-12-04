@@ -131,6 +131,7 @@ Deno.test('Personenseite: Über mit Bereich, Fächern, Interessen und Orten, all
   assert(/class="hub-top"/.test(kopf) && /<a class="brand" href="#start">/.test(kopf) && !/mp-head/.test(kopf), 'Kopfzeile der Personenseite bricht mit dem Hub');
   const start = (html.match(/<div class="view" id="v-start">[\s\S]*?<\/header>/) || [''])[0];
   assert(/<a href="#profil">Mein Profil<\/a>\s*<a class="btn btn-profil" href="#profil">Anmelden<\/a>/.test(start) && !/#oekosystem/.test(start), 'Startseite: Mein Profil fehlt oder Ökosystem steht noch im Menü');
+  assert(/previousElementSibling;\s*if \(v && v\.getAttribute\('href'\) === '#profil'\) v\.hidden = !!ICH\.hex;/.test(html), 'Angemeldet steht „Mein Profil“ zweimal in der Kopfzeile');
 });
 
 Deno.test('Material und Termine: Hub-Seiten mit allem aus dem Ökosystem, Kopf des Hubs, „Termine“ statt „Fortbildungen“', () => {
