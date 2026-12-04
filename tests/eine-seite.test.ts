@@ -228,6 +228,7 @@ Deno.test('In Entwicklung liegt über Ansichten ohne eigene Entwicklung; Flowi s
   assert(/\.entw-wort\{[^}]*pointer-events:none/.test(html), 'Schriftzug fängt Klicks ab');
   assert(/<div class="fl" id="flowi">/.test(html) && /\.fl\{position:fixed;right:16px;bottom:16px/.test(html) && /Entwurf · feste Antworten/.test(html), 'Flowi fehlt oder sagt nicht, dass er ein Entwurf ist');
   assert(/const FLOWI = \[/.test(s) && !/fetch\([^)]*flowi/i.test(s), 'Flowi sendet etwas');
+  assert(/@media \(max-width:640px\)\{\.fl\{right:4px;bottom:8px\}\.fl-knopf\{width:44px;height:44px\}/.test(html), 'Flowi verdeckt am Handy den Text');
 });
 
 Deno.test('Mitte: ReliHub mit „anmelden“, angemeldet „Mein ReliHub“', () => {
