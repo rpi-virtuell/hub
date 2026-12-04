@@ -7041,7 +7041,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   /** Kopfzeilen: „Anmelden“ (öffnet den Dialog) oder „Mein Profil“; Name und Knopf im Kopf der Profilseite */
   function kopfzeilen() {
-    document.querySelectorAll('a.btn-profil').forEach(a => { a.textContent = ICH.hex ? 'Mein Profil' : 'Anmelden'; });
+    document.querySelectorAll('a.btn-profil').forEach(a => {
+      a.textContent = ICH.hex ? 'Mein Profil' : 'Anmelden';
+      // Angemeldet heißt der Knopf selbst „Mein Profil“; der gleichnamige Link daneben wäre doppelt.
+      const v = a.previousElementSibling;
+      if (v && v.getAttribute('href') === '#profil') v.hidden = !!ICH.hex;
+    });
     const b = document.getElementById('logout'), w = document.getElementById('prWer');
     if (b) b.textContent = ICH.hex ? 'Abmelden' : 'Anmelden';
     if (w) w.innerHTML = !ICH.hex ? 'Luca Beispiel' : ichDaten && ichDaten.profil ? ichDaten.profil.name : esc(zuschnittNpub(ICH.hex).slice(0, 12) + '…');
