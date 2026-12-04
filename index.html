@@ -3839,9 +3839,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     exAktuell = null;
     exEl.style.borderColor = '';
     const direkt = MODUS === 'direkt';
-    const kopf = direkt ? `<h2>Die Konsole führt dich direkt zur Aktion</h2><p>Ein Klick auf eine Knospe öffnet sofort, was dahintersteht. Unter „Hilfe“ zeigt dir die Konsole die Erklärungen wieder. Diesen Knopf findest du auf jeder Seite unten rechts.</p>`
+    const kopf = direkt ? `<h2>Die Konsole führt dich direkt zur Aktion</h2><p>Ein Klick auf ein Blatt öffnet sofort, was dahintersteht. Unter „Hilfe“ zeigt dir die Konsole die Erklärungen wieder. Diesen Knopf findest du auf jeder Seite unten rechts.</p>`
       : SICHT === 'formen' ? `<h2>Ich möchte …</h2><p>Finden, teilen, erstellen, bearbeiten: Fahre über einen Kreis, und du siehst, womit das geht. Oben stehst du. Diesen Knopf findest du auf jeder Seite unten rechts.</p>`
-      : `<h2>Vier Dinge und du</h2><p>Menschen, Materialien, Termine und Artikel: Fahre über einen Kreis, und du siehst gleich, was es dazu gibt. Oben stehst du. Sag dort, was dich interessiert. Diesen Knopf findest du auf jeder Seite unten rechts.</p>`;
+      : `<h2>Fünf Dinge und du</h2><p>Material, Personen, Termine, Communities und News: Fahre über ein Blatt, und du siehst, was dich dort erwartet. Ein Klick führt direkt hin. In der Mitte meldest du dich an. Diesen Knopf findest du auf jeder Seite unten rechts.</p>`;
     const umschalter = direkt ? `<button type="button" class="btn btn-ghost modus" data-modus="tutorial">Konsole wieder erklären lassen</button>` : `<button type="button" class="btn btn-ghost modus" data-modus="direkt">Verstanden, direkt loslegen</button>`;
     exEl.innerHTML = `${icon('none')}<div><p class="fn" style="color:var(--muted)">So funktioniert's</p>${kopf}<div class="acts"><span class="hint">Schon dabei?</span><a class="btn btn-ghost" href="#profil" data-anmelden>Anmelden</a>${umschalter}</div></div>`;
   }
