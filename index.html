@@ -1531,6 +1531,8 @@ body.in-entw .view.on{padding-top:28px}
 .fl-knopf:focus-visible{outline:3px solid var(--n-ich);outline-offset:3px}
 .fl-feld{position:absolute;right:0;bottom:76px;display:flex;flex-direction:column;width:min(340px,calc(100vw - 32px));max-height:min(520px,calc(100vh - 120px));background:var(--card);border:1px solid var(--line);border-radius:20px 20px 6px 20px;box-shadow:0 14px 44px rgba(20,24,40,.3);overflow:hidden}
 .fl-feld[hidden]{display:none}
+/* Am Handy reicht der Text fast bis zum Rand: Flowi wird kleiner und rückt in die Ecke, damit es keine Zeile verdeckt */
+@media (max-width:640px){.fl{right:4px;bottom:8px}.fl-knopf{width:44px;height:44px}.fl-feld{bottom:54px}}
 .fl-kopf{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--n-ich);color:#fff;font-weight:700}
 .fl-kopf small{font-weight:500;opacity:.85}
 .fl-kopf button{margin-left:auto;font:inherit;border:0;background:none;color:#fff;cursor:pointer;min-width:36px;min-height:36px}
