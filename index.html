@@ -1092,6 +1092,8 @@ a.bl-all{text-decoration:none}
 .an-btn:focus-visible,.an-knopf button:focus-visible,.an-ansehen input:focus-visible,.an-zu button:focus-visible,.an-klein a:focus-visible,.an-liste a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .an-du{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:var(--t-hub);color:var(--x-hub);font-size:13px;font-weight:600}
 .an-ich{max-width:1180px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 60px}
+.an-ich:has(+.an-konsole:not([hidden])){padding-bottom:0}
+.an-konsole .panel{max-width:560px}
 .an-ich[hidden],#v-profil .dash[hidden]{display:none}
 .an-liste{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .an-liste a{color:var(--x-hub);font-weight:600}
@@ -1643,6 +1645,14 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   </header>
   <p class="stand" aria-live="polite"></p>
   <section class="an-ich" id="prIch" aria-live="polite" hidden></section>
+  <div class="an-ich an-konsole" id="konsoleRahmen" hidden>
+  <section class="panel" id="konsole">
+    <h2><svg viewBox="-205 -205 410 410" data-c="ich"></svg>Meine Steuerkonsole</h2>
+    <div class="konsole-wahl" id="konsoleFeld"></div>
+    <div class="st-sicht st-sicht-probe" id="stSicht" role="group" aria-label="Ordnung der Blume"><span>Ich denke</span><span class="st-seite an" data-sicht="dinge">von den Dingen her</span><button type="button" class="st-schalter" id="stSchalter" role="switch" aria-checked="false" aria-label="Vom Tun her denken statt von den Dingen her"></button><span class="st-seite" data-sicht="formen">vom Tun her</span></div>
+    <p class="st-sicht-hinweis">Zum Ausprobieren: Die Sicht vom Tun her ist noch nicht voll nutzbar. Sie gilt nur für die Blume auf der Startseite und nur, solange du angemeldet bist.</p>
+  </section>
+  </div>
 
   <main class="dash">
     <section class="hello">
@@ -1684,12 +1694,6 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
         </section>
       </div>
       <div>
-        <section class="panel" id="konsole">
-          <h2><svg viewBox="-205 -205 410 410" data-c="ich"></svg>Meine Steuerkonsole</h2>
-          <div class="konsole-wahl" id="konsoleFeld"></div>
-          <div class="st-sicht st-sicht-probe" id="stSicht" role="group" aria-label="Ordnung der Blume"><span>Ich denke</span><span class="st-seite an" data-sicht="dinge">von den Dingen her</span><button type="button" class="st-schalter" id="stSchalter" role="switch" aria-checked="false" aria-label="Vom Tun her denken statt von den Dingen her"></button><span class="st-seite" data-sicht="formen">vom Tun her</span></div>
-          <p class="st-sicht-hinweis">Zum Ausprobieren: Die Sicht vom Tun her ist noch nicht voll nutzbar. Sie gilt nur für die Blume auf der Startseite und nur, solange du angemeldet bist.</p>
-        </section>
         <section class="panel">
           <h2><svg viewBox="-205 -205 410 410" data-c="communities"></svg>Meine Communities<a class="more" href="#communities">Alle ›</a></h2>
           <div class="comm" id="comm"></div>
@@ -7008,6 +7012,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Anmeldestand setzen (Hex, ob signiert werden kann) oder leeren (null): Sitzung `relihub-ich`, LOGGED, Kopfzeilen, Profil laden */
   function ichSetzen(hex, kann) {
     ICH.hex = istHex64(hex) ? hex : null; ICH.kann = !!(ICH.hex && kann); LOGGED = !!ICH.hex;
+    const kr = document.getElementById('konsoleRahmen'); if (kr) kr.hidden = !LOGGED;   // die Einstellung der Konsole gibt es nur angemeldet, auch gleich nach dem Abmelden
     ichDaten = null; ichInhalte = null; ichLauf++;
     try { if (ICH.hex) sessionStorage.setItem('relihub-ich', JSON.stringify({ hex: ICH.hex, kann: ICH.kann })); else sessionStorage.removeItem('relihub-ich'); } catch (e) {}
     kopfzeilen(); mitteStand();
@@ -7254,8 +7259,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ichRender() {
     const box = document.getElementById('prIch'), dash = document.querySelector('#v-profil .dash');
     kopfzeilen();
-    if (!ICH.hex) { box.hidden = true; box.innerHTML = ''; dash.hidden = false; datenstand('v-profil', 'nachbau', 'Persona Luca Beispiel'); return; }
+    if (!ICH.hex) { box.hidden = true; box.innerHTML = ''; dash.hidden = false; document.getElementById('konsoleRahmen').hidden = true; datenstand('v-profil', 'nachbau', 'Persona Luca Beispiel'); return; }
     dash.hidden = true; box.hidden = false;
+    document.getElementById('konsoleRahmen').hidden = false;   // die Einstellung der Konsole gehört zum eigenen Profil, nicht zur Beispielansicht
     const npub = zuschnittNpub(ICH.hex), d = ichDaten, inh = ichInhalte, modus = ICH.kann ? 'angemeldet' : 'nur ansehen';
     if (!d) { box.innerHTML = '<h1>Mein Profil</h1><p class="pe-satz">Dein Profil wird geladen …</p>'; datenstand('v-profil', 'nachbau', 'Profil laden · ' + modus); return; }
     const p = d.profil, antwort = d.antwort || !!(inh && inh.antwort);
@@ -7780,6 +7786,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Zeichnet den Zustand: alle Streifen, grau bis auf einen. Bleibt stehen, bis die Blume am Rand angeklickt wird oder die Seite kein Ding ist */
   function sbLugSetz(ding, schmal) {
     const geht = !!ding && !sbEl.classList.contains('auf') && window.matchMedia(schmal ? '(hover:hover) and (min-width:1400px)' : '(hover:hover) and (min-width:900px)').matches;   // neben dem Inhalt einer Seite ist erst auf breiten Schirmen Platz
+    if (geht && sbIch) { sbIch = false; sbRender(); return; }   // die Reihe stellt die Wege des Hubs vor, nicht die eigene Konsole: erst umzeichnen, sbRender ruft wieder hierher
     sbEl.classList.toggle('lugt', geht); sbEl.classList.toggle('schmal', geht && !!schmal);   // schmal: nur die Namen, die Wege zeigen sich beim Überfahren
     if (geht) sbEl.style.setProperty('--dreh', (90 - 72 * SB_PLATZ[ding]) + 'deg');   // das Blatt zeigt nach rechts, zu seinem Streifen
     sbWege.querySelectorAll('.sb-weg').forEach(n => n.classList.toggle('lug', geht && n.dataset.streifen === ding));

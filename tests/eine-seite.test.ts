@@ -60,6 +60,7 @@ Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispie
   assert(/<h2>Fünf Dinge und du<\/h2><p>Material, Personen, Termine, Communities und News:/.test(s) && !/Vier Dinge und du|Klick auf eine Knospe öffnet/.test(s), 'Hilfetext nennt nicht die fünf Blätter');
   assert(/addEventListener\('hashchange', \(\) => \{ CUR = leseHash\(\); sbZu\(\); route\(\); \}\)/.test(s) && /addEventListener\('popstate', \(\) => \{ CUR = leseHash\(\); sbZu\(\); route\(\); \}\)/.test(s), 'Navigation bleibt beim Seitenwechsel offen');
   assert(/const sbZeig = e => \{ const b = !window\.matchMedia\('\(hover:none\)'\)\.matches &&/.test(s) && /@media \(max-width:640px\)\{\.sb-ranken:not\(\.auf\) \.sb-ort:not\(\.griff\)\{display:none\}\}/.test(html), 'Wortschild oder Stummel stören am Handy');
+  assert(/if \(geht && sbIch\) \{ sbIch = false; sbRender\(\); return; \}/.test(s), 'mit eigener Konsole bleibt die gezeigte Reihe leer');
   assert(/gebündelt aus vielen Instituten und Communities/.test(s) && !/'e-menschen'|'e-gespraeche'/.test(s), 'Wortlaut oder alte Blätter');
   const l = (s.match(/  function sbLugSetz\(ding, schmal\) \{[\s\S]*?\n  \}/) || [''])[0], st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/\(hover:hover\) and \(min-width:900px\)/.test(l) && /!sbEl\.classList\.contains\('auf'\)/.test(l) && /n\.dataset\.streifen === ding/.test(l), 'Streifen zeigen sich nicht nur am Desktop und bei geschlossener Navigation');
@@ -379,6 +380,8 @@ Deno.test('Mein ReliHub steht oben im Blumenmenü, die Steuerkonsole ist auf der
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
   assert(/class="sb-ding ich" data-sb="ich"/.test(r) && r.indexOf('data-sb="ich"') < r.indexOf('streifen.map('), 'Mein ReliHub steht vor den Streifen');
   assert(/<a href="#profil\?zu=konsole">Konsole einstellen<\/a>/.test(r) && /<section class="panel" id="konsole">/.test(html), 'Weg zur Einstellung auf der Profilseite');
+  const dash = (html.match(/<main class="dash">[\s\S]*?<\/main>/) || [''])[0];
+  assert(!dash.includes('id="konsole"') && /<div class="an-ich an-konsole" id="konsoleRahmen" hidden>\s*<section class="panel" id="konsole">/.test(html) && /getElementById\('konsoleRahmen'\)\.hidden = false;/.test(s) && /if \(kr\) kr\.hidden = !LOGGED;/.test(s), 'Einstellung liegt in der Beispielansicht, die angemeldet verborgen ist');
   assert(/data-art="streifen" value="\$\{s\.ding\}"/.test(html) && /data-art="ort" value="\$\{o\.id\}"/.test(html), 'Bereiche und Orte wählbar');
   assert(/localStorage\.setItem\('relihub:streifen-aus'/.test(html), 'Auswahl der Bereiche bleibt im Browser');
   assert(/<h1>ReliHub<\/h1>\s*<p class="st-leit">Keine weitere Plattform: /.test(html), 'der Schlüsselsatz steht im Kopf der Startseite');
