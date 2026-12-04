@@ -2114,7 +2114,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
       <aside class="rt-side">
         <div><h4>Woher die Termine kommen</h4>
           <ul id="rtSrc"></ul>
-          Kalenderereignisse nach NIP-52 (kind 31923, zeitbasiert). Jede Einrichtung im relilab-Netzwerk kann Termine signieren; sie erscheinen dann hier, im ReliHub und auf edufeed.
+          Kalenderereignisse nach NIP-52 (kind 31923, zeitbasiert). Jede Einrichtung im relilab-Netzwerk kann Termine signieren; sie erscheinen dann hier und im ReliHub.
           <div class="rt-act"><button type="button" id="rtIcsAll">Gefilterte Termine (.ics)</button><button type="button" id="rtShare">Link mit Filter kopieren</button></div>
           <small id="rtStand"></small>
         </div>
@@ -2201,7 +2201,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
     </div>
   </section>
 
-  <footer class="rd-foot"><span>Materialdaten live vom AMB-Relay (edufeed.org)</span><span>relidesk · Prototyp eines digitalen Schreibtischs · Teil des ReliHub</span></footer>
+  <footer class="rd-foot"><span>Materialdaten live aus dem offenen Datenraum</span><span>relidesk · Prototyp eines digitalen Schreibtischs · Teil des ReliHub</span></footer>
   <relihub-steuerkonsole id="rdFlower" floating size="58" popover-size="210" context="relidesk"></relihub-steuerkonsole>
 </div>
 
@@ -2264,7 +2264,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   </div>
   <p class="an-fehler" id="anFehler" role="alert" hidden></p>
   <p class="an-klein"><a href="#profil" data-an-beispiel>Erst ansehen, wie ein Profil aussieht ›</a></p>
-  <p class="an-klein">Das Konto legst du einmal bei edufeed an. Es gilt für alle Orte im ReliHub. Dein Konto gehört dir: Wir fragen nie nach einem Passwort und speichern keines.</p>
+  <p class="an-klein">Das Konto legst du einmal im Datenraum an. Es gilt für alle Orte im ReliHub. Dein Konto gehört dir: Wir fragen nie nach einem Passwort und speichern keines.</p>
   <details class="an-mehr">
     <summary>Wie funktioniert das genau?</summary>
     <p>Dein Konto ist ein Nostr-Schlüssel. Er bleibt in einer kleinen Erweiterung deines Browsers (NIP-07, zum Beispiel nos2x oder Alby). Diese Seite fragt nie nach deinem privaten Schlüssel, speichert keinen Schlüssel und sendet nur, wenn du auf den Knopf klickst, der es sagt.</p>
@@ -3781,12 +3781,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     'termine.finden': { t:'Termine finden', p:'Entdecke Termine religionspädagogischer Institute und Communities, deutschlandweit und meist online. Das geht ohne Anmeldung. Zusagen kannst du mit einem Profil direkt am Termin.', go:['Zum Kalender','#finden/fortbildungen'], mehr:[['Im Überblick ansehen','#oekosystem']] },
     'termine.teilen': { t:'Termin teilen', p:'Gib einen Termin weiter: als Link, als Kalenderdatei oder in eine deiner Communities. Die Knöpfe dafür stehen an jedem Termin im Kalender.', go:['Zum Kalender','#finden/fortbildungen'], mehr:[['In eine Community teilen','','offen']] },
     'termine.erstellen': { t:'Termin erstellen', p:'Trag deine Fortbildung oder Veranstaltung ein. Einmal eingetragen, erscheint sie im gemeinsamen Kalender und auf allen angeschlossenen Seiten, zu denen sie passt.', lock:true, go:['Termin eintragen','@termin'] },
-    'termine.bearbeiten': { t:'Termin bearbeiten', p:'Deine eigenen Termine änderst du selbst: Zeit, Ort, Beschreibung. Der Hub führt dich zu deinen Terminen. Das Ändern selbst geschieht bis auf Weiteres bei edufeed.', lock:true, go:['Meine Termine','#profil?zu=events'], mehr:[['Bei edufeed ändern','https://edufeed.org'],['Im Hub ändern','','offen']] },
+    'termine.bearbeiten': { t:'Termin bearbeiten', p:'Deine eigenen Termine änderst du selbst: Zeit, Ort, Beschreibung. Der Hub führt dich zu deinen Terminen. Das Ändern selbst geschieht bis auf Weiteres in der App des Datenraums.', lock:true, go:['Meine Termine','#profil?zu=events'], mehr:[['Im Datenraum ändern','https://edufeed.org'],['Im Hub ändern','','offen']] },
     'news': { t:'Was geschrieben wird', p:'Artikel und Neuigkeiten aus den Communities und Instituten.', subs:['news.finden','news.teilen','news.veroeffentlichen','news.bearbeiten'] },
     'news.finden': { t:'Artikel finden', p:'Lies, was in den Communities gerade geschrieben und besprochen wird. Das geht ohne Anmeldung.', go:['Artikel lesen','#mitmachen'], mehr:[['Aus meinen Communities','#profil?zu=artikel']] },
     'news.teilen': { t:'Artikel teilen', p:'Gib einen Artikel in eine deiner Communities weiter. Das geht im Raum der Community.', lock:true, go:['Zu den Communities','#communities'], mehr:[['Direkt am Artikel teilen','','offen']] },
     'news.veroeffentlichen': { t:'Artikel schreiben', p:'Schreib einen Artikel. Beim Veröffentlichen wählst du, in welchen Communities er erscheint.', lock:true, go:['Artikel schreiben','@beitrag'] },
-    'news.bearbeiten': { t:'Artikel bearbeiten', p:'Deine eigenen Artikel änderst du selbst. Der Hub führt dich zu den Artikeln aus deinen Communities. Das Ändern selbst geschieht bis auf Weiteres bei edufeed.', lock:true, go:['Meine Artikel','#profil?zu=artikel'], mehr:[['Bei edufeed ändern','https://edufeed.org'],['Im Hub ändern','','offen']] },
+    'news.bearbeiten': { t:'Artikel bearbeiten', p:'Deine eigenen Artikel änderst du selbst. Der Hub führt dich zu den Artikeln aus deinen Communities. Das Ändern selbst geschieht bis auf Weiteres in der App des Datenraums.', lock:true, go:['Meine Artikel','#profil?zu=artikel'], mehr:[['Im Datenraum ändern','https://edufeed.org'],['Im Hub ändern','','offen']] },
     'suchen': { t:'Ich möchte finden', p:'Schauen, was es gibt: Personen, Communities, Materialien, Termine und Artikel. Alles hier geht ohne Anmeldung.', subs:['menschen.personen','menschen.communities','material.finden','termine.finden','news.finden'] },
     'teilen': { t:'Ich möchte teilen', p:'Vorhandenes sichtbar machen oder weitergeben: ein Material, einen Termin, einen Artikel.', subs:['material.teilen','termine.teilen','news.teilen'] },
     'anlegen': { t:'Ich möchte erstellen', p:'Etwas Neues in die Welt bringen: ein Material, einen Termin, einen Artikel.', subs:['material.erstellen','termine.erstellen','news.veroeffentlichen'] },
@@ -3961,7 +3961,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
 
   // ---------- Partnerseiten ----------
   const PARTNERS = [
-    ['rpi-virtuell Materialpool', 'Material finden', 'finden', 'MP', '#materialpool', 'Offener Materialpool für Schule, Kita, Gemeinde und Bildungsarbeit. Die Materialdaten kommen aus dem Nostr-Netz (edufeed).'],
+    ['rpi-virtuell Materialpool', 'Material finden', 'finden', 'MP', '#materialpool', 'Offener Materialpool für Schule, Kita, Gemeinde und Bildungsarbeit. Die Materialdaten kommen aus dem offenen Datenraum.'],
     ['rpi-virtuell', 'Materialpool, Fortbildungen, News', 'finden', 'rv', '#rpi-virtuell', 'Die Angebote der religionspädagogischen Institute an einem Ort: Materialpool, Fortbildungskalender und Bildungsnews. Fortbildung mit Anmeldung und Bescheinigung; zum Ausprobieren gibt es das relilab.'],
     ['relilab', 'gemeinsam Material entwickeln', 'erstellen', 'rl', '#relilab', 'Netzwerk für religiöses Lehren und Lernen unter dem Vorzeichen der Digitalität: Lernbausteine gestalten, Live-Anlässe, kollegialer Austausch.'],
     ['relidesk', 'Unterricht am Schreibtisch planen', 'erstellen', 'rd', '#relidesk', 'Digitaler Schreibtisch: Materialien sammeln, ordnen, anpassen und daraus die nächste Unterrichtsstunde planen.'],
@@ -3973,12 +3973,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     ['Kirche mit Kindern', 'Plan für den Kindergottesdienst', 'kooperieren', 'KK', 'https://kirchemitkindern.de/', 'Der Plan für Kirche mit Kindern: Einheiten für den Kindergottesdienst zum Merken, Bearbeiten und Teilen im Team, mit Suche und anpassbarer Ansicht. Getragen vom Gesamtverband für Kirche mit Kindern in der EKD.', 'verlinkt'],   // Logo erst mit Erlaubnis des Trägers, bis dahin das Kürzel
     ['InkRV', 'Inklusive Religionspädagogik der Vielfalt', 'kooperieren', 'iV', null, 'Inklusive Religionspädagogik der Vielfalt. Die Plattform wird gerade überarbeitet und kommt bald wieder ins Ökosystem.', 'in Überarbeitung'],
     ['Comenius-Institut', 'Evangelische Bildungsforschung', 'hub', 'CI', null, 'Evangelische Arbeitsstätte für Erziehungswissenschaft in Münster – Forschung, Netzwerke und Projekte wie FOERBICO, aus dem der ReliHub entsteht.'],
-    ['edufeed', 'offene Bildungsdaten im Nostr-Netz', 'hub', 'ef', null, 'Offene Infrastruktur für Bildungsdaten: Relays und Editoren, über die Materialien, Termine und Beiträge im ganzen Ökosystem geteilt werden.'],
     ['OER-Community', 'Schaufenster des Projekts FOERBICO', 'hub', 'OC', '#oercommunity', 'Community of Communities: Blog, Tagungen, Wissensgrundlagen zu OER und Qualität und das Team des Projekts, aus dem der ReliHub hervorgeht.']
   ];
   const TINT = { finden:cssVar('--t-finden'), erstellen:cssVar('--t-erstellen'), kooperieren:cssVar('--t-koop'), hub:cssVar('--t-hub') };
   const TINK = { finden:X.finden, erstellen:X.erstellen, kooperieren:X.kooperieren, hub:X.hub };
-  const PARTNER_MIT_SCHLUESSEL = ['reliGlobal', 'Konfi-Arbeit bundesweit', 'Friedensarbeit EKD', 'edufeed'];   // Einträge von PARTNERS mit eigenem Schlüssel (Community-Konto, Schlüsselliste)
+  const PARTNER_MIT_SCHLUESSEL = ['reliGlobal', 'Konfi-Arbeit bundesweit', 'Friedensarbeit EKD'];   // Einträge von PARTNERS mit eigenem Schlüssel (Community-Konto, Schlüsselliste)
   // Eintrag: [Name, Unterzeile, Farbe, Kürzel, Ziel, Rückseite, Marke, Logo]. Ziel: Ansicht im Hub (#…), fremde Seite (https://…, nur verlinkt) oder null (führt zu den Communities). Ein Logo kommt nur mit Erlaubnis des Trägers in die Liste. Logos laufen über den Bildproxy von edufeed, damit die fremde Seite keine Besucher des Hubs sieht. Die Werte sind feste Einträge dieser Liste, deshalb ohne esc (das hier noch nicht bereitsteht); die Bildadresse trägt ihre &amp; selbst
   // Was ein Ort ist (auch mehreres zugleich) und was er beiträgt. Vorläufige Einschätzung aus den Selbstbeschreibungen, von den Orten zu bestätigen.
   const ORT_INFO = {
@@ -3987,7 +3986,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     'relimentar': [['Community'], ['material', 'termine']], 'narrt': [['Community'], ['termine', 'material', 'menschen']],
     'reliGlobal': [['Community'], ['material', 'termine']], 'Konfi-Arbeit bundesweit': [['Community'], ['termine', 'material']],
     'Friedensarbeit EKD': [['Community'], ['news', 'termine']], 'Kirche mit Kindern': [['Ort'], ['material']], 'InkRV': [['Ort'], ['material']],
-    'Comenius-Institut': [['Institut'], ['news']], 'edufeed': [['Infrastruktur'], []], 'OER-Community': [['Projekt'], ['news', 'termine', 'menschen']]
+    'Comenius-Institut': [['Institut'], ['news']], 'OER-Community': [['Projekt'], ['news', 'termine', 'menschen']]
   };
   const DING_WORT = { material: 'Material', termine: 'Termine', news: 'News', menschen: 'Menschen', gespraeche: 'Aktivitäten' };
   const partnerLogo = url => `https://edufeed.org/api/image?url=${encodeURIComponent(url)}&amp;w=160&amp;h=160&amp;fit=contain&amp;fmt=webp`;
@@ -4819,7 +4818,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const CY = [
     { id: 'relilab', n: 'relilab', ab: 'rl', nl: [['relilab-Newsletter', 'monatlich', null]], col: C.erstellen, tx: '#2B1A00', ty: 'netz', mine: 'Mitglied', bio: 'Die Menschen hinter dem relilab.', back: 'Die relilab-Community steuert und entwickelt das relilab gemeinsam weiter: Lernbausteine, Live-Anlässe und Serien. Wer mitgestalten möchte, ist eingeladen.', inst: ['relilab', 'relilab'], m: 214, rl: 1, series: [['Live-Anlässe im relilab', 'laufend']] },
     { id: 'religlobal', n: 'reliGlobal', ab: 'rG', col: C.kooperieren, ty: 'thema', bio: 'Globales Lernen im Religionsunterricht fördern.', back: 'Die Hauptamtlichen, die für reliGlobal arbeiten, und verbundene Personen, die gemeinsam mit dem Team Globales Lernen im Religionsunterricht fördern möchten.', inst: ['reliGlobal', null], m: 63, series: [['reliGlobal.Werkstatt', 'mehrmals im Jahr']] },
-    { id: 'konfi', n: 'Konfiarbeit EKD', ab: 'KA', col: C.kooperieren, ty: 'ziel', ver: true, bio: 'Hier vernetzt sich die ALPIKA-AG Konfiarbeit und erprobt den nostr-Datenraum und die edufeed-Logik für die EKD-weite Konfiarbeit.', back: 'Die ALPIKA-AG Konfiarbeit vernetzt sich hier und erprobt den nostr-Datenraum und die edufeed-Logik für die Konfiarbeit in der ganzen EKD.', inst: ['Konfi-Arbeit bundesweit', null], m: 41 },
+    { id: 'konfi', n: 'Konfiarbeit EKD', ab: 'KA', col: C.kooperieren, ty: 'ziel', ver: true, bio: 'Hier vernetzt sich die ALPIKA-AG Konfiarbeit und erprobt den offenen Datenraum für die EKD-weite Konfiarbeit.', back: 'Die ALPIKA-AG Konfiarbeit vernetzt sich hier und erprobt den offenen Datenraum für die Konfiarbeit in der ganzen EKD.', inst: ['Konfi-Arbeit bundesweit', null], m: 41 },
     { id: 'narrt', n: 'narrt', ab: 'na', col: C.kooperieren, ty: 'thema', mine: 'Mitglied', bio: 'Antisemitismus- und rassismuskritische Religionspädagogik und Theologie.', back: 'Menschen, die kritisch reflektieren, wie Religionspädagogik und Theologie in antisemitische und rassistische Verhältnisse verstrickt sind – und gemeinsam nach Alternativen für Denken, Handeln und Material suchen.', inst: ['narrt', null], m: 102 },
     { id: 'relimentar', n: 'relimentar', ab: 're', col: C.kooperieren, ty: 'ziel', mine: 'folge ich', bio: 'Religionspädagogik in der Kita.', back: 'Fachkräfte aus Krippe, Kindergarten und Hort teilen religionspädagogisches Material, Fortbildungen und Erfahrungen aus der Praxis.', inst: ['relimentar', null], m: 87, series: [['Bilderbuchstunde', 'im relilab'], ['Café relimentar', 'im relilab']] },
     { id: 'campuscom', n: 'CampusCom – die Hochschul-Community', ab: 'CC', col: C.veroeffentlichen, ty: 'ziel', bio: 'Die Community CampusCom macht Personen, Materialien, Artikel, Projekte, Termine und Veranstaltungen zur Hochschullehre sichtbar.', back: 'CampusCom macht Personen, Materialien, Artikel, Projekte, Termine und Veranstaltungen zur Hochschullehre sichtbar – für Lehrende in Religionspädagogik und Theologie.', m: 56 },
@@ -5903,7 +5902,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (crTab === 'art') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Artikel</span><button type="button" class="cr-pill" data-cract="blog">+ Artikel schreiben</button></h2>${sitz.filter(i => i.type === 'Artikel').map(i => crItem(i, c)).join('')}<div id="crBeitr" data-alle>${lade}</div></section></div>`;
     if (crTab === 'lern') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Lernen</span><button type="button" class="cr-pill" data-cract="learn">+ Lerninhalt teilen</button></h2><div id="crMat" data-alle></div></section></div>`;
     if (crTab === 'kal') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Kalender</span>${mem ? '<button type="button" class="cr-pill" data-cract="event">+ Termin anlegen</button>' : ''}</h2><div id="crTerm" data-alle>${lade}</div></section></div>`;
-    if (crTab === 'chat') return `<div class="cr-cols one"><section><h2 class="cr-h"># Allgemein</h2><div class="cr-lock"><b>Das Gespräch läuft in der edufeed-App</b>Der ReliHub zeigt die Unterhaltungen einer Community noch nicht.<div style="margin-top:14px"><a class="cr-pill" href="${esc(sichereUrl('https://edufeed.org/c/' + bech32('npub', hx.match(/../g).map(h => parseInt(h, 16)))))}" target="_blank" rel="noopener">In der edufeed-App öffnen ›</a></div></div></section></div>`;
+    if (crTab === 'chat') return `<div class="cr-cols one"><section><h2 class="cr-h"># Allgemein</h2><div class="cr-lock"><b>Das Gespräch läuft noch außerhalb des ReliHub</b>Der ReliHub zeigt die Unterhaltungen einer Community noch nicht.<div style="margin-top:14px"><a class="cr-pill" href="${esc(sichereUrl('https://edufeed.org/c/' + bech32('npub', hx.match(/../g).map(h => parseInt(h, 16)))))}" target="_blank" rel="noopener">Im Datenraum öffnen ›</a></div></div></section></div>`;
     if (crTab === 'mem') return `<div class="cr-cols one"><section><h2 class="cr-h">Mitglieder</h2><div id="crPers">${lade}</div></section></div>`;
     return `<div class="cr-cols one"><section><h2 class="cr-h">Einstellungen</h2>${mem ? ['Benachrichtigungen bei neuen Terminen', 'Benachrichtigungen bei neuen Artikeln', 'Wöchentliche Zusammenfassung per E-Mail'].map((t, i) => `<div class="cr-set"><label>${t}<input type="checkbox" ${i < 2 ? 'checked' : ''}></label></div>`).join('') + '<button type="button" class="cr-pill ghost" data-cract="leave">Community verlassen</button>' : lock('Einstellungen')}</section></div>`;
   }
@@ -6000,7 +5999,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const lauf = ++katLauf, k = CO_SCHLUESSEL.find(x => x.id === c.id), standSetzen = (z, i) => { if (crRootEl.id === 'crRoot' && crTab === 'katalog' && crId === c.id) datenstand('v-community', z, i); };
     const kopf = `<div class="kat-kopf"><h2>Katalog von ${esc(c.n)}</h2><p>Was diese Community aus dem gemeinsamen Datenraum teilt und zusammenstellt.</p></div>`;
     if (!k) { wurzel.innerHTML = kopf + `<p class="kat-leer">Kataloge gibt es für Communities mit eigenem Schlüssel im Datenraum. <a href="#communities">Zu den Communities ›</a></p>`; standSetzen('nachbau', 'Beispielinhalte'); return; }
-    const appLink = `<a href="${esc(sichereUrl('https://edufeed.org/c/' + k.npub))}" target="_blank" rel="noopener">In der edufeed-App öffnen ›</a>`;
+    const appLink = `<a href="${esc(sichereUrl('https://edufeed.org/c/' + k.npub))}" target="_blank" rel="noopener">Im Datenraum öffnen ›</a>`;
     const pool = k.pool ? `<section class="kat-pool"><h2>Der Materialpool als Katalog der Instanz</h2><p>Der Materialpool von rpi-virtuell ist der offene Katalog der Instanz. <span class="kat-poolzahl"></span></p><a href="#materialpool">Zum Materialpool ›</a></section>` : '';
     const fertig = (html, z, i) => {
       katCache.set(c.id, { html, z, i });
@@ -6017,7 +6016,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       const eintraege = coEintraege(daten);
       const listen = daten.listen.map(l => ({ l, es: l.eintraege.map(e => ({ ...e, ev: null, geteilt: null, zeit: 0 })) }));
       if (!eintraege.length && !listen.length) {
-        const leer = kopf + `<div class="kat-leer"><p><b>In dieser Community wurde noch nichts geteilt.</b></p><p>Teile Material, Beiträge oder Termine in der edufeed-App in diese Community; sie erscheinen hier ohne Umweg. ${appLink}</p></div>` + pool;
+        const leer = kopf + `<div class="kat-leer"><p><b>In dieser Community wurde noch nichts geteilt.</b></p><p>Teile Material, Beiträge oder Termine im Datenraum in diese Community; sie erscheinen hier ohne Umweg. ${appLink}</p></div>` + pool;
         fertig(leer, 'live', 'noch nichts geteilt'); return;
       }
       return eintraegeAufloesen([...eintraege, ...listen.flatMap(x => x.es)]).then(() => {
@@ -6628,7 +6627,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const kopf = p
       ? `${peAv(p, true)}<div><h1>${p.name}</h1>${p.bot ? '<p class="pe-chips"><span>automatisches Konto</span></p>' : ''}${m.about ? '' : p.about ? `<p class="pe-about">${p.about}</p>` : ''}${p.nip05 ? `<p><small>${p.nip05}</small></p>` : ''}${p.web ? `<p><a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\//i, ''))}</a></p>` : ''}${m.comms.length ? '' : peChips(d.mitglied)}<div class="pe-act">${d.hex === ICH.hex ? '<p class="an-du">Das bist du</p>' : akKnopf('folgen', d.hex, 'Folgen')}</div></div>`
       : `<div><h1>${esc(npub.slice(0, 14))}…</h1><p class="pe-satz">Zu diesem Schlüssel liegt kein Profil vor.</p></div>`;
-    aus.innerHTML = `<div class="pe-kopf">${kopf}</div>${ueber}${comms}${abschnitt('Materialien', 30142)}${abschnitt('Beiträge', 30023)}${abschnitt('Termine', 31923)}<p class="pe-hinweis">Bei edufeed ansehen › <code>https://edufeed.org/${esc(npub)}</code></p><p><a class="pe-btn" href="#kooperieren/personen">Zu den Personen ›</a></p>`;
+    aus.innerHTML = `<div class="pe-kopf">${kopf}</div>${ueber}${comms}${abschnitt('Materialien', 30142)}${abschnitt('Beiträge', 30023)}${abschnitt('Termine', 31923)}<p class="pe-hinweis"><a href="${esc(sichereUrl('https://edufeed.org/' + npub))}" target="_blank" rel="noopener">Im Datenraum ansehen ›</a></p><p><a class="pe-btn" href="#kooperieren/personen">Zu den Personen ›</a></p>`;
     if (p) datenstand('v-person', 'live', `Profil vom ${peDatum(p.zeit)}`); else datenstand('v-person', 'nachbau', 'Profil nicht gefunden');
   }
 
@@ -6674,7 +6673,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   function standardAktion(d, ctx) {
     if (brauchtAnmeldung(d)) return false;   // ausgegraute Knospen: erst anmelden
-    if (d.action === 'gespraeche.chat') { toast('<b>Chat aus den edufeed-Räumen</b> ist gewollt und noch nicht gebaut.'); return false; }
+    if (d.action === 'gespraeche.chat') { toast('<b>Chat aus den Räumen der Communities</b> ist gewollt und noch nicht gebaut.'); return false; }
     if (d.action === 'gespraeche.oeffentlich') { go('mitmachen'); return false; }
     if (d.action === 'gespraeche.communities') { go('mitmachen'); toast('Hier stehen später nur die Aktivitäten aus deinen Communities. Das hier ist ein Ausblick.'); return false; }
     if (d.action === 'gespraeche.eigenes') { go('profil'); toast('Hier stehen später Kommentare, Reaktionen, Antworten, Erwähnungen und Zusagen zu deinen Dingen. Das hier ist ein Ausblick.'); return false; }
@@ -6993,7 +6992,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       + `<section class="ei-schnipsel"><h3>1 · Link</h3><p>Der Hub auf deine Community zugeschnitten; weitergeben genügt.</p><pre>${esc(eiAus.link)}</pre>${kopie('link')}</section>`
       + `<section class="ei-schnipsel"><h3>2 · Kontextprofil</h3><p>Für die Steuerkonsole als eigenständiges Skript (<code>config-src</code>); das Skript folgt.</p><pre>${esc(eiAus.kp)}</pre>${kopie('kp')}</section>`
       + `<section class="ei-schnipsel"><h3>3 · WordPress-Shortcode</h3><p>Für deine WordPress-Seite; sie braucht die Plugins amb-nostr, longform-nostr und nostr-calendar.</p><pre>${esc(eiAus.wp)}</pre>${kopie('wp')}</section>`
-      + `<section class="ei-schnipsel"><h3>4 · Eigene edufeed-App</h3><p>Ein eigener Auftritt im Look deiner Community läuft als White-Label-Betrieb der edufeed-App: Umgebungsvariablen, siehe edufeed-Dokumentation.</p><p><a href="${esc(eiAus.git)}" target="_blank" rel="noopener">${esc(eiAus.git)}</a></p>${kopie('git')}</section>`
+      + `<section class="ei-schnipsel"><h3>4 · Eigene App</h3><p>Ein eigener Auftritt im Look deiner Community läuft als White-Label-Betrieb der App des Datenraums: Umgebungsvariablen, siehe Dokumentation der App.</p><p><a href="${esc(eiAus.git)}" target="_blank" rel="noopener">${esc(eiAus.git)}</a></p>${kopie('git')}</section>`
       + `<h2>Vereinbarung</h2><div class="ei-kacheln"><section class="ei-schnipsel"><h3>Kooperationsvereinbarung${vb('kooperationsvereinbarung')}</h3><p>Was Community und Datenraum einander zusichern.</p><a href="#oercommunity/kooperationsvereinbarung">Zur Vereinbarung ›</a></section><section class="ei-schnipsel"><h3>Technische Bedarfe${vb('bedarfe-technik')}</h3><p>Was deine Community technisch braucht und was der Datenraum bietet.</p><a href="#oercommunity/bedarfe-technik">Zu den Bedarfen ›</a></section></div>`;
     if (fokus) { const n = document.getElementById(fokus); if (n) n.focus(); }
   }
@@ -7276,7 +7275,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const p = d.profil, antwort = d.antwort || !!(inh && inh.antwort);
     const kopf = `<div class="pe-kopf">${p ? peAv(p, true) : ''}<div><p class="an-du">Das bist du${ICH.kann ? '' : ' · nur ansehen'}</p><h1>${p ? p.name : esc(npub.slice(0, 14)) + '…'}</h1>`
       + (p && p.about ? `<p class="pe-about">${p.about}</p>` : '') + (p && p.nip05 ? `<p><small>${p.nip05}</small></p>` : '')
-      + (p ? '' : `<p class="pe-satz">${antwort ? 'Zu deinem Schlüssel liegt noch kein Profil vor; anlegen kannst du es in der edufeed-App.' : 'Die Relays antworten gerade nicht.'}</p>`)
+      + (p ? '' : `<p class="pe-satz">${antwort ? 'Zu deinem Schlüssel liegt noch kein Profil vor; anlegen kannst du es im Datenraum.' : 'Die Relays antworten gerade nicht.'}</p>`)
       + `<div class="pe-act"><a class="pe-btn" href="#person?p=${esc(npub)}">So sehen dich andere ›</a><button type="button" class="an-btn zweit" data-an-ab>Abmelden</button></div></div></div>`;
     const q = bzQuellen(); if (d.liste) q.mitgliedschaften = q.mitgliedschaften.concat([d.liste]);
     const g = bzBauen(q), comms = bzNachbarn(g.kanten, g.ents, 'p:' + ICH.hex, 'community');
