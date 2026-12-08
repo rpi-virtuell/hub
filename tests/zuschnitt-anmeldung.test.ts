@@ -51,8 +51,12 @@ Deno.test('sammlungListe: d aus Filter, höchstens 100 Einträge, kein Hub-Name'
   assertEquals(sl(f, e).tags.find((t: string[]) => t[0] === 'd')[1], ev.tags.find((t: string[]) => t[0] === 'd')[1], 'deterministisch');
 });
 
-Deno.test('Aktionen: nur mit Signer, frisch holen, Relays zählen, kein nsec', () => {
-  assert(/const ICH = \{ hex: null, kann: false \}/.test(s) && /window\.nostr/.test(fn('anmelden')) && !/nsec/.test(s.replace(/nsec1…|kein nsec|nie nach einem nsec/g, '')), 'NIP-07, kein nsec im Skript');
+Deno.test('Aktionen: nur mit Signer, frisch holen, Relays zählen; eigener Schlüssel nur im Arbeitsspeicher', () => {
+  assert(/const ICH = \{ hex: null, kann: false \}/.test(s) && /window\.nostr/.test(fn('anmelden')) && /let ichSk = null, ichLib = null;/.test(s) && /if \(ichSk\) ichSk\.fill\(0\); ichSk = null;/.test(s) && /skWeg\(\); ichSetzen\(null, false\)/.test(fn('abmelden')), 'NIP-07; der eigene Schlüssel wird beim Abmelden überschrieben');
+  // ADR-0021: Der direkt eingegebene Schlüssel geht in keinen Speicher und an kein Relay; die Technik kommt aus dem geprüften Bündel
+  const am = fn('anmeldenMitSchluessel');
+  assert(!/(setItem|send|fetch|WebSocket)\([^;]*(ichSk|nsec|\bsk\b)/.test(s) && /import\('\.\/schluessel-lib\.js'\)/.test(am) && /lib\.decrypt\(x, /.test(am) && /lib\.getPublicKey\(sk\)/.test(am) && /anFertig\(hex, true\)/.test(am) && /\.value = ''/.test(am), 'Schlüssel wird gespeichert, versendet oder mit eigener Technik verarbeitet');
+  assert(/<form class="an-ansehen an-nsec" data-an-nsec autocomplete="on" hidden>/.test(html) && /autocomplete="current-password"/.test(html) && /f\.hidden = false/.test(fn('anmelden')), 'Anmeldung mit Schlüssel fehlt oder steht ohne Anlass offen');
   const a = fn('aktion');
   assert(/listeSchreiben\(/.test(a) && /listeErgaenzen\(/.test(fn('listeSchreiben')) && /authors: \[ICH\.hex\]/.test(a) && /kinds: \[3\]/.test(a) && /kinds: \[30000\]/.test(a) && /kind: 31925/.test(a) && /kind: 7/.test(a) && /sammlungListe\(/.test(a), 'alle Aktionen über Listen-Ergänzung und Vorlagen');
   const su = fn('signierenUndSenden');
@@ -174,7 +178,7 @@ Deno.test('listeSchreiben: ein schweigendes Relay sendet nichts, Sammlung ohne L
   const zukunft = Math.floor(Date.now() / 1000) + 3600, neuer = { ...alt, created_at: zukunft };
   const z = ihr([gesund, neuer], true); await ls(beitreten, z.dep);
   assertEquals(z.r.gesendet[0].created_at, zukunft + 1, 'liegt die alte Fassung in der Zukunft, kommt die neue eine Sekunde danach');
-  const su = new Function('ICH', 'window', 'hubSenden', 'toast', 'akAufnehmen', 'istHex64', fn('signierenUndSenden') + '; return signierenUndSenden;');
+  const su = new Function('ICH', 'window', 'hubSenden', 'toast', 'akAufnehmen', 'istHex64', "const signierer = () => window.nostr && typeof window.nostr.signEvent === 'function' ? window.nostr : null;" + fn('signierenUndSenden') + '; return signierenUndSenden;');
   const signiert: any[] = [], sende = su({ kann: true, hex: ich }, { nostr: { signEvent: (e: any) => { signiert.push(e); return Promise.resolve({ ...e, id: '33'.repeat(32), sig: 'x' }); } } }, () => Promise.resolve(3), () => {}, () => {}, istHex64);
   const jetzt = Math.floor(Date.now() / 1000);
   await sende({ kind: 30000, tags: [], created_at: zukunft + 1 }, 'ok'); await sende({ kind: 30000, tags: [] }, 'ok'); await sende({ kind: 30000, tags: [], created_at: 5 }, 'ok');
@@ -183,8 +187,8 @@ Deno.test('listeSchreiben: ein schweigendes Relay sendet nichts, Sammlung ohne L
 
 Deno.test('Sitzung ohne Erweiterung: kann = false, Knöpfe mit Hinweis', () => {
   const w = block(/  \(\(\) => \{   \/\/ Anmeldung der Sitzung[\s\S]*?\n  \}\)\(\);/);
-  assert(/ichSetzen\(x\.hex, x\.kann === true && signer\(\)\)/.test(w) && /typeof window\.nostr\.signEvent === 'function'/.test(w), 'kann nur mit signEvent');
-  const ich = { hex: null as string | null, kann: false }, laden = new Function('sessionStorage', 'window', 'istHex64', 'ichSetzen', 'kopfzeilen', 'akZeichnen', 'ICH', w);
+  assert(/ichSetzen\(x\.hex, x\.kann === true && signer\(\)\)/.test(w) && /const signer = \(\) => !!signierer\(\);/.test(w) && /typeof window\.nostr\.signEvent === 'function' \? window\.nostr : null/.test(s), 'kann nur mit Signierer');
+  const ich = { hex: null as string | null, kann: false }, laden = new Function('sessionStorage', 'window', 'istHex64', 'ichSetzen', 'kopfzeilen', 'akZeichnen', 'ICH', "const signierer = () => window.nostr && typeof window.nostr.signEvent === 'function' ? window.nostr : null;" + w);
   const ss = { getItem: () => JSON.stringify({ hex: 'ab'.repeat(32), kann: true }), setItem: () => {} };
   const fenster = (nostr: unknown) => ({ nostr, addEventListener: () => {} });
   const setze = (hex: string, kann: boolean) => { ich.hex = hex; ich.kann = kann; };

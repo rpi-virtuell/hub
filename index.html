@@ -1076,6 +1076,9 @@ a.bl-all{text-decoration:none}
 .an-btn.zweit{color:var(--x-hub);background:var(--card);border:1.5px solid var(--x-hub)}
 .an-ansehen{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .an-ansehen label{display:block;font-weight:600;margin-bottom:6px}
+.an-ansehen[hidden],.an-ansehen div[hidden]{display:none}
+.an-ansehen div+div{margin-top:8px}
+.an-neben{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .an-ansehen div{display:flex;flex-wrap:wrap;gap:8px}
 .an-ansehen input{flex:1 1 220px;min-width:0;font:inherit;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px}
 .an-klein{font-size:14px;color:var(--muted)}
@@ -1404,7 +1407,8 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 /* Blüten am linken Rand: ragen ein Stück herein und blättern beim Überfahren auf; ersetzen Leiste und kleine Blume */
 #leiste,relihub-steuerkonsole[floating]{display:none!important}
 /* Navigation am linken Rand (ADR-0018): Die Blume schaut halb herein und rollt beim Klick heraus. Aus dem Rand springen die Wege als Streifen, darunter wachsen die Orte als Ranken. */
-.sb{position:fixed;left:0;top:clamp(96px,19vh,180px);z-index:7200;width:0;height:0;font-size:15px}
+/* Größen in zwei Stufen: Hauptzeilen (die fünf Dinge) 44px hoch, Name 17px, Wege 16px; Nebenzeilen (ReliHub, Anmelden, Kopf der Community, Orte) 36px hoch mit 15px. 44px ist die Mindesthöhe für den Finger. */
+.sb{position:fixed;left:0;top:clamp(96px,19vh,180px);z-index:7200;width:0;height:0;font-size:16px;--sb-h:44px;--sb-h2:36px;--sb-ding:128px}
 .sb-blume{position:absolute;left:0;top:0;width:92px;height:92px;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;transform:translateX(-52%);transition:transform .7s cubic-bezier(.3,.8,.3,1);z-index:3}
 .sb-blume:hover{transform:translateX(-44%)}
 .sb-blume svg{width:92px;height:92px;display:block;filter:drop-shadow(0 4px 10px rgba(20,24,40,.3));transition:transform 1s cubic-bezier(.2,.8,.2,1)}
@@ -1418,18 +1422,18 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb.auf #sbWege.zw{padding-bottom:16px}
 .sb.lugt:not(.auf) .sb-weg{transform:none;opacity:.5;filter:grayscale(1);transition:transform .45s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*.6s),opacity .25s,filter .25s}
 .sb.lugt:not(.auf) .sb-weg.lug,.sb.lugt:not(.auf) .sb-weg:hover,.sb.lugt:not(.auf) .sb-weg:focus-within{opacity:1;filter:none}
-.sb.lugt.schmal:not(.auf) .sb-weg:not(:hover):not(:focus-within) .sb-ding~*{display:none}
-.sb.lugt.schmal:not(.auf) .sb-weg.ein{display:none}
-.sb.lugt.schmal:not(.auf) .sb-weg{opacity:1;filter:none}
-.sb.lugt.schmal:not(.auf) .sb-weg.lug .sb-ding{box-shadow:inset 0 0 0 3px #1B2440}
+.sb.lugt.steht:not(.auf) .sb-weg{opacity:1;filter:none}
+.sb.lugt.steht:not(.auf) .sb-weg.lug{padding-left:14px}
+/* Stehen die Streifen, rückt der Inhalt der Seite daneben, statt unter ihnen zu liegen */
+@media (max-width:1860px){body.sb-steht .view.on>main{margin-left:360px;margin-right:24px}}
 .sb.lugt:not(.auf) .sb-blume{transform:translateX(8px)}
 .sb.lugt:not(.auf) .sb-blume svg{transform:rotate(var(--dreh,0deg))}
 @media (prefers-reduced-motion:reduce){.sb.lugt:not(.auf) .sb-weg{transition:none}}
 .sb-wege>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0 14px 0 0}
 .sb.auf .sb-wege>div{padding-bottom:12px}
-.sb-weg{display:flex;align-items:stretch;flex:none;height:40px;border-radius:0 999px 999px 0;background:var(--c);color:var(--t,#fff);overflow:hidden;white-space:nowrap;box-shadow:0 3px 10px rgba(20,24,40,.25);transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
+.sb-weg{display:flex;align-items:stretch;flex:none;height:var(--sb-h);border-radius:0 999px 999px 0;background:var(--c);color:var(--t,#fff);overflow:hidden;white-space:nowrap;box-shadow:0 3px 10px rgba(20,24,40,.25);transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
 .sb.auf .sb-weg{transform:none;opacity:1;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),opacity .2s calc(var(--v)*1s)}
-.sb-weg b{display:flex;align-items:center;padding:0 12px 0 14px;font-weight:600;font-size:16px;min-width:104px}
+.sb-weg b{display:flex;align-items:center;padding:0 12px 0 14px;font-weight:600;font-size:17px;min-width:var(--sb-ding)}
 .sb-weg button,.sb-weg a{display:flex;align-items:center;border:0;border-left:2px solid var(--c);background:var(--card);color:#1B2440;font:inherit;font-weight:500;padding:0 14px;cursor:pointer;margin:3px 0;text-decoration:none}
 .sb-weg>:last-child{border-radius:0 999px 999px 0;margin-right:3px;padding-right:16px}
 .sb-weg button:hover,.sb-weg button:focus-visible,.sb-weg a:hover{background:color-mix(in srgb,var(--c) 26%,#fff)}
@@ -1437,8 +1441,9 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-weg button.grau{background:#E4E6EA;color:#4F5560}
 .sb-weg button.grau:hover,.sb-weg button.grau:focus-visible{background:#D6D9DF}
 .sb-weg.ein b{min-width:0}
+.sb-weg.ein{height:var(--sb-h2);font-size:15px}
 /* Das Ding links ist selbst ein Knopf: Er führt in den ganzen ReliHub. */
-.sb-weg .sb-ding{border:0;margin:0;background:var(--c);color:var(--t,#fff);font-weight:600;font-size:16px;min-width:104px;padding:0 12px 0 14px;border-radius:0}
+.sb-weg .sb-ding{border:0;margin:0;background:var(--c);color:var(--t,#fff);font-weight:600;font-size:17px;min-width:var(--sb-ding);box-sizing:border-box;padding:0 12px 0 14px;border-radius:0}
 .sb-weg .sb-ding:hover,.sb-weg .sb-ding:focus-visible{background:var(--c);filter:brightness(1.1)}
 .sb-teil{display:contents}
 .sb-leer{flex:1;min-width:34px}
@@ -1448,12 +1453,12 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 #sbWege.zw{display:grid;grid-template-columns:max-content max-content;column-gap:13px;row-gap:7px;justify-items:start;padding:7px 21px 0 0}
 #sbWege.zw>.sb-weg:not(.zwei){grid-column:1/-1;margin-top:5px}
 .sb-weg.zwei{display:contents}
-.sb-weg.zwei>*{position:relative;z-index:1;grid-row:var(--r);height:40px;box-sizing:border-box;transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
+.sb-weg.zwei>*{position:relative;z-index:1;grid-row:var(--r);height:var(--sb-h);box-sizing:border-box;transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
 .sb.auf .sb-weg.zwei>*{transform:none;opacity:1;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),opacity .2s calc(var(--v)*1s)}
-.sb-weg.zwei.ein>*{height:34px}
+.sb-weg.zwei.ein>*{height:var(--sb-h2)}
 .sb-feld{grid-column:2;justify-self:stretch;align-self:stretch;margin:-6px -7px;border-radius:22px;background:color-mix(in srgb,var(--o) 15%,#fff);border:2px solid var(--o);box-shadow:0 3px 12px rgba(20,24,40,.22);opacity:0;transition:opacity .2s}
 .sb.auf .sb-feld{opacity:1;transition:opacity .3s .15s}
-.sb-weg.zwei .sb-ding{grid-column:1;justify-self:stretch;min-width:112px;justify-content:space-between;border-radius:0 999px 999px 0;box-shadow:0 3px 10px rgba(20,24,40,.25)}
+.sb-weg.zwei .sb-ding{grid-column:1;justify-self:stretch;min-width:var(--sb-ding);justify-content:space-between;border-radius:0 999px 999px 0;box-shadow:0 3px 10px rgba(20,24,40,.25)}
 .sb-weg.zwei:not(.ein) .sb-ding::after{content:"";width:7px;height:7px;margin-left:10px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);opacity:.85}
 .sb-weg.zwei.ein .sb-ding{justify-content:flex-start;gap:7px;padding-left:9px;font-size:15px}
 .sb-ding svg{flex:none;width:22px;height:22px}
@@ -1466,16 +1471,16 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-weg.zwei .sb-teil>:last-child{border-radius:0 999px 999px 0;margin-right:0;padding-right:14px}
 .sb-weg.zwei:not(.ein) .sb-teil>:only-child{border-radius:999px;padding:0 14px}
 .sb-weg.zwei.ein .sb-teil{background:transparent;padding:0;gap:5px;overflow:visible;align-items:center}
-.sb-weg.zwei.ein .sb-teil>*{margin:0;height:28px;border-radius:999px;padding:0 10px;font-size:14px;border:1.5px solid var(--o)}
-.sb-weg.zwei.ein .sb-teil>.sb-name{display:flex;align-items:center;gap:7px;height:34px;border:0;background:transparent;color:#1B2440;font-weight:700;font-size:15px;padding:0 4px 0 0;min-width:0}
+.sb-weg.zwei.ein .sb-teil>*{margin:0;height:30px;border-radius:999px;padding:0 12px;font-size:15px;border:1.5px solid var(--o)}
+.sb-weg.zwei.ein .sb-teil>.sb-name{display:flex;align-items:center;gap:7px;height:var(--sb-h2);border:0;background:transparent;color:#1B2440;font-weight:700;font-size:15px;padding:0 4px 0 0;min-width:0}
 .sb-name span.n{max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.sb-logo{position:relative;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--o);color:#fff;font-size:11px;font-weight:700;overflow:hidden;box-shadow:0 0 0 2px #fff}
+.sb-logo{position:relative;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--o);color:#fff;font-size:12px;font-weight:700;overflow:hidden;box-shadow:0 0 0 2px #fff}
 .sb-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 .sb-ranken{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:4px 14px 0 0}
-.sb-ort{display:flex;align-items:center;gap:8px;flex:none;height:24px;padding:0 14px 0 12px;border-radius:0 999px 999px 0;background:#2E7B4F;color:transparent;text-decoration:none;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(20,24,40,.25);
+.sb-ort{display:flex;align-items:center;gap:8px;flex:none;height:24px;font-size:15px;padding:0 14px 0 12px;border-radius:0 999px 999px 0;background:#2E7B4F;color:transparent;text-decoration:none;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(20,24,40,.25);
   transform:translateX(calc(-100% + var(--stummel)*1px));transition:transform .35s cubic-bezier(.4,0,.6,1) calc(var(--z)*1s),height .25s,color .2s}
 .sb-ort i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
-.sb-ranken.auf .sb-ort{color:#fff;transform:none;height:30px;transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),height .25s,color .2s}
+.sb-ranken.auf .sb-ort{color:#fff;transform:none;height:var(--sb-h2);transition:transform .5s cubic-bezier(.2,1.35,.4,1) calc(var(--v)*1s),height .25s,color .2s}
 .sb-ort[aria-current]{background:#1B2440}
 /* Der eine Griff: In Ruhe deuten Stummel die Ranken nur an. Bedienbar ist allein der oberste. Erst sein Klick lässt die Ranken wachsen, kein Überfahren, kein versehentliches Antippen. */
 .sb-ranken:not(.auf) .sb-ort:not(.griff){pointer-events:none}
@@ -2277,10 +2282,17 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   </div>
   <p class="an-fehler" id="anFehler" role="alert" hidden></p>
   <p class="an-klein"><a href="#profil" data-an-beispiel>Erst ansehen, wie ein Profil aussieht ›</a></p>
-  <p class="an-klein">Das Konto legst du einmal im Datenraum an. Es gilt für alle Orte im ReliHub. Dein Konto gehört dir: Wir fragen nie nach einem Passwort und speichern keines.</p>
+  <p class="an-klein">Das Konto legst du einmal im Datenraum an. Es gilt für alle Orte im ReliHub. Dein Konto gehört dir: Wir speichern keine Zugangsdaten.</p>
   <details class="an-mehr">
     <summary>Wie funktioniert das genau?</summary>
-    <p>Dein Konto ist ein Nostr-Schlüssel. Er bleibt in einer kleinen Erweiterung deines Browsers (NIP-07, zum Beispiel nos2x oder Alby). Diese Seite fragt nie nach deinem privaten Schlüssel, speichert keinen Schlüssel und sendet nur, wenn du auf den Knopf klickst, der es sagt.</p>
+    <p>Dein Konto ist ein Nostr-Schlüssel. Am sichersten bleibt er in einer kleinen Erweiterung deines Browsers (NIP-07, zum Beispiel nos2x oder Alby): Dann sieht diese Seite ihn nie. Ohne Erweiterung kannst du dich hier direkt mit dem Schlüssel anmelden. Gespeichert wird kein Schlüssel, und gesendet wird nur, wenn du auf den Knopf klickst, der es sagt.</p>
+    <form class="an-ansehen an-nsec" data-an-nsec autocomplete="on" hidden>
+      <label for="anNsec">Ohne Erweiterung: mit deinem Schlüssel anmelden</label>
+      <input id="anNsecName" class="an-neben" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+      <div><input id="anNsec" type="password" name="password" autocomplete="current-password" spellcheck="false" placeholder="nsec1… oder ncryptsec1…"><button type="submit" class="an-btn">Anmelden</button></div>
+      <div id="anNsecPwZeile" hidden><input id="anNsecPw" type="password" autocomplete="off" aria-label="Passwort der geschützten Fassung" placeholder="Passwort der geschützten Fassung"></div>
+      <p class="an-klein">Der Schlüssel bleibt im Arbeitsspeicher dieses Tabs. Er wird nicht gespeichert und nicht versendet. Nach dem Neuladen oder Schließen meldest du dich neu an. Hast du ihn im Passwortspeicher deines Browsers abgelegt, bietet der ihn hier an.</p>
+    </form>
     <form class="an-ansehen" data-an-ansehen>
       <label for="anNpub">Nur ansehen mit deinem öffentlichen Schlüssel (npub)</label>
       <div><input id="anNpub" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="npub1…"><button type="submit" class="an-btn zweit">Ansehen</button></div>
@@ -7010,7 +7022,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   });
 
   // ---------- Anmeldung (NIP-07, ADR-0009) ----------
-  // Angemeldet wird nur über die Browser-Erweiterung (window.nostr) oder „nur ansehen“ mit npub; der Hub fragt nie nach einem nsec und hält nur den öffentlichen Schlüssel.
+  // Angemeldet wird über die Browser-Erweiterung (window.nostr), ohne Erweiterung direkt mit dem Schlüssel (ADR-0021) oder „nur ansehen“ mit npub.
+  // Der direkt eingegebene Schlüssel liegt nur in `ichSk` im Arbeitsspeicher: Er geht in keinen Speicher des Browsers und an kein Relay. In der Sitzung steht weiter nur der öffentliche Schlüssel.
+  let ichSk = null, ichLib = null;
+  const skWeg = () => { if (ichSk) ichSk.fill(0); ichSk = null; };
+  /** Wer signiert: der eigene Schlüssel im Arbeitsspeicher, sonst die Erweiterung, sonst niemand */
+  const signierer = () => ichSk && ichLib ? { signEvent: roh => Promise.resolve(ichLib.finalizeEvent({ kind: roh.kind, created_at: roh.created_at, tags: roh.tags || [], content: roh.content || '' }, ichSk)) }
+    : window.nostr && typeof window.nostr.signEvent === 'function' ? window.nostr : null;
   // Gesendet wird nur auf Klick des Knopfes, der es sagt. Listen (kind 3, 30000, 30004) werden davor frisch vom Relay geholt und ergänzt, nie blind ersetzt.
   // Jedes gesendete Event geht an die drei RELAYS; der Toast sagt, wie viele es angenommen haben.
   let ichLauf = 0, akLaeuft = false;   // Zähler gegen späte Antworten nach Ab- oder Ummeldung; Sperre, solange eine Aktion läuft
@@ -7075,10 +7093,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Anmelden über die Browser-Erweiterung (NIP-07): öffentlicher Schlüssel von getPublicKey, signiert wird später je Klick */
   function anmelden() {
     const n = window.nostr;
-    if (!n || typeof n.getPublicKey !== 'function') { anMeldung('In diesem Browser fehlt die Erweiterung, die deinen Schlüssel verwahrt. Hast du schon einen Schlüssel, richte sie ein oder sieh dich unten mit deinem npub um. Bist du neu, lege zuerst ein Konto an.'); const mehr = anDialogEl.querySelector('.an-mehr'); if (mehr) mehr.open = true; return Promise.resolve(); }
+    if (!n || typeof n.getPublicKey !== 'function') { anMeldung('In diesem Browser fehlt die Erweiterung, die deinen Schlüssel verwahrt. Du kannst dich unten direkt mit deinem Schlüssel anmelden. Bist du neu, lege zuerst ein Konto an.');
+      const mehr = anDialogEl.querySelector('.an-mehr'), f = anDialogEl.querySelector('[data-an-nsec]'); if (mehr) mehr.open = true; if (f) { f.hidden = false; document.getElementById('anNsec').focus(); } return Promise.resolve(); }
     return Promise.resolve().then(() => n.getPublicKey()).then(hex => {
       if (!istHex64(hex)) { anMeldung('Die Anmeldung hat nicht geklappt: Das Konto im Browser hat nicht geantwortet wie erwartet.'); return; }
-      anFertig(hex, typeof n.signEvent === 'function');
+      skWeg(); anFertig(hex, typeof n.signEvent === 'function');
     }, () => anMeldung('Anmeldung abgebrochen.'));
   }
   /** Nur ansehen: ein gültiger npub (Prüfsumme über die Rückwandlung), nie signieren */
@@ -7086,7 +7105,21 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const x = String(npub || '').trim().toLowerCase();
     let hex = ''; try { hex = /^npub1[0-9a-z]{58}$/.test(x) ? npubToHex(x) : ''; } catch (e) {}
     if (!istHex64(hex) || zuschnittNpub(hex) !== x) { anMeldung('Das ist kein gültiger npub.'); return; }
-    anFertig(hex, false);
+    skWeg(); anFertig(hex, false);
+  }
+  /** Ohne Erweiterung: anmelden mit dem eigenen Schlüssel (nsec) oder seiner mit Passwort geschützten Fassung (ncryptsec, NIP-49). Die Schlüsseltechnik kommt aus dem geprüften Bündel und lädt erst hier. */
+  function anmeldenMitSchluessel(eingabe, passwort) {
+    const x = String(eingabe || '').trim(), geschuetzt = x.startsWith('ncryptsec1');
+    if (!/^(nsec1[0-9a-z]{58}|ncryptsec1[0-9a-z]{20,})$/.test(x)) { anMeldung('Das ist kein gültiger Schlüssel. Er beginnt mit nsec1 oder, in der geschützten Fassung, mit ncryptsec1.'); return Promise.resolve(); }
+    return import('./schluessel-lib.js').then(lib => {
+      let sk = null;
+      try { if (geschuetzt) sk = lib.decrypt(x, String(passwort || '')); else { const d = lib.decode(x); sk = d.type === 'nsec' ? d.data : null; } } catch (e) {}
+      if (!(sk instanceof Uint8Array) || sk.length !== 32) { anMeldung(geschuetzt ? 'Das Passwort passt nicht zu dieser geschützten Fassung.' : 'Das ist kein gültiger Schlüssel.'); return; }
+      const hex = lib.getPublicKey(sk);
+      skWeg(); ichSk = sk; ichLib = lib;
+      ['anNsec', 'anNsecPw', 'anNsecName'].forEach(i => { document.getElementById(i).value = ''; });
+      anFertig(hex, true);
+    }, () => anMeldung('Die Schlüsseltechnik ließ sich nicht laden. Versuch es noch einmal.'));
   }
   /** Gemeinsamer Schluss von anmelden und nurAnsehen: Stand setzen, Dialog schließen, Ansicht neu (von der Startseite ins eigene Profil) */
   function anFertig(hex, kann) {
@@ -7095,7 +7128,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     route(); sbMeineKonsole();   // bleibt, wo man ist: Die Blume öffnet sich mit der eigenen Konsole
   }
   function abmelden() {
-    ichSetzen(null, false); toast('Abgemeldet.');
+    skWeg(); ichSetzen(null, false); toast('Abgemeldet.');
     route();
   }
   /** Sendet `['EVENT', ev]` an alle drei RELAYS, wartet je Relay auf `['OK', id, true|false, grund]` (höchstens TIMEOUT_MS), schließt jede Verbindung; liefert die Zahl der Relays, die angenommen haben */
@@ -7116,8 +7149,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   /** Vorlage signieren (Erweiterung) und senden; nur mit ICH.kann. Erfolg: Toast mit Zahl der Relays, Event in die lokalen Quellen (pkLive), Gefüge und Ansicht neu. Liefert true bei mindestens einem Relay. */
   function signierenUndSenden(vorlage, erfolg) {
-    const n = window.nostr;
-    if (!ICH.kann || !ICH.hex || !n || typeof n.signEvent !== 'function') { toast('Zum Mitmachen bitte mit Schlüssel anmelden.'); return Promise.resolve(false); }
+    const n = signierer();
+    if (!ICH.kann || !ICH.hex || !n) { toast('Zum Mitmachen bitte mit Schlüssel anmelden.'); return Promise.resolve(false); }
     const jetzt = Math.floor(Date.now() / 1000), roh = Object.assign({ content: '' }, vorlage, { created_at: Math.max(jetzt, Number.isFinite(vorlage.created_at) ? vorlage.created_at : 0), pubkey: ICH.hex });
     return Promise.resolve().then(() => n.signEvent(roh)).then(ev => {
       if (!ev || ev.pubkey !== ICH.hex || ev.kind !== roh.kind || !istHex64(ev.id) || typeof ev.sig !== 'string') { toast('Signieren abgebrochen.'); return false; }
@@ -7212,7 +7245,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   /** Eine Aktion auf Klick: folgen, beitreten, zusagen, vielleicht, gefaellt, sammlungSpeichern, zurSammlung. Listen über listeSchreiben (frisch geholt, ergänzt). Liefert true, wenn gesendet wurde. */
   function aktion(was, ziel) {
-    if (!ICH.kann || !ICH.hex || !window.nostr) { toast('Zum Mitmachen bitte mit Schlüssel anmelden.'); return Promise.resolve(false); }   // auch nach dem Neuladen ohne Erweiterung nichts holen
+    if (!ICH.kann || !ICH.hex || !signierer()) { toast('Zum Mitmachen bitte mit Schlüssel anmelden.'); return Promise.resolve(false); }   // auch nach dem Neuladen ohne Signierer nichts holen
     if (akLaeuft) { toast('Einen Moment, die vorige Aktion läuft noch.'); return Promise.resolve(false); }
     const adrOk = /^\d+:[0-9a-f]{64}:.+$/.test(ziel || ''), ev = adrOk ? AK_ZIEL.get(ziel) : null;
     const titel = ev ? esc(tagWert(ev, 'title') || tagWert(ev, 'name') || 'ohne Titel') : '';
@@ -7315,8 +7348,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     else if (e.target === anDialogEl) anDialogZu();   // Klick auf den Hintergrund
   });
   anDialogEl.querySelector('[data-an-ansehen]').addEventListener('submit', e => { e.preventDefault(); nurAnsehen(document.getElementById('anNpub').value); });
+  anDialogEl.querySelector('[data-an-nsec]').addEventListener('submit', e => { e.preventDefault(); anmeldenMitSchluessel(document.getElementById('anNsec').value, document.getElementById('anNsecPw').value); });
+  document.getElementById('anNsec').addEventListener('input', e => { document.getElementById('anNsecPwZeile').hidden = !e.target.value.trim().startsWith('ncryptsec1'); });
   (() => {   // Anmeldung der Sitzung (nur öffentlicher Schlüssel); signieren kann sie nur mit Erweiterung, sonst bleiben die Knöpfe aus und zeigen den Hinweis
-    const signer = () => !!(window.nostr && typeof window.nostr.signEvent === 'function');
+    const signer = () => !!signierer();
     try {
       const x = JSON.parse(sessionStorage.getItem('relihub-ich') || 'null'); if (!x || !istHex64(x.hex)) return;
       ichSetzen(x.hex, x.kann === true && signer());
@@ -7797,19 +7832,22 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   var sbLugDing = '', sbFest = true;   // sbLugDing: Streifen, den die Startblume zuletzt gezeigt hat; sbFest: Auf der Seite eines Dings stehen die Streifen als Standort da, bis ein Klick auf die Blume sie wegräumt; der nächste Weg über Blume oder Streifen holt sie zurück
   function sbLug(aktion) { const l = SB_LUG[aktion]; if (l) { sbLugDing = l[0]; sbLugSetz(sbLugDing); } }
   /** Zeichnet den Zustand: alle Streifen, grau bis auf einen. Bleibt stehen, bis die Blume am Rand angeklickt wird oder die Seite kein Ding ist */
-  function sbLugSetz(ding, schmal) {
-    const geht = !!ding && !sbEl.classList.contains('auf') && window.matchMedia(schmal ? '(hover:hover) and (min-width:1400px)' : '(hover:hover) and (min-width:900px)').matches;   // neben dem Inhalt einer Seite ist erst auf breiten Schirmen Platz
+  function sbLugSetz(ding, steht) {
+    const geht = !!ding && !sbEl.classList.contains('auf') && window.matchMedia(steht ? '(hover:hover) and (min-width:1200px)' : '(hover:hover) and (min-width:900px)').matches;   // neben dem Inhalt einer Seite ist erst auf breiten Schirmen Platz
     if (geht && sbIch) { sbIch = false; sbRender(); return; }   // die Reihe stellt die Wege des Hubs vor, nicht die eigene Konsole: erst umzeichnen, sbRender ruft wieder hierher
-    sbEl.classList.toggle('lugt', geht); sbEl.classList.toggle('schmal', geht && !!schmal);   // schmal: nur die Namen, die Wege zeigen sich beim Überfahren
+    sbEl.classList.toggle('lugt', geht); sbEl.classList.toggle('steht', geht && !!steht);   // steht: auf der Seite eines Dings stehen alle Streifen ausgeklappt und farbig da, der eigene ragt ein Stück weiter heraus
+    document.body.classList.toggle('sb-steht', geht && !!steht);
     if (geht) sbEl.style.setProperty('--dreh', (90 - 72 * SB_PLATZ[ding]) + 'deg');   // das Blatt zeigt nach rechts, zu seinem Streifen
     sbWege.querySelectorAll('.sb-weg').forEach(n => n.classList.toggle('lug', geht && n.dataset.streifen === ding));
+    sbTab();
   }
   /** Nach jedem Neuzeichnen: auf der Startseite gilt, was die Blume zuletzt gezeigt hat; auf der Seite eines Dings sein Streifen als Standort */
   function sbLugStand(v) {
     if (v !== 'start') sbLugDing = '';
     sbLugSetz(v === 'start' ? sbLugDing : sbFest && SB_SEITE[v] ? SB_SEITE[v] : '', v !== 'start');
   }
-  function sbTab() { const auf = sbEl.classList.contains('auf'); sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
+  function sbTab() { const auf = sbEl.classList.contains('auf') || sbEl.classList.contains('steht');   // stehende Streifen sind bedienbar wie die offene Navigation
+    sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
   const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
   sbGriff.addEventListener('click', () => { if (sbEl.classList.contains('lugt') && !sbEl.classList.contains('auf')) { sbFest = false; sbLugDing = ''; sbLugSetz(''); return; }   // gezeigte Streifen: der Klick räumt sie weg
     const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });

@@ -1,5 +1,5 @@
 // Anmeldeweg als separater Entwurf (anmeldung.html): Der geheime Schlüssel darf die Seite nicht verlassen.
-import { decode, decrypt, encrypt, generateSecretKey, getPublicKey, npubEncode, nsecEncode } from '../schluessel-lib.js';
+import { decode, decrypt, encrypt, finalizeEvent, generateSecretKey, getPublicKey, npubEncode, nsecEncode } from '../schluessel-lib.js';
 
 const seite = Deno.readTextFileSync(new URL('../anmeldung.html', import.meta.url));
 const skript = (seite.match(/<script type="module">([\s\S]*?)<\/script>/) || ['', ''])[1];
@@ -58,4 +58,11 @@ Deno.test('Schlüsseltechnik: bekannter Testvektor, Rundweg und Passwortschutz',
   assert(hex(decrypt(zu, 'nur-ein-test-passwort')) === hex(sk), 'Die geschützte Fassung lässt sich nicht öffnen');
   let abgewiesen = false; try { decrypt(zu, 'falsch'); } catch { abgewiesen = true; }
   assert(abgewiesen, 'Ein falsches Passwort wird angenommen');
+});
+
+Deno.test('Signieren mit dem eigenen Schlüssel: das Bündel liefert ein vollständiges Event unter dem passenden öffentlichen Schlüssel', () => {
+  const sk = generateSecretKey(), ev = finalizeEvent({ kind: 7, created_at: 1700000000, tags: [['e', '00'.repeat(32)]], content: '+' }, sk);
+  assert(ev.pubkey === getPublicKey(sk) && /^[0-9a-f]{64}$/.test(ev.id) && /^[0-9a-f]{128}$/.test(ev.sig) && ev.kind === 7 && ev.content === '+', 'Das signierte Event ist unvollständig');
+  const zwei = finalizeEvent({ kind: 7, created_at: 1700000000, tags: [['e', '00'.repeat(32)]], content: '+' }, generateSecretKey());
+  assert(zwei.pubkey !== ev.pubkey && zwei.id !== ev.id, 'Die Kennung hängt nicht am Schlüssel');
 });

@@ -62,12 +62,12 @@ Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispie
   assert(/const sbZeig = e => \{ const b = !window\.matchMedia\('\(hover:none\)'\)\.matches &&/.test(s) && /@media \(max-width:640px\)\{\.sb-ranken:not\(\.auf\) \.sb-ort:not\(\.griff\)\{display:none\}\}/.test(html), 'Wortschild oder Stummel stören am Handy');
   assert(/if \(geht && sbIch\) \{ sbIch = false; sbRender\(\); return; \}/.test(s), 'mit eigener Konsole bleibt die gezeigte Reihe leer');
   assert(/gebündelt aus vielen Instituten und Communities/.test(s) && !/'e-menschen'|'e-gespraeche'/.test(s), 'Wortlaut oder alte Blätter');
-  const l = (s.match(/  function sbLugSetz\(ding, schmal\) \{[\s\S]*?\n  \}/) || [''])[0], st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0];
+  const l = (s.match(/  function sbLugSetz\(ding, steht\) \{[\s\S]*?\n  \}/) || [''])[0], st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/\(hover:hover\) and \(min-width:900px\)/.test(l) && /!sbEl\.classList\.contains\('auf'\)/.test(l) && /n\.dataset\.streifen === ding/.test(l), 'Streifen zeigen sich nicht nur am Desktop und bei geschlossener Navigation');
   assert(/sbLug\(e\.detail\.action\)/.test(s) && !/startBlume\.addEventListener\('mouseleave'/.test(s), 'Streifen verschwinden, wenn der Zeiger die Blume verlässt');
   assert(/\.sb\.lugt:not\(\.auf\) \.sb-weg\{transform:none;opacity:\.5;filter:grayscale\(1\);transition/.test(html) && /\.sb-weg\.lug,\.sb\.lugt:not\(\.auf\) \.sb-weg:hover,\.sb\.lugt:not\(\.auf\) \.sb-weg:focus-within\{opacity:1;filter:none\}/.test(html), 'alle Streifen stehen da und sind bedienbar, nur der des Blatts trägt Farbe');
   assert(/setProperty\('--dreh', \(90 - 72 \* SB_PLATZ\[ding\]\) \+ 'deg'\)/.test(l) && /const SB_PLATZ = \{ material: 0, termine: 1, news: 2, communities: 3, menschen: 4 \}/.test(s) && /\.sb\.lugt:not\(\.auf\) \.sb-blume svg\{transform:rotate\(var\(--dreh,0deg\)\)\}/.test(html), 'kleine Blume dreht das Blatt nicht zu den Streifen');
-  assert(/const SB_SEITE = \{ material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' \}/.test(s) && /sbFest && SB_SEITE\[v\] \? SB_SEITE\[v\] : '', v !== 'start'\)/.test(st) && /\(hover:hover\) and \(min-width:1400px\)/.test(l) && /\.sb\.lugt\.schmal:not\(\.auf\) \.sb-weg:not\(:hover\):not\(:focus-within\) \.sb-ding~\*\{display:none\}/.test(html) && /sbLugStand\(v\);\n  \}/.test(s), 'Standort auf der Seite des Dings fehlt');
+  assert(/const SB_SEITE = \{ material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' \}/.test(s) && /sbFest && SB_SEITE\[v\] \? SB_SEITE\[v\] : '', v !== 'start'\)/.test(st) && /\(hover:hover\) and \(min-width:1200px\)/.test(l) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /sbLugStand\(v\);\n  \}/.test(s), 'Standort auf der Seite des Dings fehlt');
   assert(/startBlume\.addEventListener\('click', \(\) => \{ sbFest = true; \}, true\)/.test(s) && /\{ sbFest = false; sbLugDing = ''; sbLugSetz\(''\); return; \}/.test(s), 'Standort folgt nicht dem Klick oder lässt sich nicht wegräumen');
   assert(/rein: \['kontaktieren', 'menschen\.personen', 'Person kontaktieren', true\]/.test(s) && /rein: \['mitgestalten', 'menschen\.communities', 'Community mitgestalten', true\]/.test(s) && /NUR_ANGEMELDET\.includes\(w\[1\]\) \|\| !!w\[3\]/.test(s) && /b\.dataset\.sbAn && !LOGGED\) \{ anDialogAuf\(\)/.test(s), 'kontaktieren und mitgestalten sind ohne Anmeldung nicht grau oder führen nicht zur Anmeldung');
 });
@@ -207,7 +207,11 @@ Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (AD
   assert(/if \(k\.art === 'ort' && !\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) return '<i class="sb-leer"><\/i>';/.test(r) && /\.sb-weg\.zwei:not\(\.ein\) \.sb-teil:not\(:has\(button\)\)\{opacity:\.22\}/.test(html), 'Leerstelle fehlt');
   assert(!/im Datenraum teilt/.test(fn('ortOpen')), 'die Zeile über dem Rahmen führt noch in einen Ausschnitt des Hubs');
   // Auf der Seite eines Dings stehen die Streifen farbig da, der eigene ist umrandet; der Kasten der Community ist unten nicht abgeschnitten
-  assert(/var sbLugDing = '', sbFest = true;/.test(s) && /\.sb\.lugt\.schmal:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /\.sb-weg\.lug \.sb-ding\{box-shadow:inset 0 0 0 3px #1B2440\}/.test(html), 'Standort ist noch grau oder erscheint nur nach einem Klick');
+  assert(/var sbLugDing = '', sbFest = true;/.test(s) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\.lug\{padding-left:14px\}/.test(html), 'Standort ist noch grau oder erscheint nur nach einem Klick');
+  // Die Streifen stehen ausgeklappt mit ihren Wegen da, ohne Umrandung; der Inhalt rückt daneben; sie sind mit der Tastatur erreichbar
+  assert(!/\.sb\.lugt\.schmal|\.sb-ding~\*\{display:none\}|inset 0 0 0 3px #1B2440/.test(html) && /body\.sb-steht \.view\.on>main\{margin-left:360px/.test(html) && /document\.body\.classList\.toggle\('sb-steht', geht && !!steht\)/.test(s) && /sbEl\.classList\.contains\('auf'\) \|\| sbEl\.classList\.contains\('steht'\)/.test(s), 'Streifen stehen gekürzt, umrandet oder über dem Inhalt');
+  // Größen der Navigation in zwei Stufen
+  assert(/--sb-h:44px;--sb-h2:36px;--sb-ding:128px/.test(html) && /\.sb-weg\.ein\{height:var\(--sb-h2\);font-size:15px\}/.test(html) && /\.sb-ranken\.auf \.sb-ort\{color:#fff;transform:none;height:var\(--sb-h2\)/.test(html), 'Größen der Navigation sind nicht abgestimmt');
   assert(/\.sb\.auf #sbWege\.zw\{padding-bottom:16px\}/.test(html), 'Kasten der Community ist unten abgeschnitten');
   // Jeder Ort legt seine Wege selbst fest: nur auf die eigene Seite
   const orte = (s.match(/const OEKO_ORTE = \[[\s\S]*?\n  \];/) || [''])[0];
@@ -302,7 +306,7 @@ Deno.test('Barrierefreiheit der Blume am Rand: Kontraste, Kontur, Zielgröße, A
   }
   for (const f of ['#2E7B4F', '#5F6670', '#1B2440']) assert(contrast('#FFFFFF', f) >= 4.5, 'Schrift auf der Ranke ' + f);
   for (const [datei, weg, ort] of [[html, '.sb-weg', '.sb-ort'], [skizze, '.weg', '.ort']]) {
-    assert(datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:40px;') && !/1\.5px color-mix/.test(datei), 'Streifen ohne Kontur');
+    assert((datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:var(--sb-h);') || datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:40px;')) && !/1\.5px color-mix/.test(datei), 'Streifen ohne Kontur');
     assert(datei.includes(ort + '{display:flex;align-items:center;gap:8px;flex:none;height:24px;'), 'Stummel mindestens 24 Pixel hoch');
     assert(new RegExp('@media \\(pointer:coarse\\)\\{[^{]*\\' + ort + '\\{height:36px\\}').test(datei), 'mehr Fläche für den Finger');
   }
