@@ -7601,7 +7601,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     else if (ding === 'communities') ents = alle('community');
     else { const wer = [...new Set(liste.map(e => 'p:' + e.ev.pubkey))].map(id => g.ents.get(id)).filter(e => e && ozSichtbar(e)); ents = wer.length ? wer : alle('person'); }
     const gesehen = new Set();
-    const kreise = ents.filter(e => { const n = ozName(e); if (!n || gesehen.has(n)) return false; gesehen.add(n); return true; }).slice(0, 3);
+    const kreise = ents.filter(e => { let n = ''; try { n = ozName(e); } catch (er) {} if (!n || gesehen.has(n)) return false; gesehen.add(n); return true; }).slice(0, 3);
     const blasen = ding === 'menschen' ? [] : liste.filter(e => ![30142, 30023, 31922, 31923].includes(e.ev.kind) && pulsDing(e, g.ents) === ding).sort((a, b) => [1111, 1].includes(b.ev.kind) - [1111, 1].includes(a.ev.kind) || b.zeit - a.zeit).slice(0, 2);   // Kommentare und Gespräche zuerst, dann Reaktionen, Zusagen und Weitergaben
     return { kreise, blasen };
   }
@@ -7611,7 +7611,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (!ozGefuege) return;
     const jetzt = Date.now() / 1000, aktive = new Set(pkListe.filter(e => e.zeit > jetzt - 30 * 86400).map(e => e.ev.pubkey)).size;
     pulsRaster.innerHTML = PULS.map(p => {
-      const s = pulsSpalte(p.ding, pkListe);
+      let s = { kreise: [], blasen: [] }; try { s = pulsSpalte(p.ding, pkListe); } catch (e) {}   // ein unerwarteter Eintrag leert nur seine Spalte
       const kreis = e => { const nm = ozName(e), dat = p.ding === 'termine' && e.start ? new Date(e.start * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) : '', b = dat ? '' : sichereUrl(ozBild(e));
         return `<a class="vk" href="#oekosystem?wahl=${encodeURIComponent(e.id)}"><span class="vk-ring"><span class="vk-bild">${esc(dat || ozIni(nm))}${b ? `<img src="${esc(b)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span></span><b>${nm}</b></a>`; };
       const blase = e => `<p class="pb"><span>${e.html}</span><time datetime="${new Date(e.zeit * 1000).toISOString()}">${pkZeit(e.zeit)}</time></p>`;
@@ -7622,8 +7622,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Einmal je Sitzung laden: das Gefüge des Ökosystems und die Abfrage der Aktivitäten */
   function pulsLaden() {
     if (pulsStand === 'laeuft' || pulsStand === 'da') return;
-    pulsStand = 'laeuft'; pulsRender();
-    ozQuellenLaden().then(r => { if (!ozLive && r[4].antwort) ozBauen(); return pkLaden(); }).then(() => { pkBerechnen(); pkGeladen = true; pulsStand = ozGefuege ? 'da' : 'fehler'; pulsRender(); }, () => { pulsStand = 'fehler'; pulsRender(); });
+    pulsStand = 'laeuft';
+    // Sofort zeigen, was schon da ist (der Schnappschuss des Gefüges), und nachzeichnen, sobald die Relays geantwortet haben: Hängt eine Abfrage, bleibt der Abschnitt nicht leer
+    const zeig = () => { try { if (!ozGefuege) stVorschau('material', 1); pkBerechnen(); } catch (e) {} pulsStand = ozGefuege ? 'da' : 'fehler'; pulsRender(); };
+    zeig();
+    ozQuellenLaden().then(r => { try { if (!ozLive && r[4] && r[4].antwort) ozBauen(); } catch (e) {} zeig(); return pkLaden(); }).then(() => { pkGeladen = true; zeig(); }, zeig);
   }
   if (pulsRaster && 'IntersectionObserver' in window) new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) pulsLaden(); }, { rootMargin: '300px' }).observe(document.getElementById('puls'));
   else if (pulsRaster) pulsLaden();
