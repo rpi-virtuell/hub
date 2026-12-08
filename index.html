@@ -1449,7 +1449,6 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb.lugt.steht:not(.auf) .sb-weg.lug{padding-left:14px}
 /* Stehen die Streifen, rückt der Inhalt der Seite daneben, statt unter ihnen zu liegen */
 @media (max-width:1860px){body.sb-steht .view.on>main{margin-left:360px;margin-right:24px}}
-body.sb-steht #mtRahmen{left:360px;width:calc(100% - 360px)}
 .sb.lugt:not(.auf) .sb-blume{transform:translateX(8px)}
 .sb.lugt:not(.auf) .sb-blume svg{transform:rotate(var(--dreh,0deg))}
 @media (prefers-reduced-motion:reduce){.sb.lugt:not(.auf) .sb-weg{transition:none}}
@@ -7943,7 +7942,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Nach jedem Neuzeichnen: auf der Startseite gilt, was die Blume zuletzt gezeigt hat; auf der Seite eines Dings sein Streifen als Standort */
   function sbLugStand(v) {
     if (v !== 'start') sbLugDing = '';
-    sbLugSetz(v === 'start' ? sbLugDing : sbFest && SB_SEITE[v] ? SB_SEITE[v] : '', v !== 'start');
+    const imRahmen = v === 'material' && !/[?&]d=/.test(CUR);   // der Materialpool füllt wie die Seite einer Community das ganze Fenster: dort schaut nur die Blume herein
+    sbLugSetz(v === 'start' ? sbLugDing : sbFest && SB_SEITE[v] && !imRahmen ? SB_SEITE[v] : '', v !== 'start');
   }
   function sbTab() { const auf = sbEl.classList.contains('auf') || sbEl.classList.contains('steht');   // stehende Streifen sind bedienbar wie die offene Navigation
     sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
