@@ -1426,6 +1426,7 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb.lugt.steht:not(.auf) .sb-weg.lug{padding-left:14px}
 /* Stehen die Streifen, rückt der Inhalt der Seite daneben, statt unter ihnen zu liegen */
 @media (max-width:1860px){body.sb-steht .view.on>main{margin-left:360px;margin-right:24px}}
+body.sb-steht #mtRahmen{left:360px;width:calc(100% - 360px)}
 .sb.lugt:not(.auf) .sb-blume{transform:translateX(8px)}
 .sb.lugt:not(.auf) .sb-blume svg{transform:rotate(var(--dreh,0deg))}
 @media (prefers-reduced-motion:reduce){.sb.lugt:not(.auf) .sb-weg{transition:none}}
@@ -1516,7 +1517,9 @@ button.sb-ort{border:0;font:inherit;font-weight:600;cursor:pointer}
 @media (pointer:coarse){.sb-ort.griff,.sb-ranken.auf .sb-ort{height:36px}}   /* mehr Fläche für den Finger */
 @media (prefers-reduced-motion:reduce){.sb-blume,.sb-blume svg,.sb-weg,.sb-wege,.sb-ort{transition:none!important}}
 /* Ort im Rahmen: Die Seite einer Community lädt unter die Navigation, Blume, Wege, Ranken und Flowi bleiben stehen */
-#v-ort iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:20}
+#v-ort iframe,#mtRahmen{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:20}
+/* Material finden: Der Materialpool lädt im Rahmen, den Feed baut der Hub nicht mehr daneben. Ein einzelnes Material zeigt weiter die Detailseite. */
+#v-material:not(.rahmen) #mtRahmen,#v-material:not(.rahmen) #mtZeile,#v-material.rahmen>.hub-top,#v-material.rahmen>.stand,#v-material.rahmen>.tun-zeile,#v-material.rahmen>main,#v-material.rahmen>.hub-foot{display:none}
 .ort-zeile{position:fixed;z-index:7100;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;max-width:calc(100vw - 190px);margin:0;background:#1B2440;color:#fff;border-radius:999px;padding:8px 18px;font-size:15px;box-shadow:0 6px 22px rgba(20,24,40,.35)}
 .ort-zeile a{color:#fff;font-weight:600}
 .cr-feed{max-width:none;align-items:center;margin:0 0 20px}
@@ -1804,6 +1807,8 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
     <div id="mtAus"></div>
     <section class="mp-detail mt-detail" id="mtDetail" hidden></section>
   </main>
+  <iframe id="mtRahmen" title="Materialpool" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+  <p class="ort-zeile" id="mtZeile" role="status"><span>Du bist im <b>Materialpool</b></span><a href="https://material.rpi-virtuell.net/" target="_blank" rel="noopener">in neuem Tab öffnen</a></p>
   <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
 </div>
 
@@ -7588,10 +7593,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   document.getElementById('mtAus').addEventListener('input', e => { if (e.target.id !== 'mtFilter') return; mtWort = e.target.value; mtZahl = 48; const pos = e.target.selectionStart; mtRender(); const f = document.getElementById('mtFilter'); f.focus(); try { f.setSelectionRange(pos, pos); } catch (er) {} });
   document.getElementById('mtAus').addEventListener('click', e => { if (e.target.closest('[data-mt-mehr]')) { mtZahl += 48; mtRender(); } });
   /** Erst die eine schnelle Abfrage der Materialien, dann das ganze Gefüge mit den Materialien aus den Communities */
+  const MT_POOL = 'https://material.rpi-virtuell.net/';
   function mtOpen(qs) {
     const p = new URLSearchParams(qs || ''), d = p.get('d'), det = document.getElementById('mtDetail');
     // Ein Material: Detail auf der Materialseite, die Liste tritt zurück
-    document.getElementById('v-material').classList.toggle('detail', !!d);
+    const rahmen = document.getElementById('mtRahmen');
+    document.getElementById('v-material').classList.toggle('detail', !!d); document.getElementById('v-material').classList.toggle('rahmen', !d);
+    if (!d) { mtStart++; mpDetailLauf++; mpAktuell = null; det.hidden = true; det.innerHTML = ''; if (rahmen.getAttribute('src') !== MT_POOL) rahmen.setAttribute('src', MT_POOL); datenstand('v-material', 'live', 'Materialpool'); return; }   // finden: der Materialpool selbst, kein Feed
     if (d) { mtStart++; mpOrt = 'material'; mpLaden().catch(() => {}); mpDetail(d, istHex64(p.get('p')) ? p.get('p') : null); datenstand('v-material', 'live', 'ein Material'); window.scrollTo(0, 0); return; }
     mpDetailLauf++; mpAktuell = null; det.hidden = true; det.innerHTML = '';
     const lauf = ++mtStart;

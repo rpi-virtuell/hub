@@ -210,6 +210,8 @@ Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (AD
   assert(/var sbLugDing = '', sbFest = true;/.test(s) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\.lug\{padding-left:14px\}/.test(html), 'Standort ist noch grau oder erscheint nur nach einem Klick');
   // Die Streifen stehen ausgeklappt mit ihren Wegen da, ohne Umrandung; der Inhalt rückt daneben; sie sind mit der Tastatur erreichbar
   assert(!/\.sb\.lugt\.schmal|\.sb-ding~\*\{display:none\}|inset 0 0 0 3px #1B2440/.test(html) && /body\.sb-steht \.view\.on>main\{margin-left:360px/.test(html) && /document\.body\.classList\.toggle\('sb-steht', geht && !!steht\)/.test(s) && /sbEl\.classList\.contains\('auf'\) \|\| sbEl\.classList\.contains\('steht'\)/.test(s), 'Streifen stehen gekürzt, umrandet oder über dem Inhalt');
+  // Material finden: der Materialpool im Rahmen, kein Feed; ein einzelnes Material bleibt Detailseite
+  assert(/<iframe id="mtRahmen" title="Materialpool" sandbox=/.test(html) && /const MT_POOL = 'https:\/\/material\.rpi-virtuell\.net\/';/.test(s) && /classList\.toggle\('rahmen', !d\)/.test(s) && /#v-material\.rahmen>main/.test(html), 'Material finden lädt nicht den Materialpool');
   // Größen der Navigation in zwei Stufen
   assert(/--sb-h:44px;--sb-h2:36px;--sb-ding:128px/.test(html) && /\.sb-weg\.ein\{height:var\(--sb-h2\);font-size:15px\}/.test(html) && /\.sb-ranken\.auf \.sb-ort\{color:#fff;transform:none;height:var\(--sb-h2\)/.test(html), 'Größen der Navigation sind nicht abgestimmt');
   assert(/\.sb\.auf #sbWege\.zw\{padding-bottom:16px\}/.test(html), 'Kasten der Community ist unten abgeschnitten');
