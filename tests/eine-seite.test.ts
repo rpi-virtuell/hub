@@ -77,7 +77,7 @@ Deno.test('Blüten am linken Rand ersetzen Leiste und kleine Blume', () => {
   assertEquals((html.match(/<button type="button" class="sb-blume" id="sbGriff"[\s\S]*?<\/button>/) || [''])[0].match(/<circle /g)!.length, 6);
   assert(/const ORT_ART = \{ materialpool: 'Ort', 'rpi-virtuell': 'Ort', relilab: 'Community · Labor', relidesk: 'Werkzeug', oercommunity: 'Projekt' \};/.test(s), 'Ort, Community, Werkzeug und Projekt sind nicht unterschieden');
   const weg = (s.match(/function sbWeg\(akt, label\) \{[\s\S]*?\n  \}/) || [''])[0];
-  assert(/rlAktion\(d\)/.test(weg) && /rgAktion\(d\)/.test(weg) && /standardAktion\(d, 'hub'\)/.test(weg), 'in einer Community führen die Wege nicht an ihren Ort');
+  assert(/if \(k\.art === 'ort'\)/.test(weg) && !/rlAktion|rgAktion/.test(weg) && /standardAktion\(d, 'hub'\)/.test(weg), 'bei einer Community führen die Wege nicht auf ihre eigene Seite oder noch in einen Ausschnitt des Hubs');
   assert(/<a href="#start"><span aria-hidden="true">‹ <\/span>ReliHub<\/a>/.test(s) && /e\.key === 'Escape' && \(sbEl\.classList\.contains\('auf'\)/.test(s), 'Weg zum Start oder Schließen fehlt');
 });
 
@@ -168,7 +168,7 @@ Deno.test('reliGLOBAL als zweites Beispiel neben relilab', () => {
   assert(/Werkstätten finden/.test(b) && /wahl\('data-rk-bsp', 'religlobal', rkBsp, 'reliGLOBAL'\)/.test(s), 'Beispiel fehlt in der Auswahl');
   const rg = (s.match(/function rgAktion\(d\) \{[\s\S]*?\n  \}/) || [''])[0];
   for (const z of ["if (d.action === 'material.finden') return zu('katalog');", "if (d.action === 'termine.finden') return zu('kal');", "if (d.action === 'menschen.personen') return zu('mem');", "if (d.action === 'news.finden') return zu('art');", "if (d.action === 'gespraeche.oeffentlich') return zu('chat');"]) assert(rg.includes(z), 'Ziel fehlt: ' + z);
-  assert(/\.cr \.cr-side\{display:none\}/.test(html) && /class="sb-name" data-sb="raum\.home"/.test(s) && /BLUMEN\[k\.o\.blume\]\.blaetter/.test(s), 'Raum hat noch eine zweite linke Leiste oder die Wege tragen seine Wörter nicht');
+  assert(/\.cr \.cr-side\{display:none\}/.test(html) && /class="sb-name" href="#ort\?o=\$\{esc\(oid\)\}"/.test(s) && !/data-sb="raum\.home"/.test(s) && /BLUMEN\[k\.o\.blume\]\.blaetter/.test(s), 'Raum hat noch eine zweite linke Leiste oder die Wege tragen seine Wörter nicht');
   assert(/#rlBlume,\.rl-hubband\{display:none!important\}/.test(html) && /const an = false, box = document\.getElementById\('rlKonfig'\)/.test(s), 'relilab zeigt noch Blume oder Kasten in der Mitte');
   assert(/frieden: \{ name: 'Friedensarbeit', blaetter: \[/.test(s) && !/RAUM_BLAUPAUSE/.test(s) && !/v === 'community' &&/.test((s.match(/function entwStand\(v\) \{.*/) || [''])[0]), 'Räume tragen noch den Hinweis In Entwicklung');
   assert(/<section class="cr-mat"><h2 class="cr-h">Materialien<\/h2><div id="crMat"><\/div><\/section>/.test(s) && /e\.pk === hx \|\| \(g\.kanten\.get\(e\.id\) \|\| new Set\(\)\)\.has\(k\)/.test(s) && /ms\.slice\(0, 6\)/.test(s) && /sicht\.map\(mtKarte\)/.test(s), 'Raum zeigt keine echten Materialien');
@@ -200,12 +200,21 @@ Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (AD
   const r = fn('sbRender');
   assert(/streifen\.map\(/.test(r) && /STREIFEN\.filter\(s => !sbStreifenAus\.includes\(s\.ding\)\)/.test(r) && /class="sb-ort"/.test(r) && /x\.o\.web \? 'ort\?o=' \+ x\.o\.id : x\.o\.hub/.test(r) && /href="#partner"/.test(r), 'Streifen, Ranken und der Weg zu allen Orten');
   assert(/sbBesuche\[o\.id\]/.test(r) && /NUR_ANGEMELDET\.includes\(w\[1\]\)/.test(r), 'besuchte Orte zuerst, Wege mit Anmeldung gekennzeichnet');
-  // Jeder Ort legt seine Wege selbst fest: eigene Seite, Datenraum oder eigener Ausschnitt
+  // Die zweite Spalte gibt es nur auf der eigenen Seite einer Community: kein Datenraum-Knopf, keine Übersicht, der Name führt auf ihre Startseite, was sie nicht hat, bleibt leer
+  const kx = fn('sbKontext');
+  assert(!/art: 'raum'|art: 'relilab'/.test(kx) && /if \(v === 'ort'\)/.test(kx), 'Ansichten im Hub zeigen noch eine zweite Spalte');
+  assert(!/'Datenraum'<\/a>|>Datenraum<|>Übersicht<|>Webseite</.test(r) && /data-wort="Startseite von \$\{esc\(on\)\}"/.test(r), 'Datenraum-Knopf, Übersicht oder Webseite stehen noch in der Leiste');
+  assert(/if \(k\.art === 'ort' && !\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) return '<i class="sb-leer"><\/i>';/.test(r) && /\.sb-weg\.zwei:not\(\.ein\) \.sb-teil:not\(:has\(button\)\)\{opacity:\.22\}/.test(html), 'Leerstelle fehlt');
+  assert(!/im Datenraum teilt/.test(fn('ortOpen')), 'die Zeile über dem Rahmen führt noch in einen Ausschnitt des Hubs');
+  // Auf der Seite eines Dings stehen die Streifen farbig da, der eigene ist umrandet; der Kasten der Community ist unten nicht abgeschnitten
+  assert(/var sbLugDing = '', sbFest = true;/.test(s) && /\.sb\.lugt\.schmal:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /\.sb-weg\.lug \.sb-ding\{box-shadow:inset 0 0 0 3px #1B2440\}/.test(html), 'Standort ist noch grau oder erscheint nur nach einem Klick');
+  assert(/\.sb\.auf #sbWege\.zw\{padding-bottom:16px\}/.test(html), 'Kasten der Community ist unten abgeschnitten');
+  // Jeder Ort legt seine Wege selbst fest: nur auf die eigene Seite
   const orte = (s.match(/const OEKO_ORTE = \[[\s\S]*?\n  \];/) || [''])[0];
   assert(/'termine\.finden': 'https:\/\/relilab\.org\/termine\/'/.test(orte) && /'termine\.finden': 'https:\/\/religlobal\.org\/termine\/'/.test(orte), 'Wege auf die eigene Seite');
-  assert(/id: 'rpi-virtuell'[^\n]*'termine\.finden': 'finden\/fortbildungen'/.test(orte) && /id: 'oercommunity'[^\n]*'news\.finden': 'community\?c=oercommunity&tab=art'/.test(orte) && /id: 'frieden', n: 'Friedenspädagogik', web: ''[^\n]*wege: \{\}/.test(orte), 'Wege in den Datenraum, mit eigenem Ausschnitt oder ohne Eintrag');
+  assert(![...orte.matchAll(/'[a-z]+\.[a-z]+': '([^']+)'/g)].some((m) => !/^https:\/\//.test(m[1])) && /id: 'rpi-virtuell'[^\n]*wege: \{\}/.test(orte) && /id: 'frieden', n: 'Friedenspädagogik', web: ''[^\n]*wege: \{\}/.test(orte), 'ein Weg führt noch in den Hub statt auf die eigene Seite');
   const w = fn('sbWeg');
-  assert(/const k = sbKontext\(\), ziel = k\.o && k\.o\.wege\[akt\]/.test(w) && /\/\^https:\\\/\\\/\/\.test\(ziel\) \? 'ort\?o=' \+ k\.o\.id \+ '&w=' \+ akt : ziel/.test(w), 'erst gilt, was der Ort festgelegt hat');
+  assert(/const k = sbKontext\(\), ziel = k\.o && k\.o\.wege\[akt\]/.test(w) && /if \(\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) go\('ort\?o=' \+ k\.o\.id \+ '&w=' \+ akt\); return false;/.test(w), 'es gilt nur, was der Ort festgelegt hat');
   // Rahmen: nur Adressen aus der Tabelle, kein Wechsel der Hub-Adresse durch die eingebettete Seite
   const o = fn('ortOpen');
   assert(/ortVon\(p\.get\('o'\)\)/.test(o) && /o\.wege\[p\.get\('w'\)\]/.test(o) && !/p\.get\('u'\)|p\.get\('url'\)/.test(o) && /rahmen\.removeAttribute\('src'\)/.test(o), 'Rahmen lädt nur Adressen aus der Tabelle und leert sich beim Verlassen');
@@ -357,7 +366,7 @@ Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege z
   for (const d of ['material', 'termine', 'news', 'menschen', 'communities']) assert(new RegExp('\\n    ' + d + ': \\[').test(w), 'Wege bei mir fehlen: ' + d);
   for (const z of [...w.matchAll(/'go:profil\?zu=([a-z]+)'/g)].map((m) => m[1])) assert(html.includes('id="' + z + '"'), 'Sprungziel fehlt auf der Profilseite: ' + z);
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
-  assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : knopf\(s\.raus\) \+ knopf\(s\.rein\)/.test(r), 'rechte Spalte wechselt auf meine Wege');
+  assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : paar\(s\)/.test(r) && /const paar = st => \{ const leer = '<i class="sb-leer"><\/i>', a = knopf\(st\.raus\), b = knopf\(st\.rein\);/.test(r), 'rechte Spalte wechselt auf meine Wege');
   assert(/ichP && ichP\.bild/.test(r) && /oc = ich \? D_FARBE\.ich\[0\]/.test(r), 'Kopf mit eigenem Profilbild, Feld in der Farbe der Mitte');
   assert(/z\.startsWith\('go:'\)\) go\(z\.slice\(3\)\); else standardAktion\(/.test(html), 'Route oder Aktion');
 });
