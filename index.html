@@ -174,6 +174,29 @@ button:focus-visible,[tabindex]:focus-visible,a:focus-visible,.btn:focus-visible
 .badge-lock{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c-profil);background:var(--t-profil);border-radius:999px;padding:3px 10px}
 
 .partners{padding:56px clamp(16px,4vw,40px) 64px;max-width:1120px;margin:0 auto}
+/* Was gerade passiert (Startseite): fünf Spalten in den Farben der Dinge */
+.puls{max-width:1120px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 8px}
+.puls h2{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:36px;margin:0 0 6px}
+.puls-leit{font-size:19px;line-height:1.6;margin:0 0 20px;max-width:760px}
+.puls-raster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
+.puls-spalte{min-width:0;border-radius:18px;padding:12px 12px 14px;background:color-mix(in srgb,var(--hc) 10%,#fff);border-top:7px solid var(--hc)}
+.puls-kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin:0}
+.puls-kopf a{font:600 24px/1.1 "Barlow Condensed",sans-serif;color:#1B2440;text-decoration:none}
+.puls-kopf a:hover,.puls-kopf a:focus-visible{text-decoration:underline}
+.puls-kopf small{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.puls-spalte .vk-reihe{justify-content:space-between;gap:4px;margin:12px 0 0}
+.puls-spalte .vk{width:31%;font-size:13px}
+.puls-spalte .vk-ring{width:62px;height:62px;padding:4px}
+.pb{margin:12px 0 0;padding:10px 12px;border-radius:16px 16px 16px 4px;background:#fff;border:1.5px solid color-mix(in srgb,var(--hc) 55%,#fff);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.pb span{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.pb a{color:#1B2440;font-weight:600}
+.puls-spalte .vk b{-webkit-line-clamp:3;overflow-wrap:break-word;hyphens:auto}
+.pb time{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.puls-still{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.puls-mehr{margin:18px 0 0;font-size:17px}
+.puls-mehr a{font-weight:600;color:var(--x-hub)}
+@media (max-width:1100px){.puls-raster{grid-template-columns:repeat(2,minmax(0,1fr))}.puls-spalte .vk{width:82px}.puls-spalte .vk-reihe{justify-content:flex-start;gap:10px}}
+@media (max-width:600px){.puls-raster{grid-template-columns:1fr}}
 .partners h2{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:36px;margin:0 0 6px}
 .partners>p{color:var(--muted);margin:0 0 26px;max-width:62ch}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
@@ -1369,8 +1392,8 @@ a.kat-card:hover{border-color:var(--c-koop)}
 .flower-wrap{position:relative;flex-direction:column;align-items:center;padding:84px 0 30px}
 /* Erläuterung zum Blatt: steht neben der Blume in der Farbe des Blatts, auf schmalen Schirmen darunter */
 .v-info{position:relative;z-index:1;max-width:560px;margin:84px auto 0;text-align:left}
-.v-hinweis{min-height:3.2em;margin:0;padding:10px 16px;font-size:17px;color:var(--ink);border-left:6px solid var(--hc,var(--n-ich));border-radius:4px 14px 14px 4px;background:var(--card)}
-@media (min-width:1100px){.v-info{position:absolute;left:calc(50% + 268px);top:50%;transform:translateY(-50%);width:270px;margin:0}.v-hinweis{min-height:0}.flower-wrap{padding-bottom:104px}}
+.v-hinweis{min-height:3.2em;margin:0;padding:12px 18px;font-size:19px;line-height:1.45;color:var(--ink);border-left:6px solid var(--hc,var(--n-ich));border-radius:4px 14px 14px 4px;background:var(--card)}
+@media (min-width:1240px){.v-info{position:absolute;left:calc(50% + 318px);top:50%;transform:translateY(-50%);width:280px;margin:0}.v-hinweis{min-height:0}.flower-wrap{padding-bottom:104px}}
 /* Vorschau um die Erläuterung: echte, aktuelle Einträge als Kreise mit Ring in der Farbe des Dings */
 .vk-reihe{display:flex;justify-content:flex-start;gap:10px;margin:12px 0 0;min-height:0}
 .vk{display:flex;flex-direction:column;align-items:center;gap:5px;width:82px;text-decoration:none;color:var(--ink);font-size:12px;line-height:1.2;text-align:center}
@@ -1383,9 +1406,9 @@ a.kat-card:hover{border-color:var(--c-koop)}
 .vk-kopf{margin:10px 0 0;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
 body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .v-hinweis a{font-weight:600;color:var(--x-hub)}
-.v-drei{position:relative;z-index:1;display:grid;list-style:none;padding:0;margin:26px auto 0;max-width:880px;grid-template-columns:repeat(2,1fr);gap:12px;text-align:left}
-.v-drei li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
-.v-drei b{display:block;margin:0 0 4px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--x-hub)}
+.v-drei{position:relative;z-index:1;display:grid;list-style:none;padding:0;margin:26px auto 0;max-width:1040px;grid-template-columns:repeat(2,1fr);gap:16px;text-align:left}
+.v-drei li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;font-size:19px;line-height:1.5}
+.v-drei b{display:block;margin:0 0 6px;font-size:14px;letter-spacing:.8px;text-transform:uppercase;color:var(--x-hub)}
 .st-themen{max-width:640px;margin:6px auto 0}
 .st-leit{position:relative;z-index:1;margin:0 auto 10px;text-align:center;white-space:nowrap;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:clamp(13px,3.7vw,26px);line-height:1.2;color:#1B2440}
 .st-themen label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -1621,7 +1644,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
       <span class="st-themen-zeile"><input id="stThemenFeld" type="search" autocomplete="off" maxlength="200" placeholder="Advent, Frieden, relilab" aria-controls="v-oekosystem"><button type="submit" class="btn btn-ghost">Suchen</button></span>
       <p class="st-chips" id="stThemenChips" aria-live="polite"></p>
     </form>
-    <div class="flower-wrap"><relihub-steuerkonsole id="startFlower" size="320" context="hub-start" variant="knospen"></relihub-steuerkonsole><div class="v-info" id="vInfo"><p class="v-hinweis" id="vHinweis" aria-live="polite"></p></div></div>
+    <div class="flower-wrap"><relihub-steuerkonsole id="startFlower" size="400" context="hub-start" variant="knospen"></relihub-steuerkonsole><div class="v-info" id="vInfo"><p class="v-hinweis" id="vHinweis" aria-live="polite"></p></div></div>
     <ul class="v-drei" id="vDrei">
       <li><b>Was du hier findest</b>Material, Termine und Artikel aus den religionspädagogischen Instituten und Communities, an einem Ort.</li>
       <li><b>Was du hier tun kannst</b>Suchen, Eigenes teilen, Termine eintragen und Menschen finden, die an deinen Themen arbeiten.</li>
@@ -1637,6 +1660,14 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
     <p>Offene Praktiken sind hier nicht ein Thema unter vielen, sondern das, was alles ordnet: Material wird weitergegeben, weiterbearbeitet und zurückgespielt. Was offen lizenziert ist, lässt sich auf den Schreibtisch holen und in der Community weiterentwickeln; geschütztes Material darf dazu, bleibt aber beim Ansehen. Die offene Lizenz ist der Weg, nicht die Eintrittskarte.</p>
     <p>Zeig dich mit deinem Profil. Teile, was du hast: ein Material, einen Beitrag, einen Termin. Lade andere ein, daran weiterzuarbeiten.</p>
     <p class="einladung"><a class="btn btn-ghost" href="#profil">Profil anlegen</a><a class="btn btn-ghost" href="#" data-open="lerninhalt">Etwas teilen</a><a class="btn btn-ghost" href="#" data-open="termin">Zu einem Termin einladen</a></p>
+  </section>
+
+  <!-- Was gerade passiert: je Ding eine Spalte in seiner Farbe, mit echten aktuellen Einträgen als Kreisen und Aktivitäten als Sprechblasen -->
+  <section class="puls" id="puls" aria-labelledby="pulsTitel">
+    <h2 id="pulsTitel">Was gerade passiert</h2>
+    <p class="puls-leit">Der ReliHub lebt von dem, was Menschen und Communities teilen, eintragen, kommentieren und besprechen. Das ist der Stand von eben.</p>
+    <div class="puls-raster" id="pulsRaster" aria-live="polite"></div>
+    <p class="puls-mehr"><a href="#mitmachen">Alle Aktivitäten ansehen ›</a></p>
   </section>
 
   <section class="partners" id="partner">
@@ -3986,7 +4017,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   });
   const sf = document.getElementById('startFlower');
   sf.addEventListener('pointerleave', () => { exPinned = false; });
-  const fit = () => sf.setAttribute('size', window.innerWidth < 640 ? '240' : '320');
+  const fit = () => sf.setAttribute('size', window.innerWidth < 640 ? '280' : window.innerWidth < 1000 ? '340' : '400');   // die Blume ist der Einstieg: so groß, wie die Breite es zulässt
   fit(); window.addEventListener('resize', fit);
 
   // ---------- Partnerseiten ----------
@@ -5645,6 +5676,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const a = document.activeElement;
     if (pkWurzel && pkWurzel.closest('.view.on') && !(a && a.matches && a.matches('[data-pkc]'))) pkRender(pkWurzel);
     pkStreifen();
+    if (pulsStand === 'da') pulsRender();   // die Startseite zeichnet mit, wenn Neues eintrifft
   }
   /** Subscription starten, Quellen und Abfrage `mitmachen` laden (Caches der anderen Ansichten werden mitgenutzt), Protokoll berechnen */
   function pkAnstossen() {
@@ -7539,6 +7571,62 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const vInfo = document.getElementById('vInfo');
   startBlume.addEventListener('relihub-activate', e => { if (V_SATZ[e.detail.action]) { vHinweis.textContent = V_SATZ[e.detail.action]; vInfo.style.setProperty('--hc', blattFarbe(e.detail.action)); sbLug(e.detail.action); } });
   startBlume.addEventListener('click', () => { sbFest = true; }, true);   // wer über die Blume zu einem Ding geht, findet dort links seinen Standort
+
+  // ---------- Startseite: Was gerade passiert. Je Ding eine Spalte in seiner Farbe: drei echte, aktuelle Einträge als Kreise, darunter die jüngsten Aktivitäten als Sprechblasen ----------
+  // Quelle sind dieselben Abfragen wie Ökosystem und Aktivitäten; geladen wird erst, wenn der Abschnitt in Sicht kommt. Eine eigene Subscription öffnet er nicht: Läuft die der Aktivitäten schon, zeichnet er mit.
+  const PULS = [
+    { ding: 'material', name: 'Material', hin: '#material', kopf: 'neu geteilt' },
+    { ding: 'termine', name: 'Termine', hin: '#finden/fortbildungen', kopf: 'als Nächstes' },
+    { ding: 'news', name: 'News', hin: '#news', kopf: 'zuletzt erschienen' },
+    { ding: 'communities', name: 'Communities', hin: '#communities', kopf: 'im Gespräch' },
+    { ding: 'menschen', name: 'Personen', hin: '#kooperieren/personen', kopf: 'zuletzt aktiv' }
+  ];
+  const pulsRaster = document.getElementById('pulsRaster');
+  let pulsStand = '';   // '' | 'laeuft' | 'da' | 'fehler'
+  /** Zu welchem Ding eine Aktivität gehört: nach ihrer Art, bei Kommentar, Reaktion und Weitergabe nach dem Ziel */
+  function pulsDing(e, ents) {
+    const art = k => k === 30142 ? 'material' : k === 30023 ? 'news' : k === 31922 || k === 31923 || k === 31925 ? 'termine' : k === 1 || k === 30000 ? 'communities' : '';
+    if (art(e.ev.kind)) return art(e.ev.kind);
+    const z = e.bezug.map(id => ents.get(id)).find(x => x && x.ev && art(x.ev.kind));
+    return z ? art(z.ev.kind) : '';
+  }
+  /** Die Einträge einer Spalte: Kreise (höchstens drei, je Titel einer) und Sprechblasen (höchstens zwei, keine bloßen Veröffentlichungen: die zeigen schon die Kreise) */
+  function pulsSpalte(ding, liste) {
+    const g = ozGefuege, jetzt = Date.now() / 1000, alle = typ => stVorschau(typ, 60).liste;
+    const neu = e => e.ev ? (e.ev.kind === 30142 ? mpMaterial(e.ev).datum : +tagWert(e.ev, 'published_at') || e.ev.created_at) : 0;
+    let ents = [];
+    if (ding === 'material') ents = alle('material').filter(e => !e.ev || e.ev.kind === 30142);
+    else if (ding === 'news') ents = [...g.ents.values()].filter(e => e.ev && e.ev.kind === 30023 && ozSichtbar(e)).sort((a, b) => neu(b) - neu(a));
+    else if (ding === 'termine') ents = alle('event').filter(e => !e.start || e.start >= jetzt - 86400);
+    else if (ding === 'communities') ents = alle('community');
+    else { const wer = [...new Set(liste.map(e => 'p:' + e.ev.pubkey))].map(id => g.ents.get(id)).filter(e => e && ozSichtbar(e)); ents = wer.length ? wer : alle('person'); }
+    const gesehen = new Set();
+    const kreise = ents.filter(e => { const n = ozName(e); if (!n || gesehen.has(n)) return false; gesehen.add(n); return true; }).slice(0, 3);
+    const blasen = ding === 'menschen' ? [] : liste.filter(e => ![30142, 30023, 31922, 31923].includes(e.ev.kind) && pulsDing(e, g.ents) === ding).sort((a, b) => [1111, 1].includes(b.ev.kind) - [1111, 1].includes(a.ev.kind) || b.zeit - a.zeit).slice(0, 2);   // Kommentare und Gespräche zuerst, dann Reaktionen, Zusagen und Weitergaben
+    return { kreise, blasen };
+  }
+  function pulsRender() {
+    if (!pulsRaster || !document.getElementById('v-start').classList.contains('on')) return;
+    if (pulsStand !== 'da') { pulsRaster.innerHTML = `<p class="puls-still">${pulsStand === 'fehler' ? 'Die Relays antworten gerade nicht. Versuch es gleich noch einmal.' : 'Die Einträge werden geladen …'}</p>`; return; }
+    if (!ozGefuege) return;
+    const jetzt = Date.now() / 1000, aktive = new Set(pkListe.filter(e => e.zeit > jetzt - 30 * 86400).map(e => e.ev.pubkey)).size;
+    pulsRaster.innerHTML = PULS.map(p => {
+      const s = pulsSpalte(p.ding, pkListe);
+      const kreis = e => { const nm = ozName(e), dat = p.ding === 'termine' && e.start ? new Date(e.start * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) : '', b = dat ? '' : sichereUrl(ozBild(e));
+        return `<a class="vk" href="#oekosystem?wahl=${encodeURIComponent(e.id)}"><span class="vk-ring"><span class="vk-bild">${esc(dat || ozIni(nm))}${b ? `<img src="${esc(b)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span></span><b>${nm}</b></a>`; };
+      const blase = e => `<p class="pb"><span>${e.html}</span><time datetime="${new Date(e.zeit * 1000).toISOString()}">${pkZeit(e.zeit)}</time></p>`;
+      const still = p.ding === 'menschen' ? (aktive ? `<p class="puls-still">${aktive === 1 ? 'Eine Person war' : aktive + ' Personen und Communities waren'} in den letzten 30 Tagen aktiv.</p>` : '') : s.blasen.length ? '' : '<p class="puls-still">Gerade ohne Kommentare und Reaktionen.</p>';
+      return `<div class="puls-spalte" style="--hc:${D_FARBE[p.ding][0]}"><h3 class="puls-kopf"><a href="${p.hin}">${p.name}</a><small>${p.kopf}</small></h3>${s.kreise.length ? `<div class="vk-reihe">${s.kreise.map(kreis).join('')}</div>` : ''}${s.blasen.map(blase).join('')}${still}</div>`;
+    }).join('');
+  }
+  /** Einmal je Sitzung laden: das Gefüge des Ökosystems und die Abfrage der Aktivitäten */
+  function pulsLaden() {
+    if (pulsStand === 'laeuft' || pulsStand === 'da') return;
+    pulsStand = 'laeuft'; pulsRender();
+    ozQuellenLaden().then(r => { if (!ozLive && r[4].antwort) ozBauen(); return pkLaden(); }).then(() => { pkBerechnen(); pkGeladen = true; pulsStand = ozGefuege ? 'da' : 'fehler'; pulsRender(); }, () => { pulsStand = 'fehler'; pulsRender(); });
+  }
+  if (pulsRaster && 'IntersectionObserver' in window) new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) pulsLaden(); }, { rootMargin: '300px' }).observe(document.getElementById('puls'));
+  else if (pulsRaster) pulsLaden();
 
   /** Aktion wie aus der Blume: mit der aufgelösten Adresse, die navTo braucht */
   function aktionVon(action, label) { let url = 'https://relihub.example/'; try { url = RelihubSteuerkonsole.resolve(action, 'hub-start') || url; } catch (e) {} return { action, label, url, stand: null }; }

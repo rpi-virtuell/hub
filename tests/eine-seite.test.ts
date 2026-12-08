@@ -51,7 +51,7 @@ Deno.test('Farbnavigation: eine Farbe je Inhaltsart aus dem Erscheinungsbild des
   assert(/--n-ich:#2A3B8E;--n-material:#85992C;--n-termine:#DAB000;--n-menschen:#AF4112;--n-gespraeche:#B549F0;--n-news:#F1693E;/.test(html), 'Farbwerte fehlen');
   assert(/material: \['#85992C', '#1B2400'\], termine: \['#DAB000', '#2B1A00'\], news: \['#F1693E', '#2B1000'\], gespraeche: \['#B549F0', '#1B0A2A'\]/.test(c), 'Blume trägt die Farben nicht');
   assert(/\[data-typ="material"\]\{--tc:var\(--n-material\)/.test(html) && /\[data-typ="event"\]\{--tc:var\(--n-termine\)/.test(html) && /\[data-typ="person"\]\{--tc:var\(--n-menschen\)/.test(html), 'Ökosystem trägt andere Farben als die Blume');
-  assert(/vInfo\.style\.setProperty\('--hc', blattFarbe\(e\.detail\.action\)\)/.test(s) && /@media \(min-width:1100px\)\{\.v-info\{position:absolute;left:calc\(50% \+ 268px\)/.test(html), 'Erläuterung steht nicht neben dem Blatt in dessen Farbe');
+  assert(/vInfo\.style\.setProperty\('--hc', blattFarbe\(e\.detail\.action\)\)/.test(s) && /@media \(min-width:1240px\)\{\.v-info\{position:absolute;left:calc\(50% \+ 318px\)/.test(html), 'Erläuterung steht nicht neben dem Blatt in dessen Farbe');
 });
 
 Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispiel-Einträge; links schaut der passende Streifen heraus', () => {
@@ -418,4 +418,17 @@ Deno.test('Kurze Terminlisten zeigen den Kurztext des Termins', () => {
   assert(/class="rl-termin"[^\n]*terminKurz\(t\)[^\n]*class="t-kurz">\$\{esc\(terminKurz\(t\)\)\}/.test(s), 'relilab-Übersicht');
   assert(/class="rv-row"[^\n]*<p class="t-kurz">\$\{rtEsc\(terminKurz\(e\)\)\}/.test(s), 'Termine bei rpi-virtuell');
   assert(/class="oc-termin">[^\n]*<span class="t-kurz">\$\{esc\(terminKurz\(e\)\)\}/.test(s), 'Termine im Schaufenster');
+});
+
+Deno.test('Startseite: Was gerade passiert in fünf Farben; Blume und Erklärtexte größer', () => {
+  const vor = html.indexOf('<section class="narrativ">'), puls = html.indexOf('<section class="puls" id="puls"'), oeko = html.indexOf('<section class="partners" id="partner">');
+  assert(vor > 0 && vor < puls && puls < oeko, 'Der Abschnitt steht nicht zwischen „Worum es hier geht“ und dem Ökosystem');
+  const dinge = [...(s.match(/const PULS = \[[\s\S]*?\n  \];/) || [''])[0].matchAll(/ding: '(\w+)'/g)].map(m => m[1]);
+  assert(dinge.join() === 'material,termine,news,communities,menschen' && /--hc:\$\{D_FARBE\[p\.ding\]\[0\]\}/.test(s), 'fünf Spalten in den Farben der Dinge');
+  // nur echte Einträge aus dem Gefüge und den Aktivitäten; Kommentare und Gespräche zuerst; keine eigene Subscription
+  const sp = (s.match(/  function pulsSpalte\(ding, liste\) \{[\s\S]*?\n  \}/) || [''])[0], la = (s.match(/  function pulsLaden\(\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/stVorschau\(typ, 60\)/.test(sp) && /\[1111, 1\]\.includes\(b\.ev\.kind\)/.test(sp) && /\.slice\(0, 3\)/.test(sp) && /\.slice\(0, 2\)/.test(sp), 'Kreise und Sprechblasen');
+  assert(/ozQuellenLaden\(\)/.test(la) && /pkLaden\(\)/.test(la) && !/pkStart\(|hubAbonnieren\(/.test(la) && /IntersectionObserver/.test(s.slice(s.indexOf('function pulsLaden'), s.indexOf('function pulsLaden') + 900)), 'lädt nicht erst in Sicht oder öffnet eine eigene Subscription');
+  assert(/if \(pulsStand === 'da'\) pulsRender\(\);/.test(s) && /\.puls-raster\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(html) && /@media \(max-width:600px\)\{\.puls-raster\{grid-template-columns:1fr\}\}/.test(html), 'zeichnet nicht mit oder bricht am Handy nicht um');
+  assert(/window\.innerWidth < 640 \? '280' : window\.innerWidth < 1000 \? '340' : '400'/.test(s) && /\.v-drei li\{[^}]*font-size:19px/.test(html) && /\.v-hinweis\{[^}]*font-size:19px/.test(html), 'Blume oder Erklärtexte sind noch klein');
 });
