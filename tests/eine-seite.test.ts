@@ -51,7 +51,7 @@ Deno.test('Farbnavigation: eine Farbe je Inhaltsart aus dem Erscheinungsbild des
   assert(/--n-ich:#2A3B8E;--n-material:#85992C;--n-termine:#DAB000;--n-menschen:#AF4112;--n-gespraeche:#B549F0;--n-news:#F1693E;/.test(html), 'Farbwerte fehlen');
   assert(/material: \['#85992C', '#1B2400'\], termine: \['#DAB000', '#2B1A00'\], news: \['#F1693E', '#2B1000'\], gespraeche: \['#B549F0', '#1B0A2A'\]/.test(c), 'Blume trägt die Farben nicht');
   assert(/\[data-typ="material"\]\{--tc:var\(--n-material\)/.test(html) && /\[data-typ="event"\]\{--tc:var\(--n-termine\)/.test(html) && /\[data-typ="person"\]\{--tc:var\(--n-menschen\)/.test(html), 'Ökosystem trägt andere Farben als die Blume');
-  assert(/vInfo\.style\.setProperty\('--hc', blattFarbe\(e\.detail\.action\)\)/.test(s) && /@media \(min-width:1100px\)\{\.v-info\{position:absolute;left:calc\(50% \+ 268px\)/.test(html), 'Erläuterung steht nicht neben dem Blatt in dessen Farbe');
+  assert(/vInfo\.style\.setProperty\('--hc', blattFarbe\(e\.detail\.action\)\)/.test(s) && /@media \(min-width:1240px\)\{\.v-info\{position:absolute;left:calc\(50% \+ 318px\)/.test(html), 'Erläuterung steht nicht neben dem Blatt in dessen Farbe');
 });
 
 Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispiel-Einträge; links schaut der passende Streifen heraus', () => {
@@ -62,12 +62,12 @@ Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispie
   assert(/const sbZeig = e => \{ const b = !window\.matchMedia\('\(hover:none\)'\)\.matches &&/.test(s) && /@media \(max-width:640px\)\{\.sb-ranken:not\(\.auf\) \.sb-ort:not\(\.griff\)\{display:none\}\}/.test(html), 'Wortschild oder Stummel stören am Handy');
   assert(/if \(geht && sbIch\) \{ sbIch = false; sbRender\(\); return; \}/.test(s), 'mit eigener Konsole bleibt die gezeigte Reihe leer');
   assert(/gebündelt aus vielen Instituten und Communities/.test(s) && !/'e-menschen'|'e-gespraeche'/.test(s), 'Wortlaut oder alte Blätter');
-  const l = (s.match(/  function sbLugSetz\(ding, schmal\) \{[\s\S]*?\n  \}/) || [''])[0], st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0];
+  const l = (s.match(/  function sbLugSetz\(ding, steht\) \{[\s\S]*?\n  \}/) || [''])[0], st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/\(hover:hover\) and \(min-width:900px\)/.test(l) && /!sbEl\.classList\.contains\('auf'\)/.test(l) && /n\.dataset\.streifen === ding/.test(l), 'Streifen zeigen sich nicht nur am Desktop und bei geschlossener Navigation');
   assert(/sbLug\(e\.detail\.action\)/.test(s) && !/startBlume\.addEventListener\('mouseleave'/.test(s), 'Streifen verschwinden, wenn der Zeiger die Blume verlässt');
   assert(/\.sb\.lugt:not\(\.auf\) \.sb-weg\{transform:none;opacity:\.5;filter:grayscale\(1\);transition/.test(html) && /\.sb-weg\.lug,\.sb\.lugt:not\(\.auf\) \.sb-weg:hover,\.sb\.lugt:not\(\.auf\) \.sb-weg:focus-within\{opacity:1;filter:none\}/.test(html), 'alle Streifen stehen da und sind bedienbar, nur der des Blatts trägt Farbe');
   assert(/setProperty\('--dreh', \(90 - 72 \* SB_PLATZ\[ding\]\) \+ 'deg'\)/.test(l) && /const SB_PLATZ = \{ material: 0, termine: 1, news: 2, communities: 3, menschen: 4 \}/.test(s) && /\.sb\.lugt:not\(\.auf\) \.sb-blume svg\{transform:rotate\(var\(--dreh,0deg\)\)\}/.test(html), 'kleine Blume dreht das Blatt nicht zu den Streifen');
-  assert(/const SB_SEITE = \{ material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' \}/.test(s) && /sbFest && SB_SEITE\[v\] \? SB_SEITE\[v\] : '', v !== 'start'\)/.test(st) && /\(hover:hover\) and \(min-width:1400px\)/.test(l) && /\.sb\.lugt\.schmal:not\(\.auf\) \.sb-weg:not\(:hover\):not\(:focus-within\) \.sb-ding~\*\{display:none\}/.test(html) && /sbLugStand\(v\);\n  \}/.test(s), 'Standort auf der Seite des Dings fehlt');
+  assert(/const SB_SEITE = \{ material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' \}/.test(s) && /sbFest && SB_SEITE\[v\] \? SB_SEITE\[v\] : '', v !== 'start'\)/.test(st) && /\(hover:hover\) and \(min-width:1200px\)/.test(l) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /sbLugStand\(v\);\n  \}/.test(s), 'Standort auf der Seite des Dings fehlt');
   assert(/startBlume\.addEventListener\('click', \(\) => \{ sbFest = true; \}, true\)/.test(s) && /\{ sbFest = false; sbLugDing = ''; sbLugSetz\(''\); return; \}/.test(s), 'Standort folgt nicht dem Klick oder lässt sich nicht wegräumen');
   assert(/rein: \['kontaktieren', 'menschen\.personen', 'Person kontaktieren', true\]/.test(s) && /rein: \['mitgestalten', 'menschen\.communities', 'Community mitgestalten', true\]/.test(s) && /NUR_ANGEMELDET\.includes\(w\[1\]\) \|\| !!w\[3\]/.test(s) && /b\.dataset\.sbAn && !LOGGED\) \{ anDialogAuf\(\)/.test(s), 'kontaktieren und mitgestalten sind ohne Anmeldung nicht grau oder führen nicht zur Anmeldung');
 });
@@ -77,7 +77,7 @@ Deno.test('Blüten am linken Rand ersetzen Leiste und kleine Blume', () => {
   assertEquals((html.match(/<button type="button" class="sb-blume" id="sbGriff"[\s\S]*?<\/button>/) || [''])[0].match(/<circle /g)!.length, 6);
   assert(/const ORT_ART = \{ materialpool: 'Ort', 'rpi-virtuell': 'Ort', relilab: 'Community · Labor', relidesk: 'Werkzeug', oercommunity: 'Projekt' \};/.test(s), 'Ort, Community, Werkzeug und Projekt sind nicht unterschieden');
   const weg = (s.match(/function sbWeg\(akt, label\) \{[\s\S]*?\n  \}/) || [''])[0];
-  assert(/rlAktion\(d\)/.test(weg) && /rgAktion\(d\)/.test(weg) && /standardAktion\(d, 'hub'\)/.test(weg), 'in einer Community führen die Wege nicht an ihren Ort');
+  assert(/if \(k\.art === 'ort'\)/.test(weg) && !/rlAktion|rgAktion/.test(weg) && /standardAktion\(d, 'hub'\)/.test(weg), 'bei einer Community führen die Wege nicht auf ihre eigene Seite oder noch in einen Ausschnitt des Hubs');
   assert(/<a href="#start"><span aria-hidden="true">‹ <\/span>ReliHub<\/a>/.test(s) && /e\.key === 'Escape' && \(sbEl\.classList\.contains\('auf'\)/.test(s), 'Weg zum Start oder Schließen fehlt');
 });
 
@@ -168,7 +168,7 @@ Deno.test('reliGLOBAL als zweites Beispiel neben relilab', () => {
   assert(/Werkstätten finden/.test(b) && /wahl\('data-rk-bsp', 'religlobal', rkBsp, 'reliGLOBAL'\)/.test(s), 'Beispiel fehlt in der Auswahl');
   const rg = (s.match(/function rgAktion\(d\) \{[\s\S]*?\n  \}/) || [''])[0];
   for (const z of ["if (d.action === 'material.finden') return zu('katalog');", "if (d.action === 'termine.finden') return zu('kal');", "if (d.action === 'menschen.personen') return zu('mem');", "if (d.action === 'news.finden') return zu('art');", "if (d.action === 'gespraeche.oeffentlich') return zu('chat');"]) assert(rg.includes(z), 'Ziel fehlt: ' + z);
-  assert(/\.cr \.cr-side\{display:none\}/.test(html) && /class="sb-name" data-sb="raum\.home"/.test(s) && /BLUMEN\[k\.o\.blume\]\.blaetter/.test(s), 'Raum hat noch eine zweite linke Leiste oder die Wege tragen seine Wörter nicht');
+  assert(/\.cr \.cr-side\{display:none\}/.test(html) && /class="sb-name" href="#ort\?o=\$\{esc\(oid\)\}"/.test(s) && !/data-sb="raum\.home"/.test(s) && /BLUMEN\[k\.o\.blume\]\.blaetter/.test(s), 'Raum hat noch eine zweite linke Leiste oder die Wege tragen seine Wörter nicht');
   assert(/#rlBlume,\.rl-hubband\{display:none!important\}/.test(html) && /const an = false, box = document\.getElementById\('rlKonfig'\)/.test(s), 'relilab zeigt noch Blume oder Kasten in der Mitte');
   assert(/frieden: \{ name: 'Friedensarbeit', blaetter: \[/.test(s) && !/RAUM_BLAUPAUSE/.test(s) && !/v === 'community' &&/.test((s.match(/function entwStand\(v\) \{.*/) || [''])[0]), 'Räume tragen noch den Hinweis In Entwicklung');
   assert(/<section class="cr-mat"><h2 class="cr-h">Materialien<\/h2><div id="crMat"><\/div><\/section>/.test(s) && /e\.pk === hx \|\| \(g\.kanten\.get\(e\.id\) \|\| new Set\(\)\)\.has\(k\)/.test(s) && /ms\.slice\(0, 6\)/.test(s) && /sicht\.map\(mtKarte\)/.test(s), 'Raum zeigt keine echten Materialien');
@@ -200,12 +200,27 @@ Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (AD
   const r = fn('sbRender');
   assert(/streifen\.map\(/.test(r) && /STREIFEN\.filter\(s => !sbStreifenAus\.includes\(s\.ding\)\)/.test(r) && /class="sb-ort"/.test(r) && /x\.o\.web \? 'ort\?o=' \+ x\.o\.id : x\.o\.hub/.test(r) && /href="#partner"/.test(r), 'Streifen, Ranken und der Weg zu allen Orten');
   assert(/sbBesuche\[o\.id\]/.test(r) && /NUR_ANGEMELDET\.includes\(w\[1\]\)/.test(r), 'besuchte Orte zuerst, Wege mit Anmeldung gekennzeichnet');
-  // Jeder Ort legt seine Wege selbst fest: eigene Seite, Datenraum oder eigener Ausschnitt
+  // Die zweite Spalte gibt es nur auf der eigenen Seite einer Community: kein Datenraum-Knopf, keine Übersicht, der Name führt auf ihre Startseite, was sie nicht hat, bleibt leer
+  const kx = fn('sbKontext');
+  assert(!/art: 'raum'|art: 'relilab'/.test(kx) && /if \(v === 'ort'\)/.test(kx), 'Ansichten im Hub zeigen noch eine zweite Spalte');
+  assert(!/'Datenraum'<\/a>|>Datenraum<|>Übersicht<|>Webseite</.test(r) && /data-wort="Startseite von \$\{esc\(on\)\}"/.test(r), 'Datenraum-Knopf, Übersicht oder Webseite stehen noch in der Leiste');
+  assert(/if \(k\.art === 'ort' && !\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) return '<i class="sb-leer"><\/i>';/.test(r) && /\.sb-weg\.zwei:not\(\.ein\) \.sb-teil:not\(:has\(button\)\)\{opacity:\.22\}/.test(html), 'Leerstelle fehlt');
+  assert(!/im Datenraum teilt/.test(fn('ortOpen')), 'die Zeile über dem Rahmen führt noch in einen Ausschnitt des Hubs');
+  // Auf der Seite eines Dings stehen die Streifen farbig da, der eigene ist umrandet; der Kasten der Community ist unten nicht abgeschnitten
+  assert(/var sbLugDing = '', sbFest = true;/.test(s) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\.lug\{padding-left:14px\}/.test(html), 'Standort ist noch grau oder erscheint nur nach einem Klick');
+  // Die Streifen stehen ausgeklappt mit ihren Wegen da, ohne Umrandung; der Inhalt rückt daneben; sie sind mit der Tastatur erreichbar
+  assert(!/\.sb\.lugt\.schmal|\.sb-ding~\*\{display:none\}|inset 0 0 0 3px #1B2440/.test(html) && /body\.sb-steht \.view\.on>main\{margin-left:360px/.test(html) && /document\.body\.classList\.toggle\('sb-steht', geht && !!steht\)/.test(s) && /sbEl\.classList\.contains\('auf'\) \|\| sbEl\.classList\.contains\('steht'\)/.test(s), 'Streifen stehen gekürzt, umrandet oder über dem Inhalt');
+  // Material finden: der Materialpool im Rahmen, kein Feed; ein einzelnes Material bleibt Detailseite
+  assert(/<iframe id="mtRahmen" title="Materialpool" sandbox=/.test(html) && /const MT_POOL = 'https:\/\/material\.rpi-virtuell\.net\/';/.test(s) && /classList\.toggle\('rahmen', !d\)/.test(s) && /#v-material\.rahmen>main/.test(html), 'Material finden lädt nicht den Materialpool');
+  // Größen der Navigation in zwei Stufen
+  assert(/--sb-h:44px;--sb-h2:36px;--sb-ding:128px/.test(html) && /\.sb-weg\.ein\{height:var\(--sb-h2\);font-size:15px\}/.test(html) && /\.sb-ranken\.auf \.sb-ort\{color:#fff;transform:none;height:var\(--sb-h2\)/.test(html), 'Größen der Navigation sind nicht abgestimmt');
+  assert(/\.sb\.auf #sbWege\.zw\{padding-bottom:16px\}/.test(html), 'Kasten der Community ist unten abgeschnitten');
+  // Jeder Ort legt seine Wege selbst fest: nur auf die eigene Seite
   const orte = (s.match(/const OEKO_ORTE = \[[\s\S]*?\n  \];/) || [''])[0];
   assert(/'termine\.finden': 'https:\/\/relilab\.org\/termine\/'/.test(orte) && /'termine\.finden': 'https:\/\/religlobal\.org\/termine\/'/.test(orte), 'Wege auf die eigene Seite');
-  assert(/id: 'rpi-virtuell'[^\n]*'termine\.finden': 'finden\/fortbildungen'/.test(orte) && /id: 'oercommunity'[^\n]*'news\.finden': 'community\?c=oercommunity&tab=art'/.test(orte) && /id: 'frieden', n: 'Friedenspädagogik', web: ''[^\n]*wege: \{\}/.test(orte), 'Wege in den Datenraum, mit eigenem Ausschnitt oder ohne Eintrag');
+  assert(![...orte.matchAll(/'[a-z]+\.[a-z]+': '([^']+)'/g)].some((m) => !/^https:\/\//.test(m[1])) && /id: 'rpi-virtuell'[^\n]*wege: \{\}/.test(orte) && /id: 'frieden', n: 'Friedenspädagogik', web: ''[^\n]*wege: \{\}/.test(orte), 'ein Weg führt noch in den Hub statt auf die eigene Seite');
   const w = fn('sbWeg');
-  assert(/const k = sbKontext\(\), ziel = k\.o && k\.o\.wege\[akt\]/.test(w) && /\/\^https:\\\/\\\/\/\.test\(ziel\) \? 'ort\?o=' \+ k\.o\.id \+ '&w=' \+ akt : ziel/.test(w), 'erst gilt, was der Ort festgelegt hat');
+  assert(/const k = sbKontext\(\), ziel = k\.o && k\.o\.wege\[akt\]/.test(w) && /if \(\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) go\('ort\?o=' \+ k\.o\.id \+ '&w=' \+ akt\); return false;/.test(w), 'es gilt nur, was der Ort festgelegt hat');
   // Rahmen: nur Adressen aus der Tabelle, kein Wechsel der Hub-Adresse durch die eingebettete Seite
   const o = fn('ortOpen');
   assert(/ortVon\(p\.get\('o'\)\)/.test(o) && /o\.wege\[p\.get\('w'\)\]/.test(o) && !/p\.get\('u'\)|p\.get\('url'\)/.test(o) && /rahmen\.removeAttribute\('src'\)/.test(o), 'Rahmen lädt nur Adressen aus der Tabelle und leert sich beim Verlassen');
@@ -293,7 +308,7 @@ Deno.test('Barrierefreiheit der Blume am Rand: Kontraste, Kontur, Zielgröße, A
   }
   for (const f of ['#2E7B4F', '#5F6670', '#1B2440']) assert(contrast('#FFFFFF', f) >= 4.5, 'Schrift auf der Ranke ' + f);
   for (const [datei, weg, ort] of [[html, '.sb-weg', '.sb-ort'], [skizze, '.weg', '.ort']]) {
-    assert(datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:40px;') && !/1\.5px color-mix/.test(datei), 'Streifen ohne Kontur');
+    assert((datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:var(--sb-h);') || datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:40px;')) && !/1\.5px color-mix/.test(datei), 'Streifen ohne Kontur');
     assert(datei.includes(ort + '{display:flex;align-items:center;gap:8px;flex:none;height:24px;'), 'Stummel mindestens 24 Pixel hoch');
     assert(new RegExp('@media \\(pointer:coarse\\)\\{[^{]*\\' + ort + '\\{height:36px\\}').test(datei), 'mehr Fläche für den Finger');
   }
@@ -357,7 +372,7 @@ Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege z
   for (const d of ['material', 'termine', 'news', 'menschen', 'communities']) assert(new RegExp('\\n    ' + d + ': \\[').test(w), 'Wege bei mir fehlen: ' + d);
   for (const z of [...w.matchAll(/'go:profil\?zu=([a-z]+)'/g)].map((m) => m[1])) assert(html.includes('id="' + z + '"'), 'Sprungziel fehlt auf der Profilseite: ' + z);
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
-  assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : knopf\(s\.raus\) \+ knopf\(s\.rein\)/.test(r), 'rechte Spalte wechselt auf meine Wege');
+  assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : paar\(s\)/.test(r) && /const paar = st => \{ const leer = '<i class="sb-leer"><\/i>', a = knopf\(st\.raus\), b = knopf\(st\.rein\);/.test(r), 'rechte Spalte wechselt auf meine Wege');
   assert(/ichP && ichP\.bild/.test(r) && /oc = ich \? D_FARBE\.ich\[0\]/.test(r), 'Kopf mit eigenem Profilbild, Feld in der Farbe der Mitte');
   assert(/z\.startsWith\('go:'\)\) go\(z\.slice\(3\)\); else standardAktion\(/.test(html), 'Route oder Aktion');
 });
@@ -403,4 +418,17 @@ Deno.test('Kurze Terminlisten zeigen den Kurztext des Termins', () => {
   assert(/class="rl-termin"[^\n]*terminKurz\(t\)[^\n]*class="t-kurz">\$\{esc\(terminKurz\(t\)\)\}/.test(s), 'relilab-Übersicht');
   assert(/class="rv-row"[^\n]*<p class="t-kurz">\$\{rtEsc\(terminKurz\(e\)\)\}/.test(s), 'Termine bei rpi-virtuell');
   assert(/class="oc-termin">[^\n]*<span class="t-kurz">\$\{esc\(terminKurz\(e\)\)\}/.test(s), 'Termine im Schaufenster');
+});
+
+Deno.test('Startseite: Was gerade passiert in fünf Farben; Blume und Erklärtexte größer', () => {
+  const vor = html.indexOf('<section class="narrativ">'), puls = html.indexOf('<section class="puls" id="puls"'), oeko = html.indexOf('<section class="partners" id="partner">');
+  assert(vor > 0 && vor < puls && puls < oeko, 'Der Abschnitt steht nicht zwischen „Worum es hier geht“ und dem Ökosystem');
+  const dinge = [...(s.match(/const PULS = \[[\s\S]*?\n  \];/) || [''])[0].matchAll(/ding: '(\w+)'/g)].map(m => m[1]);
+  assert(dinge.join() === 'material,termine,news,communities,menschen' && /--hc:\$\{D_FARBE\[p\.ding\]\[0\]\}/.test(s), 'fünf Spalten in den Farben der Dinge');
+  // nur echte Einträge aus dem Gefüge und den Aktivitäten; Kommentare und Gespräche zuerst; keine eigene Subscription
+  const sp = (s.match(/  function pulsSpalte\(ding, liste\) \{[\s\S]*?\n  \}/) || [''])[0], la = (s.match(/  function pulsLaden\(\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/stVorschau\(typ, 60\)/.test(sp) && /\[1111, 1\]\.includes\(b\.ev\.kind\)/.test(sp) && /\.slice\(0, 3\)/.test(sp) && /\.slice\(0, 2\)/.test(sp), 'Kreise und Sprechblasen');
+  assert(/ozQuellenLaden\(\)/.test(la) && /pkLaden\(\)/.test(la) && !/pkStart\(|hubAbonnieren\(/.test(la) && /IntersectionObserver/.test(s.slice(s.indexOf('function pulsLaden'), s.indexOf('function pulsLaden') + 900)), 'lädt nicht erst in Sicht oder öffnet eine eigene Subscription');
+  assert(/if \(pulsStand === 'da'\) pulsRender\(\);/.test(s) && /\.puls-raster\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(html) && /@media \(max-width:600px\)\{\.puls-raster\{grid-template-columns:1fr\}\}/.test(html), 'zeichnet nicht mit oder bricht am Handy nicht um');
+  assert(/window\.innerWidth < 640 \? '280' : window\.innerWidth < 1000 \? '340' : '400'/.test(s) && /\.v-drei li\{[^}]*font-size:19px/.test(html) && /\.v-hinweis\{[^}]*font-size:19px/.test(html), 'Blume oder Erklärtexte sind noch klein');
 });
