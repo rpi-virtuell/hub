@@ -35,6 +35,18 @@ Deno.test('Anmeldung: Schreibweise ReliHub, edufeed nur als eine Tür', () => {
   assert((seite.match(/edufeed/g) || []).length === 2, 'edufeed kommt außerhalb des Türenbilds vor');
 });
 
+Deno.test('Anmeldung: Lesen geht ohne Schlüssel, der Passwortspeicher wird angeboten, Bewegung lässt sich abstellen', () => {
+  const bild = (n: string) => (seite.match(new RegExp('data-schritt="' + n + '"[\\s\\S]*?</section>')) || [''])[0].replace(/<svg[\s\S]*?<\/svg>/g, '');
+  assert(/auch ohne Schlüssel/.test(bild('bild2')) && /fürs Mitmachen/.test(bild('bild2')), 'Bild 2 sagt nicht, dass Hineinschauen ohne Schlüssel geht');
+  assert(/Solange du nur liest, sieht dich niemand/.test(bild('bild3')), 'Bild 3 sagt nicht, dass das Profil erst beim Beitragen sichtbar wird');
+  const form = (seite.match(/<form[^>]*id="speicher"[\s\S]*?<\/form>/) || [''])[0];
+  assert(/autocomplete="username"/.test(form) && /type="password"[^>]*autocomplete="new-password"/.test(form) && /type="submit"/.test(form) && !/\baction=/.test(form), 'Der Sichern-Schritt ist kein Anmeldeformular, das der Passwortspeicher erkennt');
+  assert(/\$\('speicher'\)\.addEventListener\('submit', async e => \{\s*e\.preventDefault\(\);/.test(skript), 'Das Formular könnte abgeschickt werden');
+  assert(/Passwortspeicher, der in deinem Browser oder Handy schon eingebaut ist/.test(seite), 'Der eingebaute Passwortspeicher wird nicht als erster Weg genannt');
+  assert(/@media \(prefers-reduced-motion:reduce\)\{\.anim,\.dopen,\.kmove,\.kturn\{animation:none\}\}/.test(seite), 'Die Bewegung lässt sich nicht abstellen');
+  assert(!/https?:\/\//.test((seite.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || ['', ''])[1]), 'Die Richtlinie lässt eine fremde Quelle zu');
+});
+
 Deno.test('Schlüsseltechnik: bekannter Testvektor, Rundweg und Passwortschutz', () => {
   const drei = new Uint8Array(32); drei[31] = 3;
   assert(getPublicKey(drei).toUpperCase() === 'F9308A019258C31049344F85F89D5229B531C845836F99B08601F113BCE036F9', 'Der öffentliche Schlüssel zum Testvektor stimmt nicht');

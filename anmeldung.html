@@ -4,228 +4,297 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Der geheime Schlüssel entsteht in dieser Seite. Die Richtlinie verbietet ihr jede Verbindung nach außen: kein Abruf, kein Formularversand, keine fremden Skripte. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- Der geheime Schlüssel entsteht in dieser Seite. Die Richtlinie verbietet ihr jede Verbindung nach außen: kein Abruf, kein Formularversand, keine fremden Skripte, keine fremden Schriften. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>ReliHub · Anmeldung (Entwurf)</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
-/* Separater Entwurf wie wuchsformen.html: der Anmeldeweg für Neue, Schritt für Schritt. Etappe 1: alles bleibt im Browser, nichts wird veröffentlicht. */
-:root{
-  --grund:#F6F4EE; --karte:#FFFFFF; --tinte:#1C2333; --leise:#5C6475; --linie:#DAD6CB; --hub:#2A3B8E; --hub-tinte:#FFFFFF;
-  --gut:#2E7B4F; --warn:#B3261E; --warn-grund:#FCEDEA; --hinweis:#FFF4CC; --schluessel:#DAB000; --anhaenger:#AF4112;
-  --text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --titel:"Barlow Condensed","Barlow",system-ui,sans-serif;
-}
+/* Separater Entwurf wie wuchsformen.html: der Anmeldeweg für Neue. Gestaltung, Bilder und Bewegung stammen aus dem Klickentwurf des Projektteams, die Schlüsseltechnik darunter ist echt. Alles bleibt im Browser, nichts wird veröffentlicht. */
 *{box-sizing:border-box}
-body{margin:0;background:var(--grund);color:var(--tinte);font:17px/1.5 var(--text)}
-.kopf{display:flex;align-items:center;gap:12px;padding:14px 18px;max-width:680px;margin:0 auto}
-.kopf b{font:700 24px/1 var(--titel)}
-.kopf span{font-size:13px;color:var(--leise);border:1px solid var(--linie);border-radius:999px;padding:2px 10px}
-.kopf button{margin-left:auto}
-main{max-width:680px;margin:0 auto;padding:0 18px 60px}
-.karte{background:var(--karte);border:1px solid var(--linie);border-radius:20px;padding:24px 22px;box-shadow:0 6px 24px rgba(20,26,40,.06)}
+body{margin:0;background:#fbfaf7;color:#1c1b19;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 40px 48px}
+a{color:#3f4f86}a:hover{color:#1c1b19}
+h1{font-size:34px;line-height:1.15;margin:0}
+h2{font-size:26px;line-height:1.2;margin:16px 0 0}
+h3{font-size:19px;line-height:1.25;margin:0}
+p{margin:0 0 4px}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1180px;margin:0 auto 28px}
+.kopf img{height:52px;display:block}
+.stufen{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.stufen li{padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;background:#ece9e2;color:#2b2a27}
+.stufen li.fertig{background:#d5e6e6}
+.stufen li.an{background:#3f4f86;color:#fff}
+main{max-width:1180px;margin:0 auto}
 .schritt[hidden]{display:none}
-h1,h2{font-family:var(--titel);line-height:1.1;margin:0 0 10px}
-h1{font-size:34px} h2{font-size:26px}
-p{margin:0 0 12px}
-.zaehler{font-size:13px;font-weight:600;color:var(--leise);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-.bild{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 16px}
-.reihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-button,.knopf{font:600 16px/1.2 var(--text);padding:12px 18px;border-radius:999px;border:1.5px solid var(--hub);background:var(--hub);color:var(--hub-tinte);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
-button.zweit,.knopf.zweit{background:transparent;color:var(--hub)}
-button.leise{background:transparent;border-color:transparent;color:var(--leise);padding:8px 10px;font-weight:500}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,.knopf:focus-visible,input:focus-visible{outline:3px solid var(--schluessel);outline-offset:2px}
-label{display:block;font-weight:600;margin:14px 0 4px}
-input[type=text],input[type=password]{width:100%;font:inherit;padding:10px 14px;border:1.5px solid var(--linie);border-radius:12px;background:#fff;color:var(--tinte)}
-.wert{font:500 14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;background:var(--grund);border:1px solid var(--linie);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
-.wert.geheim{border-color:var(--warn)}
-.zeile{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
-.zeile small{font-weight:500;color:var(--leise)}
-.kasten{border-radius:14px;padding:12px 14px;margin:14px 0}
-.kasten.warn{background:var(--warn-grund);border:1px solid var(--warn)}
-.kasten.hinweis{background:var(--hinweis);border:1px solid var(--schluessel)}
-.kasten.gut{background:#EAF4EE;border:1px solid var(--gut)}
-.kasten p:last-child{margin:0}
-.wege{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
-.wege button{justify-content:flex-start;border-radius:14px;text-align:left}
-.gruppe{border-top:1px solid var(--linie);margin-top:20px;padding-top:16px}
-.gruppe h3{font:700 19px/1.2 var(--titel);margin:0 0 4px}
-.gruppe>p{color:var(--leise);font-size:15px}
-.fehler{color:var(--warn);font-weight:600;min-height:1.4em;margin:6px 0 0}
-.haken{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px}
-.haken input{width:22px;height:22px;flex:none;margin-top:2px}
+.spalten{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center}
+.spalten.oben{align-items:start}
+.schmal{max-width:620px;margin:0 auto}
+.bild{width:100%;height:auto;display:block}
+.text{display:flex;flex-direction:column;gap:16px;align-items:flex-start;min-width:0}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:28px}
+.reihe{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.b{min-height:48px;padding:10px 22px;border-radius:14px;font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;cursor:pointer;border:2px solid #3f4f86;box-shadow:3px 5px 0 rgba(28,27,25,.14);text-decoration:none;display:inline-flex;align-items:center;text-align:left}
+.p{background:#3f4f86;color:#fff}.s{background:#fff;color:#3f4f86}
+a.b.p:hover{color:#fff}
+.b:disabled{background:#e4e1da;border-color:#e4e1da;color:#55524c;cursor:not-allowed;box-shadow:none}
+.b:active:not(:disabled){transform:translate(2px,3px);box-shadow:1px 2px 0 rgba(28,27,25,.14)}
+.klein{background:none;border:0;padding:4px 2px;font-weight:600;font-size:15px;line-height:1.2;font-family:inherit;color:#3f4f86;text-decoration:underline;cursor:pointer;min-height:32px}
+.b:focus-visible,.klein:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.av:focus-visible{outline:3px solid #f0b64a;outline-offset:2px}
+.k{font-size:14px;color:#55524c}
+.box,.code{background:#fff;border-radius:14px;padding:14px 18px;box-shadow:3px 6px 14px rgba(28,27,25,.1);align-self:stretch;display:block}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;margin:0;word-break:break-all}
+.code b{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.note{color:#6b4a00}.ok{color:#245c5c;font-weight:600}.err{color:#a82f5f;font-weight:600}
+.meldung{min-height:1.5em;align-self:stretch}
+.f{display:flex;flex-direction:column;gap:6px;align-self:stretch}
+label,.l{font-weight:600;font-size:15px;margin-top:6px}
+input,textarea{font:inherit;padding:11px 12px;border:2px solid #8a857c;border-radius:10px;background:#fff;color:#1c1b19;width:100%}
+summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}
+details{align-self:stretch}
+.av{width:72px;height:72px;border-radius:50%;border:3px solid transparent;background:#f2eee6;padding:4px;cursor:pointer}
+.av[aria-pressed="true"]{border-color:#3f4f86}
+.wege{display:flex;flex-direction:column;gap:12px;align-items:flex-start;align-self:stretch}
 #qrBox{text-align:center;margin:12px 0}
-#qrBox svg{width:min(300px,100%);height:auto;background:#fff;border:1px solid var(--linie);border-radius:12px}
-.fuss{font-size:14px;color:var(--leise);margin-top:18px}
+#qrBox svg{width:min(280px,100%);height:auto;border-radius:12px}
+#lauf{width:100%;margin:16px 0 4px}
+.fuss{text-align:center;margin-top:36px}
+/* Bewegung: Schritte gleiten herein, der Schlüssel wandert von Tür zu Tür und schließt auf */
+.anim{animation:in .9s ease both}
+@keyframes in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.dopen,.kmove,.kturn{animation-duration:8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.dopen{transform-box:fill-box;transform-origin:left center}
+.kmove{transform:translate(122px,130px);animation-name:kmove}.kturn{animation-name:kturn}
+@keyframes kmove{0%{transform:translate(300px,400px)}12%,28%{transform:translate(122px,130px)}40%,56%{transform:translate(396px,130px)}68%,95%{transform:translate(122px,296px)}100%{transform:translate(300px,400px)}}
+@keyframes kturn{0%,14%{transform:rotate(0deg)}18%{transform:rotate(-35deg)}24%,42%{transform:rotate(0deg)}46%{transform:rotate(-35deg)}52%,70%{transform:rotate(0deg)}74%{transform:rotate(-35deg)}80%,100%{transform:rotate(0deg)}}
+.d0{animation-name:door0}@keyframes door0{0%,17%{transform:scaleX(1)}25%,95%{transform:scaleX(.2)}100%{transform:scaleX(1)}}
+.d1{animation-name:door1}@keyframes door1{0%,45%{transform:scaleX(1)}53%,95%{transform:scaleX(.2)}100%{transform:scaleX(1)}}
+.d2{animation-name:door2}@keyframes door2{0%,73%{transform:scaleX(1)}81%,95%{transform:scaleX(.2)}100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.anim,.dopen,.kmove,.kturn{animation:none}}
+@media (max-width:820px){
+  body{padding:14px 16px 40px;font-size:16px}
+  h1{font-size:28px}h2{font-size:22px}
+  .kopf{margin-bottom:18px;gap:10px}.kopf img{height:40px}
+  .stufen li{padding:6px 11px;font-size:13px}
+  .kopf .stufen{order:3;width:100%}
+  .kopf .b{min-height:40px;padding:6px 14px}
+  .spalten{grid-template-columns:minmax(0,1fr);gap:18px}
+  .bild{max-width:440px;margin:0 auto}
+  .nav{margin-top:20px}
+}
 #druck{display:none}
 @media print{
   body>*:not(#druck){display:none!important}
-  #druck{display:block;padding:24px;color:#000;font:14pt/1.4 var(--text)}
+  #druck{display:block;padding:24px;color:#000;font:14pt/1.4 system-ui,sans-serif}
   #druck svg{width:9cm;height:9cm}
-  #druck .wert{font-size:10pt;background:none;border:1px solid #000}
+  #druck .code{font-size:10pt;box-shadow:none;border:1px solid #000}
 }
 </style>
 </head>
 <body>
-<header class="kopf"><b>ReliHub</b><span>Anmeldung · Entwurf</span><button type="button" class="leise" id="vonVorn">Von vorn</button></header>
+<header class="kopf"><img src="data:image/png;base64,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" alt="ReliHub"><ol class="stufen" aria-label="Schritte"><li data-stufe="0">1 Verstehen</li><li data-stufe="1">2 Schlüssel</li><li data-stufe="2">3 Sichern</li><li data-stufe="3">4 Profil</li></ol><button type="button" class="b s" id="vonVorn">Von vorn</button></header>
 <main>
-<div class="karte">
 
-<section class="schritt" data-schritt="start">
-  <svg class="bild" viewBox="0 0 340 170" role="img" aria-label="Eine Person winkt zur Begrüßung"><circle cx="170" cy="62" r="30" fill="#F1693E"/><path d="M110 170c4-44 28-62 60-62s56 18 60 62z" fill="#2A3B8E"/><path d="M226 120l34-54" stroke="#2A3B8E" stroke-width="16" stroke-linecap="round"/><circle cx="264" cy="58" r="13" fill="#F1693E"/></svg>
+<section class="schritt anim" data-schritt="start"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Eine Person winkt zur Begrüßung" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g transform="translate(270 80) scale(1.8)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#55679f"/><circle cx="0" cy="48" r="44" fill="#d9a577"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#4a3b32"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M350 345Q440 325 452 215" fill="none" stroke="#55679f" stroke-width="40" stroke-linecap="round"/><path d="M440 180l-14-36M452 176l-3-44M466 178l10-40M476 188l22-30M438 198l-24-12" fill="none" stroke="#d9a577" stroke-width="13" stroke-linecap="round"/><circle cx="456" cy="194" r="27" fill="#d9a577"/></g><path d="M510 135q20 24 14 58M532 118q32 38 22 92M400 128q-14 18-12 44" fill="none" stroke="#1c1b19" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg></div><div class="text">
   <h1>Willkommen im ReliHub</h1>
-  <p>Zum Lesen und Finden brauchst du nichts. Zum Mitmachen brauchst du einen persönlichen Schlüssel. Wir zeigen dir in wenigen Schritten, was das ist.</p>
-  <div class="reihe"><button type="button" data-geh="bild1">Ich möchte mitmachen</button><a class="knopf zweit" href="index.html#profil">Ich habe schon einen Schlüssel</a></div>
-</section>
+  <p>Zum Lesen und Finden brauchst du nichts. Zum Mitmachen brauchst du einen persönlichen Schlüssel.</p>
+  <div class="wege"><button type="button" class="b p" data-geh="bild1">Ich möchte mitmachen</button><a class="b s" href="index.html#profil">Für nostr-Profis: Ich habe schon einen Schlüssel</a></div>
+</div></div></section>
 
-<section class="schritt" data-schritt="bild1">
-  <svg class="bild" viewBox="0 0 340 170" role="img" aria-label="Eine Person hält ihren Schlüssel in der Hand"><circle cx="110" cy="62" r="28" fill="#F1693E"/><path d="M54 170c4-42 26-58 56-58s52 16 56 58z" fill="#2A3B8E"/><g transform="translate(196 78)"><circle cx="22" cy="22" r="20" fill="none" stroke="#DAB000" stroke-width="10"/><path d="M42 22h76M96 22v20M112 22v14" stroke="#DAB000" stroke-width="10" stroke-linecap="round"/></g></svg>
-  <div class="zaehler">Bild 1 von 5</div><h2>Dein Schlüssel</h2>
+<section class="schritt anim" data-schritt="bild1" data-stufe="0"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Eine Person hält ihren Schlüssel in der Hand" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g transform="translate(180 110) scale(1.6)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#55679f"/><circle cx="0" cy="48" r="44" fill="#d9a577"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#4a3b32"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><path d="M250 340q50-10 80-90" fill="none" stroke="#55679f" stroke-width="30" stroke-linecap="round"/><circle cx="334" cy="244" r="20" fill="#d9a577"/><g transform="translate(350 230) rotate(0) scale(1.15)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g></svg></div><div class="text">
+  <p class="k">Bild 1 von 5</p><h1>Dein Schlüssel …</h1>
   <p>Du erhältst gleich einen persönlichen Schlüssel. Es ist ein Allzweckschlüssel.</p>
-  <div class="reihe"><button type="button" class="zweit" data-geh="start">Zurück</button><button type="button" data-geh="bild2">Weiter</button></div>
-</section>
+</div></div></section>
 
-<section class="schritt" data-schritt="bild2">
-  <svg class="bild" viewBox="0 0 340 170" role="img" aria-label="Ein Schlüssel öffnet viele Türen: ReliHub, relilab, reliGlobal, Materialpool, rpi-virtuell, edufeed und viele mehr"><g font-family="Barlow,sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#fff"><rect x="6" y="20" width="50" height="104" rx="6" fill="#2A3B8E"/><text x="31" y="78">ReliHub</text><rect x="62" y="20" width="50" height="104" rx="6" fill="#85992C"/><text x="87" y="78">relilab</text><rect x="118" y="20" width="50" height="104" rx="6" fill="#AF4112"/><text x="143" y="78" font-size="9.5">reliGlobal</text><rect x="174" y="20" width="50" height="104" rx="6" fill="#B549F0"/><text x="199" y="72" font-size="9.5">Material-</text><text x="199" y="84" font-size="9.5">pool</text><rect x="230" y="20" width="50" height="104" rx="6" fill="#2E7B4F"/><text x="255" y="72" font-size="9.5">rpi-</text><text x="255" y="84" font-size="9.5">virtuell</text><rect x="286" y="20" width="50" height="104" rx="6" fill="#F1693E"/><text x="311" y="78">edufeed</text></g><g transform="translate(120 132)"><circle cx="12" cy="12" r="10" fill="none" stroke="#DAB000" stroke-width="6"/><path d="M22 12h56M64 12v12M74 12v9" stroke="#DAB000" stroke-width="6" stroke-linecap="round"/></g></svg>
-  <div class="zaehler">Bild 2 von 5 · … und viele mehr</div><h2>Dein Schlüssel öffnet viele Türen</h2>
-  <p>Der Schlüssel öffnet die Türen zu allen Angeboten, die sich am offenen Datenraum beteiligen. Der ReliHub und mit ihm verbundene Angebote gehören dazu.</p>
-  <div class="reihe"><button type="button" class="zweit" data-geh="bild1">Zurück</button><button type="button" data-geh="bild3">Weiter</button></div>
-</section>
+<section class="schritt anim" data-schritt="bild2" data-stufe="0"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Ein Schlüssel wandert von Tür zu Tür. Namen wie ReliHub, relilab, reliGlobal, Materialpool, rpi-virtuell und edufeed stehen beispielhaft für alle Angebote" class="bild"><defs><clipPath id="doorclip"><rect width="600" height="440" rx="24"/></clipPath></defs><g clip-path="url(#doorclip)"><rect width="600" height="440" fill="#f2eee6"/><g opacity="0.28"><rect x="-62" y="-68" width="86" height="112" rx="30" fill="#55679f"/><circle cx="8" cy="-4" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="-62" y="396" width="86" height="112" rx="30" fill="#4a9494"/><circle cx="8" cy="460" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="52" y="-68" width="86" height="112" rx="30" fill="#4a9494"/><circle cx="122" cy="-4" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="52" y="396" width="86" height="112" rx="30" fill="#8566ad"/><circle cx="122" cy="460" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="189" y="-68" width="86" height="112" rx="30" fill="#8566ad"/><circle cx="259" cy="-4" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="189" y="396" width="86" height="112" rx="30" fill="#c4568e"/><circle cx="259" cy="460" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="326" y="-68" width="86" height="112" rx="30" fill="#c4568e"/><circle cx="396" cy="-4" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="326" y="396" width="86" height="112" rx="30" fill="#55679f"/><circle cx="396" cy="460" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="463" y="-68" width="86" height="112" rx="30" fill="#55679f"/><circle cx="533" cy="-4" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="463" y="396" width="86" height="112" rx="30" fill="#4a9494"/><circle cx="533" cy="460" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="576" y="-68" width="86" height="112" rx="30" fill="#4a9494"/><circle cx="646" cy="-4" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="576" y="396" width="86" height="112" rx="30" fill="#8566ad"/><circle cx="646" cy="460" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="-62" y="66" width="86" height="112" rx="30" fill="#c4568e"/><circle cx="8" cy="130" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="576" y="66" width="86" height="112" rx="30" fill="#4a9494"/><circle cx="646" cy="130" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="-62" y="232" width="86" height="112" rx="30" fill="#55679f"/><circle cx="8" cy="296" r="5" fill="#fbfaf7"/></g><g opacity="0.28"><rect x="576" y="232" width="86" height="112" rx="30" fill="#8566ad"/><circle cx="646" cy="296" r="5" fill="#fbfaf7"/></g><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="52" y="66" width="86" height="112" rx="30" fill="#fff1c7"/><g class="dopen d0"><rect x="52" y="66" width="86" height="112" rx="30" fill="#55679f"/><circle cx="122" cy="130" r="5" fill="#fbfaf7"/></g><rect x="189" y="66" width="86" height="112" rx="30" fill="#fff1c7"/><g class="dopen d3"><rect x="189" y="66" width="86" height="112" rx="30" fill="#4a9494"/><circle cx="259" cy="130" r="5" fill="#fbfaf7"/></g><rect x="326" y="66" width="86" height="112" rx="30" fill="#fff1c7"/><g class="dopen d1"><rect x="326" y="66" width="86" height="112" rx="30" fill="#8566ad"/><circle cx="396" cy="130" r="5" fill="#fbfaf7"/></g><rect x="463" y="66" width="86" height="112" rx="30" fill="#fff1c7"/><g class="dopen d5"><rect x="463" y="66" width="86" height="112" rx="30" fill="#c4568e"/><circle cx="533" cy="130" r="5" fill="#fbfaf7"/></g><rect x="52" y="232" width="86" height="112" rx="30" fill="#fff1c7"/><g class="dopen d2"><rect x="52" y="232" width="86" height="112" rx="30" fill="#8566ad"/><circle cx="122" cy="296" r="5" fill="#fbfaf7"/></g><rect x="189" y="232" width="86" height="112" rx="30" fill="#fff1c7"/><g class="dopen d4"><rect x="189" y="232" width="86" height="112" rx="30" fill="#c4568e"/><circle cx="259" cy="296" r="5" fill="#fbfaf7"/></g><g opacity="0.5"><rect x="326" y="232" width="86" height="112" rx="30" fill="#55679f"/><circle cx="396" cy="296" r="5" fill="#fbfaf7"/></g><g opacity="0.5"><rect x="463" y="232" width="86" height="112" rx="30" fill="#4a9494"/><circle cx="533" cy="296" r="5" fill="#fbfaf7"/></g><g class="kmove"><g class="kturn"><g transform="translate(43 -50) rotate(131) scale(0.55)"><path fill="#f0b64a" stroke="#1c1b19" stroke-width="2" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" stroke="#1c1b19" stroke-width="2" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g></g></g></g><g><rect x="56" y="183" width="79" height="24" rx="12" fill="#fbfaf7"/><text x="95" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1b19">ReliHub</text><rect x="193" y="183" width="79" height="24" rx="12" fill="#fbfaf7"/><text x="232" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1b19">relilab</text><rect x="316" y="183" width="105" height="24" rx="12" fill="#fbfaf7"/><text x="369" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1b19">reliGlobal</text><rect x="445" y="183" width="122" height="24" rx="12" fill="#fbfaf7"/><text x="506" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1b19">Materialpool</text><rect x="34" y="349" width="122" height="24" rx="12" fill="#fbfaf7"/><text x="95" y="366" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1b19">rpi-virtuell</text><rect x="193" y="349" width="79" height="24" rx="12" fill="#fbfaf7"/><text x="232" y="366" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1b19">edufeed</text><rect x="358" y="349" width="157" height="24" rx="12" fill="#fbfaf7"/><text x="437" y="366" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1b19">… und viele mehr</text></g></g></svg></div><div class="text">
+  <p class="k">Bild 2 von 5</p><h1>Ein Schlüssel für viele Türen</h1>
+  <p>Hineinschauen kannst du überall auch ohne Schlüssel. Der Schlüssel ist fürs Mitmachen: Mit ihm kannst du in allen Angeboten etwas beitragen, die sich am offenen Datenraum beteiligen. Der ReliHub und mit ihm verbundene Angebote gehören dazu.</p>
+</div></div></section>
 
-<section class="schritt" data-schritt="bild3">
-  <svg class="bild" viewBox="0 0 340 170" role="img" aria-label="Am Schlüssel hängt ein Anhänger mit dem Profil"><g transform="translate(40 40)"><circle cx="30" cy="30" r="26" fill="none" stroke="#DAB000" stroke-width="12"/><path d="M56 30h110M140 30v26M158 30v18" stroke="#DAB000" stroke-width="12" stroke-linecap="round"/></g><path d="M70 96c0 30 60 10 110 34" fill="none" stroke="#5C6475" stroke-width="3"/><g transform="translate(176 96) rotate(14)"><rect width="120" height="62" rx="10" fill="#AF4112"/><circle cx="24" cy="31" r="13" fill="#fff"/><rect x="46" y="20" width="60" height="8" rx="4" fill="#fff"/><rect x="46" y="36" width="42" height="6" rx="3" fill="#fff" opacity=".7"/></g></svg>
-  <div class="zaehler">Bild 3 von 5</div><h2>An deinem Schlüssel hängt ein Profil</h2>
-  <p>Wenn du eine Tür aufschließt, wird dieses Profil nach außen gezeigt.</p>
-  <div class="reihe"><button type="button" class="zweit" data-geh="bild2">Zurück</button><button type="button" data-geh="bild4">Weiter</button></div>
-</section>
+<section class="schritt anim" data-schritt="bild3" data-stufe="0"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Der Anhänger wird nach außen gezeigt, andere erkennen die Person" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g transform="translate(100 190) scale(1.1)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#4a9494"/><circle cx="0" cy="48" r="44" fill="#b98262"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#1c1b19"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(500 190) scale(1.1)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#8566ad"/><circle cx="0" cy="48" r="44" fill="#e8bd94"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#a8552f"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(255 60) rotate(0) scale(0.7)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><path d="M255 82q20 30 45 35" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/><g transform="translate(300 112) scale(1.7)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-48" y="0" width="96" height="124" rx="16" fill="#c4568e"/><circle cx="0" cy="13" r="6" fill="#fbfaf7"/><rect x="-38" y="26" width="76" height="72" rx="8" fill="#fbfaf7"/><g transform="translate(0 34) scale(0.34)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#55679f"/><circle cx="0" cy="48" r="44" fill="#d9a577"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#4a3b32"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g></g><text x="300" y="380" text-anchor="middle" font-size="22" font-weight="700" fill="#1c1b19">Das bin ich!</text></svg></div><div class="text">
+  <p class="k">Bild 3 von 5</p><h1>An deinem Schlüssel hängt ein Profil.</h1>
+  <p>Solange du nur liest, sieht dich niemand. Erst wenn du etwas beiträgst, steht dein Profil dabei. So wissen andere, von wem es kommt.</p>
+</div></div></section>
 
-<section class="schritt" data-schritt="bild4">
-  <svg class="bild" viewBox="0 0 340 170" role="img" aria-label="Am Profil hängen Beiträge, Materialien und Verbindungen"><rect x="110" y="54" width="120" height="62" rx="10" fill="#AF4112"/><circle cx="134" cy="85" r="13" fill="#fff"/><rect x="156" y="74" width="60" height="8" rx="4" fill="#fff"/><rect x="156" y="90" width="42" height="6" rx="3" fill="#fff" opacity=".7"/><g stroke="#5C6475" stroke-width="3"><path d="M110 70L62 40M230 70l48-30M170 116v26"/></g><g font-family="Barlow,sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#fff"><rect x="8" y="14" width="86" height="30" rx="15" fill="#F1693E"/><text x="51" y="34">Beiträge</text><rect x="246" y="14" width="88" height="30" rx="15" fill="#85992C"/><text x="290" y="34">Materialien</text><rect x="116" y="138" width="108" height="30" rx="15" fill="#B549F0"/><text x="170" y="158">Verbindungen</text></g></svg>
-  <div class="zaehler">Bild 4 von 5</div><h2>Dein Profil nimmst du überall mit hin</h2>
-  <p>Dein Profil beinhaltet all deine Aktivitäten: deine Beiträge, deine Materialien, deine Verbindungen. Egal welche Tür du aufschließt, es ist immer alles da.</p>
-  <div class="reihe"><button type="button" class="zweit" data-geh="bild3">Zurück</button><button type="button" data-geh="bild5">Weiter</button></div>
-</section>
+<section class="schritt anim" data-schritt="bild4" data-stufe="0"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Am Profil hängen Beiträge, Materialien und Verbindungen" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><path d="M230 90Q260 40 300 55M300 216Q240 250 112 280M300 216V280M300 216Q360 250 488 280" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/><g transform="translate(130 90) rotate(0) scale(0.8)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><g transform="translate(300 36) scale(1.45)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-48" y="0" width="96" height="124" rx="16" fill="#c4568e"/><circle cx="0" cy="13" r="6" fill="#fbfaf7"/><rect x="-38" y="26" width="76" height="72" rx="8" fill="#fbfaf7"/><g transform="translate(0 34) scale(0.34)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#55679f"/><circle cx="0" cy="48" r="44" fill="#d9a577"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#4a3b32"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g></g><g transform="translate(112 268)"><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-78" y="0" width="156" height="142" rx="18" fill="#fbfaf7"/></g><circle cx="0" cy="12" r="5" fill="#55679f"/><path d="M-38 34h76a10 10 0 0 1 10 10v28a10 10 0 0 1-10 10h-44l-20 18v-18h-12a10 10 0 0 1-10-10v-28a10 10 0 0 1 10-10z" fill="#55679f"/><path d="M-30 50h60M-30 66h40" stroke="#fbfaf7" stroke-width="6" stroke-linecap="round"/><text x="0" y="124" text-anchor="middle" font-size="17" font-weight="700" fill="#1c1b19">Beiträge</text></g><g transform="translate(300 268)"><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-78" y="0" width="156" height="142" rx="18" fill="#fbfaf7"/></g><circle cx="0" cy="12" r="5" fill="#4a9494"/><rect x="-36" y="28" width="52" height="66" rx="6" fill="#f0b64a" transform="rotate(-10 -10 61)"/><rect x="-14" y="32" width="52" height="66" rx="6" fill="#4a9494"/><path d="M-3 50h30M-3 64h30M-3 78h20" stroke="#fbfaf7" stroke-width="5" stroke-linecap="round"/><text x="0" y="124" text-anchor="middle" font-size="17" font-weight="700" fill="#1c1b19">Materialien</text></g><g transform="translate(488 268)"><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-78" y="0" width="156" height="142" rx="18" fill="#fbfaf7"/></g><circle cx="0" cy="12" r="5" fill="#c4568e"/><path d="M0 44L-36 86L36 86Z" fill="none" stroke="#1c1b19" stroke-width="3"/><circle cx="0" cy="44" r="15" fill="#c4568e"/><circle cx="-36" cy="86" r="15" fill="#8566ad"/><circle cx="36" cy="86" r="15" fill="#4a9494"/><text x="0" y="124" text-anchor="middle" font-size="17" font-weight="700" fill="#1c1b19">Verbindungen</text></g></svg></div><div class="text">
+  <p class="k">Bild 4 von 5</p><h1>Dein Profil nimmst du überall mit hin.</h1>
+  <p>Dein Profil beinhaltet all deine Aktivitäten. Deine Beiträge, deine Materialien, deine Verbindungen. Egal welche Tür du aufschließt, es ist immer alles da.</p>
+</div></div></section>
 
-<section class="schritt" data-schritt="bild5">
-  <svg class="bild" viewBox="0 0 340 170" role="img" aria-label="Eine Person streckt die Hand nach einem Schlüssel aus"><circle cx="90" cy="62" r="28" fill="#F1693E"/><path d="M34 170c4-42 26-58 56-58s52 16 56 58z" fill="#2A3B8E"/><path d="M140 128l56-30" stroke="#2A3B8E" stroke-width="14" stroke-linecap="round"/><g transform="translate(212 60)"><circle cx="20" cy="20" r="18" fill="none" stroke="#DAB000" stroke-width="9"/><path d="M38 20h70M88 20v18M102 20v13" stroke="#DAB000" stroke-width="9" stroke-linecap="round"/></g></svg>
-  <div class="zaehler">Bild 5 von 5</div><h2>Ich möchte einen Schlüssel haben</h2>
+<section class="schritt anim" data-schritt="bild5" data-stufe="0"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Eine Person streckt die Hand nach einem Schlüssel aus" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g transform="translate(170 110) scale(1.6)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#55679f"/><circle cx="0" cy="48" r="44" fill="#d9a577"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#4a3b32"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><path d="M232 340Q300 300 340 215" fill="none" stroke="#55679f" stroke-width="30" stroke-linecap="round"/><circle cx="346" cy="202" r="21" fill="#d9a577"/><g transform="translate(395 140) rotate(-20) scale(1.25)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><path d="M400 74l-8-30M452 68l12-28M500 96l28-18M520 150h32M392 214l-6 28M452 205l14 28" fill="none" stroke="#c4568e" stroke-width="7" stroke-linecap="round"/></svg></div><div class="text">
+  <p class="k">Bild 5 von 5</p><h1>Ich möchte einen Schlüssel haben.</h1>
   <p>Mit einem Klick entstehen dein geheimer Schlüssel und dein öffentlicher Anhänger. Beides entsteht auf deinem Gerät und verlässt es nicht.</p>
-  <div class="reihe"><button type="button" class="zweit" data-geh="bild4">Zurück</button><button type="button" id="erzeugen">Schlüssel erzeugen</button></div>
-  <p class="fehler" id="erzeugenFehler" role="alert"></p>
-</section>
+  <button type="button" class="b p" id="erzeugen">Schlüssel erzeugen</button>
+  <p class="err meldung" id="erzeugenFehler" role="alert"></p>
+</div></div></section>
 
-<section class="schritt" data-schritt="schluessel">
-  <h2>Herzlichen Glückwunsch</h2>
-  <p>Das ist dein Schlüssel. Er besteht aus zwei Teilen.</p>
-  <div class="zeile">Öffentlicher Anhänger <small>dürfen alle sehen</small></div>
-  <div class="wert" id="npub"></div>
-  <div class="zeile">Geheimer Schlüssel <small>nur für dich</small><button type="button" class="leise" id="zeigen" aria-pressed="false">anzeigen</button></div>
-  <div class="wert geheim" id="nsec" aria-live="off"></div>
-  <div class="kasten warn"><p><b>Verliere deinen Schlüssel nicht.</b> Mit ihm verlierst du deine Identität im Datenraum. Niemand kann ihn für dich wiederherstellen.</p></div>
-  <div class="reihe"><button type="button" data-geh="passwort">Weiter zum Sichern</button></div>
-</section>
+<div id="bildNav" hidden>
+  <div id="laufBereich" hidden><progress id="lauf" max="40" value="0" aria-label="Fortschritt"></progress><p class="k" id="laufText"></p></div>
+  <div class="nav"><div class="reihe"><button type="button" class="b s" id="bildZurueck">Zurück</button><button type="button" class="b p" id="bildWeiter">Weiter</button></div><button type="button" class="b s" id="abspielen">Von selbst abspielen</button></div>
+</div>
 
-<section class="schritt" data-schritt="passwort">
-  <h2>Schütze deinen Schlüssel mit einem Passwort</h2>
+<section class="schritt anim" data-schritt="schluessel" data-stufe="1"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="nsec ist der geheime Schlüssel, npub der öffentliche Anhänger" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="30" y="50" width="260" height="340" rx="22" fill="#fbfaf7"/><rect x="310" y="50" width="260" height="340" rx="22" fill="#fbfaf7"/></g><g transform="translate(105 180) rotate(0) scale(1.1)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><text x="160" y="280" text-anchor="middle" font-size="34" font-weight="700" fill="#1c1b19">nsec1…</text><text x="160" y="318" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1b19">secret = geheim</text><text x="160" y="350" text-anchor="middle" font-size="16" font-weight="700" fill="#a82f5f">Nur für dich</text><g transform="translate(440 100) scale(1.2)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-48" y="0" width="96" height="124" rx="16" fill="#c4568e"/><circle cx="0" cy="13" r="6" fill="#fbfaf7"/><rect x="-38" y="26" width="76" height="72" rx="8" fill="#fbfaf7"/><g transform="translate(0 34) scale(0.34)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#55679f"/><circle cx="0" cy="48" r="44" fill="#d9a577"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#4a3b32"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><text x="0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">npub</text></g><text x="440" y="290" text-anchor="middle" font-size="34" font-weight="700" fill="#1c1b19">npub1…</text><text x="440" y="325" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1b19">public = öffentlich</text><text x="440" y="355" text-anchor="middle" font-size="16" font-weight="700" fill="#2f6666">Dürfen alle sehen</text></svg></div><div class="text">
+  <h1>Dein Schlüssel</h1>
+  <p class="code"><b>Anhänger (öffentlich)</b><br><span id="npub"></span></p>
+  <p class="code"><b>Schlüssel (geheim)</b> <button type="button" class="klein" id="zeigen" aria-pressed="false">anzeigen</button><br><span id="nsec" aria-live="off"></span></p>
+  <p>Dein Schlüssel und dein Profil sind lange Zeichenfolgen mit eindeutigem Anfang:</p>
+  <p>nsec (secret) ist dein geheimer Schlüssel.</p>
+  <p>npub (public) ist dein öffentlich sichtbarer Schlüsselanhänger. Wenn du etwas beiträgst, steht dein npub dabei.</p>
+  <button type="button" class="b p" data-geh="sichern">Weiter zum Sichern</button>
+</div></div></section>
+
+<section class="schritt anim" data-schritt="sichern" data-stufe="2"><div class="spalten oben"><div><svg viewBox="0 0 600 440" role="img" aria-label="Konfetti zum Glückwunsch; ein Pfeil führt den Schlüssel in den Passwortspeicher" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="40" cy="50" r="7" fill="#c4568e"/><rect x="95" y="95" width="20" height="9" rx="2" fill="#4a9494" transform="rotate(47 105 99)"/><path d="M70 150q8-12 16 0t16 0" fill="none" stroke="#8566ad" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="40" r="7" fill="#f0b64a"/><rect x="185" y="110" width="20" height="9" rx="2" fill="#55679f" transform="rotate(8 195 114)"/><path d="M235 60q8-12 16 0t16 0" fill="none" stroke="#c4568e" stroke-width="5" stroke-linecap="round"/><circle cx="270" cy="130" r="7" fill="#4a9494"/><rect x="300" y="35" width="20" height="9" rx="2" fill="#8566ad" transform="rotate(149 310 39)"/><path d="M345 95q8-12 16 0t16 0" fill="none" stroke="#f0b64a" stroke-width="5" stroke-linecap="round"/><circle cx="395" cy="45" r="7" fill="#55679f"/><rect x="430" y="105" width="20" height="9" rx="2" fill="#c4568e" transform="rotate(110 440 109)"/><path d="M480 55q8-12 16 0t16 0" fill="none" stroke="#4a9494" stroke-width="5" stroke-linecap="round"/><circle cx="525" cy="120" r="7" fill="#8566ad"/><rect x="560" y="60" width="20" height="9" rx="2" fill="#f0b64a" transform="rotate(71 570 64)"/><path d="M35 330q8-12 16 0t16 0" fill="none" stroke="#55679f" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="360" r="7" fill="#c4568e"/><rect x="180" y="330" width="20" height="9" rx="2" fill="#4a9494" transform="rotate(32 190 334)"/><path d="M250 375q8-12 16 0t16 0" fill="none" stroke="#8566ad" stroke-width="5" stroke-linecap="round"/><circle cx="285" cy="300" r="7" fill="#f0b64a"/><rect x="575" y="230" width="20" height="9" rx="2" fill="#55679f" transform="rotate(173 585 234)"/><path d="M215 170q8-12 16 0t16 0" fill="none" stroke="#c4568e" stroke-width="5" stroke-linecap="round"/><circle cx="130" cy="130" r="7" fill="#4a9494"/><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="355" y="160" width="200" height="200" rx="22" fill="#55679f"/><rect x="373" y="178" width="164" height="164" rx="14" fill="#3f4f86"/></g><rect x="424" y="248" width="62" height="48" rx="8" fill="#fbfaf7"/><path d="M437 248v-14a18 18 0 0 1 36 0v14" fill="none" stroke="#fbfaf7" stroke-width="9"/><g transform="translate(90 255) scale(1.25)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><path d="M150 205Q250 95 385 148" fill="none" stroke="#1c1b19" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 18"/><path d="M368 118L398 154L352 162" fill="none" stroke="#1c1b19" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="455" y="398" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1b19">Passwortspeicher</text></svg></div><div class="text">
+  <h1>Herzlichen Glückwunsch</h1>
+  <p>Du hast jetzt einen eigenen Schlüssel.</p>
+  <h2>Verliere deinen Schlüssel nicht</h2>
+  <p>Mit ihm verlierst du deine Identität im Datenraum. Niemand kann ihn für dich wiederherstellen. Am sichersten liegt er im Passwortspeicher, der in deinem Browser oder Handy schon eingebaut ist. Dort schützt ihn dein Gerät, oft mit Fingerabdruck oder Gesicht.</p>
+  <!-- Wie ein Anmeldeformular gebaut, damit Browser und Handy von selbst anbieten, den Schlüssel zu speichern: Anhänger als Benutzername, Schlüssel als Passwort. Abgeschickt wird nichts. -->
+  <form class="box f" id="speicher" autocomplete="on">
+    <label for="spName">Benutzername: dein Anhänger</label><input type="text" id="spName" name="username" autocomplete="username" readonly>
+    <label for="spPw">Passwort: dein Schlüssel</label><input type="password" id="spPw" name="password" autocomplete="new-password">
+    <div class="reihe" style="margin-top:10px"><button type="submit" class="b p">Im Passwortspeicher sichern</button></div>
+    <p class="k">Dein Browser fragt gleich, ob er das Passwort speichern soll. Sag Ja.</p>
+  </form>
+  <p class="meldung" id="speicherMeldung" role="status"></p>
+  <details><summary>Andere Wege, etwa ein eigener Passwortmanager</summary><div class="wege">
+    <button type="button" class="b s" data-weg="kopieren">Schlüssel kopieren und selbst einfügen</button>
+    <button type="button" class="b s" data-weg="datei-offen">Ungeschützte Datei herunterladen</button>
+  </div></details>
+  <p class="note meldung" id="wegMeldung1" role="status"></p>
+</div></div>
+<div class="nav"><div class="reihe"><button type="button" class="b s" data-geh="schluessel">Zurück</button><button type="button" class="b p" data-geh="zusaetzlich">Ich habe meinen Schlüssel sicher abgespeichert</button></div></div></section>
+
+<section class="schritt anim" data-schritt="zusaetzlich" data-stufe="2"><div class="spalten oben"><div><svg viewBox="0 0 600 440" role="img" aria-label="Der Schlüssel als Brief und als ausgedrucktes Blatt mit QR-Code" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="315" y="60" width="212" height="300" rx="12" fill="#fff"/></g><path d="M406 106h10v10h-10zM416 116h10v10h-10zM416 126h10v10h-10zM406 136h10v10h-10zM406 156h10v10h-10zM366 166h10v10h-10zM386 166h10v10h-10zM416 166h10v10h-10zM436 166h10v10h-10zM466 166h10v10h-10zM486 166h10v10h-10zM366 176h10v10h-10zM386 176h10v10h-10zM416 176h10v10h-10zM436 176h10v10h-10zM466 176h10v10h-10zM486 176h10v10h-10zM346 186h10v10h-10zM356 186h10v10h-10zM396 186h10v10h-10zM406 186h10v10h-10zM446 186h10v10h-10zM456 186h10v10h-10zM406 206h10v10h-10zM446 206h10v10h-10zM456 206h10v10h-10zM416 216h10v10h-10zM436 216h10v10h-10zM466 216h10v10h-10zM486 216h10v10h-10zM416 226h10v10h-10zM436 226h10v10h-10zM466 226h10v10h-10zM486 226h10v10h-10zM406 236h10v10h-10zM446 236h10v10h-10zM456 236h10v10h-10z" fill="#1c1b19"/><rect x="346" y="106" width="42" height="42" fill="#1c1b19"/><rect x="353" y="113" width="28" height="28" fill="#fff"/><rect x="359" y="119" width="16" height="16" fill="#1c1b19"/><rect x="454" y="106" width="42" height="42" fill="#1c1b19"/><rect x="461" y="113" width="28" height="28" fill="#fff"/><rect x="467" y="119" width="16" height="16" fill="#1c1b19"/><rect x="346" y="214" width="42" height="42" fill="#1c1b19"/><rect x="353" y="221" width="28" height="28" fill="#fff"/><rect x="359" y="227" width="16" height="16" fill="#1c1b19"/><g transform="translate(375 308) rotate(0) scale(0.5)"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><path d="M346 340h150" stroke="#c9c4bb" stroke-width="8" stroke-linecap="round"/><g transform="rotate(-6 165 250)"><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="55" y="170" width="220" height="150" rx="14" fill="#55679f"/></g><path d="M62 180L165 258L268 180" fill="none" stroke="#fbfaf7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><g transform="translate(110 105) rotate(12) scale(0.85)"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g></g><text x="165" y="370" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1b19">Per Mail</text><text x="421" y="398" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1b19">Als Ausdruck</text></svg></div><div class="text">
+  <h1>Zusätzlich sichern</h1>
+  <p>Du kannst dir deinen Schlüssel zusätzlich sichern.</p>
+  <button type="button" class="b s" data-weg="qr">Schlüssel als QR-Code sichern und ausdrucken</button>
+  <div id="qrBereich" class="box" hidden>
+    <div class="reihe"><button type="button" class="klein" data-qr="geschuetzt" data-braucht-pw>geschützte Fassung</button><button type="button" class="klein" data-qr="offen">ungeschützte Fassung</button><button type="button" class="b s" id="drucken">Drucken</button></div>
+    <div id="qrBox" role="img" aria-label="QR-Code mit deinem Schlüssel"></div>
+    <p class="k" id="qrHinweis"></p>
+  </div>
+  <h3>An dich selbst schicken</h3>
+  <p>Der ReliHub versendet nichts. Er öffnet deine eigene App mit einer vorbereiteten Nachricht, die du an dich selbst schickst. Auf diesen Wegen geht nur eine mit Passwort geschützte Fassung hinaus.</p>
+  <p class="meldung" id="schutzStand"></p>
+  <div class="wege">
+    <button type="button" class="b s" data-weg="mail" data-braucht-pw>Schlüssel als Mail zusenden</button>
+    <button type="button" class="b s" data-weg="teilen" data-braucht-pw>Teilen, etwa mit Signal oder Threema</button>
+    <button type="button" class="b s" data-weg="telegram" data-braucht-pw>Über Telegram</button>
+    <button type="button" class="b s" data-weg="sms" data-braucht-pw>Als SMS</button>
+    <button type="button" class="b s" data-weg="datei-geschuetzt" data-braucht-pw>Geschützte Datei herunterladen</button>
+  </div>
+  <p class="k">Mail, Telegram und SMS sind nicht Ende-zu-Ende verschlüsselt. Deshalb ist dort allein das Passwort dein Schutz. Schicke das Passwort nie auf demselben Weg hinterher.</p>
+  <p class="note meldung" id="wegMeldung" role="status"></p>
+</div></div>
+<div class="nav"><div class="reihe"><button type="button" class="b s" data-geh="sichern">Zurück</button><button type="button" class="b p" data-geh="warnung">Weiter</button></div></div></section>
+
+<section class="schritt anim" data-schritt="passwort" data-stufe="2"><div class="schmal text">
+  <h1>Schütze deinen Schlüssel mit einem Passwort</h1>
   <p>Mit einem Passwort wird aus deinem Schlüssel eine geschützte Fassung. Nur diese Fassung darf auf Reisen gehen, etwa per Mail oder Nachricht. Ohne das Passwort ist sie wertlos.</p>
-  <label for="pw1">Passwort, mindestens 12 Zeichen</label><input type="password" id="pw1" autocomplete="new-password">
-  <label for="pw2">Passwort wiederholen</label><input type="password" id="pw2" autocomplete="new-password">
-  <p class="fehler" id="pwFehler" role="alert"></p>
-  <div class="kasten hinweis"><p>Merke dir das Passwort oder lege es getrennt vom Schlüssel ab. Es lässt sich nicht zurücksetzen.</p></div>
-  <div class="reihe"><button type="button" class="zweit" data-geh="schluessel">Zurück</button><button type="button" id="schuetzen">Schlüssel schützen</button><button type="button" class="leise" data-geh="sichern">Ohne Passwort weiter</button></div>
-</section>
-
-<section class="schritt" data-schritt="sichern">
-  <h2>Sichere deinen Schlüssel</h2>
-  <p id="schutzStand"></p>
-
-  <div class="gruppe"><h3>Auf diesem Gerät und auf Papier</h3><p>Hier bleibt der Schlüssel in deiner Hand.</p>
-    <div class="wege">
-      <button type="button" class="zweit" data-weg="datei-geschuetzt" data-braucht-pw>Geschützte Datei herunterladen</button>
-      <button type="button" class="zweit" data-weg="datei-offen">Ungeschützte Datei herunterladen</button>
-      <button type="button" class="zweit" data-weg="kopieren">Für den Passwortmanager kopieren</button>
-      <button type="button" class="zweit" data-weg="qr">Als QR-Code zeigen und drucken</button>
-    </div>
-    <div id="qrBereich" hidden>
-      <div class="reihe" style="margin-top:0"><button type="button" class="leise" data-qr="geschuetzt" data-braucht-pw>geschützte Fassung</button><button type="button" class="leise" data-qr="offen">ungeschützte Fassung</button><button type="button" class="zweit" id="drucken">Drucken</button></div>
-      <div id="qrBox" role="img" aria-label="QR-Code mit deinem Schlüssel"></div>
-      <p class="fuss" id="qrHinweis"></p>
-    </div>
+  <div class="f">
+    <label for="pw1">Passwort, mindestens 12 Zeichen</label><input type="password" id="pw1" autocomplete="off">
+    <label for="pw2">Passwort wiederholen</label><input type="password" id="pw2" autocomplete="off">
+    <p class="err meldung" id="pwFehler" role="alert"></p>
   </div>
+  <p class="note">Merke dir das Passwort oder lege es getrennt vom Schlüssel ab. Es lässt sich nicht zurücksetzen.</p>
+  <div class="reihe"><button type="button" class="b s" data-geh="zusaetzlich">Zurück</button><button type="button" class="b p" id="schuetzen">Schlüssel schützen</button></div>
+</div></section>
 
-  <div class="gruppe"><h3>An dich selbst schicken</h3><p>Der ReliHub versendet nichts. Er öffnet deine eigene App mit einer vorbereiteten Nachricht, die du an dich selbst schickst. Auf diesen Wegen geht nur die geschützte Fassung hinaus.</p>
-    <div class="wege">
-      <button type="button" class="zweit" data-weg="teilen" data-braucht-pw>Teilen, etwa mit Signal oder Threema</button>
-      <button type="button" class="zweit" data-weg="mail" data-braucht-pw>Als Mail an mich</button>
-      <button type="button" class="zweit" data-weg="telegram" data-braucht-pw>Über Telegram</button>
-      <button type="button" class="zweit" data-weg="sms" data-braucht-pw>Als SMS</button>
-    </div>
-    <div class="kasten hinweis"><p>Mail, Telegram und SMS sind nicht Ende-zu-Ende verschlüsselt. Deshalb ist dort allein das Passwort dein Schutz. Schicke das Passwort nie auf demselben Weg hinterher.</p></div>
-  </div>
-
-  <p class="fehler" id="wegMeldung" role="status"></p>
-  <label class="haken"><input type="checkbox" id="gesichert"><span>Ich habe meinen Schlüssel sicher abgespeichert.</span></label>
-  <div class="reihe"><button type="button" class="zweit" data-geh="passwort">Zurück</button><button type="button" id="nachSichern" disabled>Weiter</button></div>
-</section>
-
-<section class="schritt" data-schritt="warnung">
-  <svg class="bild" viewBox="0 0 340 150" role="img" aria-label="Den Schlüssel nicht weitergeben"><g transform="translate(96 44)"><circle cx="30" cy="30" r="26" fill="none" stroke="#DAB000" stroke-width="12"/><path d="M56 30h96M128 30v24M144 30v16" stroke="#DAB000" stroke-width="12" stroke-linecap="round"/></g><circle cx="170" cy="75" r="66" fill="none" stroke="#B3261E" stroke-width="10"/><path d="M123 28l94 94" stroke="#B3261E" stroke-width="10"/></svg>
-  <h2>Gib deinen Schlüssel nicht weiter</h2>
+<section class="schritt anim" data-schritt="warnung" data-stufe="2"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Den Schlüssel nicht veröffentlichen" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="130" y="70" width="340" height="250" rx="18" fill="#fbfaf7"/></g><g transform="translate(250 180) rotate(0) scale(1.2)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><text x="300" y="115" text-anchor="middle" font-size="20" font-weight="700" fill="#1c1b19">Öffentlicher Aushang</text><path d="M180 80l240 230M420 80L180 310" stroke="#a82f5f" stroke-width="22" stroke-linecap="round" opacity=".92"/><text x="300" y="375" text-anchor="middle" font-size="26" font-weight="700" fill="#a82f5f">Nicht teilen!</text></svg></div><div class="text">
+  <h1>Gib deinen Schlüssel nicht weiter</h1>
   <p>Wer ihn hat, bekommt Vollzugriff auf deine Inhalte im Datenraum und kann sich als du ausgeben. Du kannst den Schlüssel weder sperren noch austauschen. Eine Weitergabe lässt sich nicht rückgängig machen.</p>
-  <div class="reihe"><button type="button" class="zweit" data-geh="sichern">Zurück</button><button type="button" data-geh="profil">Verstanden</button></div>
-</section>
+</div></div>
+<div class="nav"><div class="reihe"><button type="button" class="b s" data-geh="zusaetzlich">Zurück</button><button type="button" class="b p" data-geh="profil">Weiter</button></div></div></section>
 
-<section class="schritt" data-schritt="profil">
-  <h2>Profil anlegen</h2>
+<section class="schritt anim" data-schritt="profil" data-stufe="3"><div class="spalten oben"><div><svg viewBox="0 0 600 440" role="img" aria-label="Dein Schlüssel mit Anhänger" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g transform="translate(150 200) rotate(0) scale(1.6)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><path d="M150 254q60 60 220 -10" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/><g transform="translate(390 150) scale(1.8)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-48" y="0" width="96" height="124" rx="16" fill="#c4568e"/><circle cx="0" cy="13" r="6" fill="#fbfaf7"/><rect x="-38" y="26" width="76" height="72" rx="8" fill="#fbfaf7"/><g transform="translate(0 34) scale(0.34)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" class="av-shirt" fill="#8a857c"/><circle cx="0" cy="48" r="44" class="av-skin" fill="#8a857c"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" class="av-hair" fill="#8a857c"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><text x="0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">npub</text></g><text x="390" y="415" text-anchor="middle" font-size="22" font-weight="700" fill="#1c1b19" class="av-name">Dein Anhänger</text></svg></div><div class="text">
+  <h1>Profil anlegen</h1>
   <p>Du kannst ganz anonym im offenen Datenraum unterwegs sein oder dich als Person zu erkennen geben. Da der offene Datenraum von Vertrauen lebt, ist es hilfreich, den anderen ein wenig von dir zu erzählen.</p>
-  <label for="pfName">Name</label><input type="text" id="pfName" autocomplete="name" maxlength="80">
-  <label for="pfBereich">In welchem Bildungsbereich arbeitest du?</label><input type="text" id="pfBereich" maxlength="120">
-  <label for="pfOrte">Orte, mit denen du dich verbunden fühlst</label><input type="text" id="pfOrte" maxlength="160">
-  <p class="fehler" id="pfFehler" role="alert"></p>
-  <div class="reihe"><button type="button" class="zweit" data-geh="warnung">Zurück</button><button type="button" id="pfWeiter">Weiter</button><button type="button" class="zweit" id="pfAnonym">Anonym bleiben</button></div>
-</section>
+  <div class="f">
+    <label for="pfName">Name oder Spitzname *</label><input id="pfName" type="text" placeholder="Dein Name oder Spitzname" autocomplete="off" maxlength="80">
+    <p class="err meldung" id="pfFehler" role="alert"></p>
+    <span class="l">Profilbild</span>
+    <div class="reihe"><button type="button" class="av" aria-pressed="false" aria-label="Bild 1 wählen" data-av="1"><svg viewBox="-70 -10 140 140" aria-hidden="true"><g transform="translate(0 0) scale(1)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#55679f"/><circle cx="0" cy="48" r="44" fill="#d9a577"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#4a3b32"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g></svg></button><button type="button" class="av" aria-pressed="false" aria-label="Bild 2 wählen" data-av="2"><svg viewBox="-70 -10 140 140" aria-hidden="true"><g transform="translate(0 0) scale(1)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#4a9494"/><circle cx="0" cy="48" r="44" fill="#b98262"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#1c1b19"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g></svg></button><button type="button" class="av" aria-pressed="false" aria-label="Bild 3 wählen" data-av="3"><svg viewBox="-70 -10 140 140" aria-hidden="true"><g transform="translate(0 0) scale(1)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" fill="#8566ad"/><circle cx="0" cy="48" r="44" fill="#e8bd94"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" fill="#a8552f"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g></svg></button></div>
+    <label for="pfUeber">Über mich</label><textarea id="pfUeber" rows="3" placeholder="Erzähl uns etwas über dich" maxlength="400"></textarea>
+    <details><summary>Dein pädagogischer Kontext (optional)</summary><div class="f">
+      <label for="pfBereich">In welchem Bildungsbereich arbeitest du?</label><input id="pfBereich" type="text" placeholder="z. B. Grundschule" maxlength="120">
+      <label for="pfFaecher">Fächer</label><input id="pfFaecher" type="text" placeholder="z. B. Evangelische Religion" maxlength="120">
+      <label for="pfInteressen">Interessen</label><input id="pfInteressen" type="text" placeholder="z. B. Friedensbildung" maxlength="160">
+      <label for="pfOrte">Orte, mit denen du dich verbunden fühlst</label><input id="pfOrte" type="text" placeholder="z. B. Münster" maxlength="160">
+    </div></details>
+  </div>
+  <div class="reihe"><button type="button" class="b p" id="pfWeiter">Weiter</button><button type="button" class="b s" id="pfAnonym">Anonym bleiben</button></div>
+</div></div>
+<div class="nav"><div class="reihe"><button type="button" class="b s" data-geh="warnung">Zurück</button></div></div></section>
 
-<section class="schritt" data-schritt="willkommen">
+<section class="schritt anim" data-schritt="willkommen" data-stufe="4"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Dein Schlüssel mit Anhänger" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g transform="translate(150 200) rotate(0) scale(1.6)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><path d="M150 254q60 60 220 -10" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/><g transform="translate(390 150) scale(1.8)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-48" y="0" width="96" height="124" rx="16" fill="#c4568e"/><circle cx="0" cy="13" r="6" fill="#fbfaf7"/><rect x="-38" y="26" width="76" height="72" rx="8" fill="#fbfaf7"/><g transform="translate(0 34) scale(0.34)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" class="av-shirt" fill="#8a857c"/><circle cx="0" cy="48" r="44" class="av-skin" fill="#8a857c"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" class="av-hair" fill="#8a857c"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><text x="0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">npub</text></g><text x="390" y="415" text-anchor="middle" font-size="22" font-weight="700" fill="#1c1b19" class="av-name">Dein Anhänger</text></svg></div><div class="text">
   <h1 id="wkTitel">Herzlich willkommen</h1>
   <p id="wkText"></p>
-  <div class="kasten hinweis"><p>Im Entwurf endet es hier. Es wurde nichts veröffentlicht und nichts im Browser gespeichert. In der Umsetzung öffnet sich jetzt deine Profilseite im ReliHub, und du bist angemeldet.</p></div>
-  <div class="reihe"><a class="knopf" href="index.html">Zum ReliHub</a></div>
-</section>
+  <a class="b p" href="index.html">Jetzt im ReliHub durchstarten</a>
+  <p class="note">Im Entwurf endet es hier. Es wurde nichts veröffentlicht. In der Umsetzung öffnet sich jetzt deine Profilseite im ReliHub, und du bist angemeldet.</p>
+</div></div></section>
 
-</div>
-<p class="fuss">Entwurf zum Ausprobieren. Der Schlüssel ist echt und funktioniert im offenen Datenraum. Er liegt nur im Arbeitsspeicher dieser Seite und ist nach dem Schließen oder Neuladen weg.</p>
 </main>
+<p class="k fuss">Entwurf zum Ausprobieren. Der Schlüssel ist echt und funktioniert im offenen Datenraum. Diese Seite behält ihn nur im Arbeitsspeicher. Nach dem Schließen oder Neuladen ist er hier weg.</p>
 
 <div id="druck" aria-hidden="true"></div>
 
 <script type="module">
 import { generateSecretKey, getPublicKey, nsecEncode, npubEncode, encrypt } from './schluessel-lib.js';
 
-/* ---------- Zustand: lebt nur im Arbeitsspeicher, nie im Browser-Speicher, nie in der Adresse ---------- */
+/* ---------- Zustand: lebt nur im Arbeitsspeicher dieser Seite, nie in der Adresse ---------- */
 let Z = neu();
-function neu() { return { sk: null, nsec: '', npub: '', geschuetzt: '', gezeigt: false, qr: '' }; }
+function neu() { return { sk: null, nsec: '', npub: '', geschuetzt: '', gezeigt: false, qr: '', av: 0, anonym: false }; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const BILDER = ['bild1', 'bild2', 'bild3', 'bild4', 'bild5'];
+let jetzt = 'start';
 
 function geh(name) {
-  document.querySelectorAll('.schritt').forEach(s => { s.hidden = s.dataset.schritt !== name; });
-  if (name === 'sichern') sichernZeigen();
-  const h = document.querySelector('.schritt:not([hidden]) h1, .schritt:not([hidden]) h2');
-  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-  window.scrollTo(0, 0);
+  jetzt = name;
+  let stufe = -1;
+  document.querySelectorAll('.schritt').forEach(s => { s.hidden = s.dataset.schritt !== name; if (!s.hidden && s.dataset.stufe) stufe = +s.dataset.stufe; });
+  document.querySelectorAll('.stufen li').forEach(li => { const i = +li.dataset.stufe; li.className = i === stufe ? 'an' : (i < stufe ? 'fertig' : ''); if (i === stufe) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  const b = BILDER.indexOf(name);
+  $('bildNav').hidden = b < 0; $('bildWeiter').hidden = b === BILDER.length - 1;
+  if (name === 'zusaetzlich') schutzZeigen();
+  if (name === 'sichern') speicherFuellen();
+  if (!lauf.an) { const h = document.querySelector('.schritt:not([hidden]) h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-geh]'); if (b) geh(b.dataset.geh); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-geh]'); if (b) { laufStopp(); geh(b.dataset.geh); } });
+
+/* ---------- Bildfolge: von Hand blättern oder von selbst ablaufen lassen, 8 Sekunden je Bild ---------- */
+const lauf = { an: false, sek: 0, takt: 0 };
+function laufZeigen() {
+  $('laufBereich').hidden = !lauf.an && lauf.sek === 0;
+  $('lauf').value = lauf.sek; $('laufText').textContent = lauf.sek + ' von 40 Sekunden · ohne Ton';
+  $('abspielen').textContent = lauf.an ? 'Pause' : (lauf.sek > 0 && lauf.sek < 40 ? 'Weiter abspielen' : 'Von selbst abspielen');
+}
+function laufStopp() { lauf.an = false; clearInterval(lauf.takt); laufZeigen(); }
+$('abspielen').addEventListener('click', () => {
+  if (lauf.an) { laufStopp(); return; }
+  if (lauf.sek >= 40 || jetzt === 'bild5') { lauf.sek = 0; geh('bild1'); } else lauf.sek = BILDER.indexOf(jetzt) * 8;
+  lauf.an = true; laufZeigen();
+  lauf.takt = setInterval(() => {
+    lauf.sek++;
+    const ziel = BILDER[Math.min(4, Math.floor(lauf.sek / 8))];
+    if (ziel !== jetzt) geh(ziel);
+    if (lauf.sek >= 40) laufStopp(); else laufZeigen();
+  }, 1000);
+});
+$('bildZurueck').addEventListener('click', () => { laufStopp(); lauf.sek = 0; laufZeigen(); const i = BILDER.indexOf(jetzt); geh(i > 0 ? BILDER[i - 1] : 'start'); });
+$('bildWeiter').addEventListener('click', () => { laufStopp(); lauf.sek = 0; laufZeigen(); geh(BILDER[Math.min(4, BILDER.indexOf(jetzt) + 1)]); });
+
 $('vonVorn').addEventListener('click', () => {
+  laufStopp(); lauf.sek = 0; laufZeigen();
   if (Z.sk) Z.sk.fill(0);
   Z = neu();
-  ['pw1', 'pw2', 'pfName', 'pfBereich', 'pfOrte'].forEach(i => { $(i).value = ''; });
-  $('gesichert').checked = false; $('nachSichern').disabled = true; $('qrBereich').hidden = true; $('qrBox').innerHTML = ''; $('druck').innerHTML = '';
-  ['erzeugenFehler', 'pwFehler', 'wegMeldung', 'pfFehler'].forEach(i => { $(i).textContent = ''; });
+  ['pw1', 'pw2', 'spName', 'spPw', 'pfName', 'pfUeber', 'pfBereich', 'pfFaecher', 'pfInteressen', 'pfOrte'].forEach(i => { $(i).value = ''; });
+  $('qrBereich').hidden = true; $('qrBox').innerHTML = ''; $('druck').innerHTML = ''; $('speicher').hidden = false;
+  ['erzeugenFehler', 'pwFehler', 'wegMeldung', 'wegMeldung1', 'speicherMeldung', 'pfFehler'].forEach(i => { $(i).textContent = ''; });
+  anhaengerZeigen();
   geh('start');
 });
 
 /* ---------- Schlüssel erzeugen ---------- */
 $('erzeugen').addEventListener('click', () => {
+  laufStopp();
   try {
     Z.sk = generateSecretKey();
     Z.nsec = nsecEncode(Z.sk);
@@ -236,34 +305,56 @@ $('erzeugen').addEventListener('click', () => {
   geh('schluessel');
 });
 function nsecZeigen() {
-  $('nsec').textContent = Z.gezeigt ? Z.nsec : 'nsec1' + '•'.repeat(24) + ' (verdeckt)';
+  $('nsec').textContent = Z.gezeigt ? Z.nsec : 'nsec1' + '•'.repeat(20);
   $('zeigen').textContent = Z.gezeigt ? 'verdecken' : 'anzeigen';
   $('zeigen').setAttribute('aria-pressed', String(Z.gezeigt));
 }
 $('zeigen').addEventListener('click', () => { Z.gezeigt = !Z.gezeigt; nsecZeigen(); });
 
+/* ---------- Passwortspeicher von Browser und Handy: Der Schritt sieht für den Browser wie eine Anmeldung aus, abgeschickt wird nichts ---------- */
+function speicherFuellen() { $('spName').value = Z.npub; $('spPw').value = Z.nsec; }
+$('spPw').addEventListener('input', () => { $('spPw').value = Z.nsec; });   // das Feld zeigt den Schlüssel, es nimmt keine Eingabe an
+$('speicher').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!Z.sk) return;
+  const m = $('speicherMeldung');
+  let gefragt = false;
+  if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+    try { await navigator.credentials.store(new window.PasswordCredential({ id: Z.npub, password: Z.nsec, name: 'ReliHub-Schlüssel' })); gefragt = true; } catch (er) { gefragt = false; }
+  }
+  // Für Browser ohne diese Schnittstelle: Das Formular verschwindet und die Seite wechselt den Abschnitt. Daran erkennen sie eine gelungene Anmeldung und bieten das Speichern an.
+  $('speicher').hidden = true;
+  try { history.pushState({}, '', '#gesichert'); } catch (er) { /* ohne Verlauf geht es auch */ }
+  m.className = 'ok meldung';
+  m.innerHTML = (gefragt ? 'Dein Browser hat gefragt, ob er den Schlüssel speichern soll.' : 'Dein Browser sollte jetzt anbieten, das Passwort zu speichern.') + ' Hast du zugestimmt, liegt der Schlüssel in deinem Passwortspeicher. Kam keine Frage, nimm einen der anderen Wege. <button type="button" class="klein" id="speicherNochmal">Noch einmal versuchen</button>';
+});
+document.addEventListener('click', e => { if (e.target.id === 'speicherNochmal') { $('speicherMeldung').textContent = ''; $('speicher').hidden = false; speicherFuellen(); } });
+
 /* ---------- Passwortschutz: Standardformat des Datenraums (NIP-49, „ncryptsec“), das andere Angebote einlesen können ---------- */
 $('schuetzen').addEventListener('click', async () => {
   const a = $('pw1').value, b = $('pw2').value, f = $('pwFehler');
+  if (!Z.sk) return;
   if (a.length < 12) { f.textContent = 'Das Passwort braucht mindestens 12 Zeichen.'; return; }
   if (a !== b) { f.textContent = 'Die beiden Passwörter stimmen nicht überein.'; return; }
   f.textContent = 'Schlüssel wird geschützt …'; $('schuetzen').disabled = true;
   await new Promise(r => setTimeout(r, 30));   // erst die Meldung zeichnen, das Verschlüsseln dauert einen Moment
-  try { Z.geschuetzt = encrypt(Z.sk, a, 16); f.textContent = ''; $('pw1').value = ''; $('pw2').value = ''; geh('sichern'); }
+  try { Z.geschuetzt = encrypt(Z.sk, a, 16); f.textContent = ''; $('pw1').value = ''; $('pw2').value = ''; geh('zusaetzlich'); }
   catch (er) { f.textContent = 'Das Schützen hat nicht geklappt.'; }
   $('schuetzen').disabled = false;
 });
 
-/* ---------- Sichern ---------- */
-function sichernZeigen() {
+/* ---------- Zusätzlich sichern ---------- */
+function schutzZeigen() {
   const hat = !!Z.geschuetzt;
+  $('schutzStand').className = (hat ? 'ok' : 'note') + ' meldung';
   $('schutzStand').innerHTML = hat
-    ? '<span class="kasten gut" style="display:block">Dein Schlüssel ist mit einem Passwort geschützt. Alle Wege stehen dir offen.</span>'
-    : '<span class="kasten hinweis" style="display:block">Du hast kein Passwort gewählt. Die Wege zum Verschicken bleiben deshalb gesperrt. <button type="button" class="leise" data-geh="passwort">Passwort wählen</button></span>';
+    ? 'Dein Schlüssel ist mit einem Passwort geschützt. Alle Wege stehen dir offen.'
+    : 'Diese Wege sind gesperrt, bis du ein Passwort gewählt hast. <button type="button" class="klein" data-geh="passwort">Passwort wählen</button>';
   document.querySelectorAll('[data-braucht-pw]').forEach(b => { b.disabled = !hat; b.title = hat ? '' : 'Erst ein Passwort wählen'; });
+  if (!$('qrBereich').hidden && Z.sk) qrZeigen(hat ? 'geschuetzt' : 'offen');   // nach dem Schützen zeigt der Code die geschützte Fassung
 }
 const nachricht = () => 'Mein ReliHub-Schlüssel, mit Passwort geschützt. Das Passwort steht nicht in dieser Nachricht.\n\n' + Z.geschuetzt + '\n\nMein öffentlicher Anhänger:\n' + Z.npub;
-function melde(t) { $('wegMeldung').textContent = t; }
+function melde(t) { $('wegMeldung').textContent = t; $('wegMeldung1').textContent = t; }
 function datei(name, text) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -280,9 +371,7 @@ const WEGE = {
   'sms': () => { location.href = 'sms:?&body=' + encodeURIComponent(nachricht()); melde('Deine Nachrichten-App öffnet sich. Trage deine eigene Nummer ein.'); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-weg]'); if (b && !b.disabled && Z.sk) WEGE[b.dataset.weg](); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-qr]'); if (b && !b.disabled) qrZeigen(b.dataset.qr); });
-$('gesichert').addEventListener('change', e => { $('nachSichern').disabled = !e.target.checked; });
-$('nachSichern').addEventListener('click', () => geh('warnung'));
+document.addEventListener('click', e => { const b = e.target.closest('[data-qr]'); if (b && !b.disabled && Z.sk) qrZeigen(b.dataset.qr); });
 
 function qrZeigen(art) {
   Z.qr = art;
@@ -293,23 +382,34 @@ function qrZeigen(art) {
     : 'Dieser Code enthält den ungeschützten Schlüssel. Wer ihn fotografiert, hat deinen Schlüssel. Bewahre den Ausdruck auf wie einen Ausweis.';
 }
 $('drucken').addEventListener('click', () => {
+  if (!Z.sk) return;
   const offen = Z.qr !== 'geschuetzt', text = offen ? Z.nsec : Z.geschuetzt;
   $('druck').innerHTML = '<h1>Mein ReliHub-Schlüssel</h1><p>' + (offen ? '<b>Ungeschützt.</b> Wer dieses Blatt hat, hat den Schlüssel. Sicher verwahren, nicht fotografieren, nicht weitergeben.' : 'Mit Passwort geschützt. Zum Einlesen wird das Passwort gebraucht. Das Passwort nicht auf dieses Blatt schreiben.') + '</p>'
-    + qrSvg(text) + '<p>' + (offen ? 'Geheimer Schlüssel' : 'Geschützter Schlüssel') + ':</p><div class="wert">' + esc(text) + '</div><p>Öffentlicher Anhänger:</p><div class="wert">' + esc(Z.npub) + '</div>';
+    + qrSvg(text) + '<p>' + (offen ? 'Geheimer Schlüssel' : 'Geschützter Schlüssel') + ':</p><div class="code">' + esc(text) + '</div><p>Öffentlicher Anhänger:</p><div class="code">' + esc(Z.npub) + '</div>';
   window.print();
 });
 window.addEventListener('afterprint', () => { $('druck').innerHTML = ''; });
 
-/* ---------- Profil: in Etappe 1 wird nichts veröffentlicht ---------- */
+/* ---------- Profil: Der Anhänger im Bild zeigt Name und gewähltes Bild. Veröffentlicht wird im Entwurf nichts ---------- */
+const AVS = [{ skin: '#c9c4bb', hair: '#8a857c', shirt: '#8a857c' }, { skin: '#d9a577', hair: '#4a3b32', shirt: '#55679f' }, { skin: '#b98262', hair: '#1c1b19', shirt: '#4a9494' }, { skin: '#e8bd94', hair: '#a8552f', shirt: '#8566ad' }];
+function anhaengerZeigen() {
+  const a = AVS[Z.av], n = $('pfName').value.trim();
+  for (const teil of ['skin', 'hair', 'shirt']) document.querySelectorAll('.av-' + teil).forEach(el => el.setAttribute('fill', a[teil]));
+  document.querySelectorAll('.av-name').forEach(el => { el.textContent = n || (Z.anonym ? 'Anonym' : 'Dein Anhänger'); });
+  document.querySelectorAll('.av').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.av === Z.av)));
+}
+document.addEventListener('click', e => { const b = e.target.closest('.av'); if (b) { Z.av = +b.dataset.av; anhaengerZeigen(); } });
+$('pfName').addEventListener('input', () => { $('pfFehler').textContent = ''; Z.anonym = false; anhaengerZeigen(); });
 $('pfWeiter').addEventListener('click', () => {
   const n = $('pfName').value.trim();
   if (!n) { $('pfFehler').textContent = 'Gib einen Namen ein oder wähle „Anonym bleiben“.'; return; }
-  $('pfFehler').textContent = '';
+  Z.anonym = false; anhaengerZeigen();
   $('wkTitel').textContent = 'Herzlich willkommen, ' + n;
-  $('wkText').textContent = 'Dein Profil ist vorbereitet. Bildungsbereich und Orte würden mit deinem Namen im Datenraum sichtbar.';
+  $('wkText').textContent = 'Dein Profil ist vorbereitet. Was du eingetragen hast, würde mit deinem Namen im Datenraum sichtbar.';
   geh('willkommen');
 });
 $('pfAnonym').addEventListener('click', () => {
+  $('pfName').value = ''; $('pfFehler').textContent = ''; Z.av = 0; Z.anonym = true; anhaengerZeigen();
   $('wkTitel').textContent = 'Herzlich willkommen';
   $('wkText').textContent = 'Du bleibst anonym. Andere sehen nur deinen öffentlichen Anhänger. Ein Profil kannst du später jederzeit anlegen.';
   geh('willkommen');
@@ -376,6 +476,9 @@ function qrSvg(text) {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += 'M' + (x + rand) + ' ' + (y + rand) + 'h1v1h-1z';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * rand) + ' ' + (n + 2 * rand) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
 }
+anhaengerZeigen();
+anhaengerZeigen();
+anhaengerZeigen();
 geh('start');
 </script>
 </body>
