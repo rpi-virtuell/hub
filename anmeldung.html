@@ -37,6 +37,8 @@ a.b.p:hover{color:#fff}
 .b:disabled{background:#e4e1da;border-color:#e4e1da;color:#55524c;cursor:not-allowed;box-shadow:none}
 .b:active:not(:disabled){transform:translate(2px,3px);box-shadow:1px 2px 0 rgba(28,27,25,.14)}
 .klein{background:none;border:0;padding:4px 2px;font-weight:600;font-size:15px;line-height:1.2;font-family:inherit;color:#3f4f86;text-decoration:underline;cursor:pointer;min-height:32px}
+.klein:disabled{color:#55524c;text-decoration:none;cursor:not-allowed}
+.klein[aria-pressed="true"]{text-decoration:none;color:#1c1b19}
 .b:focus-visible,.klein:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.av:focus-visible{outline:3px solid #f0b64a;outline-offset:2px}
 .k{font-size:14px;color:#55524c}
 .box,.code{background:#fff;border-radius:14px;padding:14px 18px;box-shadow:3px 6px 14px rgba(28,27,25,.1);align-self:stretch;display:block}
@@ -375,6 +377,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-qr]'
 
 function qrZeigen(art) {
   Z.qr = art;
+  document.querySelectorAll('[data-qr]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.qr === art)); b.textContent = (b.dataset.qr === 'geschuetzt' ? 'geschützte Fassung' : 'ungeschützte Fassung') + (b.disabled ? ' (erst Passwort wählen)' : ''); });
   const text = art === 'geschuetzt' ? Z.geschuetzt : Z.nsec;
   $('qrBox').innerHTML = qrSvg(text);
   $('qrHinweis').textContent = art === 'geschuetzt'
