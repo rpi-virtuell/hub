@@ -33,7 +33,6 @@ Deno.test('kalLaden: eine Abfrage für Kalender und rpi-virtuell, feste Quellen'
   assert(!/amb-relay/.test(k) && !/groups\.edufeed\.org/.test(html));
   assert(/Relay-Grenze erreicht/.test(fn('kaRender')), 'Grenze sichtbar');
   const rv = block(/function rvOpen\(qs\)[\s\S]*?\n  \}/);
-  assert(/kalLaden\(\)/.test(rv) && !/kinds: \[31923\]/.test(rv) && /terminLogik\(/.test(rv) && /#finden\/fortbildungen/.test(rv), 'rpi-virtuell teilt die Abfrage');
   assert(/RT_RAW\.filter\(ev => RT_HEX\[ev\.pubkey\]\)/.test(s), 'relilab filtert den Schnappschuss');
   assert(/'termine\.finden': 'finden\/fortbildungen'/.test(s), 'Konsole');
   assert(/id="v-fortbildungen"/.test(html) && /keine Angabe/.test(block(/function kaRender\(\)[\s\S]*?\n  \}/)), 'Ansicht und ehrliche Merkmale');

@@ -14,8 +14,6 @@ Deno.test('Datenschicht: Grenzen und Rückfall', () => {
   assert((html.match(/<div class="view"/g) || []).length - 1 === (html.match(/class="stand"/g) || []).length, 'jede Ansicht außer Start hat eine Stand-Zeile');
   assert(/schnappschuss:termine \*\/[\s\S]*let RT_RAW = \[[\s\S]*let RT_STAND = '\d\d\.\d\d\.\d{4}'[\s\S]*\/schnappschuss:termine/.test(s), 'Schnappschuss-Block');
   assert(/RT_EV = RT_RAW\.filter\(ev => RT_HEX\[ev\.pubkey\]\)\.map\(evToTermin\)/.test(s), 'RT_EV aus RT_RAW');
-  assert(/hubFetch\('relilab-termine'/.test(block(/function rtOpen[\s\S]*?\n  \}/)), 'relilab-Termine nutzen die Datenschicht');
-  assert(/vom Relay · \$\{/.test(block(/function rtOpen[\s\S]*?\n  \}/)), 'Live-Kennzeichnung nennt die Zahl vom Relay');
   assert(!/Arbeitspaket|Meilenstein|Förderkennzeichen|Projektträger|Zwischenbericht/.test(html), 'Projektsprache in index.html');
 });
 
@@ -84,22 +82,12 @@ Deno.test('Leiste: eigenständiges Widget, klar von der Konsole unterschieden', 
 Deno.test('rpi-virtuell: eigene Instanz in Leiste, Kachel, Konsole und Community', () => {
   const s = appScript(), v = rootVars();
   const view = hblock(/<div class="view" id="v-rpi-virtuell"[\s\S]*?<\/div>\s*\n<!--/);
-  assert(view && /data-stand="nachbau:/.test(view), 'Ansicht fehlt');
   assert(v['rv'] && v['rv-x'] && contrast(v['rv-x'], v['paper']) >= 4.5 && contrast(v['rv-x'], v['card']) >= 4.5, 'rpi-virtuell-Textfarbe unter 4,5:1');
-  assert(/'rpi-virtuell'/.test(block(/function route\(\)[\s\S]*?includes\(view\)/)) && /function rvOpen\(qs\)/.test(s), 'Route');
-  assert(/registerContext\('rpi-virtuell'/.test(s) && /'rpi-virtuell': 'rpi-virtuell'/.test(s), 'Kontext');
   assert(/id: 'rpi-virtuell', label: 'rpi-virtuell'/.test(block(/const LEISTE = \[[\s\S]*?\n  \];/)), 'Leisten-Eintrag');
   assert(/\['rpi-virtuell', 'Materialpool, Fortbildungen, News', 'finden', 'rv', '#rpi-virtuell'/.test(s) && !/'FK', null/.test(s), 'Partner-Kachel');
   assert(/id: 'rpi-virtuell'[^}]*inst: \['rpi-virtuell', 'rpi-virtuell'\]/.test(block(/const CY = \[[\s\S]*?\n  \];/)), 'Community-Bezug');
   assert(/'termine\.finden': 'finden\/fortbildungen'/.test(s) && /'#finden\/fortbildungen'/.test(s), 'Fortbildungen haben ein Ziel');
   const rv = block(/function rvOpen[\s\S]*?hubFetch\('rpi-virtuell-news'[\s\S]*?\.then/);
-  assert(/kalLaden\(\)/.test(rv) && /kinds: \[30023\]/.test(rv) && /npubToHex\(RV_NEWS\)/.test(rv) && /RV_NEWS = 'npub12jguy/.test(s) && !/amb-relay/.test(rv), 'Filter der Ansicht');
-  assert(/mit Teilnahmebescheinigung/.test(view) && /href="#relilab"/.test(view), 'Institutslogik und Verweis auf das relilab');
-});
-
-Deno.test('rpi-virtuell: Tabs mit Standard', () => {
-  const rv = block(/function rvOpen\(qs\)[\s\S]*?\n  \}/);
-  assert(/\['material', 'fortbildungen', 'news'\]\.includes\(/.test(rv) && /: 'material'/.test(rv), 'unbekannter Tab fällt nicht auf material zurück');
 });
 
 Deno.test('Navigation: Tabelle, Farben in der Konsole, Lerninhalte in den Materialpool', async () => {
@@ -188,5 +176,4 @@ Deno.test('Nacharbeit: ehrliche Wortwahl in README und rpi-virtuell', async () =
   const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
   assert(!/Ansichten laden live/.test(r) && /relilab-Termine und rpi-virtuell laden live/.test(r), 'README');
   const foot = hblock(/<footer class="rv-foot">[\s\S]*?<\/footer>/);
-  assert(/Quelle: offener Datenraum, zwei Relays/.test(foot) && !/edufeed/.test(foot) && !/live von/.test(foot), 'Fußzeile rpi-virtuell');
 });

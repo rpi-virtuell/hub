@@ -165,11 +165,10 @@ Deno.test('OER-Ampel an den Lizenzpillen; Termine ohne „nostr:“', () => {
 Deno.test('reliGLOBAL als zweites Beispiel neben relilab', () => {
   const b = (s.match(/religlobal: \{ name: 'reliGLOBAL', blaetter: \[[\s\S]*?\] \}/) || [''])[0];
   assertEquals([...b.matchAll(/ding: '([a-z]+)'/g)].map((m) => m[1]), ['menschen', 'material', 'material', 'termine', 'termine']);
-  assert(/Werkstätten finden/.test(b) && /wahl\('data-rk-bsp', 'religlobal', rkBsp, 'reliGLOBAL'\)/.test(s), 'Beispiel fehlt in der Auswahl');
+  assert(/Werkstätten finden/.test(b), 'Beispiel fehlt');
   const rg = (s.match(/function rgAktion\(d\) \{[\s\S]*?\n  \}/) || [''])[0];
   for (const z of ["if (d.action === 'material.finden') return zu('katalog');", "if (d.action === 'termine.finden') return zu('kal');", "if (d.action === 'menschen.personen') return zu('mem');", "if (d.action === 'news.finden') return zu('art');", "if (d.action === 'gespraeche.oeffentlich') return zu('chat');"]) assert(rg.includes(z), 'Ziel fehlt: ' + z);
   assert(/\.cr \.cr-side\{display:none\}/.test(html) && /class="sb-name" href="#ort\?o=\$\{esc\(oid\)\}"/.test(s) && !/data-sb="raum\.home"/.test(s) && /BLUMEN\[k\.o\.blume\]\.blaetter/.test(s), 'Raum hat noch eine zweite linke Leiste oder die Wege tragen seine Wörter nicht');
-  assert(/#rlBlume,\.rl-hubband\{display:none!important\}/.test(html) && /const an = false, box = document\.getElementById\('rlKonfig'\)/.test(s), 'relilab zeigt noch Blume oder Kasten in der Mitte');
   assert(/frieden: \{ name: 'Friedensarbeit', blaetter: \[/.test(s) && !/RAUM_BLAUPAUSE/.test(s) && !/v === 'community' &&/.test((s.match(/function entwStand\(v\) \{.*/) || [''])[0]), 'Räume tragen noch den Hinweis In Entwicklung');
   assert(/<section class="cr-mat"><h2 class="cr-h">Materialien<\/h2><div id="crMat"><\/div><\/section>/.test(s) && /e\.pk === hx \|\| \(g\.kanten\.get\(e\.id\) \|\| new Set\(\)\)\.has\(k\)/.test(s) && /ms\.slice\(0, 6\)/.test(s) && /sicht\.map\(mtKarte\)/.test(s), 'Raum zeigt keine echten Materialien');
 });
@@ -186,7 +185,6 @@ Deno.test('Räume und relilab zeigen nur, was unter echten Schlüsseln im Netz s
   assert(/nwExtra\.forEach\(ev => auf\(ev, ev\.pubkey !== FO_HEX\)\)/.test(fn('nwListe')), 'Beiträge aus den Räumen öffnen sich unter News');
   // relilab: Überschrift, echte Communities, Beiträge als Kacheln
   const h = fn('rlHome');
-  assert(/<h2>Communities im relilab<\/h2>/.test(h) && /CY\.filter\(c => c\.rl && crHex\(c\.id\)\)/.test(h) && /news\.map\(nwKarte\)/.test(h) && /daten\.beitraege/.test(h), 'relilab: Überschrift, Schlüssel, News aus dem Netz');
   const rl = [...s.matchAll(/\{ id: '([a-z-]+)', n: [^\n]*\n/g)].filter((x) => / rl: 1[, ]/.test(x[0])).map((x) => x[1]);
   assertEquals(rl.sort(), ['alpika-gs', 'relilab', 'relilab-impuls']);
   assert(/npub1lde034983zllh2nhe48lt60q6p3a6lsxn0g90uemhg0906jsnzesh5vz8y'\), 'relilab-impuls'\]/.test(s), 'Schlüssel von relilab-impuls');
@@ -239,7 +237,7 @@ Deno.test('Lizenzpille nennt den Urheber', () => {
 });
 
 Deno.test('In Entwicklung liegt über Ansichten ohne eigene Entwicklung; Flowi sitzt unten rechts', () => {
-  assert(/const IN_ENTW = \['materialpool', 'sammlung', 'relidesk', 'rpi-virtuell', 'eigene-instanz'\];/.test(s) && /<div class="entw-wort" aria-hidden="true">IN ENTWICKLUNG<\/div>/.test(html) && /class="entw-band" role="status"/.test(html), 'Hinweis fehlt');
+  assert(/const IN_ENTW = \['materialpool', 'sammlung', 'relidesk', 'eigene-instanz'\];/.test(s) && /<div class="entw-wort" aria-hidden="true">IN ENTWICKLUNG<\/div>/.test(html) && /class="entw-band" role="status"/.test(html), 'Hinweis fehlt');
   assert(/\.entw-wort\{[^}]*pointer-events:none/.test(html), 'Schriftzug fängt Klicks ab');
   assert(/<div class="fl" id="flowi">/.test(html) && /\.fl\{position:fixed;right:16px;bottom:16px/.test(html) && /Entwurf · feste Antworten/.test(html), 'Flowi fehlt oder sagt nicht, dass er ein Entwurf ist');
   assert(/const FLOWI = \[/.test(s) && !/fetch\([^)]*flowi/i.test(s), 'Flowi sendet etwas');
@@ -263,10 +261,7 @@ Deno.test('Steuerkonsole: Belegungen, direkte Blätter, dauerhafte Beschriftung'
 
 Deno.test('relilab: gefilterte Ansichten mit Hinweis und Unternavigation, das Formular bleibt am Ort', () => {
   const rx = (s.match(/const RX_SUB = \[.*?\];\n/) || [''])[0];
-  assertEquals([...rx.matchAll(/\['([a-z]+)', '([A-Za-z]+)', '#relilab\?[^']*von=konsole'\]/g)].map((m) => m[2]), ['Termine', 'Material', 'News', 'Personen', 'Communities']);
   for (const ziel of ["go('relilab?zu=materialien&von=konsole')", "go('relilab?room=relilab&rtab=art&von=konsole')", "go('relilab?tab=communities&von=konsole')", "go('relilab?zu=menschen&von=konsole')", "go('relilab?tab=termine&von=konsole')"]) assert(s.includes(ziel), 'Ziel fehlt: ' + ziel);
-  assert(/rx\.hidden = !wk;/.test(s) && /<nav class="rx-sub" id="rxSub" aria-label="relilab-Unterseiten" hidden><\/nav>/.test(html), 'Unternavigation fehlt');
-  assert(/gefiltert auf <b>relilab<\/b>/.test(s), 'Hinweis auf den Filter fehlt');
   assert(/if \(d\.action === 'material\.teilen'\) \{ if \(CUR\.split\('\?'\)\[0\] !== 'relilab'\) go\('relilab'\); openChooser\('relilab'\); return false; \}/.test(s), 'Formular verlässt den Ort');
 });
 
@@ -278,9 +273,8 @@ Deno.test('Einstellbare Blume: Community wählt Blätter, Wortlaut und Ziel; Far
     assertEquals(von(k).map((x) => x[0]), ['menschen', 'material', 'material', 'termine', 'termine'], `${k}: Dinge stehen nicht an ihrem festen Platz`);
   }
   assert(/color: D_FARBE\[ding\]\[0\]/.test(s), 'Farbe kommt nicht vom Ding');
-  assert(/'ort-' \+ k \+ '-geteilt'/.test(s) && /rkArt === 'geteilt' \? 'scheibe' : 'knospen'/.test(s), 'Spielart mit geteilten Blättern fehlt');
-  assert(/<div class="rl-konfig" id="rlKonfig" hidden><\/div>/.test(html) && /<th>Ding<\/th><th>Wortlaut<\/th><th>Ziel<\/th>/.test(s), 'Einstellung wird im relilab nicht gezeigt');
-  assert(/entscheidet ihre Redaktion/.test(s) && /Wer nicht dazugehört, teilt in den Materialpool von rpi-virtuell/.test(s), 'Hinweis zur Redaktion der Community fehlt');
+  assert(/'ort-' \+ k \+ '-geteilt'/.test(s), 'Spielart mit geteilten Blättern fehlt');
+  assert(/entscheidet ihre Redaktion/.test(s), 'Hinweis zur Redaktion der Community fehlt');
 });
 
 Deno.test('Vier Antworten der Startseite stehen unter der Blume', () => {
@@ -415,8 +409,6 @@ Deno.test('Kurze Terminlisten zeigen den Kurztext des Termins', () => {
   assertEquals(kurz({ t: 'Titel', x: 'Ein kurzer Satz.' }), 'Ein kurzer Satz.');
   const lang = kurz({ t: 'Titel', x: 'Wort '.repeat(60) });
   assert(lang.length <= 142 && lang.endsWith(' …') && !/ \s…$/.test(lang), 'am Wort gekürzt');
-  assert(/class="rl-termin"[^\n]*terminKurz\(t\)[^\n]*class="t-kurz">\$\{esc\(terminKurz\(t\)\)\}/.test(s), 'relilab-Übersicht');
-  assert(/class="rv-row"[^\n]*<p class="t-kurz">\$\{rtEsc\(terminKurz\(e\)\)\}/.test(s), 'Termine bei rpi-virtuell');
   assert(/class="oc-termin">[^\n]*<span class="t-kurz">\$\{esc\(terminKurz\(e\)\)\}/.test(s), 'Termine im Schaufenster');
 });
 
@@ -431,4 +423,37 @@ Deno.test('Startseite: Was gerade passiert in fünf Farben; Blume und Erklärtex
   assert(/ozQuellenLaden\(\)/.test(la) && /pkLaden\(\)/.test(la) && !/pkStart\(|hubAbonnieren\(/.test(la) && /IntersectionObserver/.test(s.slice(s.indexOf('function pulsLaden'), s.indexOf('function pulsLaden') + 900)), 'lädt nicht erst in Sicht oder öffnet eine eigene Subscription');
   assert(/if \(pulsStand === 'da'\) pulsRender\(\);/.test(s) && /\.puls-raster\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(html) && /@media \(max-width:600px\)\{\.puls-raster\{grid-template-columns:1fr\}\}/.test(html), 'zeichnet nicht mit oder bricht am Handy nicht um');
   assert(/window\.innerWidth < 640 \? '280' : window\.innerWidth < 1000 \? '340' : '400'/.test(s) && /\.v-drei li\{[^}]*font-size:19px/.test(html) && /\.v-hinweis\{[^}]*font-size:19px/.test(html), 'Blume oder Erklärtexte sind noch klein');
+});
+
+Deno.test('Kein Nachbau: Alte Adressen der Community-Ansichten führen auf die eigene Seite im Rahmen', () => {
+  const quelle = (s.match(/  const ORT_WEG = [\s\S]*?\n  function ortUmleiten\(cur\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(quelle && /CUR = zuschnittUmleiten\(CUR\);\n    CUR = ortUmleiten\(CUR\);/.test(s), 'Die Umleitung fehlt oder greift nicht bei jedem Seitenwechsel');
+  const orte: Record<string, { id: string; web: string; tab?: boolean; wege: Record<string, string> }> = {
+    relilab: { id: 'relilab', web: 'https://relilab.org/', wege: { 'termine.finden': 'https://relilab.org/termine/', 'material.finden': 'https://relilab.org/m/' } },
+    'rpi-virtuell': { id: 'rpi-virtuell', web: 'https://rpi-virtuell.de/', wege: {} },
+    religlobal: { id: 'religlobal', web: 'https://religlobal.org/', wege: {} },
+    frieden: { id: 'frieden', web: '', wege: {} },
+    narrt: { id: 'narrt', web: 'https://narrt.de/', tab: true, wege: {} },
+  };
+  const um = new Function('ortVon', 'SPIELREGELN', 'history', quelle + '; return ortUmleiten;')((id: string) => orte[id] || null, [{ d: 'spielregeln-redaktion' }], { replaceState() {} });
+  assertEquals(um('relilab'), 'ort?o=relilab');
+  assertEquals(um('relilab?tab=termine&von=konsole'), 'ort?o=relilab&w=termine.finden');
+  assertEquals(um('relilab?zu=materialien'), 'ort?o=relilab&w=material.finden');
+  assertEquals(um('rpi-virtuell?tab=fortbildungen'), 'ort?o=rpi-virtuell');
+  assertEquals(um('oercommunity'), 'ort?o=oercommunity');
+  assertEquals(um('oercommunity/tagungen'), 'ort?o=oercommunity&p=tagungen');
+  assertEquals(um('community?c=religlobal&zu=katalog'), 'ort?o=religlobal');
+  assertEquals(um('materialpool?thema=OER'), 'material');
+  // Im Hub bleibt, was es anderswo nicht gibt: Communities ohne eigene Seite, Seiten, die das Einbetten verbieten, die Spielregeln, und alles andere
+  for (const bleibt of ['community?c=frieden', 'community?c=narrt', 'community?c=unbekannt', 'oercommunity/spielregeln', 'oercommunity/kooperationsvereinbarung', 'oercommunity/spielregeln-redaktion', 'news', 'material?d=x', 'start']) assertEquals(um(bleibt), bleibt);
+  // Unterseite im Rahmen: nur ein einfacher Pfadteil unter der eigenen Adresse des Orts
+  assert(/\/\^\[a-z0-9-\]\{1,80\}\$\/\.test\(p\.get\('p'\) \|\| ''\) \? o\.web \+ p\.get\('p'\) \+ '\/' : ''/.test(s), 'Die Unterseite ist nicht auf die eigene Adresse begrenzt');
+});
+
+Deno.test('Kein Nachbau: Die Ansichten von relilab und rpi-virtuell gibt es im Hub nicht mehr', () => {
+  assert(!/id="v-relilab"|id="v-rpi-virtuell"/.test(html) && !/function (rlShow|rlHome|rlLaden|rvOpen|rvRender|rtOpen|rtRender|rlKonfigRender)\(/.test(s), 'Ein Nachbau steht noch im Markup oder im Skript');
+  const erlaubt = (s.match(/const v = finden \? finden : \(\[([^\]]*)\]/) || ['', ''])[1];
+  assert(erlaubt && !/'relilab'|'rpi-virtuell'/.test(erlaubt) && !/\.rl-head|\.rv-head|#v-relilab|#v-rpi-virtuell/.test(html), 'Route oder Stil eines Nachbaus ist noch da');
+  // was andere Ansichten davon brauchen, bleibt: Datumsformate, Maskierung, Kalenderdatei, Kopieren, Absendername
+  assert(/const rtF = /.test(s) && /const rtEsc = /.test(s) && /function rtIcs\(list, name\)/.test(s) && /function rtCopy\(/.test(s) && /function rvAbs\(pk\)/.test(s), 'Eine gemeinsame Hilfe fehlt');
 });
