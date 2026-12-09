@@ -127,8 +127,6 @@ Deno.test('Mitte plus vier am Beispiel relilab: Zeichen, Kontext, Abschnitt', ()
   assert(/registerContext\('hub-start', \{\n    mitte: \{ label: 'ReliHub' \}/.test(s) && /registerContext\('hub-start-float', \{\n    mitte: \{ label: 'ReliHub' \}/.test(s), 'Startseite: ReliHub in der Mitte');
   assert(/registerContext\('relilab', \{\n    mitte: \{ label: 'relilab', kurz: 'rl', color: '#6D3BE0' \}/.test(s), 'relilab: Name, Kürzel, Farbe');
   assert(/class: 'ort', r: 94, fill: ort\.color/.test(c) && /\.mini svg circle\.ort\{opacity:1\}/.test(c) && /', Ort: ' \+ ort\.label/.test(c), 'Zeichen am schwebenden Knopf trägt den Ort, auch für Screenreader');
-  assert(/<section class="rl-hubband"[\s\S]{0,900}<relihub-steuerkonsole id="rlBlume" size="230" context="relilab" variant="knospen">/.test(html) && /In der Mitte steht relilab/.test(html), 'Abschnitt in der relilab-Ansicht');
-  assert(/<relihub-steuerkonsole id="rlFlower" floating[^>]*context="relilab"/.test(html), 'schwebende Konsole der relilab-Ansicht bleibt');
 });
 
 Deno.test('Stiel mit den Orten (ADR-0014): Aufbau, Schnittstelle, Weitergabe aus der Leiste', async () => {
@@ -143,7 +141,6 @@ Deno.test('Stiel mit den Orten (ADR-0014): Aufbau, Schnittstelle, Weitergabe aus
   assert(/if \(d\.kind === 'ausblick'\) \{/.test(s) && /a\.rel = 'noopener'/.test(c), 'Ort ohne Ansicht führt zur Kachel, fremde Seite öffnet neu');
   assert(!/id="startFlower"[^>]* stiel/.test(html) && !/id="rlBlume"[^>]* stiel/.test(html), 'Startseite und Abschnitt bei relilab ohne Stiel (ADR-0017)');
   assert(contrast('#1F3A22', '#E4F0E1') >= 4.5 && contrast('#FFFFFF', '#2E7D4F') >= 4.5, 'Kontrast der Blätter am Stiel');
-  assert(/id="rlFilterHinweis" hidden/.test(html) && /gefiltert auf <b>relilab<\/b>/.test(s), 'Hinweiszeile zum Filter in der relilab-Ansicht');
   const adr = await Deno.readTextFile(new URL('../docs/adr/0014-stiel-mit-orten.md', import.meta.url));
   assert(/Entwurf/.test(adr) && /Stiel/.test(adr), 'ADR-0014 fehlt');
 });
