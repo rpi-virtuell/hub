@@ -6,7 +6,8 @@ const hblock = (re: RegExp) => (html.match(re) || [''])[0];         // Ausschnit
 Deno.test('Datenschicht: Grenzen und Rückfall', () => {
   const s = appScript();
   assert(/const RELAYS = \[[^\]]*relay\.edufeed\.org[^\]]*relay-rpi\.edufeed\.org[^\]]*amb-relay\.edufeed\.org/.test(s), 'RELAYS');
-  assert(!/groups\.edufeed\.org/.test(html), 'groups.edufeed.org darf nie gelesen werden');
+  // das Gruppen-Relay steht genau einmal im Code und wird nur auf ausdrücklichen Wunsch gelesen (Mitgliederlisten moderierter Communities)
+  assert((html.match(/groups\.edufeed\.org/g) || []).length === 1 && /const GRUPPEN_RELAY = 'wss:\/\/groups\.edufeed\.org';/.test(s) && /RELAYS\.includes\(r\) \|\| \(opts\.gruppen === true && r === GRUPPEN_RELAY\)/.test(s) && (s.match(/gruppen: true/g) || []).length === 1, 'groups.edufeed.org nur für die Mitgliederlisten');
   assert(/TIMEOUT_MS = 8000/.test(s) && /MAX_CONN = 3/.test(s) && /RETRY_MS = 60000/.test(s), 'Grenzen');
   const hf = block(/function hubFetch\(name, filters[\s\S]*?\n  \}/);
   assert(/sessionStorage/.test(hf) && /new WebSocket\(/.test(hf) && /'EOSE'/.test(hf) && /resolve\(/.test(hf) && !/reject\(/.test(hf), 'hubFetch löst immer auf');

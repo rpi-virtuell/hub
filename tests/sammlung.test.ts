@@ -58,7 +58,7 @@ Deno.test('coLaden: ein REQ je Community, h-Tag statt Autoren, Listen und Labels
   assert(/direkt: neueste\(events\.filter\(ev => \[30142, 30023, 31923\]\.includes\(ev\.kind\)\)\)/.test(k), 'kind 0 zählt nicht als Inhalt');
   assert(/istHex64\(/.test(k), 'Schlüssel aus Reposts nur als 64-Hex');
   assert(/eigene/.test(k) && /ocLaden\(\)/.test(k), 'Schaufenster ohne Community aus ocDaten');
-  assert(!/kinds: \[30004\] \}/.test(k) && !/groups\.edufeed\.org/.test(html), 'nie global, nie das Gruppen-Relay');
+  assert(!/kinds: \[30004\] \}/.test(k) && !/groups\.edufeed\.org|GRUPPEN_RELAY/.test(k), 'nie global, das Gruppen-Relay nur in coPruefen');
   const e = fn('eintraegeAufloesen');
   assert(/mpDaten/.test(e) && /ocDaten/.test(e) && e.indexOf('mpDaten') < e.indexOf('hubFetch') && (e.match(/hubFetch\(/g) || []).length === 1, 'Cache vor Netz, eine Nachfrage');
   assert(/kurzHash\(/.test(e) && !/\.slice\(0, 200\)/.test(e), 'Cache-Schlüssel über den Hash der ganzen Adressliste');
@@ -119,13 +119,14 @@ Deno.test('coLaden: leere Antwort bleibt „keine Antwort“, ein kind-0-Gesundh
   (globalThis as any).__anfragen = anfragen;
   const lauf = (events: any[]) => {
     const extra = `const CO_SCHLUESSEL = [{ hex: '${hex}' }]; const coDaten = new Map(); const ocLaden = () => Promise.resolve({ seiten: new Map(), beitraege: [], termine: [] });
-      const listeEintraege = () => ({}); const entferntAus = () => new Set();
+      const listeEintraege = () => ({}); const entferntAus = () => new Set(); const GRUPPEN_RELAY = 'wss://groups.edufeed.org';
       const hubFetch = (name, filter) => { globalThis.__anfragen.push(filter); return Promise.resolve(EVENTS); };`.replace('EVENTS', JSON.stringify(events));
-    return bau('coLaden', extra)(hex);
+    return bau('coLaden', extra + fn('aTagLesen') + fn('repostZiel') + fn('coAbschnitte') + fn('coPruefer') + fn('coPruefen'))(hex);
   };
   const leer = await lauf([]);
   assertEquals(leer.antwort, false, 'leere Antwort = keine Antwort');
-  assertEquals(anfragen[0].length, 5); assertEquals(anfragen[0][4], { kinds: [0], authors: [hex], limit: 1 });
+  assertEquals(anfragen[0].length, 7); assertEquals(anfragen[0][4], { kinds: [0], authors: [hex], limit: 1 }); assertEquals(anfragen[0][5], { kinds: [10222], authors: [hex], limit: 1 }); assertEquals(anfragen[0][6], { kinds: [30223], '#d': [hex], limit: 20 });
+  assertEquals(leer.pruefung, 'offen', 'ohne Definition gilt die Community als offen');
   const profil = await lauf([{ id: 'p', kind: 0, pubkey: hex, created_at: 1, tags: [], content: '{}' }]);
   assertEquals(profil.antwort, true, 'kind 0 belegt: Relays haben geantwortet');
   assertEquals(profil.direkt.length, 0); assertEquals(profil.reposts.length, 0);
@@ -149,4 +150,39 @@ Deno.test('prRender: Funkloch heißt „Relays nicht erreichbar“, nicht „kei
   assertEquals(stand.at(-1), ['v-person', 'nachbau', 'Relays nicht erreichbar']);
   render({ fehler: 'Kein gültiges Profil in der Adresse.' });
   assertEquals(stand.at(-1), ['v-person', 'nachbau', 'Profil nicht gefunden']);
+});
+
+Deno.test('Mitgliederprüfung: moderierte Communities zeigen nur, was Berechtigte veröffentlicht oder geteilt haben', async () => {
+  const co = 'ee'.repeat(32), admin = 'a1'.repeat(32), mitglied = 'b2'.repeat(32), publisher = 'c3'.repeat(32), fremd = 'd4'.repeat(32), G = 'gruppe-1', R = 'wss://groups.edufeed.org';
+  const ab = bau('coAbschnitte')([['r', 'wss://x'], ['content', 'Calendar'], ['access', 'members'], ['k', '31923'], ['content', 'Learning'], ['k', '30142'], ['access', 'role', 'publisher'], ['access', 'members'], ['content', 'Articles'], ['k', '30023'], ['access', 'unsinn'], ['membership', G, R]]);
+  assertEquals([ab.get(31923), ab.get(30142), ab.get(30023), ab.get(1)], [{ rolle: '' }, { rolle: 'publisher' }, null, undefined], 'access vor oder nach k, die erste Angabe zählt, Unlesbares bleibt offen');
+  const def = { id: 'd', kind: 10222, pubkey: co, created_at: 100, tags: [['content', 'Calendar'], ['k', '31923'], ['access', 'members'], ['content', 'Learning'], ['k', '30142'], ['access', 'role', 'publisher'], ['content', 'Articles'], ['k', '30023'], ['membership', G, R]] };
+  const admins = { kind: 39001, created_at: 5, tags: [['d', G], ['p', admin, 'admin'], ['p', publisher, 'publisher']] }, mitgl = { kind: 39002, created_at: 5, tags: [['d', G], ['p', mitglied]] };
+  const pr = bau('coPruefer', fn('coAbschnitte'));
+  const darf = pr(co, def, admins, mitgl, []);
+  assertEquals([darf(31923, mitglied), darf(31923, admin), darf(31923, fremd), darf(31923, co)], [true, true, false, true], 'Mitglied ist, wer in 39002 oder 39001 steht; der Community-Schlüssel darf immer');
+  assertEquals([darf(30142, publisher), darf(30142, mitglied), darf(30142, admin)], [true, false, false], 'Rolle zählt wörtlich');
+  assertEquals([darf(30023, fremd), darf(9, fremd)], [true, true], 'Abschnitt ohne Regel und Inhaltsart ohne Abschnitt sind offen');
+  // Override: nur von jemandem mit Moderationsrolle, nur neuer als die Definition
+  const ov = (pk: string, zeit: number) => ({ id: 'o' + zeit, kind: 30223, pubkey: pk, created_at: zeit, tags: [['d', co], ['content', 'Articles'], ['k', '30023'], ['access', 'members']] });
+  assertEquals(pr(co, def, admins, mitgl, [ov(admin, 200)])(30023, fremd), false, 'Override eines Admins gilt');
+  assertEquals(pr(co, def, admins, mitgl, [ov(publisher, 200)])(30023, fremd), true, 'publisher moderiert nicht');
+  assertEquals(pr(co, def, admins, mitgl, [ov(admin, 50)])(30023, fremd), true, 'älter als die Definition gilt nicht');
+  // coPruefen: Listen vom Gruppen-Relay, danach gefiltert
+  const fragen: any[] = [];
+  const pruefen = (liste: any[] | null, d = def) => new Function('istHex64', 'tagWert', 'tagWerte', 'hubFetch', 'GRUPPEN_RELAY', fn('aTagLesen') + fn('repostZiel') + fn('coAbschnitte') + fn('coPruefer') + fn('coPruefen') + '; return coPruefen;')(
+    (x: string) => /^[0-9a-f]{64}$/.test(x || ''), (ev: any, n: string) => (ev.tags.find((t: string[]) => t[0] === n) || [])[1] || '', (ev: any, n: string) => ev.tags.filter((t: string[]) => t[0] === n).map((t: string[]) => t[1]),
+    (name: string, filter: any, opts: any) => { fragen.push([name, filter, opts]); return liste ? Promise.resolve(liste) : Promise.reject(new Error('x')); }, R);
+  const daten = { antwort: true, listen: [], entfernt: new Set(),
+    direkt: [{ id: '1', kind: 31923, pubkey: mitglied, tags: [['d', 'a']] }, { id: '2', kind: 31923, pubkey: fremd, tags: [['d', 'b']] }, { id: '3', kind: 30023, pubkey: fremd, tags: [['d', 'c']] }],
+    reposts: [{ kind: 16, pubkey: publisher, tags: [['a', `30142:${fremd}:m`], ['k', '30142']] }, { kind: 16, pubkey: fremd, tags: [['a', `30142:${fremd}:n`], ['k', '30142']] }] };
+  const g = await pruefen([admins, mitgl])(co, [def], daten);
+  assertEquals([g.pruefung, g.direkt.map((e: any) => e.id), g.reposts.length, g.verborgen], ['geprueft', ['1', '3'], 1, 2], 'fremder Termin und fremder Repost fallen weg');
+  assertEquals(fragen[0], ['mitglieder:' + co, [{ kinds: [39001, 39002], '#d': [G], limit: 10 }], { relays: [R], gruppen: true }], 'eine Abfrage, nur an das Gruppen-Relay');
+  assertEquals((await pruefen([])(co, [def], daten)).pruefung, 'ohne-liste'); assertEquals((await pruefen(null)(co, [def], daten)).direkt.length, 3, 'ohne Listen bleibt alles sichtbar');
+  const offen = { ...def, tags: def.tags.filter((t) => t[0] !== 'membership') }, fremdRelay = { ...def, tags: [...def.tags.filter((t) => t[0] !== 'membership'), ['membership', G, 'wss://anderswo.example']] }, beides = { ...def, tags: [...def.tags, ['concord', 'x', 'wss://y']] };
+  const vor = fragen.length;
+  assertEquals([(await pruefen([admins])(co, [offen], daten)).pruefung, (await pruefen([admins])(co, [fremdRelay], daten)).pruefung, (await pruefen([admins])(co, [beides], daten)).pruefung], ['offen', 'ohne-liste', 'offen']);
+  assertEquals(fragen.length, vor, 'offene Communities und fremde Relays lösen keine Abfrage aus');
+  assert(/pruefung === 'geprueft' \? `Diese Community ist moderiert/.test(html) && /geprueft: 'nur von Mitgliedern', offen: 'offene Community'/.test(html), 'Die Community-Seite sagt, was geprüft ist');
 });

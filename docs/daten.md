@@ -112,7 +112,7 @@ Der Schaufenster-Schlüssel (`eigene: true`) hat keine Community: seine Grundsch
 
 **Auflösung, Cache vor Netz:** `eintraegeAufloesen(eintraege)` sucht fehlende Ziele zuerst in `mpDaten` und `ocDaten`; was dann noch fehlt, geht in **einer** Abfrage (`aufloesen:<kurzHash>`, ein FNV-1a-Hash über die sortierte, vollständige Adressliste, damit verschiedene Listen nie denselben Cache-Schlüssel teilen) an die Relays: ein Filter nach Kind, Autoren und `#d` (eine Obermenge, die danach exakt auf die Adressen gefiltert wird, `limit` = Zahl der Adressen plus 10) und, bei `e`-Zielen, ein Filter mit `ids`. Je Eintrag gibt es keinen zweiten Aufruf. Was nicht gefunden wird, zeigt `eintragKarte` als „nicht auflösbar“, ohne Link.
 
-**Regel ohne Rollenprüfung:** Die Rollen der Moderation stehen auf dem Gruppen-Relay, das der Hub nie liest. Deshalb zeigt der Hub, was mit dem `h`-Tag der Community geteilt wurde, und lässt nur weg, was der Community-Schlüssel selbst per `kind:1985` (`['l','remove','communikey.moderation']`, Ziel als `e`- oder `a`-Tag) entfernt hat (`entferntAus`); Labels anderer Absender zählen nicht.
+**Rollenprüfung:** Eine Community ist moderiert, wenn ihre Definition (`kind:10222`) einen `membership`-Zeiger trägt. Dann holt `coPruefen` Mitglieder (`kind:39002`) und Rollen (`kind:39001`) der Gruppe vom Gruppen-Relay `wss://groups.edufeed.org`, nur lesend und nur für diese eine Abfrage (`hubFetch` mit `gruppen: true`). Je Inhaltsart gilt die Regel des Abschnitts (`access members`, `access role <name>`, ohne Angabe offen); ein Override (`kind:30223`) eines Mitglieds mit Moderationsrolle ersetzt die Abschnitte, wenn er neuer ist als die Definition. Behalten wird, was Berechtigte veröffentlicht oder per Repost hineingeteilt haben; der Community-Schlüssel darf immer. Offene Communities und Communities ohne erreichbare Listen bleiben ungefiltert. Entfernt ist weiterhin nur, was der Community-Schlüssel selbst per `kind:1985` (`['l','remove','communikey.moderation']`, Ziel als `e`- oder `a`-Tag) entfernt hat (`entferntAus`); Labels von Moderatorinnen und Moderatoren zählt der Hub noch nicht.
 
 **Grenze:** `limit` 150 je Art (Inhalt, Reposts) bei großen Communities; ältere Einträge fehlen dann in der Ansicht.
 
@@ -174,7 +174,7 @@ Konvention: Die Karte eines Materials führt zum Detail im Materialpool, Beiträ
 
 Materialpool: Für Communities mit `pool: true` (rpi-virtuell) steht zusätzlich der Abschnitt „Der Materialpool als Katalog der Instanz“ mit dem Zähler aus `mpLaden()` („<m> Materialien bei 3 Relays“) und dem Link `#materialpool`. Der Zähler kommt ohne eigene Abfrage aus der Pool-Liste.
 
-Grenze der Rollenprüfung: Der Katalog zeigt, was mit der Community geteilt wurde (Tag `h` oder Repost mit `h`), ohne zu prüfen, ob der Teilende Mitglied oder Moderator ist. Weggelassen ist nur, was der Community-Schlüssel selbst per Label `remove` (kind 1985) entfernt hat. Eine Rollenprüfung kommt, sobald die Community-Konvention sie verbindlich festlegt.
+Grenze der Rollenprüfung: Der Katalog einer moderierten Community zeigt nur, was Berechtigte veröffentlicht oder geteilt haben (siehe Rollenprüfung oben), und sagt das unter den Einträgen. Kommen die Listen nicht an, zeigt er alles und nennt den Stand „ohne Rollenprüfung“. Entfernen-Labels zählen weiter nur vom Community-Schlüssel.
 
 ### Verbraucher: Material-Detail
 
@@ -232,7 +232,7 @@ Nach der ersten Antwort fragt `bzLaden()` genau einmal nach Profilen (`hubFetch(
 
 Das Ziel von Zusage und Reaktion ist der erste gültige `a`-Tag, sonst der erste `e`-Tag, der auf einen bekannten Inhalt zeigt. `bzPunkte` ordnet Personen (3 je Community, bis 5 für Materialien, bis 4 für Termine, 2 mit Profilbild, 100 für den Angemeldeten) und Communities (Zahl der Personen); das Profilbild kommt aus dem Feld `bild` der Entität, das die Ansicht aus `bzProfil` setzt.
 
-**Regel ohne Rollenprüfung:** Kanten aus `h`-Tags gelten wie „geteilt“, ohne Rollenprüfung; das Gruppen-Relay wird nie gelesen. Mitgliedschaft allein macht niemanden in der Personen-Ansicht sichtbar.
+**Regel ohne Rollenprüfung:** Kanten aus `h`-Tags gelten wie „geteilt“. Für die Communities der Schlüsselliste hat `coLaden` die Rollen schon geprüft; Kanten aus anderen Quellen (Materialpool, Kalender) sind ungeprüft. Mitgliedschaft allein macht niemanden in der Personen-Ansicht sichtbar.
 
 **Grenze:** Zusagen und Reaktionen sind nur die neuesten 200 je Art; ältere Beziehungen fehlen im Gefüge.
 

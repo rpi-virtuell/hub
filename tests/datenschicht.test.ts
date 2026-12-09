@@ -130,7 +130,7 @@ Deno.test('hubBuendeln: ein REQ je Relay für alle Aufrufe, Antwort je Aufruf au
   const tagWerte = (ev: any, n: string) => ev.tags.filter((t: string[]) => t[0] === n).map((t: string[]) => t[1]);
   const api = new Function('WebSocket', 'sessionStorage', 'istHex64', 'tagWert', 'tagWerte', 'sichereUrl', datenschicht
     + `const CO_SCHLUESSEL = [{ hex: '${H1}' }, { hex: '${H2}' }, { hex: '${H3}', eigene: true }]; const coDaten = new Map(); const ocLaden = () => Promise.resolve({ seiten: new Map(), beitraege: [], termine: [] });`
-    + fnSrc('aTagLesen') + fnSrc('listeEintraege') + fnSrc('entferntAus') + fnSrc('coLaden') + '; return { hubFetch, hubBuendeln, coLaden, coDaten };')(WS, ss, istHex64, tagWert, tagWerte, (u: string) => u);
+    + fnSrc('aTagLesen') + fnSrc('listeEintraege') + fnSrc('entferntAus') + fnSrc('repostZiel') + fnSrc('coAbschnitte') + fnSrc('coPruefer') + fnSrc('coPruefen') + fnSrc('coLaden') + '; return { hubFetch, hubBuendeln, coLaden, coDaten };')(WS, ss, istHex64, tagWert, tagWerte, (u: string) => u);
   // zwei einfache Aufrufe
   const [p1, p2] = api.hubBuendeln('b', () => [api.hubFetch('t1', [{ kinds: [30142], '#h': [H1] }, { kinds: [0], authors: [H1], limit: 1 }]), api.hubFetch('t2', [{ kinds: [16], '#h': [H2] }])]);
   const [r1, r2] = await Promise.all([p1, p2]);
@@ -143,7 +143,7 @@ Deno.test('hubBuendeln: ein REQ je Relay für alle Aufrufe, Antwort je Aufruf au
   const laeufe = api.hubBuendeln('communities', () => [H1, H2, H3].map((h) => api.coLaden(h)));
   const daten = await Promise.all(laeufe);
   assertEquals(socks.length - vorher, 3, 'drei Communities, ein REQ je Relay');
-  assertEquals(socks.at(-1).sent[0].length, 2 + 5 + 5 + 1, 'alle Filter in einem REQ');
+  assertEquals(socks.at(-1).sent[0].length, 2 + 7 + 7 + 1, 'alle Filter in einem REQ');
   assertEquals(daten[0].direkt.map((e: any) => e.id), ['e1']); assertEquals(daten[1].reposts.map((e: any) => e.id), ['e2']); assertEquals(daten[2].listen.length, 1, 'eigene Community: Liste aus der Sammelabfrage');
   assertEquals(daten[0].antwort, true); assertEquals(daten[1].antwort, true);
   assert(api.coLaden(H1) === laeufe[0] && api.coLaden(H2) === laeufe[1], 'coLaden(hex) findet den Cache warm'); assertEquals(socks.length - vorher, 3);

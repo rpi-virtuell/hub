@@ -49,7 +49,7 @@ Deno.test('ocLaden: ein REQ je Relay, Seiten und Beiträge getrennt', () => {
   assert(/'#l': \['seite'\]/.test(oc) && /authors: \[FO_HEX\]/.test(oc), 'Seiten-Label und Absender');
   assert(/relay-rpi\.edufeed\.org/.test(oc) && /relay\.edufeed\.org/.test(oc) && !/amb-relay/.test(oc), 'Relays des Schaufensters');
   assert(/published_at/.test(oc), 'Beiträge nach published_at');
-  assert(!/groups\.edufeed\.org/.test(html));
+  assert(!/groups\.edufeed\.org|GRUPPEN_RELAY/.test(oc));
   // Verhalten: leere Antwort wird nicht gehalten, nichtleere schon
   const bauOc = (antworten: unknown[][]) => {
     let n = 0;
