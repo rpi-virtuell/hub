@@ -13,6 +13,10 @@ const bau = (name: string, extra = '') => new Function('esc', 'sichereUrl', 'ist
 Deno.test('Beziehungsgefüge: Signaturen, Abfrage, Doku', async () => {
   for (const f of ['bzLaden()', 'bzQuellen()', 'bzBauen(q)', 'bzVerbinde(kanten, a, b)', 'bzNachbarn(kanten, ents, id, typ)', 'bzPunkte(ents, kanten, id, ich)', 'bzZeit(ev)', 'bzProfil(hex)']) assert(s.includes('function ' + f), f);
   const l = fn('bzLaden');
+  // Konten ohne Art gelten nirgends als Community: bzLaden nimmt sie aus, damit fehlen sie in Übersicht, Ökosystem und Filtern
+  assert(/communities: neueste\(art\(10222\)\)\.filter\(ev => cyMitArt\(ev\.pubkey\)\)/.test(l), 'bzLaden nimmt Konten ohne Art nicht aus');
+  const mitArt = new Function('CY_ART', 'CY', 'CY_HEX', 'HUB_C', fn('cyMitArt') + '; return cyMitArt;')(new Map([['a', 'thema']]), [{ id: 'x', ty: 'projekt' }, { id: 'y', ty: '' }], new Map([['b', 'x'], ['c', 'y']]), 'z');
+  assertEquals(['a', 'b', 'c', 'd', 'z'].map(mitArt), [true, true, false, false, true]);
   assert(/hubFetch\('beziehungen', \[/.test(l) && /kinds: \[30000\], '#d': \['communities'\], limit: 300/.test(l) && /kinds: \[10222\], limit: 60/.test(l) && /kinds: \[31925\], limit: 200/.test(l) && /kinds: \[7\], '#k': \['30142', '30023', '31922', '31923'\]/.test(l), 'fünf Filter in einem Aufruf');
   assert(/relay-rpi\.edufeed\.org/.test(l) && !/amb-relay/.test(l) && !/purplepag/.test(html) && !/groups\.edufeed\.org/.test(html), 'Relays');
   const aufrufe = l.match(/hubFetch\(/g) || [];
