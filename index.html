@@ -390,6 +390,11 @@ a.mp-card:hover{border-color:var(--mp)}
 .pe-kopf h1{margin-top:0}
 .pe-suche{display:flex;align-items:center;gap:10px;margin:0 0 16px}
 .pe-suche label{font-weight:600}
+/* Auswahl „Community“ über News und Personen: wie die Filter der Termine */
+.c-filter{display:inline-flex;align-items:center;gap:10px;font-weight:600;margin:0 0 16px}
+.pe-suche{flex-wrap:wrap}.pe-suche .c-filter{margin:0 0 0 auto}
+.c-filter select{font:inherit;font-weight:400;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;max-width:min(100%,320px)}
+.c-filter select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .pe-suche input{font:inherit;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;min-width:min(100%,280px)}
 .pe-card[hidden]{display:none}
 .pe-about{margin:0 0 8px;max-width:68ch;color:#36504D}
@@ -5979,7 +5984,18 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Alle Personen (ADR-0017): alle Menschen des Ökosystems, nicht mehr die Teamliste eines Projekts. Das Projektteam steht im Schaufenster der OER-Community.
   // PERSONEN_AUS nimmt einzelne Konten aus der Ansicht, die nicht zu religionsbezogener Bildung gehören (Schlüssel in Hex). Automatische Konten bleiben ohnehin draußen.
   const PERSONEN_AUS = [];
-  let peWort = '';
+  /** Auswahl „Community“ über einer Übersicht: alle oder eine. `liste`: [Kennung 'c:<hex>', Name (maskiert), Zahl], die meisten zuerst; ohne Einträge kein Feld */
+  function cFilterHtml(id, liste, wahl) {
+    if (!liste.length) return '';
+    return `<label class="c-filter" for="${id}">Community<select id="${id}"><option value="">Alle Communities</option>${liste.map(([k, n, z]) => `<option value="${esc(k)}"${k === wahl ? ' selected' : ''}>${n} (${z})</option>`).join('')}</select></label>`;
+  }
+  /** Zählt Communities über Einträge: `je` liefert zu einem Eintrag die Kennungen seiner Communities; nur im Gefüge bekannte zählen */
+  function cFilterListe(eintraege, je, g) {
+    const zahl = new Map();
+    eintraege.forEach(x => new Set(je(x)).forEach(k => { if (g && g.ents.get(k)) zahl.set(k, (zahl.get(k) || 0) + 1); }));
+    return [...zahl].map(([k, z]) => [k, bzName(g.ents.get(k)), z]).sort((a, b) => b[2] - a[2] || ozEntesc(a[1]).localeCompare(ozEntesc(b[1]), 'de'));
+  }
+  let peWort = '', peC = '';   // Suchwort und gewählte Community ('c:<hex>' oder leer)
   function peRender(daten) {
     const aus = document.getElementById('peAus'); if (!aus) return;
     const hinweis = '<p class="pe-hinweis">Nicht gezeigt werden automatische Konten und einzelne Konten, die das Team ausnimmt, weil sie nicht zu religionsbezogener Bildung gehören. Das Projektteam von FOERBICO steht im <a href="#oercommunity">Schaufenster der OER-Community</a>.</p>';
@@ -5987,21 +6003,25 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (daten.fehler) { aus.innerHTML = '<p class="pe-satz">Die Relays antworten gerade nicht. Versuch es gleich noch einmal.</p>' + hinweis; datenstand('v-personen', 'nachbau', 'Relays nicht erreichbar'); return; }
     const g = ozGefuege, zsatz = HUB_C ? `<p class="pe-satz">Zuschnitt: ${zuschnittName()}</p>` : '';   // ozSichtbar schneidet mit HUB_C auf die Community zu
     const alle = ozSortiert([...g.ents.values()].filter(e => e.typ === 'person' && ozSichtbar(e) && !PERSONEN_AUS.includes(e.pk)), 'person').map(e => [e, bzProfil(e.pk)]).filter(([, p]) => p && !p.bot);
+    const peCs = e => [...(g.kanten.get(e.id) || [])].filter(id => id.startsWith('c:') && g.ents.get(id));
+    const cListe = cFilterListe(alle, ([e]) => peCs(e), g);
+    if (peC && !cListe.some(c => c[0] === peC)) peC = '';   // die gewählte Community hat hier niemanden (mehr)
     const karte = ([e, p]) => {
-      const comms = [...(g.kanten.get(e.id) || [])].filter(id => id.startsWith('c:') && g.ents.get(id)).map(id => ozEntesc(bzName(g.ents.get(id)))).slice(0, 4);
-      return `<article class="pe-card" data-pe-name="${esc(ozEntesc(p.name).toLowerCase())}">${peAv(p)}<div><b>${p.name}</b>${p.about ? `<p>${p.about}</p>` : ''}${p.nip05 ? `<small>${p.nip05}</small>` : ''}${peChips(comms)}<div class="pe-act"><a class="pe-btn" href="#person?p=${esc(p.npub)}">Profil ansehen ›</a>${ICH.hex ? akKnopf('folgen', p.pk, 'Folgen') : `<span class="pe-folgen"><button type="button" disabled aria-disabled="true">Folgen</button><small>${AN_HINWEIS}</small></span>`}</div></div></article>`;
+      const comms = peCs(e).map(id => ozEntesc(bzName(g.ents.get(id)))).slice(0, 4);
+      return `<article class="pe-card" data-pe-c="${esc(peCs(e).join(' '))}" data-pe-name=""${esc(ozEntesc(p.name).toLowerCase())}">${peAv(p)}<div><b>${p.name}</b>${p.about ? `<p>${p.about}</p>` : ''}${p.nip05 ? `<small>${p.nip05}</small>` : ''}${peChips(comms)}<div class="pe-act"><a class="pe-btn" href="#person?p=${esc(p.npub)}">Profil ansehen ›</a>${ICH.hex ? akKnopf('folgen', p.pk, 'Folgen') : `<span class="pe-folgen"><button type="button" disabled aria-disabled="true">Folgen</button><small>${AN_HINWEIS}</small></span>`}</div></div></article>`;
     };
-    aus.innerHTML = zsatz + `<p class="pe-suche"><label for="peFilter">Person suchen</label><input type="search" id="peFilter" autocomplete="off" placeholder="Name" value="${esc(peWort)}"></p>`
-      + (alle.length ? `<div class="pe-liste">${alle.map(karte).join('')}</div><p class="pe-satz" id="peKein" hidden>Niemand mit diesem Namen.</p>` : '<p class="pe-satz">Noch keine Personen mit Profil und Verbindung.</p>') + hinweis;
+    aus.innerHTML = zsatz + `<p class="pe-suche"><label for="peFilter">Person suchen</label><input type="search" id="peFilter" autocomplete="off" placeholder="Name" value="${esc(peWort)}">${cFilterHtml('peCWahl', cListe, peC)}</p>`
+      + (alle.length ? `<div class="pe-liste">${alle.map(karte).join('')}</div><p class="pe-satz" id="peKein" hidden>Niemand passt zu dieser Auswahl.</p>` : '<p class="pe-satz">Noch keine Personen mit Profil und Verbindung.</p>') + hinweis;
     datenstand('v-personen', 'live', `${alle.length} Personen`);
     peFiltern();
   }
   function peFiltern() {
     const q = peWort.trim().toLowerCase(); let n = 0;
-    document.querySelectorAll('#peAus .pe-card').forEach(c => { const zeigt = !q || c.dataset.peName.includes(q); c.hidden = !zeigt; if (zeigt) n++; });
+    document.querySelectorAll('#peAus .pe-card').forEach(c => { const zeigt = (!q || c.dataset.peName.includes(q)) && (!peC || (c.dataset.peC || '').split(' ').includes(peC)); c.hidden = !zeigt; if (zeigt) n++; });
     const k = document.getElementById('peKein'); if (k) k.hidden = n > 0;
   }
   document.getElementById('peAus').addEventListener('input', e => { if (e.target.id === 'peFilter') { peWort = e.target.value; peFiltern(); } });
+  document.getElementById('peAus').addEventListener('change', e => { if (e.target.id === 'peCWahl') { peC = e.target.value; peFiltern(); } });
   function peOpen() {
     peRender(null);
     const lauf = ++peStart;
@@ -7128,7 +7148,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     nwExtra.forEach(ev => auf(ev, ev.pubkey !== FO_HEX));   // Beiträge aus den Räumen der Communities
     return [...je.values()].sort((a, b) => b.zeit - a.zeit);
   }
-  let nwB = '';   // gewählter Beitrag (pubkey:d) oder leer für die Kacheln
+  let nwB = '', nwC = '';   // gewählter Beitrag (pubkey:d) oder leer für die Kacheln; gewählte Community ('c:<hex>' oder leer)
+  /** Communities eines Beitrags: die er in h-Tags nennt, der Schlüssel, unter dem er erschien, und die, in die er geteilt wurde (Kanten im Gefüge) */
+  function nwCs(x, g) {
+    const ev = x.ev, id = 'm:30023:' + ev.pubkey + ':' + tagWert(ev, 'd');
+    return [...tagWerte(ev, 'h').filter(istHex64).map(h => 'c:' + h), 'c:' + ev.pubkey, ...[...((g && g.kanten.get(id)) || [])].filter(k => k.startsWith('c:'))];
+  }
   /** Kachel eines Beitrags { ev, t, zeit, fremd } mit Bild, Auszug und Schlagworten; öffnet die Lesefassung im Hub */
   function nwKarte(x) {
     const datum = z => new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(z * 1000));
@@ -7152,10 +7177,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       datenstand('v-news', 'live', 'Beitrag'); return;
     }
     const datum = z => new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(z * 1000));
-    root.innerHTML = `<h1>News</h1><p class="nw-sub">Längere Beiträge aus den Instituten und Communities: Berichte, Einblicke und Hintergründe.</p>`
-      + (liste.length ? `<div class="nw-raster">${liste.slice(0, 30).map(nwKarte).join('')}</div>` : '<p class="pk-leer">Noch keine Beiträge.</p>');
+    const g = pkG || ozGefuege, cListe = cFilterListe(liste, x => nwCs(x, g), g);
+    if (nwC && !cListe.some(c => c[0] === nwC)) nwC = '';
+    const zeigt = nwC ? liste.filter(x => nwCs(x, g).includes(nwC)) : liste;
+    root.innerHTML = `<h1>News</h1><p class="nw-sub">Längere Beiträge aus den Instituten und Communities: Berichte, Einblicke und Hintergründe.</p>${cFilterHtml('nwCWahl', cListe, nwC)}`
+      + (zeigt.length ? `<div class="nw-raster">${zeigt.slice(0, 30).map(nwKarte).join('')}</div>` : '<p class="pk-leer">Noch keine Beiträge.</p>');
     datenstand('v-news', pkGeladen || ocDaten ? 'live' : 'stand', pkGeladen || ocDaten ? `${liste.length} Beiträge` : OC_STAND);
   }
+  document.getElementById('nwRoot').addEventListener('change', e => { if (e.target.id === 'nwCWahl') { nwC = e.target.value; nwRender(); const f = document.getElementById('nwCWahl'); if (f) f.focus(); } });
   function nwOpen(qs) {
     nwB = new URLSearchParams(qs || '').get('b') || '';
     nwRender();
