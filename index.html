@@ -4543,7 +4543,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
 
   // ---------- Communities (Beispieldaten; Texte teils von edufeed.org übernommen) ----------
   const SHIELD = '<svg viewBox="0 0 24 24" aria-label="verifiziert"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#4E8FE0"/><path d="M12 4.2 6 6.5V11c0 3.9 2.5 7.4 6 8.8z" fill="#7FB1EE"/></svg>';
-  // ty: Art der Community (thema = thematisch fokussiert, institution = Team einer Einrichtung, projekt = befristetes Projektteam). Von Hand zugeordnet, bis Communities ihre Art selbst im Datenraum angeben; wer nur über den Datenraum bekannt ist, trägt keine Art und steht allein unter „Alle“. Mehrere Arten stehen mit Leerzeichen getrennt, die Community erscheint dann unter jedem ihrer Label
+  // ty: Art der Community (thema = thematisch fokussiert, institution = Team einer Einrichtung, projekt = befristetes Projektteam). Von Hand zugeordnet, bis Communities ihre Art selbst im Datenraum angeben; wer nur über den Datenraum bekannt ist, bekommt seine Art aus CY_ART oder trägt keine und steht dann allein unter „Alle“. Mehrere Arten stehen mit Leerzeichen getrennt, die Community erscheint dann unter jedem ihrer Label
   const CY = [
     { id: 'relilab', n: 'relilab', ab: 'rl', nl: [['relilab-Newsletter', 'monatlich', null]], col: C.erstellen, tx: '#2B1A00', ty: 'institution thema', mine: 'Mitglied', bio: 'Die Menschen hinter dem relilab.', back: 'Die relilab-Community steuert und entwickelt das relilab gemeinsam weiter: Lernbausteine, Live-Anlässe und Serien. Wer mitgestalten möchte, ist eingeladen.', inst: ['relilab', 'relilab'], m: 214, rl: 1, series: [['Live-Anlässe im relilab', 'laufend']] },
     { id: 'religlobal', n: 'reliGlobal', ab: 'rG', col: C.kooperieren, ty: 'projekt', bio: 'Globales Lernen im Religionsunterricht fördern.', back: 'Die Hauptamtlichen, die für reliGlobal arbeiten, und verbundene Personen, die gemeinsam mit dem Team Globales Lernen im Religionsunterricht fördern möchten.', inst: ['reliGlobal', null], m: 63, series: [['reliGlobal.Werkstatt', 'mehrmals im Jahr']] },
@@ -4585,6 +4585,19 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     [npubToHex('npub1deah5w4wj5ke43580cp4n33zx8433gevey5xv8lfxxzf8qwyl3ss06nnst'), 'campuscom'],
     [npubToHex('npub1lde034983zllh2nhe48lt60q6p3a6lsxn0g90uemhg0906jsnzesh5vz8y'), 'relilab-impuls']   // Konto ohne kind:10222, veröffentlicht seine Termine ins relilab
   ]);
+  // Art der Communities, die der Hub nur aus dem Datenraum kennt: nach Schlüssel von Hand zugeordnet, wo Name oder Selbstbeschreibung die Art klar hergeben.
+  // Einzelkonten, Testkonten und Communities ohne klare Beschreibung bleiben ohne Art und stehen allein unter „Alle“.
+  const CY_ART = new Map([
+    ['9b1d54456e3613f220d01673bda10a5035cc9d36bf3aa5382e991203ee5d9ecb', 'institution'],   // Comenius-Institut
+    ['5c090631223f8ead4c5b4b5091a072d321452db4116684b349b1b72ad37fffec', 'institution'],   // e-teaching.org
+    ['6429a75f3e8b08695f38cdfad3ff2d5a2f9e4b073c47a1d4e2ff38f0ea09a9a1', 'institution'],   // GWDG
+    ['d9a0ae32b53185fb5a081051e112fef7122e1ef45e9c028d26257471e4996417', 'thema'],         // LehrerInnenZimmer
+    ['753b7a766ab6aa4c46b07b90db52953330be0c7cb3c0828461eb9eaea072bc0b', 'thema'],         // Open Theology Hub
+    ['da8fe88b8e7d7a279f948ecff8f7c54392f26426c68ac8ea64ae47b3fc5cf7e9', 'thema'],         // Netzwerk Maker Education Bayern
+    ['78a651992033d24b1748747742505f370eb57e3908ce9af58c5bab731b62fdc2', 'thema'],         // Pilgern in der Grundschule
+    ['fe198d898ead1506d6599f87193c5dd3c22ebbb8bea6423a0f796bf5895910e8', 'projekt'],       // HackathOERn 2026
+    ['637426d8223224b4970fa40ec8f24529ab712ad88f13cbbbe4fd7b66bd397e33', 'projekt']        // MoTIf
+  ]);
   /** Schlüssel (Hex) einer Community-Kennung oder ''. Nur Communities mit Schlüssel zeigen Inhalte: Der ReliHub zeigt, was unter echten Schlüsseln im Netz steht. */
   /** Name eines Kontos, schon maskiert: aus dem Profil, sonst der Name der Community oder der Kalenderquelle im Hub, sonst '' */
   function kontoName(pk) {
@@ -4601,7 +4614,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const txt = (x, n) => typeof x === 'string' ? x.trim().slice(0, n) : '';
     const n = txt(p.display_name, 80) || txt(p.name, 80) || 'Community ' + kurz, about = txt(p.about, 600);
     const ab = (n.match(/[\p{L}\p{N}]+/gu) || []).slice(0, 2).map(w => w[0]).join('').toUpperCase() || kurz.slice(0, 2);
-    return { id: kurz, hex, n, ab, col: C.kooperieren, ty: '', bio: about ? (about.length > 90 ? about.slice(0, 90).trimEnd() + '…' : about) : 'Keine Biografie verfügbar', back: about || 'Keine Biografie verfügbar', m: mitglieder || 0, bild: sichereUrl(txt(p.picture, 500)), live: true };
+    return { id: kurz, hex, n, ab, col: C.kooperieren, ty: CY_ART.get(hex) || '', bio: about ? (about.length > 90 ? about.slice(0, 90).trimEnd() + '…' : about) : 'Keine Biografie verfügbar', back: about || 'Keine Biografie verfügbar', m: mitglieder || 0, bild: sichereUrl(txt(p.picture, 500)), live: true };
   }
   /** Communities live aus dem Beziehungsgefüge (bzLaden) und einer abhängigen Nachfrage nach den Profilen der übrigen Konten; einmal je Sitzung, ohne Antwort `antwort: false` */
   function cyLaden() {
