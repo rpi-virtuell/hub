@@ -7389,7 +7389,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const SB_LUG = { 'e-material': ['material', 0], 'e-termine': ['termine', 1], 'e-news': ['news', 2], 'e-communities': ['communities', 3], 'e-personen': ['menschen', 4] };   // Streifen und Platz des Blatts in der Blume
   const SB_SEITE = { material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' };   // Ansicht → Streifen: Hier bin ich
   const SB_PLATZ = { material: 0, termine: 1, news: 2, communities: 3, menschen: 4 };
-  var sbLugDing = '', sbFest = true;   // sbLugDing: Streifen, den die Startblume zuletzt gezeigt hat; sbFest: Auf der Seite eines Dings stehen die Streifen als Standort da, bis ein Klick auf die Blume sie wegräumt; der nächste Weg über Blume oder Streifen holt sie zurück
+  var sbLugDing = '', sbFest = true, sbV = '';   // sbLugDing: Streifen, den die Startblume zuletzt gezeigt hat; sbFest: Auf der Seite eines Dings stehen die Streifen als Standort da, bis ein Klick auf die Blume sie wegräumt; der nächste Weg über Blume oder Streifen holt sie zurück
   function sbLug(aktion) { const l = SB_LUG[aktion]; if (l) { sbLugDing = l[0]; sbLugSetz(sbLugDing); } }
   /** Zeichnet den Zustand: alle Streifen, grau bis auf einen. Bleibt stehen, bis die Blume am Rand angeklickt wird oder die Seite kein Ding ist */
   function sbLugSetz(ding, steht) {
@@ -7403,13 +7403,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   /** Nach jedem Neuzeichnen: auf der Startseite gilt, was die Blume zuletzt gezeigt hat; auf der Seite eines Dings sein Streifen als Standort */
   function sbLugStand(v) {
+    sbV = v;
     if (v !== 'start') sbLugDing = '';
     const imRahmen = v === 'material' && !/[?&]d=/.test(CUR);   // der Materialpool füllt wie die Seite einer Community das ganze Fenster: dort schaut nur die Blume herein
     sbLugSetz(v === 'start' ? sbLugDing : sbFest && SB_SEITE[v] && !imRahmen ? SB_SEITE[v] : '', v !== 'start');
   }
   function sbTab() { const auf = sbEl.classList.contains('auf') || sbEl.classList.contains('steht');   // stehende Streifen sind bedienbar wie die offene Navigation
     sbWege.querySelectorAll('button,a').forEach(b => { b.tabIndex = auf ? 0 : -1; }); }
-  const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab(); };
+  const sbZu = () => { sbEl.classList.remove('auf'); sbOrteZeig(false); sbWortEl.hidden = true; sbGriff.setAttribute('aria-expanded', 'false'); sbGriff.setAttribute('aria-label', 'Navigation öffnen'); sbTab();
+    if (sbV) sbLugStand(sbV); };   // wer aus der offenen Navigation zu einem Ding geht, findet die Streifen dort stehend vor: Beim Seitenwechsel war sie noch offen, erst jetzt ist Platz für den Standort
   sbGriff.addEventListener('click', () => { if (sbEl.classList.contains('lugt') && !sbEl.classList.contains('auf')) { sbFest = false; sbLugDing = ''; sbLugSetz(''); return; }   // gezeigte Streifen: der Klick räumt sie weg
     const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
   /** Ein Weg: bei einer Community nur, was sie selbst auf ihrer eigenen Seite festgelegt hat; sonst der ganze Hub */
