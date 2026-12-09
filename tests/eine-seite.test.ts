@@ -205,7 +205,7 @@ Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (AD
   assert(/if \(k\.art === 'ort' && !\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) return '<i class="sb-leer"><\/i>';/.test(r) && /\.sb-weg\.zwei:not\(\.ein\) \.sb-teil:not\(:has\(button\)\)\{opacity:\.22\}/.test(html), 'Leerstelle fehlt');
   assert(!/im Datenraum teilt/.test(fn('ortOpen')), 'die Zeile über dem Rahmen führt noch in einen Ausschnitt des Hubs');
   // Auf der Seite eines Dings stehen die Streifen farbig da, der eigene ist umrandet; der Kasten der Community ist unten nicht abgeschnitten
-  assert(/var sbLugDing = '', sbFest = true;/.test(s) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\.lug\{padding-left:14px\}/.test(html), 'Standort ist noch grau oder erscheint nur nach einem Klick');
+  assert(/var sbLugDing = '', sbFest = true, sbV = '';/.test(s) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\.lug\{padding-left:14px\}/.test(html), 'Standort ist noch grau oder erscheint nur nach einem Klick');
   // Die Streifen stehen ausgeklappt mit ihren Wegen da, ohne Umrandung; der Inhalt rückt daneben; sie sind mit der Tastatur erreichbar
   assert(!/\.sb\.lugt\.schmal|\.sb-ding~\*\{display:none\}|inset 0 0 0 3px #1B2440/.test(html) && /body\.sb-steht \.view\.on>main\{margin-left:360px/.test(html) && /document\.body\.classList\.toggle\('sb-steht', geht && !!steht\)/.test(s) && /sbEl\.classList\.contains\('auf'\) \|\| sbEl\.classList\.contains\('steht'\)/.test(s), 'Streifen stehen gekürzt, umrandet oder über dem Inhalt');
   // Material finden: der Materialpool im Rahmen, kein Feed; ein einzelnes Material bleibt Detailseite
@@ -481,4 +481,10 @@ Deno.test('Filter nach Community über News und Personen', () => {
   const nc = (s.match(/  function nwCs\(x, g\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/tagWerte\(ev, 'h'\)/.test(nc) && /'c:' \+ ev\.pubkey/.test(nc) && /g\.kanten\.get\(id\)/.test(nc) && /liste\.filter\(x => nwCs\(x, g\)\.includes\(nwC\)\)/.test(s) && /e\.target\.id === 'nwCWahl'/.test(s), 'News lassen sich nicht nach Community filtern');
   assert(/\.c-filter select\{[^}]*min-height:44px/.test(html) && /\.c-filter select:focus-visible\{outline:3px solid/.test(html), 'Auswahl ohne Zielgröße oder Fokusrahmen');
+});
+
+Deno.test('Navigation: Nach dem Weg aus der offenen Navigation bleiben die Streifen auf der Seite des Dings stehen', () => {
+  const st = (s.match(/  function sbLugStand\(v\) \{[\s\S]*?\n  \}/) || [''])[0], zu = (s.match(/  const sbZu = \(\) => \{[\s\S]*?\};/) || [''])[0];
+  assert(/^  function sbLugStand\(v\) \{\n    sbV = v;/.test(st), 'Die Ansicht wird nicht gemerkt');
+  assert(/sbEl\.classList\.remove\('auf'\)/.test(zu) && /if \(sbV\) sbLugStand\(sbV\);/.test(zu) && zu.indexOf("remove('auf')") < zu.indexOf('sbLugStand(sbV)'), 'Nach dem Schließen wird der Standort nicht neu gesetzt');
 });
