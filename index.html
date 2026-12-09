@@ -6940,6 +6940,20 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     return id && CY.some(c => c.id === id) ? id : '';
   }
   /** Route `community` mit npub oder Hex (oder nur mit Zuschnitt) ohne Kennung im Hub: die Community hat keinen Raum, die Auswahl im Ökosystem ersetzt ihn */
+  /** Der Hub baut die Seite einer Community nicht nach: Wer eine eigene Seite hat, wird dort im Rahmen gezeigt. Die alten Adressen der Nachbauten (#relilab, #rpi-virtuell, #oercommunity, #community?c=…) führen dorthin.
+   *  Im Hub bleiben nur die Community-Seite für Communities ohne eigene Seite und die Spielregeln, die es auf oer.community noch nicht gibt. */
+  const ORT_WEG = { termine: 'termine.finden', materialien: 'material.finden' };
+  function ortUmleiten(cur) {
+    const [pfad, qs] = cur.split('?'), [view, sub] = pfad.split('/'), p = new URLSearchParams(qs || '');
+    let neu = '';
+    if (view === 'relilab' || view === 'rpi-virtuell') { const w = ORT_WEG[p.get('tab')] || ORT_WEG[p.get('zu')], o = ortVon(view); neu = 'ort?o=' + view + (w && o && o.wege[w] ? '&w=' + w : ''); }
+    else if (view === 'oercommunity') { if (sub && (sub === 'spielregeln' || sub === 'kooperationsvereinbarung' || sub === 'bedarfe-technik' || SPIELREGELN.some(x => x.d === sub))) return cur; neu = 'ort?o=oercommunity' + (sub && /^[a-z0-9-]{1,80}$/.test(sub) ? '&p=' + sub : ''); }
+    else if (view === 'materialpool') neu = 'material';   // der Nachbau des Materialpools weicht dem Materialpool selbst
+    else if (view === 'community') { const o = ortVon(p.get('c') || ''); if (!o || !/^https:\/\//.test(o.web || '') || o.tab) return cur; neu = 'ort?o=' + o.id; }
+    else return cur;
+    try { history.replaceState(null, '', '#' + neu); } catch (e) {}
+    return neu;
+  }
   function zuschnittUmleiten(cur) {
     const [pfad, qs] = cur.split('?');
     if (pfad !== 'community') return cur;
@@ -7435,6 +7449,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     sbIch = false;   // die eigene Konsole gilt für den Ort, an dem sie geöffnet wurde
     exPinned = false;
     CUR = zuschnittUmleiten(CUR);
+    CUR = ortUmleiten(CUR);
     if (CUR.split('?')[0] === 'profil' && !LOGGED) CUR = 'person?p=' + BEISPIEL_NPUB + '&beispiel=1';   // statt der erfundenen Person
     const raw = CUR;
     const [viewRaw, qs] = raw.split('?');
@@ -8001,7 +8016,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ortOpen(qs) {
     const rahmen = document.getElementById('ortRahmen'), zeile = document.getElementById('ortZeile');
     if (qs === null) { if (rahmen.getAttribute('src')) rahmen.removeAttribute('src'); return; }
-    const p = new URLSearchParams(qs || ''), o = ortVon(p.get('o')), w = o && o.wege[p.get('w')], ziel = w && /^https:\/\//.test(w) ? w : o && o.web;
+    const p = new URLSearchParams(qs || ''), o = ortVon(p.get('o')), w = o && o.wege[p.get('w')], unter = o && o.web && /^[a-z0-9-]{1,80}$/.test(p.get('p') || '') ? o.web + p.get('p') + '/' : '', ziel = w && /^https:\/\//.test(w) ? w : unter || (o && o.web);   // `p`: eine Unterseite der eigenen Seite, nur Kleinbuchstaben, Ziffern und Bindestrich
     if (!ziel || o.tab) { go(o ? o.hub : 'partner'); return; }   // was das Einbetten verbietet, lädt nie in den Rahmen
     if (rahmen.getAttribute('src') !== ziel) rahmen.setAttribute('src', ziel);
     rahmen.title = 'Seite von ' + o.n;

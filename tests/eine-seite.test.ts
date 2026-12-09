@@ -432,3 +432,28 @@ Deno.test('Startseite: Was gerade passiert in fünf Farben; Blume und Erklärtex
   assert(/if \(pulsStand === 'da'\) pulsRender\(\);/.test(s) && /\.puls-raster\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(html) && /@media \(max-width:600px\)\{\.puls-raster\{grid-template-columns:1fr\}\}/.test(html), 'zeichnet nicht mit oder bricht am Handy nicht um');
   assert(/window\.innerWidth < 640 \? '280' : window\.innerWidth < 1000 \? '340' : '400'/.test(s) && /\.v-drei li\{[^}]*font-size:19px/.test(html) && /\.v-hinweis\{[^}]*font-size:19px/.test(html), 'Blume oder Erklärtexte sind noch klein');
 });
+
+Deno.test('Kein Nachbau: Alte Adressen der Community-Ansichten führen auf die eigene Seite im Rahmen', () => {
+  const quelle = (s.match(/  const ORT_WEG = [\s\S]*?\n  function ortUmleiten\(cur\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(quelle && /CUR = zuschnittUmleiten\(CUR\);\n    CUR = ortUmleiten\(CUR\);/.test(s), 'Die Umleitung fehlt oder greift nicht bei jedem Seitenwechsel');
+  const orte: Record<string, { id: string; web: string; tab?: boolean; wege: Record<string, string> }> = {
+    relilab: { id: 'relilab', web: 'https://relilab.org/', wege: { 'termine.finden': 'https://relilab.org/termine/', 'material.finden': 'https://relilab.org/m/' } },
+    'rpi-virtuell': { id: 'rpi-virtuell', web: 'https://rpi-virtuell.de/', wege: {} },
+    religlobal: { id: 'religlobal', web: 'https://religlobal.org/', wege: {} },
+    frieden: { id: 'frieden', web: '', wege: {} },
+    narrt: { id: 'narrt', web: 'https://narrt.de/', tab: true, wege: {} },
+  };
+  const um = new Function('ortVon', 'SPIELREGELN', 'history', quelle + '; return ortUmleiten;')((id: string) => orte[id] || null, [{ d: 'spielregeln-redaktion' }], { replaceState() {} });
+  assertEquals(um('relilab'), 'ort?o=relilab');
+  assertEquals(um('relilab?tab=termine&von=konsole'), 'ort?o=relilab&w=termine.finden');
+  assertEquals(um('relilab?zu=materialien'), 'ort?o=relilab&w=material.finden');
+  assertEquals(um('rpi-virtuell?tab=fortbildungen'), 'ort?o=rpi-virtuell');
+  assertEquals(um('oercommunity'), 'ort?o=oercommunity');
+  assertEquals(um('oercommunity/tagungen'), 'ort?o=oercommunity&p=tagungen');
+  assertEquals(um('community?c=religlobal&zu=katalog'), 'ort?o=religlobal');
+  assertEquals(um('materialpool?thema=OER'), 'material');
+  // Im Hub bleibt, was es anderswo nicht gibt: Communities ohne eigene Seite, Seiten, die das Einbetten verbieten, die Spielregeln, und alles andere
+  for (const bleibt of ['community?c=frieden', 'community?c=narrt', 'community?c=unbekannt', 'oercommunity/spielregeln', 'oercommunity/kooperationsvereinbarung', 'oercommunity/spielregeln-redaktion', 'news', 'material?d=x', 'start']) assertEquals(um(bleibt), bleibt);
+  // Unterseite im Rahmen: nur ein einfacher Pfadteil unter der eigenen Adresse des Orts
+  assert(/\/\^\[a-z0-9-\]\{1,80\}\$\/\.test\(p\.get\('p'\) \|\| ''\) \? o\.web \+ p\.get\('p'\) \+ '\/' : ''/.test(s), 'Die Unterseite ist nicht auf die eigene Adresse begrenzt');
+});
