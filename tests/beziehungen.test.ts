@@ -67,10 +67,11 @@ Deno.test('Ökosystem: Ansicht, Route, drei Zustände, Zeilen maskiert', () => {
 });
 
 Deno.test('Communities live: cyAus, Partnerkacheln, RpiCommunity ausgeblendet', () => {
-  const ca = bau('cyAus', "const C = { kooperieren: '#000' }; const kurzHash = () => 'abcd1234';");
+  const ca = bau('cyAus', "const C = { kooperieren: '#000' }; const kurzHash = () => 'abcd1234'; const CY_ART = new Map([['cd'.repeat(32), 'projekt']]);");
+  assertEquals(ca({ kind: 10222, pubkey: 'cd'.repeat(32), created_at: 1, tags: [] }, {}).ty, 'projekt');
   const ev = { kind: 10222, pubkey: 'ab'.repeat(32), created_at: 1, tags: [['r', 'wss://relay.edufeed.org']] };
   const c = ca(ev, { name: '<b>Kreis</b>', about: 'x'.repeat(200), picture: 'javascript:x' });
-  assertEquals(c.hex, 'ab'.repeat(32)); assertEquals(c.n, '<b>Kreis</b>'); assert(c.bio.length <= 92 && c.bild === '' && c.live === true);
+  assertEquals(c.hex, 'ab'.repeat(32)); assertEquals(c.n, '<b>Kreis</b>'); assertEquals(c.ty, ''); assert(c.bio.length <= 92 && c.bild === '' && c.live === true);
   const cy = fn('cyRender');
   assert(!/cyCards\(hinten/.test(cy) && /cy-ohne/.test(cy) && /crHex\(c\.id\) \|\| c\.id === 'oercommunity'/.test(cy), 'Kacheln nur für Communities mit Schlüssel');
   assert(/npub1gc2zfp/.test(s) && /ausgeblendet|RpiCommunity/.test(block(/const CY_HEX[\s\S]*?\n  \]\)?;/) + fn('cyLaden')), 'RpiCommunity ausgeblendet');

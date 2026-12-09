@@ -497,5 +497,7 @@ Deno.test('Communities: Auswahl nach Art in drei Labeln, von Hand zugeordnet', (
   // eine Community kann mehrere Arten tragen und steht dann unter jedem ihrer Label
   assert(/meine\(c\) : c\.ty\.split\(' '\)\.includes\(cyFilter\)/.test(s) && arten.filter(m => m[2].includes(' ')).map(m => m[1]).sort().join() === 'konfi,kuru,relilab', 'Mehrfachzuordnung');
   // wer nur über den Datenraum bekannt ist, bekommt keine Art untergeschoben
-  assert(/col: C\.kooperieren, ty: '', bio: about \?/.test(s) && !/Institute &amp; Netzwerke/.test(html), 'Unbekannte Communities werden einer Art zugeschlagen');
+  const art = (s.match(/  const CY_ART = new Map\(\[[\s\S]*?\n  \]\);/) || [''])[0], zeilen = [...art.matchAll(/\['([0-9a-f]{64})', '(\w+)'\]/g)];
+  assert(/col: C\.kooperieren, ty: CY_ART\.get\(hex\) \|\| '', bio: about \?/.test(s) && !/Institute &amp; Netzwerke/.test(html), 'Unbekannte Communities werden einer Art zugeschlagen');
+  assert(zeilen.length === 9 && new Set(zeilen.map(m => m[1])).size === 9 && zeilen.every(m => ['thema', 'institution', 'projekt'].includes(m[2])), 'Zuordnung nach Schlüssel');
 });
