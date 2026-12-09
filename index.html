@@ -3359,7 +3359,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       const daten = {
         antwort: events.length > 0,
         mitgliedschaften: neueste(art(30000).filter(ev => tagWert(ev, 'd') === 'communities')),
-        communities: neueste(art(10222)), profile: neueste(art(0)), zusagen: neueste(art(31925)),
+        communities: neueste(art(10222)).filter(ev => cyMitArt(ev.pubkey)), profile: neueste(art(0)), zusagen: neueste(art(31925)),   // nur eingeordnete Communities, siehe cyMitArt
         reaktionen: art(7).filter(ev => istHex64(ev.pubkey))
       };
       if (!daten.antwort) { bzLauf = null; return daten; }   // ohne Antwort beim nächsten Aufruf erneut versuchen
@@ -4598,6 +4598,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     ['fe198d898ead1506d6599f87193c5dd3c22ebbb8bea6423a0f796bf5895910e8', 'projekt'],       // HackathOERn 2026
     ['637426d8223224b4970fa40ec8f24529ab712ad88f13cbbbe4fd7b66bd397e33', 'projekt']        // MoTIf
   ]);
+  /** Gilt ein Konto mit kind:10222 im Hub als Community? Nur mit einer Art (CY oder CY_ART). Einzelkonten, Konten ohne Namen und noch nicht eingeordnete Communities bleiben überall draußen: Übersicht, Ökosystem, Filter. Der Zuschnitt auf eine Community (HUB_C) gilt immer. */
+  function cyMitArt(hex) { return !!(CY_ART.get(hex) || (CY.find(x => x.id === CY_HEX.get(hex)) || {}).ty) || hex === HUB_C; }
   /** Schlüssel (Hex) einer Community-Kennung oder ''. Nur Communities mit Schlüssel zeigen Inhalte: Der ReliHub zeigt, was unter echten Schlüsseln im Netz steht. */
   /** Name eines Kontos, schon maskiert: aus dem Profil, sonst der Name der Community oder der Kalenderquelle im Hub, sonst '' */
   function kontoName(pk) {
