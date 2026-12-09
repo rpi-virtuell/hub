@@ -186,7 +186,12 @@ Deno.test('Suche im Ökosystem: Materialien auch über Beschreibung und Schlagwo
   assert(!passt(mat, 'advent ostern') && passt(person, 'advent') && !passt(andere, 'advent') && passt(andere, 'a'), 'jedes Wort muss passen; Personen über den Namen; unter zwei Zeichen passt alles');
   assert(baue({ q: 'frieden', ids: new Set(['p:2']) })(andere, 'frieden') && !baue({ q: 'krieg', ids: new Set(['p:2']) })(andere, 'frieden'), 'Fund des Relays gilt nur für sein Wort');
   const l = fn('ozSuchLaden');
-  assert(/search: q, limit: 100/.test(l) && /relays: \[OZ_SUCH_RELAY\]/.test(l) && /q\.length < 3/.test(l) && /setTimeout\(/.test(l) && /istHex64\(ev\.pubkey\)/.test(l), 'Wortsuche: ein Relay, ab drei Zeichen, verzögert, nur gültige Schlüssel');
+  assert(/search: q \+ ' fit:only', limit: 100/.test(l) && /relays: \[OZ_SUCH_RELAY\]/.test(l) && /q\.length < 3/.test(l) && /setTimeout\(/.test(l) && /istHex64\(ev\.pubkey\)/.test(fn('ozSuchMerk')), 'Wortsuche: ein Relay, ab drei Zeichen, verzögert, nur gültige Schlüssel, nur Passendes');
+  // weniger Passendes kommt erst auf Wunsch, einmal je Wort, und steht in der Trefferliste hinten
+  const rs = fn('ozSuchRest'), rz = fn('ozRestZeigen');
+  assert(/search: q \+ ' fit:rest', limit: 100/.test(rs) && /if \(!q \|\| f\.rest \|\| f\.restLauf\) return;/.test(rs) && /filter\(id => !f\.ids\.has\(id\)\)/.test(rs), 'Rest: eigene Abfrage, einmal, ohne die passenden');
+  assert(/b\.hidden = !\(q\.length >= 3 && f\.q === q && !f\.rest && !ozWahl\)/.test(rz) && /id="ozRest" hidden>Weniger passende Materialien zeigen ›</.test(html) && /closest\('#ozRest'\)\) ozSuchRest\(\)/.test(s), 'Knopf für den Rest');
+  assert(/if \(rest && rest\.has\(e\.id\)\) return 3;/.test(fn('ozSucheRender')) && /weniger passende Materialien\./.test(fn('ozSucheRender')), 'Rest steht hinten und wird gezählt');
   assert(/\.\.\.ozSuchMat\.values\(\)/.test(fn('bzQuellen')) && /ozPasst\(e, q\)/.test(fn('ozListeTyp')) && /ozPasst\(e, q\)/.test(fn('ozSucheRender')), 'Funde fließen ins Gefüge, Blätter und Suchblatt nutzen dieselbe Regel');
 });
 

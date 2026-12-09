@@ -947,6 +947,8 @@ a.bl-all{text-decoration:none}
 .oz-such{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}
 .oz-such .bl-search{flex:1 1 260px;max-width:420px;margin:0}
 .oz-trefferzeile{font-size:14px;color:var(--muted)}
+.oz-rest{font:inherit;font-size:14px;background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.oz-rest:disabled{text-decoration:none;cursor:default;color:var(--muted)}
 .bl-row{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:12px;padding:5px 6px;cursor:pointer;margin:0}
 .bl-row:hover{background:rgba(255,255,255,.8)}
 .bl-row:focus-visible,.bl-chip:focus-visible,.bl-all:focus-visible,.bl-clear:focus-visible,.bl-mehr:focus-visible{outline:3px solid var(--c-hub);outline-offset:-2px}
@@ -1615,7 +1617,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
     <p class="oz-sub">Im Kelch liegt, was du gewählt hast. Die Blätter ringsum zeigen, womit es verbunden ist. Tippe einen Eintrag an, um ihn in den Kelch zu holen, oder suche im Feld über der Blume.</p>
     <nav class="bl-trail" id="ozWeg" aria-label="Bisheriger Weg"></nav>
     <p class="oz-meldung" id="ozMeldung" role="status"></p>
-    <div class="oz-such" data-typ="suche"><div class="bl-search"><label class="bl-sr" for="ozSuche">Im Ökosystem suchen</label><input id="ozSuche" type="search" autocomplete="off" placeholder="Name, Titel oder Thema …"></div><span class="oz-trefferzeile" id="ozTrefferZeile" role="status"></span><button type="button" class="bl-clear" data-aufheben hidden>Auswahl aufheben ✕</button></div>
+    <div class="oz-such" data-typ="suche"><div class="bl-search"><label class="bl-sr" for="ozSuche">Im Ökosystem suchen</label><input id="ozSuche" type="search" autocomplete="off" placeholder="Name, Titel oder Thema …"></div><span class="oz-trefferzeile" id="ozTrefferZeile" role="status"></span><button type="button" class="oz-rest" id="ozRest" hidden>Weniger passende Materialien zeigen ›</button><button type="button" class="bl-clear" data-aufheben hidden>Auswahl aufheben ✕</button></div>
     <div class="bl-wrap" id="ozRahmen"><div class="bl-stage" id="ozBuehne"></div></div>
     <dialog id="ozAlle" aria-labelledby="ozAlleTitel">
       <div class="dh"><h2 id="ozAlleTitel"></h2><span class="bl-count" id="ozAlleZahl"></span><button type="button" class="x" data-alle-zu aria-label="Schließen">×</button></div>
@@ -4845,32 +4847,62 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ozPasst(e, q) {
     return q.length < 2 || (ozSuchFund.q === q && ozSuchFund.ids.has(e.id)) || q.split(/\s+/).every(w => ozSuchtext(e).includes(w));
   }
-  /** Wortsuche beim Material-Relay (NIP-50): holt zum Suchwort auch Materialien, die nicht unter den zuletzt geladenen sind. Nur lesend, einmal je Wort, verzögert, damit nicht jeder Tastendruck fragt */
+  /** Wortsuche beim Material-Relay (NIP-50): holt zum Suchwort auch Materialien, die nicht unter den zuletzt geladenen sind. Nur lesend, einmal je Wort, verzögert, damit nicht jeder Tastendruck fragt.
+   *  Das Relay beurteilt jeden Treffer: Die erste Abfrage holt nur, was passt (fit:only). Was weniger passt (fit:rest), kommt erst auf Wunsch über den Knopf unter dem Suchfeld. */
   const OZ_SUCH_RELAY = 'wss://amb-relay.edufeed.org';
   let ozSuchFund = { q: '', ids: new Set() }, ozSuchT = 0, ozSuchLauf = '';
+  /** Antwort des Relays merken (Adresse → neuestes Event) und die Kennungen der gültigen Materialien zurückgeben */
+  function ozSuchMerk(evs) {
+    const ids = new Set();
+    evs.forEach(ev => {
+      const d = tagWert(ev, 'd'); if (ev.kind !== 30142 || !istHex64(ev.pubkey) || !d) return;
+      const a = '30142:' + ev.pubkey + ':' + d, alt = ozSuchMat.get(a);
+      if (!alt || ev.created_at > alt.created_at) ozSuchMat.set(a, ev);
+      ids.add('m:' + a);
+    });
+    return ids;
+  }
+  /** Nach einer Antwort des Relays: Gefüge und Blätter nachziehen, sonst nur den Knopf */
+  function ozSuchNeu() {
+    if (!ozGefuege || !ozBlaetter) { ozRestZeigen(); return; }
+    if (ozLive) ozBauen();
+    if (!ozWahl) { ozSucheRender(); ozBlaetterNeu(); } else ozRestZeigen();
+  }
   function ozSuchLaden() {
     const q = ozQ.trim().toLowerCase();
     clearTimeout(ozSuchT);
     if (q.length < 3 || q === ozSuchFund.q || q === ozSuchLauf) return;
     ozSuchT = setTimeout(() => {
       ozSuchLauf = q;
-      hubFetch('suche:' + q, [{ kinds: [30142], search: q, limit: 100 }], { relays: [OZ_SUCH_RELAY] }).then(evs => {
+      hubFetch('suche:' + q, [{ kinds: [30142], search: q + ' fit:only', limit: 100 }], { relays: [OZ_SUCH_RELAY] }).then(evs => {
         if (ozSuchLauf === q) ozSuchLauf = '';
-        const ids = new Set();
-        evs.forEach(ev => {
-          const d = tagWert(ev, 'd'); if (ev.kind !== 30142 || !istHex64(ev.pubkey) || !d) return;
-          const a = '30142:' + ev.pubkey + ':' + d, alt = ozSuchMat.get(a);
-          if (!alt || ev.created_at > alt.created_at) ozSuchMat.set(a, ev);
-          ids.add('m:' + a);
-        });
+        const ids = ozSuchMerk(evs);
         if (ozQ.trim().toLowerCase() !== q) return;   // inzwischen steht ein anderes Wort im Feld
-        ozSuchFund = { q, ids, voll: evs.length >= 100 };
-        if (!ids.size || !ozGefuege || !ozBlaetter) return;
-        if (ozLive) ozBauen();
-        if (!ozWahl) { ozSucheRender(); ozBlaetterNeu(); }
+        ozSuchFund = { q, ids, voll: evs.length >= 100, rest: null, restLauf: false };
+        if (!ids.size) { ozRestZeigen(); return; }
+        ozSuchNeu();
       }, () => { if (ozSuchLauf === q) ozSuchLauf = ''; });
     }, 450);
   }
+  /** Weniger passende Materialien zum selben Wort nachholen (fit:rest); einmal je Wort, nur auf Wunsch */
+  function ozSuchRest() {
+    const f = ozSuchFund, q = f.q;
+    if (!q || f.rest || f.restLauf) return;
+    f.restLauf = true; ozRestZeigen();
+    hubFetch('suche-rest:' + q, [{ kinds: [30142], search: q + ' fit:rest', limit: 100 }], { relays: [OZ_SUCH_RELAY] }).then(evs => {
+      f.restLauf = false;
+      f.rest = new Set([...ozSuchMerk(evs)].filter(id => !f.ids.has(id)));
+      f.rest.forEach(id => f.ids.add(id));
+      if (ozSuchFund === f) ozSuchNeu();
+    }, () => { f.restLauf = false; if (ozSuchFund === f) ozRestZeigen(); });
+  }
+  /** Knopf „Weniger passende Materialien zeigen“: nur, wenn das Relay zum Wort im Feld geantwortet hat und der Rest noch nicht geholt ist */
+  function ozRestZeigen() {
+    const b = document.getElementById('ozRest'), q = ozQ.trim().toLowerCase(), f = ozSuchFund; if (!b) return;
+    b.hidden = !(q.length >= 3 && f.q === q && !f.rest && !ozWahl);
+    b.disabled = !!f.restLauf; b.textContent = f.restLauf ? 'Weniger passende Materialien werden geholt …' : 'Weniger passende Materialien zeigen ›';
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ozRest')) ozSuchRest(); });
   /** Inhalt eines Blatts: ohne Auswahl alle sichtbaren Einträge des Typs, bei fremdem Typ die Nachbarn der Auswahl, im Blatt des eigenen Typs die ähnlich Verbundenen */
   function ozListeTyp(typ, blatt) {
     const g = ozGefuege, wahl = ozWahl ? g.ents.get(ozWahl) : null;
@@ -5023,11 +5055,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ozSucheRender() {
     ozWortLesen(); ozSuchLaden();
     const g = ozGefuege, feld = document.getElementById('ozSuche'), q = feld.value.trim().toLowerCase(), grad = e => (g.kanten.get(e.id) || new Set()).size, zeile = document.getElementById('ozTrefferZeile');
-    if (q.length < 2) { ozTreffer = []; zeile.textContent = ''; return; }
-    const name = e => ozEntesc(ozName(e)).toLowerCase(), rang = e => { const i = name(e).indexOf(q); return i === 0 ? 0 : i > 0 ? 1 : 2; };
+    if (q.length < 2) { ozTreffer = []; zeile.textContent = ''; ozRestZeigen(); return; }
+    const rest = ozSuchFund.q === q && ozSuchFund.rest || null;   // weniger passende Materialien stehen hinten
+    const name = e => ozEntesc(ozName(e)).toLowerCase(), rang = e => { if (rest && rest.has(e.id)) return 3; const i = name(e).indexOf(q); return i === 0 ? 0 : i > 0 ? 1 : 2; };
     const alle = [...g.ents.values()].filter(e => ozSichtbar(e) && ozPasst(e, q)).map(e => [rang(e), grad(e), e]).sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     ozTreffer = alle.slice(0, 50).map(x => x[2]);
-    zeile.textContent = ozWahl ? '' : alle.length ? `${alle.length} Treffer in den Blättern. Die Eingabetaste wählt den ersten.` : 'Kein Treffer. Versuch ein anderes Wort.';
+    zeile.textContent = ozWahl ? '' : (alle.length ? `${alle.length} Treffer in den Blättern. Die Eingabetaste wählt den ersten.` : 'Kein Treffer. Versuch ein anderes Wort.') + (rest ? rest.size ? ` Darunter ${rest.size} weniger passende Materialien.` : ' Weniger passende Materialien gibt es dazu nicht.' : '');
+    ozRestZeigen();
   }
   /** Liste „Alle ›“ eines Blatts im Dialog, mit eigenem Filter */
   function ozAlleFuellen() {
