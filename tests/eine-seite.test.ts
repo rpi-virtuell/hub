@@ -457,3 +457,23 @@ Deno.test('Kein Nachbau: Die Ansichten von relilab und rpi-virtuell gibt es im H
   // was andere Ansichten davon brauchen, bleibt: Datumsformate, Maskierung, Kalenderdatei, Kopieren, Absendername
   assert(/const rtF = /.test(s) && /const rtEsc = /.test(s) && /function rtIcs\(list, name\)/.test(s) && /function rtCopy\(/.test(s) && /function rvAbs\(pk\)/.test(s), 'Eine gemeinsame Hilfe fehlt');
 });
+
+Deno.test('Filter nach Community über News und Personen', () => {
+  const quelle = (s.match(/  function cFilterHtml\(id, liste, wahl\) \{[\s\S]*?\n  \}\n[\s\S]*?  function cFilterListe\(eintraege, je, g\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(quelle, 'Die gemeinsame Auswahl fehlt');
+  const esc = (x: string) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const namen: Record<string, string> = { 'c:a': 'Zebra', 'c:b': 'Anker', 'c:c': 'Mitte' };
+  const api = new Function('esc', 'bzName', 'ozEntesc', quelle + '; return { cFilterHtml, cFilterListe };')(esc, (e: { id: string }) => namen[e.id], (x: string) => x);
+  const g = { ents: new Map(Object.keys(namen).map((id) => [id, { id }])) };
+  // gezählt wird je Eintrag einmal, unbekannte Communities zählen nicht; die meisten zuerst, bei Gleichstand nach Name
+  const liste = api.cFilterListe([['c:a', 'c:a', 'c:x'], ['c:a', 'c:b'], ['c:c']], (x: string[]) => x, g);
+  assertEquals(liste, [['c:a', 'Zebra', 2], ['c:b', 'Anker', 1], ['c:c', 'Mitte', 1]]);
+  const feld = api.cFilterHtml('probe', liste, 'c:b');
+  assert(/<label class="c-filter" for="probe">Community<select id="probe"><option value="">Alle Communities<\/option>/.test(feld) && /<option value="c:b" selected>Anker \(1\)<\/option>/.test(feld) && (feld.match(/ selected/g) || []).length === 1, 'Auswahl mit Namen, Zahl und Vorauswahl');
+  assertEquals(api.cFilterHtml('probe', [], ''), '', 'ohne Communities kein Feld');
+  // Personen: nach den Communities, mit denen sie im Gefüge verbunden sind; News: h-Tags, veröffentlichender Schlüssel, geteilt in
+  assert(/data-pe-c="\$\{esc\(peCs\(e\)\.join\(' '\)\)\}"/.test(s) && /\(c\.dataset\.peC \|\| ''\)\.split\(' '\)\.includes\(peC\)/.test(s) && /e\.target\.id === 'peCWahl'/.test(s), 'Personen lassen sich nicht nach Community filtern');
+  const nc = (s.match(/  function nwCs\(x, g\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/tagWerte\(ev, 'h'\)/.test(nc) && /'c:' \+ ev\.pubkey/.test(nc) && /g\.kanten\.get\(id\)/.test(nc) && /liste\.filter\(x => nwCs\(x, g\)\.includes\(nwC\)\)/.test(s) && /e\.target\.id === 'nwCWahl'/.test(s), 'News lassen sich nicht nach Community filtern');
+  assert(/\.c-filter select\{[^}]*min-height:44px/.test(html) && /\.c-filter select:focus-visible\{outline:3px solid/.test(html), 'Auswahl ohne Zielgröße oder Fokusrahmen');
+});
