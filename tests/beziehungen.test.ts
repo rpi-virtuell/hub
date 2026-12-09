@@ -74,6 +74,7 @@ Deno.test('Communities live: cyAus, Partnerkacheln, RpiCommunity ausgeblendet', 
   assertEquals(c.hex, 'ab'.repeat(32)); assertEquals(c.n, '<b>Kreis</b>'); assertEquals(c.ty, ''); assert(c.bio.length <= 92 && c.bild === '' && c.live === true);
   const cy = fn('cyRender');
   assert(!/cyCards\(hinten/.test(cy) && /cy-ohne/.test(cy) && /crHex\(c\.id\) \|\| c\.id === 'oercommunity'/.test(cy), 'Kacheln nur für Communities mit Schlüssel');
+  assert(/const mitArt = live\.filter\(c => c\.ty\);/.test(cy) && /const vorn = \[\.\.\.mitArt\]\.sort\(/.test(cy) && /`\$\{mitArt\.length\} Communities mit Schlüssel`/.test(cy), 'Übersicht zeigt Communities ohne Art');
   assert(/npub1gc2zfp/.test(s) && /ausgeblendet|RpiCommunity/.test(block(/const CY_HEX[\s\S]*?\n  \]\)?;/) + fn('cyLaden')), 'RpiCommunity ausgeblendet');
   assert(html.includes('id="v-communities" data-stand="stand:26.10.2026 · Texte teils Beispiel"'), 'Startwert bleibt');
 });

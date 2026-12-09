@@ -4543,7 +4543,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
 
   // ---------- Communities (Beispieldaten; Texte teils von edufeed.org übernommen) ----------
   const SHIELD = '<svg viewBox="0 0 24 24" aria-label="verifiziert"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#4E8FE0"/><path d="M12 4.2 6 6.5V11c0 3.9 2.5 7.4 6 8.8z" fill="#7FB1EE"/></svg>';
-  // ty: Art der Community (thema = thematisch fokussiert, institution = Team einer Einrichtung, projekt = befristetes Projektteam). Von Hand zugeordnet, bis Communities ihre Art selbst im Datenraum angeben; wer nur über den Datenraum bekannt ist, bekommt seine Art aus CY_ART oder trägt keine und steht dann allein unter „Alle“. Mehrere Arten stehen mit Leerzeichen getrennt, die Community erscheint dann unter jedem ihrer Label
+  // ty: Art der Community (thema = thematisch fokussiert, institution = Team einer Einrichtung, projekt = befristetes Projektteam). Von Hand zugeordnet, bis Communities ihre Art selbst im Datenraum angeben; wer nur über den Datenraum bekannt ist, bekommt seine Art aus CY_ART oder trägt keine und steht dann nicht in der Übersicht. Mehrere Arten stehen mit Leerzeichen getrennt, die Community erscheint dann unter jedem ihrer Label
   const CY = [
     { id: 'relilab', n: 'relilab', ab: 'rl', nl: [['relilab-Newsletter', 'monatlich', null]], col: C.erstellen, tx: '#2B1A00', ty: 'institution thema', mine: 'Mitglied', bio: 'Die Menschen hinter dem relilab.', back: 'Die relilab-Community steuert und entwickelt das relilab gemeinsam weiter: Lernbausteine, Live-Anlässe und Serien. Wer mitgestalten möchte, ist eingeladen.', inst: ['relilab', 'relilab'], m: 214, rl: 1, series: [['Live-Anlässe im relilab', 'laufend']] },
     { id: 'religlobal', n: 'reliGlobal', ab: 'rG', col: C.kooperieren, ty: 'projekt', bio: 'Globales Lernen im Religionsunterricht fördern.', back: 'Die Hauptamtlichen, die für reliGlobal arbeiten, und verbundene Personen, die gemeinsam mit dem Team Globales Lernen im Religionsunterricht fördern möchten.', inst: ['reliGlobal', null], m: 63, series: [['reliGlobal.Werkstatt', 'mehrmals im Jahr']] },
@@ -4586,7 +4586,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     [npubToHex('npub1lde034983zllh2nhe48lt60q6p3a6lsxn0g90uemhg0906jsnzesh5vz8y'), 'relilab-impuls']   // Konto ohne kind:10222, veröffentlicht seine Termine ins relilab
   ]);
   // Art der Communities, die der Hub nur aus dem Datenraum kennt: nach Schlüssel von Hand zugeordnet, wo Name oder Selbstbeschreibung die Art klar hergeben.
-  // Einzelkonten, Testkonten und Communities ohne klare Beschreibung bleiben ohne Art und stehen allein unter „Alle“.
+  // Einzelkonten, Testkonten und Communities ohne klare Beschreibung bleiben ohne Art und stehen nicht in der Übersicht.
   const CY_ART = new Map([
     ['9b1d54456e3613f220d01673bda10a5035cc9d36bf3aa5382e991203ee5d9ecb', 'institution'],   // Comenius-Institut
     ['5c090631223f8ead4c5b4b5091a072d321452db4116684b349b1b72ad37fffec', 'institution'],   // e-teaching.org
@@ -4672,14 +4672,16 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const live = cyDaten && cyDaten.liste.length ? cyDaten.liste : null;
     const meine = c => live ? !!(istHex64(c.hex) && akZustand('beitreten', c.hex)) : cyFollow.has(c.id);   // live: nur die eigene Mitgliedsliste, keine Persona
     const passt = c => (cyFilter === 'alle' || (cyFilter === 'meine' ? meine(c) : c.ty.split(' ').includes(cyFilter))) && c.n.toLowerCase().includes(cyQ);
-    const ohne = '<p class="cy-ohne">Hier stehen Communities mit eigenem Schlüssel im Datenraum. Weitere Partner erscheinen, sobald ihr Konto angelegt ist.</p>';
+    const ohne = '<p class="cy-ohne">Hier stehen Communities mit eigenem Schlüssel im Datenraum, die das Team als thematisch, institutionell oder projektbezogen eingeordnet hat. Weitere erscheinen, sobald ihr Konto angelegt und eingeordnet ist.</p>';
     if (!live) document.getElementById('cyGrid').innerHTML = cyCards(CY.filter(c => (crHex(c.id) || c.id === 'oercommunity') && passt(c)), true) + ohne;
     else {
-      live.forEach(c => { c.m = cyMitglieder(c.hex); });
+      // In der Übersicht stehen nur Communities mit einer Art: Einzelkonten, Konten ohne Namen und noch nicht eingeordnete Communities bleiben draußen, bis sie eine Art tragen
+      const mitArt = live.filter(c => c.ty);
+      mitArt.forEach(c => { c.m = cyMitglieder(c.hex); });
       // Partner ohne eigenen Schlüssel im Datenraum bekommen keine Kachel mehr (ADR-0017): gezeigt wird nur, was unter einem echten Schlüssel steht
-      const vorn = [...live].sort((a, b) => b.m - a.m || a.n.localeCompare(b.n, 'de')).filter(passt), schau = CY.filter(c => c.id === 'oercommunity' && passt(c));
+      const vorn = [...mitArt].sort((a, b) => b.m - a.m || a.n.localeCompare(b.n, 'de')).filter(passt), schau = CY.filter(c => c.id === 'oercommunity' && passt(c));
       document.getElementById('cyGrid').innerHTML = cyCards([...vorn, ...schau], true, null, true) + ohne;
-      datenstand('v-communities', 'live', `${live.length} Communities mit Schlüssel`);
+      datenstand('v-communities', 'live', `${mitArt.length} Communities mit Schlüssel`);
     }
   }
   /** Ansicht öffnen: Konten live holen (einmal je Sitzung); ohne Antwort bleibt der eingebettete Stand */
