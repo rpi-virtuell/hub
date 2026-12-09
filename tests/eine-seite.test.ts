@@ -37,7 +37,7 @@ Deno.test('Von den Dingen her direkt zum Ding: fünf Blätter ohne Knospen; vom 
   assert(/anmelden: \{ fill: '#C9CED6', text: '#2B2F36' \}/.test(c) && /anmelden: 'anmelden' \}/.test(c), 'graue Knospe sagt nicht, dass die Anmeldung fehlt');
   assert(/function standardAktion\(d, ctx\) \{\n    if \(brauchtAnmeldung\(d\)\) return false;/.test(s), 'graue Knospe führt nicht zuerst zur Anmeldung');
   for (const k of ['gespraeche.oeffentlich', 'gespraeche.communities', 'gespraeche.eigenes']) assert(s.includes(`if (d.action === '${k}')`), 'Ziel fehlt: ' + k);
-  assert(/'gespraeche\.chat', 'Chat', \{ stand: 'offen' \}/.test(s) && !/groups\.edufeed\.org/.test(s), 'Chat ist nicht als „bald“ gezeichnet oder liest die Räume');
+  assert(/'gespraeche\.chat', 'Chat', \{ stand: 'offen' \}/.test(s) && (s.match(/groups\.edufeed\.org/g) || []).length === 1 && (s.match(/gruppen: true/g) || []).length === 1, 'Chat ist nicht als „bald“ gezeichnet oder liest die Räume');
 });
 
 Deno.test('Tun auf der Seite des Dings: Knöpfe im Materialpool, im Kalender und bei den Gesprächen', () => {

@@ -2910,8 +2910,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   let hubSammler = null;   // offene Sammelabfrage von hubBuendeln (Liste der angemeldeten Aufrufe), sonst null
   /** Holt Events je Ansicht; Cache in sessionStorage `relihub:<name>`. Löst immer auf (bei Fehlern mit dem bis dahin Empfangenen), nie ab.
    *  `opts.bericht`: am Cache vorbei, ohne Cache-Eintrag, Ergebnis `{ events, alle }`; `alle` ist true, wenn jedes Relay mit EOSE geendet hat (NOTICE, CLOSED, Fehler und Zeitgrenze zählen nicht). */
+  const GRUPPEN_RELAY = 'wss://groups.edufeed.org';   // NIP-29: Mitglieder und Rollen moderierter Communities; nur coPruefen fragt dort, nur lesend
   function hubFetch(name, filters, opts = {}) {
-    const key = 'relihub:' + name, relays = (opts.relays || RELAYS).filter(r => RELAYS.includes(r));
+    const key = 'relihub:' + name, relays = (opts.relays || RELAYS).filter(r => RELAYS.includes(r) || (opts.gruppen === true && r === GRUPPEN_RELAY));   // das Gruppen-Relay nur auf ausdrücklichen Wunsch (Mitgliederlisten)
     let cache = null; try { cache = opts.bericht ? null : JSON.parse(sessionStorage.getItem(key)); } catch (e) {}
     if (cache && Date.now() - cache.t < RETRY_MS) return Promise.resolve(cache.events);   // innerhalb von RETRY_MS kein Netz
     if (hubSammler && !opts.bericht) return new Promise(resolve => hubSammler.push({ key, filters, relays, resolve }));   // innerhalb von hubBuendeln: geht mit den anderen in einem REQ hinaus
@@ -3215,6 +3216,49 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     }
     return weg;
   }
+  /** Regeln je Inhaltsart aus den Abschnitten einer Community-Definition oder eines Overrides: kind → null (alle), { rolle: '' } (Mitglieder) oder { rolle: '<name>' }.
+   *  Ein Abschnitt beginnt mit `content`; `k` und `access` danach gehören zu ihm. Die erste `access`-Angabe zählt, eine unlesbare lässt den Abschnitt offen. */
+  function coAbschnitte(tags) {
+    const liste = []; let ab = null;
+    for (const t of tags) {
+      if (t[0] === 'content') { ab = { regel: null, fest: false, kinds: [] }; liste.push(ab); }
+      else if (ab && t[0] === 'k' && /^\d+$/.test(t[1] || '')) ab.kinds.push(+t[1]);
+      else if (ab && t[0] === 'access' && !ab.fest) { ab.fest = true; ab.regel = t[1] === 'members' ? { rolle: '' } : t[1] === 'role' && t[2] ? { rolle: t[2] } : null; }
+    }
+    const je = new Map();
+    liste.forEach(a => a.kinds.forEach(k => { if (!je.has(k)) je.set(k, a.regel); }));
+    return je;
+  }
+  /** Prüfer einer moderierten Community: (kind, pubkey) → darf veröffentlichen. Der Community-Schlüssel darf immer; Inhaltsarten ohne Abschnitt oder ohne Regel sind offen.
+   *  Mitglied ist, wer in der Mitgliederliste (39002) oder in der Rollenliste (39001) steht. Ein Override (kind 30223) ersetzt die Abschnitte, wenn sein Absender jetzt moderiert und er neuer ist als die Definition. */
+  function coPruefer(hex, def, admins, mitgl, overrides) {
+    const rollen = new Map(), mitglieder = new Set();
+    for (const t of (admins ? admins.tags : [])) if (t[0] === 'p' && istHex64(t[1])) { rollen.set(t[1], new Set(t.slice(2).filter(Boolean))); mitglieder.add(t[1]); }
+    for (const t of (mitgl ? mitgl.tags : [])) if (t[0] === 'p' && istHex64(t[1])) mitglieder.add(t[1]);
+    const moderiert = pk => ['admin', 'king', 'moderator'].some(r => (rollen.get(pk) || new Set()).has(r));
+    const ov = (overrides || []).filter(o => o.kind === 30223 && tagWert(o, 'd') === hex && moderiert(o.pubkey) && o.created_at > def.created_at)
+      .sort((a, b) => b.created_at - a.created_at || (a.id < b.id ? -1 : 1))[0];
+    const je = coAbschnitte((ov || def).tags);
+    return (kind, pk) => { const r = je.get(kind); return pk === hex || !r || (r.rolle ? (rollen.get(pk) || new Set()).has(r.rolle) : mitglieder.has(pk)); };
+  }
+  /** Rollenprüfung einer Community: offen (kein `membership`-Zeiger) bleibt unverändert; moderiert holt Mitglieder und Rollen vom Gruppen-Relay und behält nur, was Berechtigte veröffentlicht oder hineingeteilt haben.
+   *  Ohne Listen (anderes Relay, keine Antwort) bleibt alles sichtbar, wie es die Konvention für die Zeit vor der Antwort vorsieht. `pruefung`: 'offen', 'geprueft' oder 'ohne-liste'. */
+  function coPruefen(hex, events, daten) {
+    const def = events.filter(ev => ev.kind === 10222 && ev.pubkey === hex).sort((a, b) => b.created_at - a.created_at)[0];
+    const m = def && !def.tags.some(t => t[0] === 'concord') ? def.tags.find(t => t[0] === 'membership' && t[1]) : null;
+    if (!m) return Promise.resolve({ ...daten, pruefung: 'offen' });
+    if (m[2] !== GRUPPEN_RELAY) return Promise.resolve({ ...daten, pruefung: 'ohne-liste' });
+    return hubFetch('mitglieder:' + hex, [{ kinds: [39001, 39002], '#d': [m[1]], limit: 10 }], { relays: [GRUPPEN_RELAY], gruppen: true }).then(liste => {
+      const neu = k => liste.filter(ev => ev.kind === k && tagWert(ev, 'd') === m[1]).sort((a, b) => b.created_at - a.created_at)[0];
+      const admins = neu(39001), mitgl = neu(39002);
+      if (!admins && !mitgl) return { ...daten, pruefung: 'ohne-liste' };
+      const darf = coPruefer(hex, def, admins, mitgl, events.filter(ev => ev.kind === 30223));
+      const vorher = daten.direkt.length + daten.reposts.length;
+      const direkt = daten.direkt.filter(ev => darf(ev.kind, ev.pubkey));
+      const reposts = daten.reposts.filter(r => { const z = repostZiel(r); return darf(z && z.kind || +tagWert(r, 'k') || (r.kind === 6 ? 1 : 0), r.pubkey); });   // beim Repost zählt, wer teilt
+      return { ...daten, direkt, reposts, pruefung: 'geprueft', verborgen: vorher - direkt.length - reposts.length };
+    }, () => ({ ...daten, pruefung: 'ohne-liste' }));
+  }
   /** Inhalte, Reposts, Kuratierungslisten und Entfernen-Labels einer Community in einer Abfrage je Relay; einmal je Sitzung.
    *  Das kind-0-Profil des Schlüssels trennt „Relays antworten nicht“ (leere Antwort) von „noch nichts geteilt“; es landet in keiner der Ergebnislisten. */
   function coLaden(hex) {
@@ -3243,21 +3287,23 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
         { kinds: [6, 16], '#h': [hex], limit: 150 },
         { kinds: [30004], authors: [hex], limit: 20 },
         { kinds: [1985], '#h': [hex], '#L': ['communikey.moderation'], authors: [hex], limit: 100 },
-        { kinds: [0], authors: [hex], limit: 1 }   // Gesundheitsblick: das Profil des Community-Schlüssels belegt, dass die Relays geantwortet haben; zählt nicht als Inhalt
-      ]).then(events => ({
+        { kinds: [0], authors: [hex], limit: 1 },   // Gesundheitsblick: das Profil des Community-Schlüssels belegt, dass die Relays geantwortet haben; zählt nicht als Inhalt
+        { kinds: [10222], authors: [hex], limit: 1 },   // Definition: Typ (offen oder moderiert) und Regeln je Inhaltsart
+        { kinds: [30223], '#d': [hex], limit: 20 }   // Overrides der Moderation
+      ]).then(events => coPruefen(hex, events, {
         antwort: events.length > 0,
         direkt: neueste(events.filter(ev => [30142, 30023, 31923].includes(ev.kind))),
         reposts: events.filter(ev => (ev.kind === 6 || ev.kind === 16) && istHex64(ev.pubkey)),
         listen: listenAus(neueste(events)),
         entfernt: entferntAus(events, hex)
-      }));
+      }));   // moderierte Communities: nur, was Berechtigte veröffentlicht oder geteilt haben
     }
     coDaten.set(hex, lauf);
     // die fertige Antwort hängt am Promise, damit bzQuellen ohne Warten liest
     lauf.then(d => { if (d.antwort) lauf.fertig = d; else coDaten.delete(hex); }, () => coDaten.delete(hex));
     return lauf;
   }
-  /** Einträge einer Community: direkte Events und Repost-Ziele, je Adresse der neueste, ohne die vom Community-Schlüssel entfernten; neueste zuerst. Ohne Rollenprüfung. */
+  /** Einträge einer Community: direkte Events und Repost-Ziele, je Adresse der neueste, ohne die vom Community-Schlüssel entfernten; neueste zuerst. Die Rollenprüfung ist in coLaden schon geschehen (coPruefen). */
   function coEintraege(daten) {
     const je = new Map();
     const nimm = e => {
@@ -5792,7 +5838,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
         };
         const termine = eintraege.filter(istTermin), kommend = termine.filter(e => !e.ev || (evToTermin(e.ev).e || evToTermin(e.ev).s) >= jetzt).sort((a, b) => (a.ev ? evToTermin(a.ev).s : 0) - (b.ev ? evToTermin(b.ev).s : 0)), vergangen = termine.length - kommend.length;
         const geteilt = eintraege.length ? gruppe('Material', eintraege.filter(e => e.kind === 30142)) + gruppe('Beiträge', eintraege.filter(e => e.kind === 30023)) + gruppe('Termine', kommend, vergangen ? `und ${vergangen} vergangene` : '') : `<p class="kat-meta">Hier wurde noch nichts geteilt.</p>`;
-        const zuletzt = eintraege.length ? `<p class="kat-meta">zuletzt geteilt am ${fKatD.format(eintraege[0].zeit * 1000)} · ohne Rollenprüfung</p>` : '';
+        const pruef = { geprueft: 'nur von Mitgliedern', offen: 'offene Community' }[daten.pruefung] || 'ohne Rollenprüfung';
+        const zuletzt = eintraege.length ? `<p class="kat-meta">zuletzt geteilt am ${fKatD.format(eintraege[0].zeit * 1000)} · ${pruef}</p>` : '';
         const seitenLink = location.href.split('#')[0] + '#community?c=' + c.id + '&zu=katalog';
         const einbetten = shortcodeAus({ c: c.id, fach: [], stufe: [], lizenz: '', q: [] });
         const aktionen = `<div class="kat-aktion"><button type="button" class="cr-pill ghost" data-katcopy="${esc(seitenLink)}" data-katmsg="Link zum Katalog kopiert.">Teilen</button><details class="kat-embed"><summary>Einbetten</summary><p>Der Shortcode zeigt dieselben geteilten Materialien auf einer WordPress-Seite.</p><code>${esc(einbetten)}</code><button type="button" class="cr-pill ghost" data-katcopy="${esc(einbetten)}" data-katmsg="Shortcode kopiert.">Shortcode kopieren</button></details></div>`;
@@ -5800,8 +5847,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
           const aufgeloest = es.filter(e => e.ev).length, u = l.unaufloesbar + es.length - aufgeloest, bild = sichereUrl(l.bild);
           return `<section class="kat-liste">${bild ? `<img class="kat-bild" src="${esc(bild)}" alt="" loading="lazy">` : ''}<h3>${esc(l.titel)}</h3>${l.beschreibung ? `<p>${esc(l.beschreibung)}</p>` : ''}<p class="kat-meta">Stand vom ${fKatD.format(l.stand * 1000)} · ${aufgeloest} Einträge${u > 0 ? ` · ${u} nicht auflösbar` : ''}</p><div class="mp-list">${es.map(e => eintragKarte(e)).join('')}</div><div class="kat-aktion"><button type="button" class="cr-pill ghost" data-katcopy="${esc('nostr:' + naddr(l.d, k.hex, 30004))}" data-katmsg="Adresse der Liste kopiert.">Teilen</button></div></section>`;
         }).join('') : '';
-        const hinweis = `<p class="kat-hinweis">Gezeigt wird, was mit dieser Community geteilt wurde, ohne Prüfung der Mitgliederrollen; weggelassen ist nur, was die Community selbst entfernt hat.</p>`;
-        fertig(kopf + aktionen + `<h2>In der Community geteilt</h2>` + zuletzt + geteilt + kuratiert + pool + hinweis, 'live', `${eintraege.length} geteilt · ${listen.length} Listen · ohne Rollenprüfung`);
+        const hinweis = `<p class="kat-hinweis">${daten.pruefung === 'geprueft' ? `Diese Community ist moderiert: Gezeigt wird, was ihre Mitglieder veröffentlicht oder geteilt haben${daten.verborgen ? `; ${daten.verborgen} ${daten.verborgen === 1 ? 'Eintrag' : 'Einträge'} von anderen ${daten.verborgen === 1 ? 'bleibt' : 'bleiben'} verborgen` : ''}. Weggelassen ist außerdem, was die Community selbst entfernt hat.` : daten.pruefung === 'offen' ? 'Diese Community ist offen: Gezeigt wird alles, was mit ihr geteilt wurde; weggelassen ist nur, was die Community selbst entfernt hat.' : 'Gezeigt wird, was mit dieser Community geteilt wurde, ohne Prüfung der Mitgliederrollen; weggelassen ist nur, was die Community selbst entfernt hat.'}</p>`;
+        fertig(kopf + aktionen + `<h2>In der Community geteilt</h2>` + zuletzt + geteilt + kuratiert + pool + hinweis, 'live', `${eintraege.length} geteilt · ${listen.length} Listen · ${pruef}`);
       });
     }).catch(() => {
       if (lauf !== katLauf) return;

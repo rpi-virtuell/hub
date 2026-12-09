@@ -18,7 +18,7 @@ Deno.test('Beziehungsgefüge: Signaturen, Abfrage, Doku', async () => {
   const mitArt = new Function('CY_ART', 'CY', 'CY_HEX', 'HUB_C', fn('cyMitArt') + '; return cyMitArt;')(new Map([['a', 'thema']]), [{ id: 'x', ty: 'projekt' }, { id: 'y', ty: '' }], new Map([['b', 'x'], ['c', 'y']]), 'z');
   assertEquals(['a', 'b', 'c', 'd', 'z'].map(mitArt), [true, true, false, false, true]);
   assert(/hubFetch\('beziehungen', \[/.test(l) && /kinds: \[30000\], '#d': \['communities'\], limit: 300/.test(l) && /kinds: \[10222\], limit: 60/.test(l) && /kinds: \[31925\], limit: 200/.test(l) && /kinds: \[7\], '#k': \['30142', '30023', '31922', '31923'\]/.test(l), 'fünf Filter in einem Aufruf');
-  assert(/relay-rpi\.edufeed\.org/.test(l) && !/amb-relay/.test(l) && !/purplepag/.test(html) && !/groups\.edufeed\.org/.test(html), 'Relays');
+  assert(/relay-rpi\.edufeed\.org/.test(l) && !/amb-relay/.test(l) && !/purplepag/.test(html) && !/groups\.edufeed\.org|GRUPPEN_RELAY/.test(l), 'Relays');
   const aufrufe = l.match(/hubFetch\(/g) || [];
   assert(aufrufe.length === 2, 'höchstens zwei Abfragen: die Beziehungsabfrage und eine abhängige Profilabfrage');
   const nach = l.slice(l.indexOf("hubFetch('beziehungen:profile'"));
