@@ -178,6 +178,7 @@ details{align-self:stretch}
   <div class="wege">
     <button type="button" class="b s" data-weg="mail" data-braucht-pw>Schlüssel als Mail zusenden</button>
     <button type="button" class="b s" data-weg="teilen" data-braucht-pw>Teilen, etwa mit Signal oder Threema</button>
+    <button type="button" class="b s" data-weg="whatsapp" data-braucht-pw>Über WhatsApp</button>
     <button type="button" class="b s" data-weg="telegram" data-braucht-pw>Über Telegram</button>
     <button type="button" class="b s" data-weg="sms" data-braucht-pw>Als SMS</button>
     <button type="button" class="b s" data-weg="datei-geschuetzt" data-braucht-pw>Geschützte Datei herunterladen</button>
@@ -369,6 +370,7 @@ const WEGE = {
   'qr': () => { $('qrBereich').hidden = false; qrZeigen(Z.geschuetzt ? 'geschuetzt' : 'offen'); },
   'teilen': async () => { if (!navigator.share) { melde('Dieses Gerät bietet kein Teilen-Menü an. Nimm einen der anderen Wege.'); return; } try { await navigator.share({ title: 'Mein ReliHub-Schlüssel', text: nachricht() }); melde('An das Teilen-Menü übergeben.'); } catch (er) { melde('Teilen abgebrochen.'); } },
   'mail': () => { location.href = 'mailto:?subject=' + encodeURIComponent('Mein ReliHub-Schlüssel (geschützt)') + '&body=' + encodeURIComponent(nachricht()); melde('Dein Mailprogramm öffnet sich. Trage deine eigene Adresse ein.'); },
+  'whatsapp': () => { window.open('https://wa.me/?text=' + encodeURIComponent(nachricht()), '_blank', 'noopener'); melde('WhatsApp öffnet sich. Wähle den Chat mit dir selbst.'); },
   'telegram': () => { window.open('https://t.me/share/url?url=' + encodeURIComponent('https://relihub.net') + '&text=' + encodeURIComponent(nachricht()), '_blank', 'noopener'); melde('Telegram öffnet sich. Wähle „Gespeicherte Nachrichten“.'); },
   'sms': () => { location.href = 'sms:?&body=' + encodeURIComponent(nachricht()); melde('Deine Nachrichten-App öffnet sich. Trage deine eigene Nummer ein.'); },
 };

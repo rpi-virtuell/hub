@@ -66,3 +66,8 @@ Deno.test('Signieren mit dem eigenen Schlüssel: das Bündel liefert ein vollst�
   const zwei = finalizeEvent({ kind: 7, created_at: 1700000000, tags: [['e', '00'.repeat(32)]], content: '+' }, generateSecretKey());
   assert(zwei.pubkey !== ev.pubkey && zwei.id !== ev.id, 'Die Kennung hängt nicht am Schlüssel');
 });
+
+Deno.test('Sendewege: auch WhatsApp, nur mit geschützter Fassung', () => {
+  assert(/<button type="button" class="b s" data-weg="whatsapp" data-braucht-pw>Über WhatsApp<\/button>/.test(seite), 'Knopf fehlt oder geht ohne Passwort');
+  assert(/'whatsapp': \(\) => \{ window\.open\('https:\/\/wa\.me\/\?text=' \+ encodeURIComponent\(nachricht\(\)\), '_blank', 'noopener'\)/.test(seite), 'WhatsApp öffnet nicht die eigene App mit der vorbereiteten Nachricht');
+});
