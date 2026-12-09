@@ -488,3 +488,12 @@ Deno.test('Navigation: Nach dem Weg aus der offenen Navigation bleiben die Strei
   assert(/^  function sbLugStand\(v\) \{\n    sbV = v;/.test(st), 'Die Ansicht wird nicht gemerkt');
   assert(/sbEl\.classList\.remove\('auf'\)/.test(zu) && /if \(sbV\) sbLugStand\(sbV\);/.test(zu) && zu.indexOf("remove('auf')") < zu.indexOf('sbLugStand(sbV)'), 'Nach dem Schließen wird der Standort nicht neu gesetzt');
 });
+
+Deno.test('Communities: Auswahl nach Art in drei Labeln, von Hand zugeordnet', () => {
+  assert(/data-cf="meine">Meine<\/button><button type="button" data-cf="thema">thematisch<\/button><button type="button" data-cf="institution">institutionell<\/button><button type="button" data-cf="projekt">projektbezogen<\/button>/.test(html), 'Knöpfe tragen nicht die drei Label');
+  const cy = (s.match(/  const CY = \[[\s\S]*?\n  \];/) || [''])[0], arten = [...cy.matchAll(/\{ id: '([\w-]+)',[^\n]*?ty: '(\w*)'/g)];
+  assert(arten.length > 15 && arten.every(m => ['thema', 'institution', 'projekt'].includes(m[2])), 'Eine Community der Liste trägt eine andere Art');
+  assert(arten.filter(m => m[2] === 'projekt').map(m => m[1]).sort().join() === 'oercommunity,religlobal', 'Projektteams');
+  // wer nur über den Datenraum bekannt ist, bekommt keine Art untergeschoben
+  assert(/col: C\.kooperieren, ty: '', bio: about \?/.test(s) && !/Institute &amp; Netzwerke/.test(html), 'Unbekannte Communities werden einer Art zugeschlagen');
+});
