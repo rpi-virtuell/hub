@@ -412,16 +412,21 @@ Deno.test('Kurze Terminlisten zeigen den Kurztext des Termins', () => {
   assert(/class="oc-termin">[^\n]*<span class="t-kurz">\$\{esc\(terminKurz\(e\)\)\}/.test(s), 'Termine im Schaufenster');
 });
 
-Deno.test('Startseite: Was gerade passiert in fünf Farben; Blume und Erklärtexte größer', () => {
+Deno.test('Startseite: Was gerade passiert als Band in fünf Farben; Blume und Erklärtexte größer', () => {
   const vor = html.indexOf('<section class="narrativ">'), puls = html.indexOf('<section class="puls" id="puls"'), oeko = html.indexOf('<section class="partners" id="partner">');
   assert(vor > 0 && vor < puls && puls < oeko, 'Der Abschnitt steht nicht zwischen „Worum es hier geht“ und dem Ökosystem');
   const dinge = [...(s.match(/const PULS = \[[\s\S]*?\n  \];/) || [''])[0].matchAll(/ding: '(\w+)'/g)].map(m => m[1]);
-  assert(dinge.join() === 'material,termine,news,communities,menschen' && /--hc:\$\{D_FARBE\[p\.ding\]\[0\]\}/.test(s), 'fünf Spalten in den Farben der Dinge');
+  assert(dinge.join() === 'material,termine,news,communities,menschen' && /--hc:\$\{D_FARBE\[p\.ding\]\[0\]\}/.test(s), 'fünf Dinge in ihren Farben');
   // nur echte Einträge aus dem Gefüge und den Aktivitäten; Kommentare und Gespräche zuerst; keine eigene Subscription
   const sp = (s.match(/  function pulsSpalte\(ding, liste\) \{[\s\S]*?\n  \}/) || [''])[0], la = (s.match(/  function pulsLaden\(\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/stVorschau\(typ, 60\)/.test(sp) && /\[1111, 1\]\.includes\(b\.ev\.kind\)/.test(sp) && /\.slice\(0, 3\)/.test(sp) && /\.slice\(0, 2\)/.test(sp), 'Kreise und Sprechblasen');
   assert(/ozQuellenLaden\(\)/.test(la) && /pkLaden\(\)/.test(la) && !/pkStart\(|hubAbonnieren\(/.test(la) && /IntersectionObserver/.test(s.slice(s.indexOf('function pulsLaden'), s.indexOf('function pulsLaden') + 900)), 'lädt nicht erst in Sicht oder öffnet eine eigene Subscription');
-  assert(/if \(pulsStand === 'da'\) pulsRender\(\);/.test(s) && /\.puls-raster\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(html) && /@media \(max-width:600px\)\{\.puls-raster\{grid-template-columns:1fr\}\}/.test(html), 'zeichnet nicht mit oder bricht am Handy nicht um');
+  assert(/if \(pulsStand === 'da'\) pulsRender\(\);/.test(s) && /\.puls-raster\{display:flex;[^}]*overflow-x:auto;scroll-snap-type:x mandatory/.test(html) && /\.pc\{flex:0 0 236px;[^}]*scroll-snap-align:start/.test(html), 'zeichnet nicht mit oder ist kein Band zum Durchwischen');
+  // Band: Pfeile mit Namen, per Tastatur erreichbar, ohne Selbstlauf; reihum gemischt; Personen mit ihrer letzten Aktivität statt einer Zählzeile
+  const re = (s.match(/  function pulsRender\(\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/<button type="button" class="puls-pfeil" data-puls="-1" aria-label="Zurück blättern"/.test(html) && /data-puls="1" aria-label="Weiter blättern"/.test(html) && /id="pulsRaster" tabindex="0"/.test(html) && /prefers-reduced-motion: reduce/.test(s) && !/setInterval\([^)]*puls/.test(s), 'Band ist nicht bedienbar oder läuft von selbst');
+  assert(/reihen\.some\(r => r\[i\]\)/.test(re) && /pkListe\.find\(x => 'p:' \+ x\.ev\.pubkey === e\.id\)/.test(re) && /ozUntertitel\(e\)/.test(re) && !/in den letzten 30 Tagen aktiv/.test(s), 'Karten ohne Anriss oder Personen ohne Aktivität');
+  assert(/<div class="pgrid" id="pgrid"><\/div>\s*<p class="puls-mehr"><a href="#oekosystem">Zum Ökosystem ›<\/a><\/p>/.test(html), 'Unter dem Ökosystem fehlt der Link zur Ökosystem-Seite');
   assert(/window\.innerWidth < 640 \? '280' : window\.innerWidth < 1000 \? '340' : '400'/.test(s) && /\.v-drei li\{[^}]*font-size:19px/.test(html) && /\.v-hinweis\{[^}]*font-size:19px/.test(html), 'Blume oder Erklärtexte sind noch klein');
 });
 
