@@ -1,6 +1,7 @@
 {
   "tasks": {
     "test": "deno test --allow-read tests/",
-    "schnappschuss": "deno run --allow-net --allow-read --allow-write tools/schnappschuss.ts"
+    "schnappschuss": "deno run --allow-net --allow-read --allow-write tools/schnappschuss.ts",
+    "label": "deno run --no-lock --allow-net --allow-read --allow-env tools/community-label.ts"
   }
 }

@@ -15,8 +15,25 @@ Deno.test('Beziehungsgefüge: Signaturen, Abfrage, Doku', async () => {
   const l = fn('bzLaden');
   // Konten ohne Art gelten nirgends als Community: bzLaden nimmt sie aus, damit fehlen sie in Übersicht, Ökosystem und Filtern
   assert(/communities: neueste\(art\(10222\)\)\.filter\(ev => cyMitArt\(ev\.pubkey\)\)/.test(l), 'bzLaden nimmt Konten ohne Art nicht aus');
-  const mitArt = new Function('CY_ART', 'CY', 'CY_HEX', 'HUB_C', fn('cyMitArt') + '; return cyMitArt;')(new Map([['a', 'thema']]), [{ id: 'x', ty: 'projekt' }, { id: 'y', ty: '' }], new Map([['b', 'x'], ['c', 'y']]), 'z');
-  assertEquals(['a', 'b', 'c', 'd', 'z'].map(mitArt), [true, true, false, false, true]);
+  const NS = 'net.rpi-virtuell.hub.community-art', KONTO = 'f0'.repeat(32), A = 'a0'.repeat(32), B = 'b0'.repeat(32), D = 'd0'.repeat(32);
+  const artApi = (konto: string, label: [string, string][]) => new Function('CY_ART', 'CY', 'CY_HEX', 'HUB_C', 'LABEL_NS', 'CY_ARTEN', 'RELIHUB_KONTO', 'istHex64', 'cyLabel',
+    fn('labelArten') + fn('cyLabelLesen') + fn('cyHubArt') + fn('cyArtVon') + fn('cyMitArt') + '; return { cyMitArt, cyHubArt, cyArtVon, cyLabelLesen, labelArten };')(
+    new Map([['a', 'thema']]), [{ id: 'x', ty: 'projekt' }, { id: 'y', ty: '' }], new Map([['b', 'x'], ['c', 'y']]), 'z', NS, ['thema', 'institution', 'projekt'], konto, (x: string) => /^[0-9a-f]{64}$/.test(x || ''), new Map(label));
+  // ohne Label gilt die Handliste
+  assertEquals(['a', 'b', 'c', 'd', 'z'].map(artApi('', []).cyMitArt), [true, true, false, false, true]);
+  // mit Labeln des ReliHub-Kontos gelten nur sie: Aufnahme und Art
+  const mit = artApi(KONTO, [[A, 'thema institution']]);
+  assertEquals(['a', 'b', A, 'z'].map(mit.cyMitArt), [false, false, true, true], 'Label ersetzen die Handliste');
+  assertEquals(mit.cyHubArt(A), 'thema institution');
+  // Eigenlabel an der Definition hat Vorrang für die Art, nimmt aber niemanden auf; fremde Namensräume und unbekannte Werte zählen nicht
+  const eigen = { tags: [['L', NS], ['l', 'projekt', NS], ['l', 'projekt', NS], ['l', 'unsinn', NS], ['l', 'thema', 'ugc']] };
+  assertEquals([mit.cyArtVon(A, eigen), mit.cyArtVon(A, { tags: [] }), mit.cyArtVon(B, eigen), mit.cyMitArt(B)], ['projekt', 'thema institution', 'projekt', false]);
+  // Lesen der Label: nur vom ReliHub-Konto, je Community das neueste, zurückgezogene zählen nicht, mehrere Arten möglich
+  const lab = (id: string, pk: string, zeit: number, arten: string[], ziele: string[]) => ({ id, kind: 1985, pubkey: pk, created_at: zeit, tags: [['L', NS], ...arten.map((a) => ['l', a, NS]), ...ziele.map((z) => ['p', z, 'wss://relay.edufeed.org'])] });
+  const evs = [lab('1', KONTO, 10, ['thema'], [A, B]), lab('2', KONTO, 20, ['institution', 'thema'], [A]), lab('3', 'e0'.repeat(32), 30, ['projekt'], [A]), lab('4', KONTO, 40, ['projekt'], [D]), { id: '5', kind: 5, pubkey: KONTO, created_at: 50, tags: [['e', '4'], ['k', '1985']] }, { id: '6', kind: 5, pubkey: 'e0'.repeat(32), created_at: 50, tags: [['e', '2']] }];
+  assertEquals([...mit.cyLabelLesen(evs)], [[A, 'institution thema'], [B, 'thema']]);
+  assertEquals(artApi('', []).cyLabelLesen(evs).size, 0, 'ohne Konto wird nichts gelesen');
+  assert(/\.\.\.\(istHex64\(RELIHUB_KONTO\) \? \[\{ kinds: \[1985\], authors: \[RELIHUB_KONTO\], '#L': \[LABEL_NS\], limit: 300 \}, \{ kinds: \[5\], authors: \[RELIHUB_KONTO\], '#k': \['1985'\], limit: 300 \}\] : \[\]\)/.test(l) && /cyLabel = cyLabelLesen\(events\);/.test(l), 'bzLaden holt Label und Rücknahmen nur vom ReliHub-Konto');
   assert(/hubFetch\('beziehungen', \[/.test(l) && /kinds: \[30000\], '#d': \['communities'\], limit: 300/.test(l) && /kinds: \[10222\], limit: 60/.test(l) && /kinds: \[31925\], limit: 200/.test(l) && /kinds: \[7\], '#k': \['30142', '30023', '31922', '31923'\]/.test(l), 'fünf Filter in einem Aufruf');
   assert(/relay-rpi\.edufeed\.org/.test(l) && !/amb-relay/.test(l) && !/purplepag/.test(html) && !/groups\.edufeed\.org|GRUPPEN_RELAY/.test(l), 'Relays');
   const aufrufe = l.match(/hubFetch\(/g) || [];
@@ -71,7 +88,7 @@ Deno.test('Ökosystem: Ansicht, Route, drei Zustände, Zeilen maskiert', () => {
 });
 
 Deno.test('Communities live: cyAus, Partnerkacheln, RpiCommunity ausgeblendet', () => {
-  const ca = bau('cyAus', "const C = { kooperieren: '#000' }; const kurzHash = () => 'abcd1234'; const CY_ART = new Map([['cd'.repeat(32), 'projekt']]);");
+  const ca = bau('cyAus', "const C = { kooperieren: '#000' }; const kurzHash = () => 'abcd1234'; const cyArtVon = (hex, ev) => hex === 'cd'.repeat(32) ? 'projekt' : '';");
   assertEquals(ca({ kind: 10222, pubkey: 'cd'.repeat(32), created_at: 1, tags: [] }, {}).ty, 'projekt');
   const ev = { kind: 10222, pubkey: 'ab'.repeat(32), created_at: 1, tags: [['r', 'wss://relay.edufeed.org']] };
   const c = ca(ev, { name: '<b>Kreis</b>', about: 'x'.repeat(200), picture: 'javascript:x' });

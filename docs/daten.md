@@ -378,3 +378,15 @@ Die Startblume trägt die Belegung `eins-dinge-gast` oder `eins-dinge-ich`: fün
 Neben der Blume steht ein Satz je Blatt aus `V_SATZ`, in der Farbe des Blatts (`blattFarbe()`). Beispiel-Einträge gibt es dort nicht mehr.
 
 `STREIFEN` führt dieselben fünf Dinge: Personen mit „finden“ und „kontaktieren“, Communities mit „finden“ und „mitgestalten“. Beide Wege eines Streifens führen dort vorerst auf dieselbe Seite. Die Streifen stehen in der Reihenfolge Material, Personen, Termine, Communities, News. `sbLug(aktion)` zeigt auf der Startseite beim Überfahren eines Blatts alle Streifen, grau bis auf den des Blatts (Klasse `lug`), und dreht die kleine Blume so, dass das Blatt zu den Streifen zeigt (`--dreh`); nur bei `(hover:hover) and (min-width:900px)` und geschlossener Navigation. Die Reihe bleibt stehen, bis die kleine Blume angeklickt wird (`sbLugDing`). `sbLugStand(v)` setzt den Zustand nach jedem Neuzeichnen: Nach einem Klick auf Blume oder Streifen (`sbFest`) zeigt die Seite eines Dings (`SB_SEITE`) dieselbe Reihe schmal als Standort, ab 1400 Pixeln Breite. Der zweite Weg eines Streifens ist ohne Anmeldung grau; bei Personen und Communities sagt das vierte Feld in `STREIFEN` das, der Klick öffnet dann die Anmeldung.
+
+## Art der Communities als Label (NIP-32)
+
+Die Art einer Community (thematisch, institutionell, projektbezogen; mehrere möglich) steht als Label im Datenraum, nicht mehr nur im Code.
+
+- **Label des ReliHub-Kontos:** je Community ein `kind:1985` mit `["L", "net.rpi-virtuell.hub.community-art"]`, je Art einem `["l", "thema" | "institution" | "projekt", <Namensraum>]` und der Community als `["p", <hex>, <relay>]`. Der Namensraum liegt testweise auf der Domain des Prototyps.
+- **Eigenlabel:** Dieselben `L`- und `l`-Tags an der eigenen Definition (`kind:10222`) einer Community. Das Eigenlabel hat Vorrang für die Art.
+- **Aufnahme:** Im Hub erscheint eine Community nur, wenn das ReliHub-Konto sie eingeordnet hat. Ein Eigenlabel allein nimmt niemanden auf.
+- **Lesen:** `bzLaden` holt die Label und ihre Rücknahmen (`kind:5`) nur vom Schlüssel `RELIHUB_KONTO`; `cyLabelLesen` nimmt je Community das neueste Event. `cyArtVon` und `cyMitArt` entscheiden über Art und Aufnahme.
+- **Rückfall:** Solange `RELIHUB_KONTO` leer ist oder das Konto noch kein Label veröffentlicht hat, gilt die Handliste (`CY`, `CY_ART`).
+- **Pflege:** `deno task label stand | abgleich | setze | entferne | konto` (`tools/community-label.ts`). Ohne `--send` wird nichts signiert. Signiert wird über einen Amber-Bunker, dessen Verbindung in `~/.config/relihub/env` steht. Label-Events sind nicht ersetzbar: Eine Änderung veröffentlicht das neue Event und zieht das alte zurück.
+
