@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Redaktion: Communities einordnen</title>
+<link rel="icon" href="logo/relihub-blume.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Redaktionsseite: oben die Verbindung zum ReliHub-Konto, darunter alle Communities mit drei Schaltern je Zeile, unten fest die Leiste mit den offenen Änderungen */
+:root{
+  --grund:#F6F4EE; --karte:#FFFFFF; --tinte:#1C2333; --leise:#5C6475; --linie:#DAD6CB; --hub:#203A8F; --hub-tinte:#FFFFFF; --warn:#A3340B; --gut:#1F6F4A; --marke:#FFF3C9;
+  --a-thema:#007A75; --a-institution:#203A8F; --a-projekt:#7B4FB8;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --titel:"Barlow Condensed","Barlow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --grund:#14171F; --karte:#1E222D; --tinte:#ECEAE3; --leise:#A4AABA; --linie:#343A4A; --hub:#8FA2F0; --hub-tinte:#10131C; --warn:#FF9A73; --gut:#6FD3A0; --marke:#3A3420;
+  --a-thema:#4FC4BE; --a-institution:#8FA2F0; --a-projekt:#B99BE6; color-scheme:dark } }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--grund);color:var(--tinte);font:400 17px/1.5 var(--text);margin:0}
+a{color:var(--hub)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hub);outline-offset:2px}
+.innen{max-width:980px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 150px max(16px,env(safe-area-inset-left,0px))}
+.kopf{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.kopf img{width:56px;height:56px;border-radius:50%;flex:none}
+.kopf a{font-weight:600;text-decoration:none}
+h1{font:700 34px/1.1 var(--titel);margin:14px 0 10px}
+h2{font:700 24px/1.15 var(--titel);margin:30px 0 8px}
+p{margin:0 0 12px}
+.leise{color:var(--leise);font-size:15px}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.karte p:last-child{margin-bottom:0}
+.b{font-weight:600;border-radius:999px;padding:8px 18px;cursor:pointer;border:2px solid var(--hub);background:transparent;color:var(--hub);min-height:42px}
+.b.p{background:var(--hub);color:var(--hub-tinte)}
+.b:disabled{opacity:.45;cursor:default}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.zeile input[type=password],.zeile input[type=search]{flex:1 1 260px;min-width:0;border:2px solid var(--linie);border-radius:999px;padding:8px 14px;background:var(--karte)}
+.meldung{font-weight:600;margin-top:10px}
+.meldung.warn{color:var(--warn)} .meldung.gut{color:var(--gut)}
+.seg{display:inline-flex;border:2px solid var(--hub);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--hub);padding:7px 14px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--hub);color:var(--hub-tinte)}
+.tafel{overflow-x:auto;background:var(--karte);border:1px solid var(--linie);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linie);vertical-align:top}
+th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--leise);font-weight:600}
+tr:last-child td{border-bottom:0}
+tr.neu td{background:var(--marke)}
+td b{display:block}
+td small{display:block;color:var(--leise);font-size:14px;line-height:1.35;max-width:46ch}
+.art{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--c);color:var(--c);border-radius:999px;padding:3px 12px 3px 8px;font-weight:600;font-size:15px;margin:0 6px 6px 0;cursor:pointer;white-space:nowrap;min-height:36px}
+.art input{accent-color:var(--c);width:18px;height:18px;margin:0}
+.art.aus{--c:var(--leise);border-style:dashed}
+.zustand{font-size:14px;color:var(--leise);white-space:nowrap}
+.leiste{position:fixed;left:0;right:0;bottom:0;background:var(--karte);border-top:2px solid var(--hub);box-shadow:0 -6px 20px rgba(20,26,40,.18);z-index:5}
+.leiste .in{max-width:980px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.leiste ul{margin:0 0 10px;padding-left:20px;max-height:28vh;overflow:auto;font-size:15px}
+.leiste li.ok{color:var(--gut)} .leiste li.fehler{color:var(--warn)}
+@media (max-width:640px){ h1{font-size:28px} th:nth-child(3),td:nth-child(3){display:none} }
+</style>
+</head>
+<body>
+<div class="innen">
+<header class="kopf"><img src="logo/relihub-blume.svg" alt=""><a href="index.html#communities">Zu den Communities im ReliHub</a><a href="community-label.html">So entsteht die Liste</a></header>
+
+<h1>Redaktion: Communities einordnen</h1>
+<p>Hier legst du fest, welche Communities der ReliHub zeigt und als was. Jede Änderung wird als Label unter dem ReliHub-Konto veröffentlicht. Ansehen kann die Liste jede und jeder, ändern nur, wer mit dem ReliHub-Konto verbunden ist.</p>
+
+<h2>Verbindung zum ReliHub-Konto</h2>
+<div class="karte" id="anKarte">
+  <div id="anAus">
+    <p>Der Schlüssel des Kontos liegt in einer Signier-App und bleibt dort. Erzeuge in der App eine neue Verbindung und füge den Verbindungslink hier ein. Die App fragt dich dann, ob diese Seite Label signieren darf.</p>
+    <div class="zeile"><input type="password" id="anLink" autocomplete="off" spellcheck="false" aria-label="Verbindungslink der Signier-App" placeholder="bunker://…"><button type="button" class="b p" id="anVerbinden">Verbinden</button><button type="button" class="b" id="anErweiterung" hidden>Mit Browser-Erweiterung</button></div>
+    <p class="leise" style="margin-top:10px">Der Link gilt nur einmal. Diese Seite merkt sich danach die Verbindung auf diesem Gerät, nicht den Schlüssel des Kontos.</p>
+  </div>
+  <div id="anEin" hidden>
+    <div class="zeile"><span><b>Verbunden mit dem ReliHub-Konto.</b> <span class="leise" id="anWie"></span></span><button type="button" class="b" id="anTrennen">Verbindung trennen</button></div>
+  </div>
+  <p class="meldung" id="anMeldung" role="status"></p>
+</div>
+
+<h2>Communities im Datenraum</h2>
+<p class="karte" id="stand" role="status">Die Communities werden geladen …</p>
+<div class="zeile" style="margin-bottom:12px">
+  <div class="seg" role="group" aria-label="Auswahl"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="ein" aria-pressed="false">Im ReliHub</button><button type="button" data-f="offen" aria-pressed="false">Offen</button><button type="button" data-f="aus" aria-pressed="false">Ausgeblendet</button></div>
+  <input type="search" id="suche" placeholder="Nach Namen suchen" aria-label="Nach Namen suchen">
+</div>
+<div class="tafel" id="tafel" hidden><table>
+  <thead><tr><th>Community</th><th>Art und Anzeige</th><th>Eigenlabel</th><th>Stand</th></tr></thead>
+  <tbody id="zeilen"></tbody>
+</table></div>
+<p class="leise" style="margin-top:12px">Im ReliHub erscheint eine Community, wenn sie mindestens eine Art hat und nicht ausgeblendet ist. Mehrere Arten sind möglich. „Ausblenden“ hält fest, dass eine Community bewusst nicht gezeigt wird; ihre Art bleibt dabei erhalten. Ohne Haken gilt sie als offen. Hat eine Community sich selbst eingeordnet, gilt für die Art ihr Eigenlabel.</p>
+</div>
+
+<div class="leiste" id="leiste" hidden><div class="in">
+  <ul id="aenderungen"></ul>
+  <div class="zeile"><button type="button" class="b p" id="senden">Änderungen veröffentlichen</button><button type="button" class="b" id="verwerfen">Verwerfen</button><span class="leise" id="sendeHinweis"></span></div>
+</div></div>
+
+<script type="module">
+const NS = 'net.rpi-virtuell.hub.community-art';
+const RELAYS = ['wss://relay.edufeed.org', 'wss://relay-rpi.edufeed.org'];
+const ARTEN = { thema: 'thematisch', institution: 'institutionell', projekt: 'projektbezogen' };
+const MERK = 'relihub-redaktion-verbindung';   // gemerkt wird nur die Verbindung (Sitzungsschlüssel der Seite, Adresse des Signierers), nie der Schlüssel des Kontos und nie das Einmal-Geheimnis
+const istHex64 = (s) => /^[0-9a-f]{64}$/.test(s || '');
+const $ = (id) => document.getElementById(id);
+const hexBytes = (h) => Uint8Array.from(h.match(/../g).map((b) => parseInt(b, 16)));
+const bytesHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+
+let konto = '', signierer = null, filter = 'alle';
+const zeilen = new Map();   // Community (Hex) → { name, ueber, ist und soll: { arten, verb } auf den Relays und laut Schaltern, ids: stehende Label-Events, eigen: Eigenlabel }
+const kennung = (e) => (e.verb ? 'verborgen ' : '') + e.arten.join(' ');   // '' = kein Label
+const lage = (e) => e.verb ? 'aus' : e.arten.length ? 'ein' : 'offen';
+
+/** Arten eines Events: l-Tags im Namensraum, nur bekannte Arten, in fester Reihenfolge */
+function arten(ev) {
+  if (!ev.tags.some((t) => t[0] === 'L' && t[1] === NS)) return [];
+  const da = new Set(ev.tags.filter((t) => t[0] === 'l' && t[2] === NS).map((t) => t[1]));
+  return Object.keys(ARTEN).filter((a) => da.has(a));
+}
+
+/** Unsigniertes Label-Event für eine Community */
+function labelEvent(hex, a, zeit, verb) {
+  return { kind: 1985, created_at: zeit, content: '', tags: [['L', NS], ...a.map((x) => ['l', x, NS]), ...(verb ? [['l', 'verborgen', NS]] : []), ['p', hex, RELAYS[0]]] };
+}
+
+/** Unsigniertes Rücknahme-Event (NIP-09) für alte Label-Events */
+function ruecknahme(ids, zeit) {
+  return { kind: 5, created_at: zeit, content: '', tags: [...ids.map((id) => ['e', id]), ['k', '1985']] };
+}
+
+/** Stand auf den Relays: je Community die Arten des neuesten gültigen Labels und die Kennungen aller noch stehenden Label-Events */
+function labelStand(events) {
+  const weg = new Set(), je = new Map();
+  for (const ev of events) if (ev.kind === 5 && ev.pubkey === konto) ev.tags.forEach((t) => { if (t[0] === 'e' && t[1]) weg.add(t[1]); });
+  const gueltig = events.filter((ev) => ev.kind === 1985 && ev.pubkey === konto && !weg.has(ev.id) && ev.tags.some((t) => t[0] === 'L' && t[1] === NS)).sort((a, b) => b.created_at - a.created_at);
+  for (const ev of gueltig) {
+    const ziel = (ev.tags.find((t) => t[0] === 'p') || [])[1];
+    if (!istHex64(ziel)) continue;
+    if (!je.has(ziel)) je.set(ziel, { arten: arten(ev), verb: ev.tags.some((t) => t[0] === 'l' && t[1] === 'verborgen' && t[2] === NS), ids: [] });
+    je.get(ziel).ids.push(ev.id);
+  }
+  return je;
+}
+
+/** Was zu tun ist: je geänderter Community ein neues Label und die Rücknahme der alten, oder nur die Rücknahme */
+function plan() {
+  const schritte = [];
+  for (const [hex, z] of zeilen) {
+    if (kennung(z.soll) === kennung(z.ist)) continue;
+    schritte.push({ hex, name: z.name, arten: z.soll.arten, verb: z.soll.verb, alt: z.ids, von: lage(z.ist), nach: lage(z.soll) });
+  }
+  return schritte;
+}
+
+/** Eine Abfrage an alle Relays: sammelt bis zum Ende der gespeicherten Events oder acht Sekunden, dann wird die Verbindung geschlossen */
+function abfrage(f) {
+  const je = new Map();
+  return Promise.all(RELAYS.map((url) => new Promise((fertig) => {
+    let ws, zu = false;
+    const ende = () => { if (zu) return; zu = true; try { ws.close(); } catch (_) { /* schon zu */ } fertig(); };
+    try { ws = new WebSocket(url); } catch (_) { return fertig(); }
+    const uhr = setTimeout(ende, 8000);
+    ws.onopen = () => ws.send(JSON.stringify(['REQ', 'redaktion', ...f]));
+    ws.onmessage = (m) => {
+      let d; try { d = JSON.parse(m.data); } catch (_) { return; }
+      if (d[0] === 'EVENT' && d[2] && d[2].id) je.set(d[2].id, d[2]);
+      if (d[0] === 'EOSE' || d[0] === 'CLOSED') { clearTimeout(uhr); ende(); }
+    };
+    ws.onerror = ws.onclose = () => { clearTimeout(uhr); ende(); };
+  }))).then(() => [...je.values()]);
+}
+
+/** Ein signiertes Event an alle Relays; Ergebnis: Zahl der Relays, die es angenommen haben */
+function senden(ev) {
+  return Promise.all(RELAYS.map((url) => new Promise((fertig) => {
+    let ws, zu = false;
+    const ende = (ok) => { if (zu) return; zu = true; try { ws.close(); } catch (_) { /* schon zu */ } fertig(ok ? 1 : 0); };
+    try { ws = new WebSocket(url); } catch (_) { return fertig(0); }
+    const uhr = setTimeout(() => ende(false), 8000);
+    ws.onopen = () => ws.send(JSON.stringify(['EVENT', ev]));
+    ws.onmessage = (m) => {
+      let d; try { d = JSON.parse(m.data); } catch (_) { return; }
+      if (d[0] === 'OK' && d[1] === ev.id) { clearTimeout(uhr); ende(d[2] === true); }
+    };
+    ws.onerror = ws.onclose = () => { clearTimeout(uhr); ende(false); };
+  }))).then((r) => r.reduce((a, b) => a + b, 0));
+}
+
+function meldung(text, art) { const m = $('anMeldung'); m.textContent = text || ''; m.className = 'meldung' + (art ? ' ' + art : ''); }
+
+function anZeigen(wie) {
+  $('anAus').hidden = !!signierer; $('anEin').hidden = !signierer; $('anWie').textContent = wie || '';
+  leisteZeigen();
+}
+
+/** Mit dem Signierer verbinden: erst mit dem Einmal-Link, später mit der gemerkten Verbindung. Passt das Konto nicht, wird sofort getrennt. */
+async function verbinden(eingabe) {
+  meldung('Verbindung wird aufgebaut. Schau in deine Signier-App und bestätige dort.');
+  try {
+    const lib = await import('./bunker-lib.js');
+    let sk, bp, neu = false;
+    if (eingabe) { bp = await lib.parseBunkerInput(eingabe.trim()); sk = lib.generateSecretKey(); neu = true; }
+    else { const g = JSON.parse(localStorage.getItem(MERK) || 'null'); if (!g) return meldung(''); sk = hexBytes(g.sk); bp = { pubkey: g.pubkey, relays: g.relays, secret: null }; }
+    if (!bp || !istHex64(bp.pubkey) || !bp.relays || !bp.relays.length) return meldung('Das ist kein gültiger Verbindungslink. Er beginnt mit bunker://.', 'warn');
+    const s = lib.BunkerSigner.fromBunker(sk, bp);
+    const frist = (p) => Promise.race([p, new Promise((_, nein) => setTimeout(() => nein(new Error('frist')), 90000))]);
+    if (neu) await frist(s.connect());
+    const pk = await frist(s.getPublicKey());
+    if (pk !== konto) { try { await s.close(); } catch (_) { /* schon zu */ } localStorage.removeItem(MERK); return meldung('Diese Verbindung gehört zu einem anderen Konto als dem ReliHub-Konto. Es wurde nichts verändert.', 'warn'); }
+    signierer = { signEvent: (ev) => s.signEvent(ev), schliessen: () => s.close() };
+    localStorage.setItem(MERK, JSON.stringify({ sk: bytesHex(sk), pubkey: bp.pubkey, relays: bp.relays }));
+    meldung(''); anZeigen('Signiert wird in deiner Signier-App.');
+  } catch (e) {
+    meldung(e && e.message === 'frist' ? 'Die Signier-App hat nicht geantwortet. Öffne sie und versuch es noch einmal.' : 'Die Verbindung kam nicht zustande. Erzeuge in der Signier-App einen neuen Link und versuch es noch einmal.', 'warn');
+  }
+}
+
+/** Mit einer Browser-Erweiterung (NIP-07), falls sie das ReliHub-Konto führt */
+async function mitErweiterung() {
+  try {
+    const pk = await window.nostr.getPublicKey();
+    if (pk !== konto) return meldung('Die Erweiterung führt ein anderes Konto als das ReliHub-Konto.', 'warn');
+    signierer = { signEvent: (ev) => window.nostr.signEvent(ev), schliessen: () => {} };
+    meldung(''); anZeigen('Signiert wird in der Browser-Erweiterung.');
+  } catch (_) { meldung('Die Erweiterung hat die Anfrage abgelehnt.', 'warn'); }
+}
+
+function trennen() {
+  try { signierer && signierer.schliessen(); } catch (_) { /* schon zu */ }
+  signierer = null; localStorage.removeItem(MERK); meldung('Die Verbindung ist getrennt.'); anZeigen();
+}
+
+function leisteZeigen() {
+  const p = plan(), ul = $('aenderungen');
+  $('leiste').hidden = !p.length;
+  ul.textContent = '';
+  for (const s of p) {
+    const li = document.createElement('li');
+    li.dataset.hex = s.hex;
+    li.textContent = `${s.name}: ` + (s.nach === 'aus' ? 'ausblenden' : s.nach === 'offen' ? 'Entscheidung zurücknehmen, wieder offen' : `${s.von === 'ein' ? 'ändern zu' : 'im ReliHub zeigen als'} ${s.arten.map((a) => ARTEN[a]).join(', ')}`);
+    ul.appendChild(li);
+  }
+  $('senden').disabled = !signierer || !p.length;
+  $('senden').textContent = p.length === 1 ? '1 Änderung veröffentlichen' : `${p.length} Änderungen veröffentlichen`;
+  $('sendeHinweis').textContent = signierer ? '' : 'Zum Veröffentlichen oben mit dem ReliHub-Konto verbinden.';
+}
+
+function zeichnen() {
+  const tb = $('zeilen'), q = $('suche').value.trim().toLowerCase();
+  tb.textContent = '';
+  const rang = { ein: 0, offen: 1, aus: 2 };
+  const liste = [...zeilen].filter(([, z]) => (filter === 'alle' || filter === lage(z.ist)) && z.name.toLowerCase().includes(q))
+    .sort((a, b) => rang[lage(a[1].ist)] - rang[lage(b[1].ist)] || a[1].name.localeCompare(b[1].name, 'de'));
+  for (const [hex, z] of liste) {
+    const tr = document.createElement('tr'), tdN = document.createElement('td'), tdA = document.createElement('td'), tdE = document.createElement('td'), tdS = document.createElement('td');
+    const b = document.createElement('b'); b.textContent = z.name; tdN.appendChild(b);
+    if (z.ueber) { const s = document.createElement('small'); s.textContent = z.ueber; tdN.appendChild(s); }
+    for (const a of Object.keys(ARTEN)) {
+      const l = document.createElement('label'), i = document.createElement('input');
+      l.className = 'art'; l.style.setProperty('--c', `var(--a-${a})`);
+      i.type = 'checkbox'; i.checked = z.soll.arten.includes(a);
+      i.addEventListener('change', () => {
+        z.soll.arten = Object.keys(ARTEN).filter((x) => (x === a ? i.checked : z.soll.arten.includes(x)));
+        tr.className = kennung(z.soll) !== kennung(z.ist) ? 'neu' : ''; tdS.textContent = standText(z); leisteZeigen();
+      });
+      l.append(i, ARTEN[a]); tdA.appendChild(l);
+    }
+    const lv = document.createElement('label'), iv = document.createElement('input');
+    lv.className = 'art aus'; iv.type = 'checkbox'; iv.checked = z.soll.verb;
+    iv.addEventListener('change', () => {
+      z.soll.verb = iv.checked;
+      tr.className = kennung(z.soll) !== kennung(z.ist) ? 'neu' : ''; tdS.textContent = standText(z); leisteZeigen();
+    });
+    lv.append(iv, 'ausblenden'); tdA.appendChild(lv);
+    tdE.textContent = z.eigen.length ? z.eigen.map((a) => ARTEN[a]).join(', ') : 'keins'; tdE.className = 'zustand';
+    tdS.textContent = standText(z); tdS.className = 'zustand';
+    tr.className = kennung(z.soll) !== kennung(z.ist) ? 'neu' : '';
+    tr.append(tdN, tdA, tdE, tdS); tb.appendChild(tr);
+  }
+  $('tafel').hidden = !liste.length;
+}
+function standText(z) { return kennung(z.soll) !== kennung(z.ist) ? 'geändert, noch nicht veröffentlicht' : { ein: 'im ReliHub', aus: 'ausgeblendet', offen: 'offen, noch nicht entschieden' }[lage(z.ist)]; }
+
+/** Alles laden: Konto aus der Hauptseite, Label des Kontos, alle Communities im Datenraum mit Name und Beschreibung */
+async function laden() {
+  $('stand').textContent = 'Die Communities werden geladen …';
+  try { konto = ((await (await fetch('index.html', { cache: 'no-cache' })).text()).match(/const RELIHUB_KONTO = '([0-9a-f]{64})?';/) || [])[1] || ''; }
+  catch (_) { konto = ''; }
+  if (!konto) { $('stand').textContent = 'Das ReliHub-Konto ließ sich nicht aus der Hauptseite lesen. Ohne Konto ist keine Pflege möglich.'; return; }
+  const [labelEv, defs] = await Promise.all([
+    abfrage([{ kinds: [1985], authors: [konto], '#L': [NS], limit: 300 }, { kinds: [5], authors: [konto], '#k': ['1985'], limit: 300 }]),
+    abfrage([{ kinds: [10222], limit: 500 }])
+  ]);
+  const label = labelStand(labelEv), neueste = new Map();
+  for (const ev of defs) { const alt = neueste.get(ev.pubkey); if (!alt || ev.created_at > alt.created_at) neueste.set(ev.pubkey, ev); }
+  const alle = [...new Set([...neueste.keys(), ...label.keys()])], profile = new Map();
+  for (const ev of alle.length ? await abfrage([{ kinds: [0], authors: alle, limit: 500 }]) : []) { const alt = profile.get(ev.pubkey); if (!alt || ev.created_at > alt.created_at) profile.set(ev.pubkey, ev); }
+  zeilen.clear();
+  for (const hex of alle) {
+    let p = {}; try { p = JSON.parse((profile.get(hex) || {}).content || '{}') || {}; } catch (_) { /* Profil ohne lesbaren Inhalt */ }
+    const l = label.get(hex), ist = { arten: l ? l.arten : [], verb: !!(l && l.verb) }, ueber = String(p.about || '').replace(/\s+/g, ' ').trim();
+    zeilen.set(hex, { name: String(p.display_name || p.name || '').trim() || `ohne Namen (${hex.slice(0, 8)}…)`, ueber: ueber.length > 150 ? ueber.slice(0, 150) + '…' : ueber,
+      ist, soll: { arten: [...ist.arten], verb: ist.verb }, ids: l ? l.ids : [], eigen: neueste.has(hex) ? arten(neueste.get(hex)) : [] });
+  }
+  const zahl = (w) => [...zeilen.values()].filter((z) => lage(z.ist) === w).length;
+  $('stand').textContent = `${zeilen.size} Communities im Datenraum: ${zahl('ein')} im ReliHub, ${zahl('aus')} ausgeblendet, ${zahl('offen')} offen.`;
+  zeichnen(); leisteZeigen();
+}
+
+/** Veröffentlichen: je Änderung erst das neue Label, dann die Rücknahme der alten. Bricht beim ersten Fehler ab und lädt den Stand neu. */
+async function veroeffentlichen() {
+  const p = plan();
+  if (!signierer || !p.length) return;
+  $('senden').disabled = true; $('verwerfen').disabled = true;
+  $('sendeHinweis').textContent = 'Wird signiert und veröffentlicht. Bestätige in der Signier-App, falls sie fragt.';
+  let fehler = false;
+  for (const s of p) {
+    const li = $('aenderungen').querySelector(`li[data-hex="${s.hex}"]`), zeit = Math.floor(Date.now() / 1000);
+    try {
+      if (s.nach !== 'offen') { const ev = await signierer.signEvent(labelEvent(s.hex, s.arten, zeit, s.verb)); if (ev.pubkey !== konto || !(await senden(ev))) throw new Error('label'); }
+      if (s.alt.length) { const ev = await signierer.signEvent(ruecknahme(s.alt, zeit)); if (ev.pubkey !== konto || !(await senden(ev))) throw new Error('ruecknahme'); }
+      if (li) { li.className = 'ok'; li.textContent += ' · veröffentlicht'; }
+    } catch (_) { fehler = true; if (li) { li.className = 'fehler'; li.textContent += ' · nicht veröffentlicht'; } break; }
+  }
+  $('verwerfen').disabled = false;
+  if (fehler) { $('sendeHinweis').textContent = 'Eine Änderung ging nicht durch. Der Rest wurde nicht gesendet. Lade neu und versuch es noch einmal.'; return; }
+  $('sendeHinweis').textContent = 'Alles veröffentlicht.';
+  setTimeout(laden, 1500);
+}
+
+$('anVerbinden').addEventListener('click', () => { const v = $('anLink').value; $('anLink').value = ''; if (v.trim()) verbinden(v); });
+$('anErweiterung').addEventListener('click', mitErweiterung);
+$('anTrennen').addEventListener('click', trennen);
+$('senden').addEventListener('click', veroeffentlichen);
+$('verwerfen').addEventListener('click', () => { for (const z of zeilen.values()) z.soll = { arten: [...z.ist.arten], verb: z.ist.verb }; zeichnen(); leisteZeigen(); });
+$('suche').addEventListener('input', zeichnen);
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  filter = b.dataset.f; document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); zeichnen();
+}));
+window.addEventListener('load', () => setTimeout(() => { $('anErweiterung').hidden = !(window.nostr && typeof window.nostr.signEvent === 'function'); }, 600));
+
+await laden();
+if (konto && localStorage.getItem(MERK)) verbinden('');
+</script>
+</body>
+</html>

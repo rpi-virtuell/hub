@@ -89,6 +89,7 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
   <li>Der Namensraum liegt testweise auf der Domain des Prototyps. Er zieht später um.</li>
   <li>Ein Label lässt sich nicht überschreiben. Ändert sich die Art, wird das alte Label zurückgezogen und ein neues veröffentlicht.</li>
   <li>Der ReliHub zählt je Community nur das neueste Label des ReliHub-Kontos. Label von anderen Konten zählen nicht.</li>
+  <li>Die Redaktion kann eine Community auch bewusst ausblenden. Dann trägt ihr Label den Wert <code>verborgen</code>, und sie erscheint nicht.</li>
   <li>Für das Eigenlabel hängt eine Community dieselben Zeilen mit <code>L</code> und <code>l</code> an ihre Community-Beschreibung.</li>
 </ul>
 
@@ -102,11 +103,8 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
 <p><button type="button" id="neu">Neu laden</button></p>
 
 <h2>Wie die Liste gepflegt wird</h2>
-<p>Das Projektteam pflegt die Label mit einem kleinen Werkzeug im Repository. Es zeigt erst, was sich ändern würde. Veröffentlicht wird nur auf ausdrücklichen Befehl, und jede Signatur läuft über den Schlüssel des ReliHub-Kontos.</p>
-<pre>deno task label stand                    was liegt auf den Relays
-deno task label abgleich                 was würde sich ändern
-deno task label setze &lt;npub&gt; thema       eine Community einordnen
-deno task label entferne &lt;npub&gt;          eine Community herausnehmen</pre>
+<p>Die Redaktion pflegt die Label auf einer eigenen Seite: <a href="redaktion.html">Redaktion: Communities einordnen</a>. Dort stehen alle Communities des Datenraums mit je drei Schaltern für die Arten. Vor dem Veröffentlichen zeigt die Seite, was sich ändert.</p>
+<p>Ansehen kann die Seite jede und jeder. Ändern kann nur, wer mit dem ReliHub-Konto verbunden ist. Der Schlüssel des Kontos bleibt dabei in der Signier-App, die jede Signatur freigibt.</p>
 <p>Solange das Konto noch kein Label veröffentlicht hat, nutzt der ReliHub die Liste im Code. Sobald das erste Label da ist, gelten nur noch die Label.</p>
 
 <h2>Noch offen</h2>
@@ -185,11 +183,12 @@ deno task label entferne &lt;npub&gt;          eine Community herausnehmen</pre>
     for (const ev of events) if (ev.kind === 5 && ev.pubkey === konto) ev.tags.forEach((t) => { if (t[0] === 'e' && t[1]) weg.add(t[1]); });
     for (const ev of events) {
       if (ev.kind !== 1985 || ev.pubkey !== konto || weg.has(ev.id)) continue;
-      const ziel = (ev.tags.find((t) => t[0] === 'p') || [])[1], a = arten(ev);
-      if (!istHex64(ziel) || !a.length) continue;
+      const ziel = (ev.tags.find((t) => t[0] === 'p') || [])[1], verb = ev.tags.some((t) => t[0] === 'l' && t[1] === 'verborgen' && t[2] === NS), a = verb ? [] : arten(ev);
+      if (!istHex64(ziel)) continue;
       const alt = je.get(ziel);
       if (!alt || ev.created_at > alt.zeit) je.set(ziel, { arten: a, zeit: ev.created_at });
     }
+    for (const [hex, e] of je) if (!e.arten.length) je.delete(hex);   // ausgeblendet oder ohne Art: nicht im ReliHub
     return je;
   }
 
