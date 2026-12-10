@@ -710,7 +710,7 @@ relihub-steuerkonsole[hidden]{display:none}
 .cy-bar button.on{background:var(--c-koop);border-color:var(--c-koop);color:#fff}
 .cy-bar input{margin-left:auto;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:999px;padding:7px 16px;min-width:220px;background:var(--card)}
 .cy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
-.cy-card{position:relative;height:370px;perspective:1100px;outline:0;cursor:pointer;font-family:Barlow,sans-serif}
+.cy-card{position:relative;height:370px;perspective:1100px;outline:0;font-family:Barlow,sans-serif}
 .cy-in{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,.9,.4,1);transform-style:preserve-3d}
 .cy-card:hover .cy-in,.cy-card:focus-within .cy-in,.cy-card.flip .cy-in{transform:rotateY(180deg)}
 .cy-f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:20px 20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -734,7 +734,13 @@ relihub-steuerkonsole[hidden]{display:none}
 .rt-nl li{flex-direction:column;align-items:flex-start;gap:2px}.rt-nl li a{color:#1F1F25;font-weight:600}.rt-nl small{display:block;margin-top:6px;color:#5F6670}
 .cy-rel{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#7A1A3E;background:#fff;border:1px solid #F0C7D6;border-radius:999px;padding:2px 10px;margin-top:10px;text-decoration:none}
 .cy-follow{margin-top:8px;align-self:center;border:0;border-radius:999px;background:var(--c-koop);color:#fff;font:inherit;font-size:15px;font-weight:600;padding:9px 24px;cursor:pointer}
-.cy-katalog{align-self:center;margin-top:6px;font-weight:600;color:var(--x-koop)}
+.cy-katalog{font-size:14px;font-weight:600;color:var(--x-koop);white-space:nowrap}
+.cy-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cy-partner .cy-katalog{align-self:center;margin-top:6px}
+.cy-back .cy-follow,.cy-back .an-knopf{margin-top:14px}   /* Abstand zwischen den Knöpfen, damit niemand den falschen trifft */
+.cy-back .an-knopf{align-self:stretch;gap:6px}
+.cy-back .an-knopf small{font-size:13px}
+.cy-back .an-knopf small a{color:inherit;font-weight:600;padding:6px 0;display:inline-block}
 .cy-follow.on{background:transparent;color:var(--x-koop);box-shadow:inset 0 0 0 1.5px var(--c-koop)}
 .cy-back .cy-follow.on{background:#fff}
 .cy-back small{font-family:"Barlow Condensed",sans-serif;font-size:14px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--x-koop)}
@@ -3377,7 +3383,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   let HUB_C = null;   // Zuschnitt auf eine Community (Hex oder null); Block „Zuschnitt (ADR-0009)“
   const ICH = { hex: null, kann: false };   // Anmeldestand, gefüllt von der Anmeldung (Hex des Schlüssels, ob signiert werden kann)
   let ichDaten = null, ichInhalte = null;   // Block „Anmeldung“: Profil, Mitglieds- und Folgeliste der angemeldeten Person; eigene Veröffentlichungen und Sammlungen
-  const AN_HINWEIS = 'geht nach der Anmeldung';   // Hinweis an allen Knöpfen zum Mitmachen, solange niemand mit Schlüssel angemeldet ist
+  const AN_HINWEIS = 'geht nach der <a href="#profil">Anmeldung</a>';   // Hinweis an allen Knöpfen zum Mitmachen, solange niemand mit Schlüssel angemeldet ist
   let ozGefuege = null, ozLive = false;   // Gefüge der Ökosystem-Ansicht { ents, kanten } und ob es vom Relay kommt
   const cyProfile = new Map();   // Profile (profilAus) der Community-Konten aus cyLaden
   const ozSuchMat = new Map();   // Materialien, die erst die Wortsuche beim Relay gefunden hat (Adresse → Event); bzQuellen trägt sie nach
@@ -4746,11 +4752,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const nm = esc(c.n), eigen = c.live && !CY.some(x => x.id === c.id), ziel = eigen ? 'oekosystem?wahl=' + encodeURIComponent('c:' + c.hex) : '';
     const hinweis = art ? `<span class="cy-hinweis">${esc(art.hinweis)}</span>` : '', seite = art ? PARTNERS.find(x => x[0] === c.n && x[4]) : null;
     const raum = art ? (seite ? `<a class="cy-katalog" href="${esc(seite[4])}">Zur Seite ›</a>` : '') : ziel ? `<a class="cy-follow open" href="#${esc(ziel)}">Im Ökosystem zeigen ›</a>` : `<button type="button" class="cy-follow open" data-cyopen="${esc(c.id)}">Community-Raum öffnen ›</button>`;
-    const meta = art || !c.live ? '' : `<div class="meta">${c.m} Mitglieder</div>`;   // Zahlen nur aus dem Netz
+    const katalog = !art && !eigen && CO_SCHLUESSEL.some(x => x.id === c.id) ? `<a class="cy-katalog" href="#community?c=${esc(c.id)}&zu=katalog">Katalog ›</a>` : '';   // oben neben der Überschrift, damit unten nur Knöpfe stehen
+    const meta = art || !c.live ? '' : `<div class="meta">${c.m} ${c.m === 1 ? 'Mitglied' : 'Mitglieder'}</div>`;   // Zahlen nur aus dem Netz
     return `<div class="cy-card${art ? ' ' + art.klasse : ''}" ${ctxRel ? `id="cy-${esc(c.id)}"` : `data-rid="cy-${esc(c.id)}"`}${ziel ? ` data-ziel="${esc(ziel)}"` : ''} tabindex="0" aria-label="${nm}">
       <div class="cy-in">
-        <div class="cy-f">${cyAv(c)}<h3>${nm}${c.ver ? SHIELD : ''}</h3><p class="cy-bio">${esc(c.bio)}</p>${hinweis}${c.series ? `<div class="cy-ser">${c.series.map(x => `<span>Serie: ${x[0]}</span>`).join('')}</div>` : ''}${c.nl ? `<div class="cy-nl">${c.nl.map(x => `<span>Newsletter: ${x[0]}</span>`).join('')}</div>` : ''}${ctxRel && !art ? cyRel(c) : ''}<span style="flex:1"></span>${knopf}</div>
-        <div class="cy-f cy-back"><small>Über die Community</small><h3>${nm}</h3><p>${esc(c.back)}</p>${meta}${hinweis}${ctxRel && !art ? cyRel(c) : ''}<span style="flex:1"></span>${raum}${!art && !eigen && CO_SCHLUESSEL.some(x => x.id === c.id) ? `<a class="cy-katalog" href="#community?c=${esc(c.id)}&zu=katalog">Katalog ›</a>` : ''}${knopf}</div>
+        <div class="cy-f">${cyAv(c)}<h3>${nm}${c.ver ? SHIELD : ''}</h3><p class="cy-bio">${esc(c.bio)}</p>${hinweis}${c.series ? `<div class="cy-ser">${c.series.map(x => `<span>Serie: ${x[0]}</span>`).join('')}</div>` : ''}${c.nl ? `<div class="cy-nl">${c.nl.map(x => `<span>Newsletter: ${x[0]}</span>`).join('')}</div>` : ''}${ctxRel && !art ? cyRel(c) : ''}</div>
+        <div class="cy-f cy-back"><div class="cy-kopf"><small>Über die Community</small>${katalog}</div><h3>${nm}</h3><p>${esc(c.back)}</p>${meta}${hinweis}${ctxRel && !art ? cyRel(c) : ''}<span style="flex:1"></span>${raum}${knopf}</div>
       </div></div>`; }).join('') || '<p class="cy-empty">Keine Community gefunden.</p>'; }
   /** Liste der Communities: mit Antwort die Live-Einträge (nach Mitgliedern), dahinter Partnerkacheln der eingebetteten Einträge ohne Schlüssel (cy-partner); ohne Antwort der eingebettete Stand vom 26.10.2026 */
   function cyRender() {
@@ -4790,11 +4797,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (e.target.closest('a, .an-knopf')) return;   // Aktionsknöpfe (Beitreten) behandelt der Hörer für [data-ak]
     const o = e.target.closest('[data-cyopen]'); if (o) { go('community?c=' + o.dataset.cyopen); return; }
     const c = e.target.closest('.cy-card'); if (!c) return;
-    // Touch: erstes Antippen dreht die Kachel, zweites öffnet den Community-Raum. Maus: Klick öffnet direkt.
-    if (matchMedia('(hover: none)').matches && !c.classList.contains('flip')) { document.querySelectorAll('.cy-card.flip').forEach(x => x.classList.remove('flip')); c.classList.add('flip'); return; }
-    if (c.classList.contains('cy-partner')) return;   // Partner ohne Schlüssel: kein Raum
-    if (c.dataset.ziel) { go(c.dataset.ziel); return; }   // Community ohne eigene Karte im Hub: im Ökosystem zeigen
-    go('community?c=' + c.id.slice(3));
+    // Die Kachel selbst führt nirgends hin: Dafür steht der Knopf auf der Rückseite. Antippen dreht sie nur, ein zweites Antippen dreht sie zurück; mit der Maus dreht schon das Darüberfahren.
+    if (!matchMedia('(hover: none)').matches) return;
+    const war = c.classList.contains('flip');
+    document.querySelectorAll('.cy-card.flip').forEach(x => x.classList.remove('flip'));
+    if (!war) c.classList.add('flip');
   });
   function cyFocus(id) {
     if (!id) return;
