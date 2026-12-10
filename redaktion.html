@@ -215,7 +215,10 @@ async function verbinden(eingabe) {
     localStorage.setItem(MERK, JSON.stringify({ sk: bytesHex(sk), pubkey: bp.pubkey, relays: bp.relays }));
     meldung(''); anZeigen('Signiert wird in deiner Signier-App.');
   } catch (e) {
-    meldung(e && e.message === 'frist' ? 'Die Signier-App hat nicht geantwortet. Öffne sie und versuch es noch einmal.' : 'Die Verbindung kam nicht zustande. Erzeuge in der Signier-App einen neuen Link und versuch es noch einmal.', 'warn');
+    const grund = String((e && e.message) || e || '').replace(/\s+/g, ' ').slice(0, 140);
+    if (!eingabe) localStorage.removeItem(MERK);   // eine gemerkte Verbindung, die nicht mehr trägt, wird vergessen
+    meldung(grund === 'frist' ? 'Die Signier-App hat nicht geantwortet. Öffne sie und versuch es noch einmal.'
+      : `Die Verbindung kam nicht zustande. Jeder Link gilt nur einmal und nur für ein Gerät: Erzeuge in der Signier-App einen neuen und versuch es noch einmal.${grund ? ' Antwort: ' + grund : ''}`, 'warn');
   }
 }
 
