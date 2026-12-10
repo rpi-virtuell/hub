@@ -109,6 +109,14 @@ Deno.test('Communities live: echter Knopf „Beitreten“ statt Beispiel-Folgen,
   const ohne = cc([{ id: 'oercommunity', n: 'OER', bio: '', back: '', m: 0, mine: 'folge ich' }], true, null, true);
   assert(!/data-cyf|data-ak/.test(ohne), 'live ohne Schlüssel: kein Knopf');
   assert(/data-cyf/.test(cc([{ id: 'relilab', n: 'relilab', bio: '', back: '', m: 3 }], true)), 'eingebetteter Stand: Beispiel-Knopf bleibt');
+  // Kachel: vorn kein Knopf, Katalog oben auf der Rückseite, die Kachel selbst ist kein Link, Einzahl bei einem Mitglied
+  const vorn = mitSchluessel.split('cy-f cy-back')[0], hinten = mitSchluessel.split('cy-f cy-back')[1];
+  assert(!/<button|data-ak/.test(vorn) && /data-ak="beitreten"/.test(hinten), 'Knopf steht auch auf der Vorderseite');
+  assert(/<div class="cy-kopf"><small>Über die Community<\/small><a class="cy-katalog" href="#community\?c=relilab&zu=katalog">Katalog ›<\/a><\/div>/.test(hinten) && hinten.indexOf('cy-katalog') < hinten.indexOf('data-cyopen'), 'Katalog steht nicht oben');
+  assert(/>3 Mitglieder</.test(hinten) && />1 Mitglied</.test(cc([{ id: 'x', n: 'x', bio: '', back: '', m: 1, hex: H, live: true }], true, null, true)), 'Einzahl');
+  const klick = block(/document\.getElementById\('cyGrid'\)\.addEventListener\('click'[\s\S]*?\n  \}\);/);
+  assert(!/go\('community\?c=' \+ c\.id/.test(klick) && !/go\(c\.dataset\.ziel\)/.test(klick) && /if \(!matchMedia\('\(hover: none\)'\)\.matches\) return;/.test(klick) && /if \(!war\) c\.classList\.add\('flip'\)/.test(klick), 'Kachel führt beim Klick noch irgendwohin');
+  assert(/\.cy-back \.cy-follow,\.cy-back \.an-knopf\{margin-top:14px\}/.test(html) && !/\.cy-card\{[^}]*cursor:pointer/.test(html), 'Abstand zwischen den Knöpfen, kein Zeiger auf der Kachel');
   const r = fn('cyRender');
   assert(/cyCards\(\[\.\.\.vorn, \.\.\.schau\], true, null, true\)/.test(r) && /live \? !!\(istHex64\(c\.hex\) && akZustand\('beitreten', c\.hex\)\) : cyFollow\.has\(c\.id\)/.test(r), 'live: echter Knopf und „meine“ aus der eigenen Mitgliedsliste');
   assert(/\$\{hx \? '' : `<button type="button" class="cr-fol/.test(fn('crRender')), 'Raum mit Schlüssel: kein Beispiel-Folgen');
