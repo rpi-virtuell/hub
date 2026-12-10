@@ -4658,7 +4658,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Eine Community kann dieselben Label selbst an ihre Definition (kind 10222) hängen; dieses Eigenlabel hat Vorrang für die Art. Über die Aufnahme in den Hub entscheidet allein das ReliHub-Konto.
   // Solange das Konto fehlt oder noch kein Label veröffentlicht hat, gilt die Handliste (CY und CY_ART). Pflege: tools/community-label.ts.
   const LABEL_NS = 'net.rpi-virtuell.hub.community-art', CY_ARTEN = ['thema', 'institution', 'projekt'];   // Namensraum testweise auf der Domain des Prototyps
-  const RELIHUB_KONTO = '';   // Schlüssel (Hex) des ReliHub-Kontos; leer, solange das Konto nicht eingerichtet ist
+  const RELIHUB_KONTO = 'f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4';   // Schlüssel (Hex) des ReliHub-Kontos; ohne veröffentlichte Label gilt weiter die Handliste
   let cyLabel = new Map();   // Community (Hex) → Arten mit Leerzeichen, aus den Label-Events des ReliHub-Kontos
   /** Arten aus den Label-Tags eines Events in unserem Namensraum: nur bekannte Werte, jede einmal */
   function labelArten(ev) {
