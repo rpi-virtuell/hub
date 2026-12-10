@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Communities im ReliHub: die Liste als Label</title>
+<link rel="icon" href="logo/relihub-blume.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Erklärseite: ein schmaler Lesetext, darunter der Stand der Label, wie er gerade auf den Relays liegt */
+:root{
+  --grund:#F6F4EE; --karte:#FFFFFF; --tinte:#1C2333; --leise:#5C6475; --linie:#DAD6CB; --hub:#203A8F;
+  --a-thema:#007A75; --a-institution:#203A8F; --a-projekt:#7B4FB8;
+  --text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --titel:"Barlow Condensed","Barlow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --grund:#14171F; --karte:#1E222D; --tinte:#ECEAE3; --leise:#A4AABA; --linie:#343A4A; --hub:#8FA2F0;
+  --a-thema:#4FC4BE; --a-institution:#8FA2F0; --a-projekt:#B99BE6; color-scheme:dark } }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--grund);color:var(--tinte);font:400 17px/1.55 var(--text);margin:0}
+a{color:var(--hub)}
+:focus-visible{outline:3px solid var(--hub);outline-offset:2px}
+.innen{max-width:860px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+.kopf{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.kopf img{width:56px;height:56px;border-radius:50%;flex:none}
+.kopf a{font-weight:600;text-decoration:none}
+h1{font:700 34px/1.1 var(--titel);margin:14px 0 10px}
+h2{font:700 24px/1.15 var(--titel);margin:34px 0 8px}
+p{margin:0 0 12px}
+.leise{color:var(--leise);font-size:15px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:6px}
+code{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--karte);border:1px solid var(--linie);border-radius:6px;padding:1px 5px}
+pre{font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:0 0 12px}
+.arten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px;padding:0;list-style:none}
+.arten li{background:var(--karte);border:1px solid var(--linie);border-top:5px solid var(--c);border-radius:12px;padding:12px 14px;margin:0}
+.arten b{display:block}
+.wege{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.wege div{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:14px 16px}
+.wege p:last-child{margin:0}
+.stand{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:12px 16px;margin:0 0 12px;font-weight:600}
+.tafel{overflow-x:auto;background:var(--karte);border:1px solid var(--linie);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--linie);vertical-align:top}
+th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--leise);font-weight:600}
+tr:last-child td{border-bottom:0}
+.pille{display:inline-block;border:2px solid var(--c);color:var(--c);border-radius:999px;padding:0 10px;font-weight:600;font-size:14px;margin:0 4px 2px 0;white-space:nowrap}
+.kein{color:var(--leise)}
+button{font:inherit;font-weight:600;color:var(--hub);background:transparent;border:2px solid var(--hub);border-radius:999px;padding:6px 16px;cursor:pointer}
+@media (max-width:640px){ h1{font-size:28px} .arten,.wege{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<div class="innen">
+<header class="kopf"><img src="logo/relihub-blume.svg" alt=""><a href="index.html#communities">Zurück zu den Communities im ReliHub</a></header>
+
+<h1>Welche Communities der ReliHub zeigt und woher er das weiß</h1>
+<p>Im offenen Datenraum kann jede und jeder eine Community anlegen. Der ReliHub zeigt davon nur die, die zum Feld der religiösen Bildung passen und sich einordnen lassen. Diese Auswahl stand bisher als Liste im Code. Jetzt liegt sie offen im Datenraum: als Label, die das Konto des ReliHub vergibt. Diese Seite erklärt, wie das geht, und zeigt den Stand von jetzt.</p>
+
+<h2>Drei Arten</h2>
+<ul class="arten">
+  <li style="--c:var(--a-thema)"><b>thematisch</b>Menschen tun sich um ein Thema zusammen.</li>
+  <li style="--c:var(--a-institution)"><b>institutionell</b>Eine Einrichtung steht dahinter.</li>
+  <li style="--c:var(--a-projekt)"><b>projektbezogen</b>Ein Vorhaben auf Zeit.</li>
+</ul>
+<p>Eine Community kann mehrere Arten haben. In der Übersicht findest du sie dann unter jedem der Filter.</p>
+
+<h2>Zwei Wege zu einem Label</h2>
+<div class="wege">
+  <div><p><b>Das ReliHub-Konto ordnet ein.</b></p><p>Das Konto veröffentlicht je Community ein kleines Label. Nur dieses Label nimmt eine Community in den ReliHub auf. Fehlt es, erscheint sie nicht.</p></div>
+  <div><p><b>Die Community ordnet sich selbst ein.</b></p><p>Eine Community kann ihre Art an die eigene Beschreibung hängen. Dieses Eigenlabel hat Vorrang, wenn es um die Art geht. Es nimmt aber niemanden auf.</p></div>
+</div>
+<p>Kurz gesagt: Ob eine Community erscheint, entscheidet das Projektteam über das ReliHub-Konto. Als was sie erscheint, kann die Community selbst bestimmen.</p>
+
+<h2>So sieht ein Label aus</h2>
+<p>Ein Label ist ein signiertes Event nach NIP-32. Es nennt einen Namensraum, eine oder mehrere Arten und die Community, um die es geht.</p>
+<pre>{
+  "kind": 1985,
+  "tags": [
+    ["L", "net.rpi-virtuell.hub.community-art"],
+    ["l", "thema", "net.rpi-virtuell.hub.community-art"],
+    ["l", "institution", "net.rpi-virtuell.hub.community-art"],
+    ["p", "&lt;Schlüssel der Community&gt;", "&lt;Relay&gt;"]
+  ]
+}</pre>
+<ul>
+  <li>Der Namensraum liegt testweise auf der Domain des Prototyps. Er zieht später um.</li>
+  <li>Ein Label lässt sich nicht überschreiben. Ändert sich die Art, wird das alte Label zurückgezogen und ein neues veröffentlicht.</li>
+  <li>Der ReliHub zählt je Community nur das neueste Label des ReliHub-Kontos. Label von anderen Konten zählen nicht.</li>
+  <li>Für das Eigenlabel hängt eine Community dieselben Zeilen mit <code>L</code> und <code>l</code> an ihre Community-Beschreibung.</li>
+</ul>
+
+<h2>Stand von jetzt</h2>
+<p class="stand" id="stand" role="status">Der Stand wird geladen …</p>
+<div class="tafel" id="tafel" hidden><table>
+  <thead><tr><th>Community</th><th>Label des ReliHub-Kontos</th><th>Eigenlabel</th><th>Im ReliHub gilt</th></tr></thead>
+  <tbody id="zeilen"></tbody>
+</table></div>
+<p class="leise" id="konto"></p>
+<p><button type="button" id="neu">Neu laden</button></p>
+
+<h2>Wie die Liste gepflegt wird</h2>
+<p>Das Projektteam pflegt die Label mit einem kleinen Werkzeug im Repository. Es zeigt erst, was sich ändern würde. Veröffentlicht wird nur auf ausdrücklichen Befehl, und jede Signatur läuft über den Schlüssel des ReliHub-Kontos.</p>
+<pre>deno task label stand                    was liegt auf den Relays
+deno task label abgleich                 was würde sich ändern
+deno task label setze &lt;npub&gt; thema       eine Community einordnen
+deno task label entferne &lt;npub&gt;          eine Community herausnehmen</pre>
+<p>Solange das Konto noch kein Label veröffentlicht hat, nutzt der ReliHub die Liste im Code. Sobald das erste Label da ist, gelten nur noch die Label.</p>
+
+<h2>Noch offen</h2>
+<ul>
+  <li>Der endgültige Namensraum und die Abstimmung mit anderen Anwendungen im Datenraum.</li>
+  <li>Communities, deren Art sich aus Name und Beschreibung nicht klar ergibt, sind noch nicht eingeordnet.</li>
+</ul>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const NS = 'net.rpi-virtuell.hub.community-art';
+  const RELAYS = ['wss://relay.edufeed.org', 'wss://relay-rpi.edufeed.org'];
+  const ARTEN = { thema: 'thematisch', institution: 'institutionell', projekt: 'projektbezogen' };
+  const istHex64 = (s) => /^[0-9a-f]{64}$/.test(s || '');
+  const $ = (id) => document.getElementById(id);
+
+  /** npub (bech32) → Hex, ohne Prüfsumme zu prüfen: die Werte stammen aus dem eigenen Code */
+  function npubHex(npub) {
+    const A = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+    let acc = 0, bits = 0, hex = '';
+    for (const z of npub.slice(5, -6)) {
+      acc = (acc << 5) | A.indexOf(z); bits += 5;
+      while (bits >= 8) { bits -= 8; hex += ((acc >> bits) & 255).toString(16).padStart(2, '0'); acc &= (1 << bits) - 1; }
+    }
+    return hex.slice(0, 64);
+  }
+
+  /** Arten eines Events: l-Tags im Namensraum, nur bekannte Arten, in fester Reihenfolge */
+  function arten(ev) {
+    if (!ev.tags.some((t) => t[0] === 'L' && t[1] === NS)) return [];
+    const da = new Set(ev.tags.filter((t) => t[0] === 'l' && t[2] === NS).map((t) => t[1]));
+    return Object.keys(ARTEN).filter((a) => da.has(a));
+  }
+
+  /** Konto und Liste im Code, gelesen aus der Hauptseite: so gibt es nur eine Quelle */
+  function ausCode(html) {
+    const block = (re) => (html.match(re) || [''])[0];
+    const konto = (html.match(/const RELIHUB_KONTO = '([0-9a-f]{64})?';/) || [])[1] || '';
+    const hexVon = new Map(), liste = new Map();
+    for (const m of block(/  const CO_SCHLUESSEL = \[[\s\S]*?\n  \];/).matchAll(/\{ id: '([\w-]+)',[^\n]*?npub: '(npub1[a-z0-9]+)'/g)) hexVon.set(m[1], npubHex(m[2]));
+    for (const m of block(/  const CY_HEX = new Map\(\[[\s\S]*?\n  \]\);/).matchAll(/\[npubToHex\('(npub1[a-z0-9]+)'\), '([\w-]+)'\]/g)) hexVon.set(m[2], npubHex(m[1]));
+    for (const m of block(/  const CY = \[[\s\S]*?\n  \];/).matchAll(/\{ id: '([\w-]+)', n: '([^']*)',[^\n]*?ty: '([\w ]*)'/g)) {
+      const hex = hexVon.get(m[1]) || '', a = Object.keys(ARTEN).filter((x) => m[3].split(' ').includes(x));
+      if (istHex64(hex) && a.length) liste.set(hex, { arten: a, name: m[2] });
+    }
+    for (const m of block(/  const CY_ART = new Map\(\[[\s\S]*?\n  \]\);/).matchAll(/\['([0-9a-f]{64})', '([\w ]+)'\],?\s*\/\/ ([^\n]*)/g)) {
+      const a = Object.keys(ARTEN).filter((x) => m[2].split(' ').includes(x));
+      if (a.length) liste.set(m[1], { arten: a, name: m[3].trim() });
+    }
+    return { konto, liste };
+  }
+
+  /** Eine Abfrage an alle Relays: sammelt bis zum Ende der gespeicherten Events oder sechs Sekunden, dann wird die Verbindung geschlossen */
+  function abfrage(filter) {
+    const je = new Map();
+    return Promise.all(RELAYS.map((url) => new Promise((fertig) => {
+      let ws, zu = false;
+      const ende = () => { if (zu) return; zu = true; try { ws.close(); } catch (_) { /* schon zu */ } fertig(); };
+      try { ws = new WebSocket(url); } catch (_) { return fertig(); }
+      const uhr = setTimeout(ende, 6000);
+      ws.onopen = () => ws.send(JSON.stringify(['REQ', 'label', ...filter]));
+      ws.onmessage = (m) => {
+        let d; try { d = JSON.parse(m.data); } catch (_) { return; }
+        if (d[0] === 'EVENT' && d[2] && d[2].id) je.set(d[2].id, d[2]);
+        if (d[0] === 'EOSE' || d[0] === 'CLOSED') { clearTimeout(uhr); ende(); }
+      };
+      ws.onerror = ws.onclose = () => { clearTimeout(uhr); ende(); };
+    }))).then(() => [...je.values()]);
+  }
+
+  /** Label des Kontos: je Community das neueste, zurückgezogene zählen nicht */
+  function labelStand(events, konto) {
+    const weg = new Set(), je = new Map();
+    for (const ev of events) if (ev.kind === 5 && ev.pubkey === konto) ev.tags.forEach((t) => { if (t[0] === 'e' && t[1]) weg.add(t[1]); });
+    for (const ev of events) {
+      if (ev.kind !== 1985 || ev.pubkey !== konto || weg.has(ev.id)) continue;
+      const ziel = (ev.tags.find((t) => t[0] === 'p') || [])[1], a = arten(ev);
+      if (!istHex64(ziel) || !a.length) continue;
+      const alt = je.get(ziel);
+      if (!alt || ev.created_at > alt.zeit) je.set(ziel, { arten: a, zeit: ev.created_at });
+    }
+    return je;
+  }
+
+  function zelle(liste) {
+    const td = document.createElement('td');
+    if (!liste || !liste.length) { td.textContent = 'keins'; td.className = 'kein'; return td; }
+    for (const a of liste) {
+      const s = document.createElement('span');
+      s.className = 'pille'; s.style.setProperty('--c', `var(--a-${a})`); s.textContent = ARTEN[a];
+      td.appendChild(s);
+    }
+    return td;
+  }
+
+  async function laden() {
+    const stand = $('stand'), zeilen = $('zeilen');
+    stand.textContent = 'Der Stand wird geladen …'; $('tafel').hidden = true; zeilen.textContent = '';
+    let code;
+    try { code = ausCode(await (await fetch('index.html', { cache: 'no-cache' })).text()); }
+    catch (_) { stand.textContent = 'Die Hauptseite ließ sich nicht lesen. Der Stand kann gerade nicht gezeigt werden.'; return; }
+    if (!code.konto) { stand.textContent = 'Es ist noch kein ReliHub-Konto eingetragen. Der ReliHub nutzt die Liste im Code.'; }
+    const label = code.konto ? labelStand(await abfrage([{ kinds: [1985], authors: [code.konto], '#L': [NS], limit: 300 }, { kinds: [5], authors: [code.konto], '#k': ['1985'], limit: 300 }]), code.konto) : new Map();
+    const mitLabel = label.size > 0, ziele = [...(mitLabel ? label.keys() : code.liste.keys())];
+    const namen = new Map(), eigen = new Map();
+    if (ziele.length) {
+      const neu = new Map();
+      for (const ev of await abfrage([{ kinds: [0, 10222], authors: ziele, limit: 500 }])) {
+        const k = ev.kind + ev.pubkey, alt = neu.get(k);
+        if (!alt || ev.created_at > alt.created_at) neu.set(k, ev);
+      }
+      for (const ev of neu.values()) {
+        if (ev.kind === 10222) { eigen.set(ev.pubkey, arten(ev)); continue; }
+        try { const p = JSON.parse(ev.content); const n = (p.display_name || p.name || '').trim(); if (n) namen.set(ev.pubkey, n); } catch (_) { /* Profil ohne lesbaren Inhalt */ }
+      }
+    }
+    const name = (hex) => namen.get(hex) || (code.liste.get(hex) || {}).name || hex.slice(0, 10) + '…';
+    ziele.sort((a, b) => name(a).localeCompare(name(b), 'de'));
+    for (const hex of ziele) {
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      const vomKonto = mitLabel ? label.get(hex).arten : [], selbst = eigen.get(hex) || [];
+      const gilt = selbst.length ? selbst : (mitLabel ? vomKonto : code.liste.get(hex).arten);
+      td.textContent = name(hex);
+      tr.append(td, zelle(vomKonto), zelle(selbst), zelle(gilt));
+      zeilen.appendChild(tr);
+    }
+    $('tafel').hidden = !ziele.length;
+    if (code.konto) stand.textContent = mitLabel
+      ? `Das ReliHub-Konto hat ${label.size} Communities eingeordnet. Der ReliHub nutzt diese Label.`
+      : `Das ReliHub-Konto hat noch kein Label veröffentlicht. Der ReliHub nutzt die Liste im Code mit ${code.liste.size} Communities.`;
+    $('konto').textContent = code.konto ? `Schlüssel des ReliHub-Kontos (Hex): ${code.konto}` : '';
+  }
+
+  $('neu').addEventListener('click', laden);
+  laden();
+})();
+</script>
+</body>
+</html>
