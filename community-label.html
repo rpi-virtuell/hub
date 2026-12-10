@@ -89,6 +89,7 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
   <li>Der Namensraum liegt testweise auf der Domain des Prototyps. Er zieht später um.</li>
   <li>Ein Label lässt sich nicht überschreiben. Ändert sich die Art, wird das alte Label zurückgezogen und ein neues veröffentlicht.</li>
   <li>Der ReliHub zählt je Community nur das neueste Label des ReliHub-Kontos. Label von anderen Konten zählen nicht.</li>
+  <li>Die Redaktion kann eine Community auch bewusst ausblenden. Dann trägt ihr Label den Wert <code>verborgen</code>, und sie erscheint nicht.</li>
   <li>Für das Eigenlabel hängt eine Community dieselben Zeilen mit <code>L</code> und <code>l</code> an ihre Community-Beschreibung.</li>
 </ul>
 
@@ -182,11 +183,12 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
     for (const ev of events) if (ev.kind === 5 && ev.pubkey === konto) ev.tags.forEach((t) => { if (t[0] === 'e' && t[1]) weg.add(t[1]); });
     for (const ev of events) {
       if (ev.kind !== 1985 || ev.pubkey !== konto || weg.has(ev.id)) continue;
-      const ziel = (ev.tags.find((t) => t[0] === 'p') || [])[1], a = arten(ev);
-      if (!istHex64(ziel) || !a.length) continue;
+      const ziel = (ev.tags.find((t) => t[0] === 'p') || [])[1], verb = ev.tags.some((t) => t[0] === 'l' && t[1] === 'verborgen' && t[2] === NS), a = verb ? [] : arten(ev);
+      if (!istHex64(ziel)) continue;
       const alt = je.get(ziel);
       if (!alt || ev.created_at > alt.zeit) je.set(ziel, { arten: a, zeit: ev.created_at });
     }
+    for (const [hex, e] of je) if (!e.arten.length) je.delete(hex);   // ausgeblendet oder ohne Art: nicht im ReliHub
     return je;
   }
 

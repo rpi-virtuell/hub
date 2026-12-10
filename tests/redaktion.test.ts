@@ -3,6 +3,7 @@ import { assert, assertEquals } from 'jsr:@std/assert@1';
 
 const seite = Deno.readTextFileSync(new URL('../redaktion.html', import.meta.url));
 const haupt = Deno.readTextFileSync(new URL('../index.html', import.meta.url));
+const erklVerb = () => Deno.readTextFileSync(new URL('../community-label.html', import.meta.url)).includes("t[1] === 'verborgen' && t[2] === NS");
 const fn = (name: string) => (seite.match(new RegExp(`(?:async )?function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`)) || [''])[0];
 
 Deno.test('Redaktion: Namensraum wie die Hauptseite, Konto nur aus der Hauptseite, kein Gruppen-Relay', () => {
@@ -33,6 +34,11 @@ Deno.test('Redaktion: Label und Rücknahme wie im Werkzeug, Erklärseite verweis
   const hex = 'a'.repeat(64);
   assertEquals(m.labelEvent(hex, ['thema', 'projekt'], 5), w.labelEvent(hex, ['thema', 'projekt'], 5));
   assertEquals(m.ruecknahme(['x', 'y'], 5), w.ruecknahme(['x', 'y'], 5));
+  // Ausblenden: dasselbe Label mit dem Wert „verborgen“, auch ohne Art
+  assertEquals(m.labelEvent(hex, ['thema'], 5, true).tags, [['L', w.NS], ['l', 'thema', w.NS], ['l', 'verborgen', w.NS], ['p', hex, w.RELAYS[0]]]);
+  assertEquals(m.labelEvent(hex, [], 5, true).tags.length, 3);
+  assert(seite.includes("if (s.nach !== 'offen') {") && seite.includes("lv.append(iv, 'ausblenden')"));
+  assert(erklVerb(), 'Erklärseite kennt verborgen');
   const erkl = Deno.readTextFileSync(new URL('../community-label.html', import.meta.url));
   assert(erkl.includes('href="redaktion.html"') && !erkl.includes('deno task'));
   const sichtbar = seite.replace(/<script[\s\S]*<\/script>/, '').replace(/<style>[\s\S]*<\/style>/, '');

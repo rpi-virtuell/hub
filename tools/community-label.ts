@@ -224,7 +224,9 @@ if (import.meta.main) {
       console.log(`\n${s.size} Communities mit Label auf den Relays, ${soll.size} in der Handliste.`);
     } else if (befehl === 'abgleich') {
       if (!konto) console.log('Noch kein Konto in index.html: Der Probelauf zeigt, was veröffentlicht würde.\n');
-      await ausfuehren(plan(soll, await ist()), mitSenden, konto);
+      const s = await ist();
+      if (mitSenden && s.size) throw new Error('Auf den Relays stehen schon Label. Die Redaktion pflegt sie auf redaktion.html; ein Abgleich aus der Handliste würde ihre Entscheidungen überschreiben. Einzelne Änderungen: setze oder entferne.');
+      await ausfuehren(plan(soll, s), mitSenden, konto);
     } else if (befehl === 'setze' || befehl === 'entferne') {
       const hex = npubHex(args[0] || ''), arten = artenRein(args.slice(1));
       if (!istHex64(hex) || (befehl === 'setze' && !arten.length)) throw new Error(`Aufruf: deno task label ${befehl} <npub>${befehl === 'setze' ? ' <' + ARTEN.join('|') + '>…' : ''} [--send]`);

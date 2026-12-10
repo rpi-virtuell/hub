@@ -4664,14 +4664,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function labelArten(ev) {
     return [...new Set(ev.tags.filter(t => t[0] === 'l' && t[2] === LABEL_NS && CY_ARTEN.includes(t[1])).map(t => t[1]))];
   }
-  /** Label des ReliHub-Kontos: je Community zählt das neueste Event, zurückgezogene (kind 5 desselben Kontos) zählen nicht, fremde Absender nie */
+  /** Label des ReliHub-Kontos: je Community zählt das neueste Event, zurückgezogene (kind 5 desselben Kontos) zählen nicht, fremde Absender nie. Trägt das neueste Label „verborgen“, bleibt die Community ohne Art und damit draußen. */
   function cyLabelLesen(events) {
     const je = new Map(), zeit = new Map(), weg = new Set();
     if (!istHex64(RELIHUB_KONTO)) return je;
     for (const ev of events) if (ev && ev.kind === 5 && ev.pubkey === RELIHUB_KONTO) ev.tags.forEach(t => { if (t[0] === 'e' && t[1]) weg.add(t[1]); });
     for (const ev of events) {
       if (!ev || ev.kind !== 1985 || ev.pubkey !== RELIHUB_KONTO || weg.has(ev.id)) continue;
-      const arten = labelArten(ev).join(' ');
+      const arten = ev.tags.some(t => t[0] === 'l' && t[1] === 'verborgen' && t[2] === LABEL_NS) ? '' : labelArten(ev).join(' ');   // „verborgen“: die Redaktion blendet die Community bewusst aus
       ev.tags.forEach(t => { if (t[0] === 'p' && istHex64(t[1]) && !(zeit.get(t[1]) > ev.created_at)) { zeit.set(t[1], ev.created_at); je.set(t[1], arten); } });
     }
     return je;

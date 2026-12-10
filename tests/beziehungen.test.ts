@@ -32,6 +32,10 @@ Deno.test('Beziehungsgefüge: Signaturen, Abfrage, Doku', async () => {
   const lab = (id: string, pk: string, zeit: number, arten: string[], ziele: string[]) => ({ id, kind: 1985, pubkey: pk, created_at: zeit, tags: [['L', NS], ...arten.map((a) => ['l', a, NS]), ...ziele.map((z) => ['p', z, 'wss://relay.edufeed.org'])] });
   const evs = [lab('1', KONTO, 10, ['thema'], [A, B]), lab('2', KONTO, 20, ['institution', 'thema'], [A]), lab('3', 'e0'.repeat(32), 30, ['projekt'], [A]), lab('4', KONTO, 40, ['projekt'], [D]), { id: '5', kind: 5, pubkey: KONTO, created_at: 50, tags: [['e', '4'], ['k', '1985']] }, { id: '6', kind: 5, pubkey: 'e0'.repeat(32), created_at: 50, tags: [['e', '2']] }];
   assertEquals([...mit.cyLabelLesen(evs)], [[A, 'institution thema'], [B, 'thema']]);
+  // „verborgen“ im neuesten Label blendet aus: die Community bleibt ohne Art, auch wenn das Label Arten trägt; ein späteres Label ohne „verborgen“ zeigt sie wieder
+  const aus = mit.cyLabelLesen([...evs, lab('7', KONTO, 60, ['thema', 'verborgen'], [A])]);
+  assertEquals([aus.get(A), aus.get(B)], ['', 'thema']);
+  assertEquals(mit.cyLabelLesen([...evs, lab('7', KONTO, 60, ['thema', 'verborgen'], [A]), lab('8', KONTO, 70, ['projekt'], [A])]).get(A), 'projekt');
   assertEquals(artApi('', []).cyLabelLesen(evs).size, 0, 'ohne Konto wird nichts gelesen');
   assert(/\.\.\.\(istHex64\(RELIHUB_KONTO\) \? \[\{ kinds: \[1985\], authors: \[RELIHUB_KONTO\], '#L': \[LABEL_NS\], limit: 300 \}, \{ kinds: \[5\], authors: \[RELIHUB_KONTO\], '#k': \['1985'\], limit: 300 \}\] : \[\]\)/.test(l) && /cyLabel = cyLabelLesen\(events\);/.test(l), 'bzLaden holt Label und Rücknahmen nur vom ReliHub-Konto');
   assert(/hubFetch\('beziehungen', \[/.test(l) && /kinds: \[30000\], '#d': \['communities'\], limit: 300/.test(l) && /kinds: \[10222\], limit: 60/.test(l) && /kinds: \[31925\], limit: 200/.test(l) && /kinds: \[7\], '#k': \['30142', '30023', '31922', '31923'\]/.test(l), 'fünf Filter in einem Aufruf');

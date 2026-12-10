@@ -53,6 +53,7 @@ td b{display:block}
 td small{display:block;color:var(--leise);font-size:14px;line-height:1.35;max-width:46ch}
 .art{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--c);color:var(--c);border-radius:999px;padding:3px 12px 3px 8px;font-weight:600;font-size:15px;margin:0 6px 6px 0;cursor:pointer;white-space:nowrap;min-height:36px}
 .art input{accent-color:var(--c);width:18px;height:18px;margin:0}
+.art.aus{--c:var(--leise);border-style:dashed}
 .zustand{font-size:14px;color:var(--leise);white-space:nowrap}
 .leiste{position:fixed;left:0;right:0;bottom:0;background:var(--karte);border-top:2px solid var(--hub);box-shadow:0 -6px 20px rgba(20,26,40,.18);z-index:5}
 .leiste .in{max-width:980px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -84,14 +85,14 @@ td small{display:block;color:var(--leise);font-size:14px;line-height:1.35;max-wi
 <h2>Communities im Datenraum</h2>
 <p class="karte" id="stand" role="status">Die Communities werden geladen …</p>
 <div class="zeile" style="margin-bottom:12px">
-  <div class="seg" role="group" aria-label="Auswahl"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="ein" aria-pressed="false">Eingeordnet</button><button type="button" data-f="aus" aria-pressed="false">Nicht eingeordnet</button></div>
+  <div class="seg" role="group" aria-label="Auswahl"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="ein" aria-pressed="false">Im ReliHub</button><button type="button" data-f="offen" aria-pressed="false">Offen</button><button type="button" data-f="aus" aria-pressed="false">Ausgeblendet</button></div>
   <input type="search" id="suche" placeholder="Nach Namen suchen" aria-label="Nach Namen suchen">
 </div>
 <div class="tafel" id="tafel" hidden><table>
-  <thead><tr><th>Community</th><th>Art im ReliHub</th><th>Eigenlabel</th><th>Stand</th></tr></thead>
+  <thead><tr><th>Community</th><th>Art und Anzeige</th><th>Eigenlabel</th><th>Stand</th></tr></thead>
   <tbody id="zeilen"></tbody>
 </table></div>
-<p class="leise" style="margin-top:12px">Eine Community ohne Haken erscheint nicht im ReliHub. Mehrere Haken sind möglich. Hat eine Community sich selbst eingeordnet, gilt für die Art ihr Eigenlabel.</p>
+<p class="leise" style="margin-top:12px">Im ReliHub erscheint eine Community, wenn sie mindestens eine Art hat und nicht ausgeblendet ist. Mehrere Arten sind möglich. „Ausblenden“ hält fest, dass eine Community bewusst nicht gezeigt wird; ihre Art bleibt dabei erhalten. Ohne Haken gilt sie als offen. Hat eine Community sich selbst eingeordnet, gilt für die Art ihr Eigenlabel.</p>
 </div>
 
 <div class="leiste" id="leiste" hidden><div class="in">
@@ -110,7 +111,9 @@ const hexBytes = (h) => Uint8Array.from(h.match(/../g).map((b) => parseInt(b, 16
 const bytesHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 let konto = '', signierer = null, filter = 'alle';
-const zeilen = new Map();   // Community (Hex) → { name, ueber, ist: Arten auf den Relays, soll: Arten laut Schaltern, ids: stehende Label-Events, eigen: Eigenlabel }
+const zeilen = new Map();   // Community (Hex) → { name, ueber, ist und soll: { arten, verb } auf den Relays und laut Schaltern, ids: stehende Label-Events, eigen: Eigenlabel }
+const kennung = (e) => (e.verb ? 'verborgen ' : '') + e.arten.join(' ');   // '' = kein Label
+const lage = (e) => e.verb ? 'aus' : e.arten.length ? 'ein' : 'offen';
 
 /** Arten eines Events: l-Tags im Namensraum, nur bekannte Arten, in fester Reihenfolge */
 function arten(ev) {
@@ -120,8 +123,8 @@ function arten(ev) {
 }
 
 /** Unsigniertes Label-Event für eine Community */
-function labelEvent(hex, a, zeit) {
-  return { kind: 1985, created_at: zeit, content: '', tags: [['L', NS], ...a.map((x) => ['l', x, NS]), ['p', hex, RELAYS[0]]] };
+function labelEvent(hex, a, zeit, verb) {
+  return { kind: 1985, created_at: zeit, content: '', tags: [['L', NS], ...a.map((x) => ['l', x, NS]), ...(verb ? [['l', 'verborgen', NS]] : []), ['p', hex, RELAYS[0]]] };
 }
 
 /** Unsigniertes Rücknahme-Event (NIP-09) für alte Label-Events */
@@ -133,11 +136,11 @@ function ruecknahme(ids, zeit) {
 function labelStand(events) {
   const weg = new Set(), je = new Map();
   for (const ev of events) if (ev.kind === 5 && ev.pubkey === konto) ev.tags.forEach((t) => { if (t[0] === 'e' && t[1]) weg.add(t[1]); });
-  const gueltig = events.filter((ev) => ev.kind === 1985 && ev.pubkey === konto && !weg.has(ev.id) && arten(ev).length).sort((a, b) => b.created_at - a.created_at);
+  const gueltig = events.filter((ev) => ev.kind === 1985 && ev.pubkey === konto && !weg.has(ev.id) && ev.tags.some((t) => t[0] === 'L' && t[1] === NS)).sort((a, b) => b.created_at - a.created_at);
   for (const ev of gueltig) {
     const ziel = (ev.tags.find((t) => t[0] === 'p') || [])[1];
     if (!istHex64(ziel)) continue;
-    if (!je.has(ziel)) je.set(ziel, { arten: arten(ev), ids: [] });
+    if (!je.has(ziel)) je.set(ziel, { arten: arten(ev), verb: ev.tags.some((t) => t[0] === 'l' && t[1] === 'verborgen' && t[2] === NS), ids: [] });
     je.get(ziel).ids.push(ev.id);
   }
   return je;
@@ -147,8 +150,8 @@ function labelStand(events) {
 function plan() {
   const schritte = [];
   for (const [hex, z] of zeilen) {
-    if (z.soll.join(' ') === z.ist.join(' ')) continue;
-    schritte.push({ hex, name: z.name, arten: z.soll, alt: z.ids, was: !z.soll.length ? 'entfernen' : z.ist.length ? 'ändern' : 'neu' });
+    if (kennung(z.soll) === kennung(z.ist)) continue;
+    schritte.push({ hex, name: z.name, arten: z.soll.arten, verb: z.soll.verb, alt: z.ids, von: lage(z.ist), nach: lage(z.soll) });
   }
   return schritte;
 }
@@ -238,7 +241,7 @@ function leisteZeigen() {
   for (const s of p) {
     const li = document.createElement('li');
     li.dataset.hex = s.hex;
-    li.textContent = s.was === 'entfernen' ? `${s.name}: aus dem ReliHub nehmen` : `${s.name}: ${s.was === 'neu' ? 'neu aufnehmen als' : 'ändern zu'} ${s.arten.map((a) => ARTEN[a]).join(', ')}`;
+    li.textContent = `${s.name}: ` + (s.nach === 'aus' ? 'ausblenden' : s.nach === 'offen' ? 'Entscheidung zurücknehmen, wieder offen' : `${s.von === 'ein' ? 'ändern zu' : 'im ReliHub zeigen als'} ${s.arten.map((a) => ARTEN[a]).join(', ')}`);
     ul.appendChild(li);
   }
   $('senden').disabled = !signierer || !p.length;
@@ -249,8 +252,9 @@ function leisteZeigen() {
 function zeichnen() {
   const tb = $('zeilen'), q = $('suche').value.trim().toLowerCase();
   tb.textContent = '';
-  const liste = [...zeilen].filter(([, z]) => (filter === 'alle' || (filter === 'ein') === !!z.ist.length) && z.name.toLowerCase().includes(q))
-    .sort((a, b) => (b[1].ist.length ? 1 : 0) - (a[1].ist.length ? 1 : 0) || a[1].name.localeCompare(b[1].name, 'de'));
+  const rang = { ein: 0, offen: 1, aus: 2 };
+  const liste = [...zeilen].filter(([, z]) => (filter === 'alle' || filter === lage(z.ist)) && z.name.toLowerCase().includes(q))
+    .sort((a, b) => rang[lage(a[1].ist)] - rang[lage(b[1].ist)] || a[1].name.localeCompare(b[1].name, 'de'));
   for (const [hex, z] of liste) {
     const tr = document.createElement('tr'), tdN = document.createElement('td'), tdA = document.createElement('td'), tdE = document.createElement('td'), tdS = document.createElement('td');
     const b = document.createElement('b'); b.textContent = z.name; tdN.appendChild(b);
@@ -258,22 +262,28 @@ function zeichnen() {
     for (const a of Object.keys(ARTEN)) {
       const l = document.createElement('label'), i = document.createElement('input');
       l.className = 'art'; l.style.setProperty('--c', `var(--a-${a})`);
-      i.type = 'checkbox'; i.checked = z.soll.includes(a);
+      i.type = 'checkbox'; i.checked = z.soll.arten.includes(a);
       i.addEventListener('change', () => {
-        z.soll = Object.keys(ARTEN).filter((x) => (x === a ? i.checked : z.soll.includes(x)));
-        const neu = z.soll.join(' ') !== z.ist.join(' ');
-        tr.className = neu ? 'neu' : ''; tdS.textContent = standText(z); leisteZeigen();
+        z.soll.arten = Object.keys(ARTEN).filter((x) => (x === a ? i.checked : z.soll.arten.includes(x)));
+        tr.className = kennung(z.soll) !== kennung(z.ist) ? 'neu' : ''; tdS.textContent = standText(z); leisteZeigen();
       });
       l.append(i, ARTEN[a]); tdA.appendChild(l);
     }
+    const lv = document.createElement('label'), iv = document.createElement('input');
+    lv.className = 'art aus'; iv.type = 'checkbox'; iv.checked = z.soll.verb;
+    iv.addEventListener('change', () => {
+      z.soll.verb = iv.checked;
+      tr.className = kennung(z.soll) !== kennung(z.ist) ? 'neu' : ''; tdS.textContent = standText(z); leisteZeigen();
+    });
+    lv.append(iv, 'ausblenden'); tdA.appendChild(lv);
     tdE.textContent = z.eigen.length ? z.eigen.map((a) => ARTEN[a]).join(', ') : 'keins'; tdE.className = 'zustand';
     tdS.textContent = standText(z); tdS.className = 'zustand';
-    tr.className = z.soll.join(' ') !== z.ist.join(' ') ? 'neu' : '';
+    tr.className = kennung(z.soll) !== kennung(z.ist) ? 'neu' : '';
     tr.append(tdN, tdA, tdE, tdS); tb.appendChild(tr);
   }
   $('tafel').hidden = !liste.length;
 }
-function standText(z) { return z.soll.join(' ') !== z.ist.join(' ') ? 'geändert, noch nicht veröffentlicht' : z.ist.length ? 'im ReliHub' : 'nicht im ReliHub'; }
+function standText(z) { return kennung(z.soll) !== kennung(z.ist) ? 'geändert, noch nicht veröffentlicht' : { ein: 'im ReliHub', aus: 'ausgeblendet', offen: 'offen, noch nicht entschieden' }[lage(z.ist)]; }
 
 /** Alles laden: Konto aus der Hauptseite, Label des Kontos, alle Communities im Datenraum mit Name und Beschreibung */
 async function laden() {
@@ -292,12 +302,12 @@ async function laden() {
   zeilen.clear();
   for (const hex of alle) {
     let p = {}; try { p = JSON.parse((profile.get(hex) || {}).content || '{}') || {}; } catch (_) { /* Profil ohne lesbaren Inhalt */ }
-    const l = label.get(hex), ist = l ? l.arten : [], ueber = String(p.about || '').replace(/\s+/g, ' ').trim();
+    const l = label.get(hex), ist = { arten: l ? l.arten : [], verb: !!(l && l.verb) }, ueber = String(p.about || '').replace(/\s+/g, ' ').trim();
     zeilen.set(hex, { name: String(p.display_name || p.name || '').trim() || `ohne Namen (${hex.slice(0, 8)}…)`, ueber: ueber.length > 150 ? ueber.slice(0, 150) + '…' : ueber,
-      ist, soll: [...ist], ids: l ? l.ids : [], eigen: neueste.has(hex) ? arten(neueste.get(hex)) : [] });
+      ist, soll: { arten: [...ist.arten], verb: ist.verb }, ids: l ? l.ids : [], eigen: neueste.has(hex) ? arten(neueste.get(hex)) : [] });
   }
-  const ein = [...zeilen.values()].filter((z) => z.ist.length).length;
-  $('stand').textContent = `${zeilen.size} Communities im Datenraum, ${ein} davon im ReliHub eingeordnet.`;
+  const zahl = (w) => [...zeilen.values()].filter((z) => lage(z.ist) === w).length;
+  $('stand').textContent = `${zeilen.size} Communities im Datenraum: ${zahl('ein')} im ReliHub, ${zahl('aus')} ausgeblendet, ${zahl('offen')} offen.`;
   zeichnen(); leisteZeigen();
 }
 
@@ -311,7 +321,7 @@ async function veroeffentlichen() {
   for (const s of p) {
     const li = $('aenderungen').querySelector(`li[data-hex="${s.hex}"]`), zeit = Math.floor(Date.now() / 1000);
     try {
-      if (s.arten.length) { const ev = await signierer.signEvent(labelEvent(s.hex, s.arten, zeit)); if (ev.pubkey !== konto || !(await senden(ev))) throw new Error('label'); }
+      if (s.nach !== 'offen') { const ev = await signierer.signEvent(labelEvent(s.hex, s.arten, zeit, s.verb)); if (ev.pubkey !== konto || !(await senden(ev))) throw new Error('label'); }
       if (s.alt.length) { const ev = await signierer.signEvent(ruecknahme(s.alt, zeit)); if (ev.pubkey !== konto || !(await senden(ev))) throw new Error('ruecknahme'); }
       if (li) { li.className = 'ok'; li.textContent += ' · veröffentlicht'; }
     } catch (_) { fehler = true; if (li) { li.className = 'fehler'; li.textContent += ' · nicht veröffentlicht'; } break; }
@@ -326,7 +336,7 @@ $('anVerbinden').addEventListener('click', () => { const v = $('anLink').value; 
 $('anErweiterung').addEventListener('click', mitErweiterung);
 $('anTrennen').addEventListener('click', trennen);
 $('senden').addEventListener('click', veroeffentlichen);
-$('verwerfen').addEventListener('click', () => { for (const z of zeilen.values()) z.soll = [...z.ist]; zeichnen(); leisteZeigen(); });
+$('verwerfen').addEventListener('click', () => { for (const z of zeilen.values()) z.soll = { arten: [...z.ist.arten], verb: z.ist.verb }; zeichnen(); leisteZeigen(); });
 $('suche').addEventListener('input', zeichnen);
 document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
   filter = b.dataset.f; document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); zeichnen();
