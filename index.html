@@ -3392,8 +3392,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       { kinds: [10222], limit: 60 },
       { kinds: [0], authors: autoren, limit: 60 },
       { kinds: [31925], limit: 200 },
-      { kinds: [7], '#k': ['30142', '30023', '31922', '31923'], limit: 200 }
+      { kinds: [7], '#k': ['30142', '30023', '31922', '31923'], limit: 200 },
+      ...(istHex64(RELIHUB_KONTO) ? [{ kinds: [1985], authors: [RELIHUB_KONTO], '#L': [LABEL_NS], limit: 300 }, { kinds: [5], authors: [RELIHUB_KONTO], '#k': ['1985'], limit: 300 }] : [])   // Label der Communities und ihre Rücknahmen
     ], { relays: ['wss://relay.edufeed.org', 'wss://relay-rpi.edufeed.org'] }).then(events => {
+      cyLabel = cyLabelLesen(events);
       const neueste = liste => {
         const neu = new Map();
         for (const ev of liste) {
@@ -4646,8 +4648,41 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     ['fe198d898ead1506d6599f87193c5dd3c22ebbb8bea6423a0f796bf5895910e8', 'projekt'],       // HackathOERn 2026
     ['637426d8223224b4970fa40ec8f24529ab712ad88f13cbbbe4fd7b66bd397e33', 'projekt']        // MoTIf
   ]);
-  /** Gilt ein Konto mit kind:10222 im Hub als Community? Nur mit einer Art (CY oder CY_ART). Einzelkonten, Konten ohne Namen und noch nicht eingeordnete Communities bleiben überall draußen: Übersicht, Ökosystem, Filter. Der Zuschnitt auf eine Community (HUB_C) gilt immer. */
-  function cyMitArt(hex) { return !!(CY_ART.get(hex) || (CY.find(x => x.id === CY_HEX.get(hex)) || {}).ty) || hex === HUB_C; }
+  // Art als Label (NIP-32): Das ReliHub-Konto vergibt je Community ein Label-Event (kind 1985, Namensraum LABEL_NS, Ziel als p-Tag, ein Label je Art, mehrere möglich).
+  // Eine Community kann dieselben Label selbst an ihre Definition (kind 10222) hängen; dieses Eigenlabel hat Vorrang für die Art. Über die Aufnahme in den Hub entscheidet allein das ReliHub-Konto.
+  // Solange das Konto fehlt oder noch kein Label veröffentlicht hat, gilt die Handliste (CY und CY_ART). Pflege: tools/community-label.ts.
+  const LABEL_NS = 'net.rpi-virtuell.hub.community-art', CY_ARTEN = ['thema', 'institution', 'projekt'];   // Namensraum testweise auf der Domain des Prototyps
+  const RELIHUB_KONTO = '';   // Schlüssel (Hex) des ReliHub-Kontos; leer, solange das Konto nicht eingerichtet ist
+  let cyLabel = new Map();   // Community (Hex) → Arten mit Leerzeichen, aus den Label-Events des ReliHub-Kontos
+  /** Arten aus den Label-Tags eines Events in unserem Namensraum: nur bekannte Werte, jede einmal */
+  function labelArten(ev) {
+    return [...new Set(ev.tags.filter(t => t[0] === 'l' && t[2] === LABEL_NS && CY_ARTEN.includes(t[1])).map(t => t[1]))];
+  }
+  /** Label des ReliHub-Kontos: je Community zählt das neueste Event, zurückgezogene (kind 5 desselben Kontos) zählen nicht, fremde Absender nie */
+  function cyLabelLesen(events) {
+    const je = new Map(), zeit = new Map(), weg = new Set();
+    if (!istHex64(RELIHUB_KONTO)) return je;
+    for (const ev of events) if (ev && ev.kind === 5 && ev.pubkey === RELIHUB_KONTO) ev.tags.forEach(t => { if (t[0] === 'e' && t[1]) weg.add(t[1]); });
+    for (const ev of events) {
+      if (!ev || ev.kind !== 1985 || ev.pubkey !== RELIHUB_KONTO || weg.has(ev.id)) continue;
+      const arten = labelArten(ev).join(' ');
+      ev.tags.forEach(t => { if (t[0] === 'p' && istHex64(t[1]) && !(zeit.get(t[1]) > ev.created_at)) { zeit.set(t[1], ev.created_at); je.set(t[1], arten); } });
+    }
+    return je;
+  }
+  /** Art, die der Hub einer Community gibt: aus den Labeln des ReliHub-Kontos, ohne Label aus der Handliste; '' = nicht eingeordnet */
+  function cyHubArt(hex) {
+    return cyLabel.size ? cyLabel.get(hex) || '' : CY_ART.get(hex) || (CY.find(x => x.id === CY_HEX.get(hex)) || {}).ty || '';
+  }
+  /** Art einer Community für die Auswahl: das Eigenlabel an ihrer Definition hat Vorrang, sonst die Art des Hubs */
+  function cyArtVon(hex, def) {
+    const eigen = def && Array.isArray(def.tags) ? labelArten(def).join(' ') : '';
+    return eigen || cyHubArt(hex);
+  }
+  /** Gilt ein Konto mit kind:10222 im Hub als Community? Nur, wenn der Hub es eingeordnet hat (cyHubArt); ein Eigenlabel allein nimmt niemanden auf. Einzelkonten, Konten ohne Namen und noch nicht eingeordnete Communities bleiben überall draußen: Übersicht, Ökosystem, Filter. Der Zuschnitt auf eine Community (HUB_C) gilt immer. */
+  function cyMitArt(hex) {
+    return !!cyHubArt(hex) || hex === HUB_C;
+  }
   /** Schlüssel (Hex) einer Community-Kennung oder ''. Nur Communities mit Schlüssel zeigen Inhalte: Der ReliHub zeigt, was unter echten Schlüsseln im Netz steht. */
   /** Name eines Kontos, schon maskiert: aus dem Profil, sonst der Name der Community oder der Kalenderquelle im Hub, sonst '' */
   function kontoName(pk) {
@@ -4664,7 +4699,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const txt = (x, n) => typeof x === 'string' ? x.trim().slice(0, n) : '';
     const n = txt(p.display_name, 80) || txt(p.name, 80) || 'Community ' + kurz, about = txt(p.about, 600);
     const ab = (n.match(/[\p{L}\p{N}]+/gu) || []).slice(0, 2).map(w => w[0]).join('').toUpperCase() || kurz.slice(0, 2);
-    return { id: kurz, hex, n, ab, col: C.kooperieren, ty: CY_ART.get(hex) || '', bio: about ? (about.length > 90 ? about.slice(0, 90).trimEnd() + '…' : about) : 'Keine Biografie verfügbar', back: about || 'Keine Biografie verfügbar', m: mitglieder || 0, bild: sichereUrl(txt(p.picture, 500)), live: true };
+    return { id: kurz, hex, n, ab, col: C.kooperieren, ty: cyArtVon(hex, ev), bio: about ? (about.length > 90 ? about.slice(0, 90).trimEnd() + '…' : about) : 'Keine Biografie verfügbar', back: about || 'Keine Biografie verfügbar', m: mitglieder || 0, bild: sichereUrl(txt(p.picture, 500)), live: true };
   }
   /** Communities live aus dem Beziehungsgefüge (bzLaden) und einer abhängigen Nachfrage nach den Profilen der übrigen Konten; einmal je Sitzung, ohne Antwort `antwort: false` */
   function cyLaden() {
@@ -4685,7 +4720,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
           const c = cyAus(ev, roh.get(ev.pubkey)), emb = CY.find(x => x.id === CY_HEX.get(ev.pubkey));
           if (!emb) return c;
           const mitProfil = roh.has(ev.pubkey) && (roh.get(ev.pubkey).display_name || roh.get(ev.pubkey).name);
-          return Object.assign({}, emb, { hex: ev.pubkey, bild: c.bild, live: true, m: 0 }, mitProfil ? { n: c.n, ab: c.ab, bio: c.bio, back: c.back } : {});
+          return Object.assign({}, emb, { hex: ev.pubkey, ty: c.ty, bild: c.bild, live: true, m: 0 }, mitProfil ? { n: c.n, ab: c.ab, bio: c.bio, back: c.back } : {});
         });
         cyDaten = { antwort: true, liste };
         return cyDaten;
