@@ -4764,7 +4764,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const live = cyDaten && cyDaten.liste.length ? cyDaten.liste : null;
     const meine = c => live ? !!(istHex64(c.hex) && akZustand('beitreten', c.hex)) : cyFollow.has(c.id);   // live: nur die eigene Mitgliedsliste, keine Persona
     const passt = c => (cyFilter === 'alle' || (cyFilter === 'meine' ? meine(c) : c.ty.split(' ').includes(cyFilter))) && c.n.toLowerCase().includes(cyQ);
-    const ohne = '<p class="cy-ohne">Hier stehen Communities mit eigenem Schlüssel im Datenraum, die das Team als thematisch, institutionell oder projektbezogen eingeordnet hat. Weitere erscheinen, sobald ihr Konto angelegt und eingeordnet ist.</p>';
+    const ohne = '<p class="cy-ohne">Hier stehen Communities mit eigenem Schlüssel im Datenraum, die das Team als thematisch, institutionell oder projektbezogen eingeordnet hat. Weitere erscheinen, sobald ihr Konto angelegt und eingeordnet ist. <a href="community-label.html">So entsteht die Liste ›</a></p>';
     if (!live) document.getElementById('cyGrid').innerHTML = cyCards(CY.filter(c => (crHex(c.id) || c.id === 'oercommunity') && passt(c)), true) + ohne;
     else {
       // In der Übersicht stehen nur Communities mit einer Art: Einzelkonten, Konten ohne Namen und noch nicht eingeordnete Communities bleiben draußen, bis sie eine Art tragen
