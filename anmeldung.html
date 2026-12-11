@@ -266,18 +266,18 @@ function geh(name) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-geh]'); if (b) { laufStopp(); geh(b.dataset.geh); } });
 
-/* ---------- Im Anmeldekasten des ReliHub: Die Seite läuft dort als Rahmen. Statt den ReliHub im Rahmen zu laden, sagt sie dem Kasten Bescheid. Mit geht höchstens der öffentliche Anhänger, nie der Schlüssel. ---------- */
+/* ---------- Im Anmeldekasten des ReliHub: Die Seite läuft dort als Rahmen. Statt den ReliHub im Rahmen zu laden, sagt sie dem Kasten Bescheid. Erst der letzte Knopf übergibt dem Kasten eine Kopie des Schlüssels, damit man gleich angemeldet ist: nur an dieselbe Herkunft, nie vorher, nie an eine Adresse im Netz. ---------- */
 const IM_KASTEN = window.parent !== window;
-function sag(was, npub) { try { window.parent.postMessage({ relihub: 'anmeldung', was, npub: npub || '' }, location.origin); } catch (er) { /* ohne Kasten bleibt die Seite, wie sie ist */ } }
+function sag(was, sk) { try { window.parent.postMessage({ relihub: 'anmeldung', was, sk: sk || null }, location.origin); } catch (er) { /* ohne Kasten bleibt die Seite, wie sie ist */ } }
 if (IM_KASTEN) {
   document.documentElement.classList.add('im-kasten');
-  $('wkHinweis').textContent = 'Es wurde nichts veröffentlicht. Im nächsten Schritt meldest du dich mit deinem Schlüssel an.';
+  $('wkHinweis').textContent = 'Es wurde nichts veröffentlicht. Mit dem Knopf bist du gleich angemeldet. Nach dem Neuladen oder Schließen meldest du dich mit deinem gesicherten Schlüssel neu an.';
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="index.html"]'); if (!a) return;
     e.preventDefault();
     if (!a.hasAttribute('data-fertig')) { sag('konto'); return; }
-    const npub = Z.npub; if (Z.sk) Z.sk.fill(0); Z = neu();
-    sag('fertig', npub);
+    const sk = Z.sk ? Z.sk.slice() : null; if (Z.sk) Z.sk.fill(0); Z = neu();
+    sag('fertig', sk); if (sk) sk.fill(0);   // der Kasten hat seine eigene Kopie, hier bleibt nichts zurück
   });
 }
 

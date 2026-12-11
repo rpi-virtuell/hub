@@ -220,8 +220,9 @@ Deno.test('Neu hier: Der Weg zum Konto öffnet im Anmeldekasten, kein Link nach 
   const zeigen = (html.match(/function anWegZeigen\(an\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite');
   assert(/e\.source !== r\.contentWindow \|\| e\.origin !== location\.origin \|\| !d \|\| d\.relihub !== 'anmeldung'/.test(html), 'Meldungen werden nicht auf Rahmen und Herkunft geprüft');
-  const fertig = (html.match(/function anWegFertig\(npub\) \{[\s\S]*?\n  \}/) || [''])[0];
-  assert(/r\.remove\(\)/.test(fertig) && /\^npub1\[0-9a-z\]\{58\}\$/.test(fertig) && !/ichSk|anFertig|ichSetzen/.test(fertig), 'Der Abschluss räumt den Rahmen nicht weg oder meldet ohne Schlüsseleingabe an');
+  const fertig = (html.match(/function anWegFertig\(sk\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/r\.remove\(\)/.test(fertig) && /!\(sk instanceof Uint8Array\) \|\| sk\.length !== 32/.test(fertig) && /skWeg\(\); ichSk = sk; ichLib = lib;\s+anFertig\(hex, true\);/.test(fertig), 'Der Abschluss räumt den Rahmen nicht weg oder meldet nicht mit dem geprüften Schlüssel an');
+  assert(!/localStorage|sessionStorage|hubSenden|WebSocket|fetch\(/.test(fertig) && /if \(d\.was === 'fertig'\) anWegFertig\(d\.sk\)/.test(html), 'Der übergebene Schlüssel wird gespeichert oder gesendet');
   assert(/e\.target === anDialogEl && anWegEl\.hidden\) anDialogZu\(\)/.test(html), 'Ein Klick neben den Kasten bricht den Weg zum Konto ab');
   assert(/\.bsp-k \[data-an-neu\]/.test(html) && /if \(a\.hasAttribute\('data-an-neu'\)\) anWegZeigen\(true\)/.test(html), '„Konto anlegen“ am Beispielprofil öffnet den Weg nicht');
 });

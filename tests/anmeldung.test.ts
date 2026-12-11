@@ -72,12 +72,13 @@ Deno.test('Sendewege: auch WhatsApp, nur mit geschützter Fassung', () => {
   assert(/'whatsapp': \(\) => \{ window\.open\('https:\/\/wa\.me\/\?text=' \+ encodeURIComponent\(nachricht\(\)\), '_blank', 'noopener'\)/.test(seite), 'WhatsApp öffnet nicht die eigene App mit der vorbereiteten Nachricht');
 });
 
-Deno.test('Anmeldung im Anmeldekasten: Die Seite meldet sich beim Kasten, ohne den Schlüssel mitzugeben', () => {
+Deno.test('Anmeldung im Anmeldekasten: Der Schlüssel geht nur mit dem letzten Knopf und nur an dieselbe Herkunft an den Kasten', () => {
   const sag = (skript.match(/function sag\([^\n]+/) || [''])[0];
-  assert(/window\.parent\.postMessage\(\{ relihub: 'anmeldung', was, npub: npub \|\| '' \}, location\.origin\)/.test(sag), 'Die Meldung an den Kasten fehlt oder geht an eine fremde Herkunft');
-  assert((skript.match(/postMessage/g) || []).length === 1 && !/nsec|\.sk|geschuetzt/.test(sag), 'Die Meldung an den Kasten kann den Schlüssel enthalten');
+  assert(/window\.parent\.postMessage\(\{ relihub: 'anmeldung', was, sk: sk \|\| null \}, location\.origin\)/.test(sag), 'Die Meldung an den Kasten fehlt oder geht an eine fremde Herkunft');
+  assert((skript.match(/postMessage/g) || []).length === 1 && !/'\*'/.test(sag), 'Es gibt einen zweiten Weg aus der Seite oder die Herkunft ist offen');
   const kasten = (skript.match(/if \(IM_KASTEN\) \{[\s\S]*?\n\}\n/) || [''])[0];
-  assert(/const npub = Z\.npub; if \(Z\.sk\) Z\.sk\.fill\(0\); Z = neu\(\);\s+sag\('fertig', npub\);/.test(kasten), 'Am Ende wird der Schlüssel nicht weggeräumt oder mehr als der Anhänger gemeldet');
+  assert((skript.match(/sag\('/g) || []).length === 2 && /sag\('konto'\); return;/.test(kasten), 'Der Kasten wird öfter gerufen als bei den zwei Ausgängen, oder „Ich habe schon einen Schlüssel“ gibt etwas mit');
+  assert(/if \(!a\.hasAttribute\('data-fertig'\)\) \{ sag\('konto'\); return; \}\s+const sk = Z\.sk \? Z\.sk\.slice\(\) : null; if \(Z\.sk\) Z\.sk\.fill\(0\); Z = neu\(\);\s+sag\('fertig', sk\); if \(sk\) sk\.fill\(0\);/.test(kasten), 'Der Schlüssel geht nicht erst mit dem letzten Knopf oder bleibt danach in der Seite liegen');
   assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten), 'Im Kasten würde der ReliHub im Rahmen geladen');
   assert(/data-fertig>Jetzt im ReliHub durchstarten/.test(seite), 'Der letzte Knopf ist nicht als Abschluss markiert');
 });
