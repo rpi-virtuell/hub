@@ -217,6 +217,7 @@ Deno.test('Anmeldekasten: nur der Anmeldeweg als Rahmen, kein Link nach außen, 
   assert(!/href="https?:/.test(d) && !/href="https:\/\/edufeed\.org"/.test(html), 'Ein Knopf führt zum Anlegen oder Anmelden nach außen');
   assert(d.indexOf('id="anFehler"') > 0 && d.indexOf('id="anFehler"') < d.indexOf('id="anWeg"') && !/anStart|data-an-/.test(html.replace(/data-an-ab/g, '')), 'Meldungen fehlen über dem Weg oder die alte Ansicht ist noch da');
   assert(/function anDialogAuf\(\) \{\n[^\n]+\n    anWegZeigen\(\);/.test(html), 'Der Kasten beginnt nicht mit dem Weg');
+  assert(/aria-label="Anmelden"/.test(d) && !/<h2/.test(d), 'Der Kasten trägt eine eigene Überschrift über der des Wegs oder hat keinen Namen');
   const zeigen = (html.match(/function anWegZeigen\(\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen) && /if \(anWegEl\.querySelector\('iframe'\)\) return;/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite oder wird beim Wiederöffnen neu geladen');
   assert(/e\.source !== r\.contentWindow \|\| e\.origin !== location\.origin \|\| !d \|\| d\.relihub !== 'anmeldung'/.test(html), 'Meldungen werden nicht auf Rahmen und Herkunft geprüft');

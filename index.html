@@ -1033,7 +1033,8 @@ a.bl-all{text-decoration:none}
 /* Der Kasten zeigt den Anmeldeweg (Konto anlegen und Anmelden) in einem Rahmen; dafür ist er breit und hoch */
 .an-dialog{width:min(1180px,calc(100vw - 16px));max-height:calc(100vh - 16px);padding:14px 16px}
 .an-dialog h2{margin-bottom:2px}
-#anWeg iframe{display:block;width:100%;height:calc(100vh - 112px);min-height:320px;border:1px solid var(--line);border-radius:10px;background:#fbfaf7}
+#anWeg{clear:both}   /* der Kasten hat keine eigene Überschrift: Die steht im Weg; oben bleibt nur das Schließen */
+#anWeg iframe{display:block;width:100%;height:calc(100vh - 98px);min-height:320px;border:1px solid var(--line);border-radius:10px;background:#fbfaf7}
 .an-zu{float:right;margin:-10px -12px 0 0}
 .an-zu button{font:inherit;font-size:18px;min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
 .an-btn{font:inherit;font-weight:600;font-size:15px;color:#fff;background:var(--x-hub);border:0;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}
@@ -1996,9 +1997,8 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
 <div class="toast" id="toast" role="status"></div>
 
 <!-- ===================== Anmeldung (NIP-07): Dialog ===================== -->
-<dialog class="an-dialog" id="anmelden" aria-labelledby="anTitel">
+<dialog class="an-dialog" id="anmelden" aria-label="Anmelden">
   <form method="dialog" class="an-zu"><button type="submit" aria-label="Schließen">✕</button></form>
-  <h2 id="anTitel">Anmelden</h2>
   <p class="an-fehler" id="anFehler" role="alert" hidden></p>
   <div id="anWeg"></div>
 </dialog>
