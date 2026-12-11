@@ -1,0 +1,74 @@
+{
+  "id": "9bcef4b573d0a817ba801d657599825e115046ffa0594b4e90cc973e883af183",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996668,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/948fb384f5bdd555fb8736b030ff16899e0b207a92a57d833bd57e9391feb9da.svg"
+    ],
+    [
+      "x",
+      "948fb384f5bdd555fb8736b030ff16899e0b207a92a57d833bd57e9391feb9da"
+    ],
+    [
+      "m",
+      "image/svg+xml"
+    ],
+    [
+      "size",
+      "1141"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 02: Blüte mit acht ovalen Blättern in Gelb und Orange"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 02: Blüte mit acht ovalen Blättern in Gelb und Orange, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "7f3ae12fcc7f9115f338cb558de38ee0f15a4a5187b013a482d84799ac96a8a51f6afe6bd302e87bb6b54147d2c8ead39212d355b32ac496f89476080e056ee1"
+}

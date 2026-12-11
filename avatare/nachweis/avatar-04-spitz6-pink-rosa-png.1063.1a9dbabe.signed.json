@@ -1,0 +1,74 @@
+{
+  "id": "5a41bfd709bc3e8bc268175e696cc09c4300150de9281b56bb9d09f7ccb1d816",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996666,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/1a9dbabea7e68e4477eb367edb44436fcab0c74caa2c3acdb338e8a8c85af4f0.png"
+    ],
+    [
+      "x",
+      "1a9dbabea7e68e4477eb367edb44436fcab0c74caa2c3acdb338e8a8c85af4f0"
+    ],
+    [
+      "m",
+      "image/png"
+    ],
+    [
+      "size",
+      "24438"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 04: Blüte mit sechs spitzen Blättern in zwei Kränzen in Pink und Rosa"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 04: Blüte mit sechs spitzen Blättern in zwei Kränzen in Pink und Rosa, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "686597391755ca1817f3cb56f0105864033812e72600b17337a5fb9ac30f35c47d7ba83adb76ca47b6e447e2464a6bf6bf21059d063b76216bfe2ddb2b1f5589"
+}

@@ -6698,12 +6698,32 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   window.addEventListener('message', e => {
     const r = anWegEl.querySelector('iframe'), d = e.data;
     if (!r || e.source !== r.contentWindow || e.origin !== location.origin || !d || d.relihub !== 'anmeldung') return;
-    if (d.was === 'fertig') anmeldenMitSchluessel(d.eingabe, '').then(() => { if (ICH.kann) go('profil'); });   // neues Konto: gleich angemeldet und im eigenen Profil
+    if (d.was === 'fertig') anmeldenMitSchluessel(d.eingabe, '').then(() => ICH.kann ? profilAusWeg(d.profil) : false).then(() => { if (ICH.kann) go('profil'); });   // neues Konto: angemeldet, Profil veröffentlicht, im eigenen Profil
     else if (d.was === 'schluessel') anmeldenMitSchluessel(d.eingabe, d.passwort);
     else if (d.was === 'erweiterung') anmelden();
     else if (d.was === 'ansehen') nurAnsehen(d.npub);
     else if (d.was === 'beispiel') { anDialogZu(); go('profil'); }   // ohne Anmeldung zeigt die Profilseite das Beispielprofil
   });
+  /** Das Profil aus dem Anmeldeweg veröffentlichen (kind 0): Name, Text und als Bild eine der freien Blüten oder eine eigene https-Adresse. Nur beim neuen Konto und nur, wenn die Person nicht anonym bleibt; der Knopf im Weg sagt es. */
+  function profilAusWeg(p) {
+    const text = (x, n) => typeof x === 'string' ? x.trim().slice(0, n) : '';
+    const name = text(p && p.name, 80); if (!name) return Promise.resolve(false);
+    const inhalt = { name, display_name: name }, ueber = text(p.ueber, 400);
+    if (ueber) inhalt.about = ueber;
+    const adresse = text(p.adresse, 500);
+    if (istHex64(p.bild)) inhalt.picture = 'https://blossom.edufeed.org/' + p.bild + '.png';
+    else if (/^https:\/\/[^\s"<>]+$/.test(adresse)) inhalt.picture = adresse;   // eigenes Bild nur als https-Adresse; hochgeladen wird im Hub nichts
+    const content = JSON.stringify(inhalt), hex = ICH.hex;
+    return signierenUndSenden({ kind: 0, tags: [], content }, 'Profil veröffentlicht').then(ok => {
+      if (!ok || ICH.hex !== hex) return false;
+      const pa = profilAus({ content, pubkey: hex });
+      if (!ichDaten) ichDaten = { antwort: true, profil: null, liste: null, kontakte: null };
+      ichDaten.profil = pa ? Object.assign(pa, { zeit: Math.floor(Date.now() / 1000) }) : null;
+      try { sessionStorage.removeItem('relihub:ich:' + hex); } catch (e) {}   // nach dem Neuladen nicht die leere Antwort aus dem Zwischenspeicher
+      kopfzeilen(); try { sbRender(); } catch (e) {}
+      return true;
+    });
+  }
   /** Meldung als Toast und, solange der Dialog offen ist, auch darin (der Dialog liegt über dem Toast) */
   function anMeldung(text) {
     toast(esc(text));

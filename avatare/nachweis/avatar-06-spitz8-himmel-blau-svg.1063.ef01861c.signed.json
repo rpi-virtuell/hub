@@ -1,0 +1,74 @@
+{
+  "id": "30399520fb91e7fda6d894296c7e9aec394220109404ca7de694270bce326d1b",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996665,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/ef01861cdaf37fcb7bed283ec129d2e47c54b0b51e6a8a282d1dab65434fcb80.svg"
+    ],
+    [
+      "x",
+      "ef01861cdaf37fcb7bed283ec129d2e47c54b0b51e6a8a282d1dab65434fcb80"
+    ],
+    [
+      "m",
+      "image/svg+xml"
+    ],
+    [
+      "size",
+      "1581"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 06: Blüte mit acht spitzen Blättern in Himmelblau und Blau"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 06: Blüte mit acht spitzen Blättern in Himmelblau und Blau, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "1cc68fd43ab1d260184e58b3c22d07a99ab00a440bcfda8becb4635d45d76c65a2c7cce5e307ed7c59f03642bf37bf612627c266dcd1031d52ec73e6b9ac071d"
+}

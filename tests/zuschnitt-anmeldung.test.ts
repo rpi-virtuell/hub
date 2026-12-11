@@ -222,7 +222,14 @@ Deno.test('Anmeldekasten: nur der Anmeldeweg als Rahmen, kein Link nach außen, 
   assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen) && /if \(anWegEl\.querySelector\('iframe'\)\) return;/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite oder wird beim Wiederöffnen neu geladen');
   assert(/e\.source !== r\.contentWindow \|\| e\.origin !== location\.origin \|\| !d \|\| d\.relihub !== 'anmeldung'/.test(html), 'Meldungen werden nicht auf Rahmen und Herkunft geprüft');
   const hoerer = (html.match(/window\.addEventListener\('message', e => \{[\s\S]*?\n  \}\);/) || [''])[0];
-  assert(/if \(d\.was === 'fertig'\) anmeldenMitSchluessel\(d\.eingabe, ''\)\.then\(\(\) => \{ if \(ICH\.kann\) go\('profil'\); \}\);/.test(hoerer), 'Nach dem Anlegen ist man nicht angemeldet im eigenen Profil');
+  assert(/if \(d\.was === 'fertig'\) anmeldenMitSchluessel\(d\.eingabe, ''\)\.then\(\(\) => ICH\.kann \? profilAusWeg\(d\.profil\) : false\)\.then\(\(\) => \{ if \(ICH\.kann\) go\('profil'\); \}\);/.test(hoerer), 'Nach dem Anlegen ist man nicht angemeldet im eigenen Profil');
   assert(/d\.was === 'schluessel'\) anmeldenMitSchluessel\(d\.eingabe, d\.passwort\);/.test(hoerer) && /d\.was === 'erweiterung'\) anmelden\(\);/.test(hoerer) && /d\.was === 'ansehen'\) nurAnsehen\(d\.npub\);/.test(hoerer), 'Ein Weg der Anmeldung fehlt');
   assert(!/localStorage|sessionStorage|hubSenden|WebSocket|fetch\(/.test(hoerer), 'Der übergebene Schlüssel wird gespeichert oder gesendet');
+});
+
+Deno.test('Profil aus dem Anmeldeweg: nur mit Namen, nur Name, Text und freie Blüte, über den einen Sendeweg', () => {
+  const f = fn('profilAusWeg');
+  assert(/if \(!name\) return Promise\.resolve\(false\);/.test(f) && /signierenUndSenden\(\{ kind: 0, tags: \[\], content \}, 'Profil veröffentlicht'\)/.test(f), 'Ohne Namen würde gesendet, oder nicht über den einen Sendeweg');
+  assert(/if \(istHex64\(p\.bild\)\) inhalt\.picture = 'https:\/\/blossom\.edufeed\.org\/' \+ p\.bild \+ '\.png';/.test(f) && /else if \(\/\^https:\\\/\\\/\[\^\\s\"<>\]\+\$\/\.test\(adresse\)\) inhalt\.picture = adresse;/.test(f) && !/p\.(url|picture|banner|website|nip05|lud16)/.test(f), 'Das Bild ist nicht auf eine freie Blüte oder eine https-Adresse begrenzt, oder weitere Felder gehen mit');
+  assert((html.match(/profilAusWeg\(/g) || []).length === 2 && /sessionStorage\.removeItem\('relihub:ich:' \+ hex\)/.test(f), 'Das Profil wird an weiterer Stelle veröffentlicht oder nach dem Neuladen nicht gefunden');
 });

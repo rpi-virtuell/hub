@@ -1,0 +1,74 @@
+{
+  "id": "83fe5224a0316b44a4b20fe1680e3fa275bb5e2c75b0d8772056a7c1b4f9c06f",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996689,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/f15eaa6d41031e36c7e4c472af3d47740d6f2aca3d92f73bf9c5fc27c49d9f47.svg"
+    ],
+    [
+      "x",
+      "f15eaa6d41031e36c7e4c472af3d47740d6f2aca3d92f73bf9c5fc27c49d9f47"
+    ],
+    [
+      "m",
+      "image/svg+xml"
+    ],
+    [
+      "size",
+      "1234"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 03: Blüte mit sechs tropfenförmigen Blättern in Türkis und Mint"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 03: Blüte mit sechs tropfenförmigen Blättern in Türkis und Mint, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "da6364506e2b510c0c95a106e965c12b6f04c27054e6279821ebc60cb5232ef222676d3214fa8de097172aff30cd7a063b1c6da117516ac50bc9a40837890eb9"
+}
