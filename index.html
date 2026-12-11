@@ -1327,7 +1327,10 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-ding svg{flex:none;width:22px;height:22px}
 .sb-weg.zwei.ein .sb-ding.ich,.sb-weg.zwei.ein .sb-ding.ich:hover,.sb-weg.zwei.ein .sb-ding.ich:focus-visible{background:var(--card);color:#2A3B8E;box-shadow:inset 0 0 0 2px #2A3B8E,0 3px 10px rgba(20,24,40,.25)}
 .sb-weg.zwei.ein .sb-ding.ich[aria-pressed="true"]{background:#2A3B8E;color:#fff}
-.sb-weg.zwei .sb-teil{grid-column:2;display:flex;align-items:stretch;border-radius:999px;margin:0;padding:0 3px;background:var(--o);overflow:hidden}
+/* Die Wege tragen überall die Farbe ihres Dings (Material, Personen, Termine, Communities, News), auch im Feld eines Orts oder der eigenen Konsole. Die Farbe des Orts gehört dem Feld und seinem Rahmen. */
+.sb-weg.zwei .sb-teil{grid-column:2;display:flex;align-items:stretch;border-radius:999px;margin:0;padding:0 3px;background:var(--c);overflow:hidden}
+/* Gelb, Grün und Orange heben sich vom hellen Feld zu wenig ab: Eine schmale, dunklere Kante im selben Farbton hält die Grenze des Knopfs bei mindestens 3 zu 1 */
+.sb-weg.zwei:not(.ein) .sb-teil{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 55%,#1B2440)}
 .sb-weg.zwei .sb-teil>*{border-left:0;margin:3px 0}
 .sb-weg.zwei .sb-teil>*+*{margin-left:2px}
 .sb-weg.zwei .sb-teil>:first-child{border-radius:999px 0 0 999px}

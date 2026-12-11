@@ -301,7 +301,7 @@ Deno.test('Barrierefreiheit der Blume am Rand: Kontraste, Kontur, Zielgröße, A
   }
   for (const f of ['#2E7B4F', '#5F6670', '#1B2440']) assert(contrast('#FFFFFF', f) >= 4.5, 'Schrift auf der Ranke ' + f);
   for (const [datei, weg, ort] of [[html, '.sb-weg', '.sb-ort'], [skizze, '.weg', '.ort']]) {
-    assert((datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:var(--sb-h);') || datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:40px;')) && !/1\.5px color-mix/.test(datei), 'Streifen ohne Kontur');
+    assert((datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:var(--sb-h);') || datei.includes(weg + '{display:flex;align-items:stretch;flex:none;height:40px;')) && !/1\.5px color-mix/.test(datei.replace('.sb-weg.zwei:not(.ein) .sb-teil{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 55%,#1B2440)}', '')), 'Streifen ohne Kontur');   // die Kante der Knöpfe im Feld eines Orts ist keine Kontur des Streifens
     assert(datei.includes(ort + '{display:flex;align-items:center;gap:8px;flex:none;height:24px;'), 'Stummel mindestens 24 Pixel hoch');
     assert(new RegExp('@media \\(pointer:coarse\\)\\{[^{]*\\' + ort + '\\{height:36px\\}').test(datei), 'mehr Fläche für den Finger');
   }
@@ -352,7 +352,7 @@ Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der 
   assert(/class="sb-ding" data-sb-hub="\$\{s\.raus\[1\]\}"/.test(r) && /aria-label="\$\{esc\(s\.name\)\} im ganzen ReliHub"/.test(r), 'links ist jedes Ding ein Knopf in den ganzen ReliHub');
   assert(/role="group" aria-label="\$\{esc\(s\.name\)\} bei \$\{esc\(on\)\}"/.test(r), 'rechts ist die Gruppe nach dem Ort benannt');
   assert(/h\.dataset\.sbHub, h\.textContent\), 'hub'\)/.test(html), 'die linke Spalte führt immer in den Hub, nie auf die Seite des Orts');
-  assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--o\)/.test(html) && /\.sb-feld\{grid-column:2;[^}]*border:2px solid var\(--o\)/.test(html) && /grid-row:1\/span \$\{streifen\.length \+ 2\}/.test(r), 'die rechte Spalte ist ein Feld in der Farbe des Orts');
+  assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--c\)/.test(html) && /\.sb-weg\.zwei:not\(\.ein\) \.sb-teil\{box-shadow:0 0 0 1\.5px color-mix\(in srgb,var\(--c\) 55%,#1B2440\)\}/.test(html) && /\.sb-feld\{grid-column:2;[^}]*border:2px solid var\(--o\)/.test(html) && /grid-row:1\/span \$\{streifen\.length \+ 2\}/.test(r), 'die rechte Spalte ist ein Feld in der Farbe des Orts');
   assert(/\$\{SB_MINI\}ReliHub/.test(r) && /sbLogo\(oid, on\)/.test(r), 'links die kleine Blume, rechts das Zeichen des Orts');
   assert(/bzDaten\.profile\.find\(e => e\.pubkey === hx\)/.test(html) && /JSON\.parse\(ev\.content\)\.picture/.test(html), 'das Zeichen ist das Profilbild aus dem Datenraum, nichts Erfundenes');
   for (const o of ['#6D3BE0', '#AF4112', '#0072AA', '#B02A5B', '#AD5F00']) assert(contrast('#FFFFFF', o) >= 4.5, 'weiße Schrift auf der Ortsfarbe ' + o);
