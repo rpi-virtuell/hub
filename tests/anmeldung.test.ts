@@ -79,7 +79,7 @@ Deno.test('Anmeldung im Anmeldekasten: Ein Schlüssel geht nur mit zwei Knöpfen
   const kasten = (skript.match(/if \(IM_KASTEN\) \{[\s\S]*?\n\}\n/) || [''])[0];
   const rufe = skript.match(/sag\('[^\n]*?\)\)?;/g) || [];
   assert(rufe.length === 5 && rufe.filter((r) => /nsec|\.sk|anKey|anPw|geschuetzt/.test(r)).length === 2, 'Ein Schlüssel geht an mehr als zwei Stellen an den Kasten: ' + rufe.join(' '));
-  assert(/if \(Z\.sk\) sag\('fertig', \{ eingabe: Z\.nsec \}\);/.test(kasten) && /sag\('schluessel', \{ eingabe: \$\('anKey'\)\.value, passwort: \$\('anPw'\)\.value \}\)/.test(kasten), 'Die zwei Übergaben sind nicht die erwarteten');
+  assert(/if \(Z\.sk\) sag\('fertig', \{ eingabe: Z\.nsec, profil: profil\(\) \}\);/.test(kasten) && /sag\('schluessel', \{ eingabe: \$\('anKey'\)\.value, passwort: \$\('anPw'\)\.value \}\)/.test(kasten), 'Die zwei Übergaben sind nicht die erwarteten');
   assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten) && /geh\('anmelden'\); return;/.test(kasten), 'Im Kasten würde der ReliHub im Rahmen geladen');
   assert(/data-fertig>Jetzt im ReliHub durchstarten/.test(seite), 'Der letzte Knopf ist nicht als Abschluss markiert');
 });
@@ -99,4 +99,16 @@ Deno.test('Anmeldung: Der Einstieg sagt, was der ReliHub ist, und kommt ohne Fac
   assert(/Der ReliHub verbindet Materialien, Termine, Menschen und Communities/.test(bild('start')) && !/nostr/i.test(bild('start')) && />Ich habe schon einen Schlüssel</.test(bild('start')), 'Der Einstieg erklärt den ReliHub nicht oder nennt ein Fachwort');
   assert(/nicht für jedes Angebot ein neues Konto/.test(bild('bild2')), 'Bild 2 nennt den Nutzen nicht');
   assert(/Du bestimmst selbst, wie viel du von dir zeigst/.test(bild('bild3')), 'Bild 3 sagt nicht, dass man selbst bestimmt, was sichtbar ist');
+});
+
+Deno.test('Anmeldung: zehn freie Blüten als Profilbild, gezeichnet ohne Abruf; veröffentlicht wird nur mit Namen und nur, was der Knopf sagt', () => {
+  const liste = JSON.parse(Deno.readTextFileSync(new URL('../avatare/liste.json', import.meta.url))).filter((e: { m: string }) => e.m === 'image/png');
+  const xs = [...skript.matchAll(/\{ x: '([0-9a-f]{64})', name: '[^']+', svg: '/g)].map((m) => m[1]);
+  assert(xs.length === 10 && liste.length === 10 && xs.every((x, i) => x === liste[i].x), 'Die Blüten im Weg sind nicht die veröffentlichten Bilder');
+  assert(/id="avReihe"/.test(seite) && (seite.match(/<svg class="av-bild"/g) || []).length === 2 && !/av-skin|av-hair/.test(seite), 'Auswahl oder Anhänger zeigen noch die alten Köpfe');
+  assert(!/<img[^>]*src="(?!data:)|https:\/\/blossom/.test(seite), 'Die Seite würde ein Bild von außen laden');
+  assert(/const profil = \(\) => Z\.anonym \|\| !\$\('pfName'\)\.value\.trim\(\) \? null : \{ name: [^}]*ueber: [^}]*bild: [^}]*\};/.test(skript), 'Anonym oder ohne Namen würde ein Profil mitgegeben');
+  const schluss = (skript.match(/function schlussZeigen\(\) \{[\s\S]*?\n\}/) || [''])[0];
+  assert(/'Profil veröffentlichen und loslegen' : 'Jetzt im ReliHub durchstarten'/.test(schluss) && /im offenen Datenraum sichtbar/.test(schluss) && /Es wird nichts veröffentlicht/.test(schluss), 'Der letzte Knopf sagt nicht, ob er veröffentlicht');
+  assert(/Diese Angaben werden noch nicht gespeichert/.test(seite), 'Der pädagogische Kontext verspricht mehr, als geschieht');
 });

@@ -1,0 +1,74 @@
+{
+  "id": "a1a5c6f342783f6d90b3f954f984dfc198c9e6b0f1db2ca2a97e3f3477a96ca0",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996687,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/f9a4eeeeae946b56a15c032e762d1d357c8511883b83fb2166f3148343a83462.png"
+    ],
+    [
+      "x",
+      "f9a4eeeeae946b56a15c032e762d1d357c8511883b83fb2166f3148343a83462"
+    ],
+    [
+      "m",
+      "image/png"
+    ],
+    [
+      "size",
+      "27056"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 05: Blüte mit zwölf schmalen Blättern in Grün und Gelb"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 05: Blüte mit zwölf schmalen Blättern in Grün und Gelb, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "5aabab76f7d60148e00aaef5ef9d062f2e5c8a6d0f8edf9ca97680e60527c579f7cd5df7d79818906a25e5d001ed14d00882b7b54ec546f8315995d851cec223"
+}

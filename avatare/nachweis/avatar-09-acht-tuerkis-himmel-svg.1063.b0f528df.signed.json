@@ -1,0 +1,74 @@
+{
+  "id": "5e748b84d07251323193765011d5200371e01e8212981bcd8e3efbb3053bf3d1",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996688,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/b0f528df807db0cf9fb7a46444b685f2dd8f075fad727ed85649a784f607f38e.svg"
+    ],
+    [
+      "x",
+      "b0f528df807db0cf9fb7a46444b685f2dd8f075fad727ed85649a784f607f38e"
+    ],
+    [
+      "m",
+      "image/svg+xml"
+    ],
+    [
+      "size",
+      "1223"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 09: Blüte mit acht ovalen Blättern in Türkis und Himmelblau"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 09: Blüte mit acht ovalen Blättern in Türkis und Himmelblau, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "5c187783655827183aaaba743373a9d6247f8eb3da1ccea8179cdf36cb20cc4e76e7f91b29c2d2203a3db41c91d261e752756ce23354e9a43b4f45018e606f45"
+}

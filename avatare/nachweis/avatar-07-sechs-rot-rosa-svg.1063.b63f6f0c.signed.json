@@ -1,0 +1,74 @@
+{
+  "id": "435b42d4baaa286735c5219bab6915aabf1500edb3b20775000f01e26c52759e",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996685,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/b63f6f0c106e94d5dd0c7d568e6a8325318486d579ddccc6895c593681926983.svg"
+    ],
+    [
+      "x",
+      "b63f6f0c106e94d5dd0c7d568e6a8325318486d579ddccc6895c593681926983"
+    ],
+    [
+      "m",
+      "image/svg+xml"
+    ],
+    [
+      "size",
+      "1044"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 07: Blüte mit sechs runden Blättern in Rot und Rosa"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 07: Blüte mit sechs runden Blättern in Rot und Rosa, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "61813a8b36b6124c435daa76d309e01b315227b10f17cd3fead67c0cf37850049c89803fdf9343eed93d3cf5fc808f8a9cddc319e2e76ab802acd986a426482e"
+}

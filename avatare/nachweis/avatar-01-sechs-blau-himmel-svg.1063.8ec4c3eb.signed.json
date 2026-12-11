@@ -1,0 +1,74 @@
+{
+  "id": "94621af9dcf41b8a3a96c07d902cd67724481ce572f463541e3e0c900758ea15",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996683,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/8ec4c3eb4c80e6d0bfdb248e138679f77e8de04151e66fa760546d561f1bb450.svg"
+    ],
+    [
+      "x",
+      "8ec4c3eb4c80e6d0bfdb248e138679f77e8de04151e66fa760546d561f1bb450"
+    ],
+    [
+      "m",
+      "image/svg+xml"
+    ],
+    [
+      "size",
+      "971"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 01: Blüte mit sechs runden Blättern in Blau und Himmelblau"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 01: Blüte mit sechs runden Blättern in Blau und Himmelblau, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "1bf31cc47c7ce84e0f091be8a0011bb9a3bbc0c1119ec6642f137dc169b45d772004c37cf762a64f2739de111c48baf29e91baafc047e5ead5062d544f6cb416"
+}

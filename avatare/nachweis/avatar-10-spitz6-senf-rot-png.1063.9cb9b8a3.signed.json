@@ -1,0 +1,74 @@
+{
+  "id": "132a4b069d08faa24ae0687cf35c8b663910bf076f609f2888e1c266ef323867",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996675,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/9cb9b8a3dd4d779ecc0bb098cb99374f71bbc2f5b3cdd8e58a5f6040cbf236f9.png"
+    ],
+    [
+      "x",
+      "9cb9b8a3dd4d779ecc0bb098cb99374f71bbc2f5b3cdd8e58a5f6040cbf236f9"
+    ],
+    [
+      "m",
+      "image/png"
+    ],
+    [
+      "size",
+      "26293"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 10: Blüte mit sechs spitzen Blättern in zwei Kränzen in Senf und Rot"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 10: Blüte mit sechs spitzen Blättern in zwei Kränzen in Senf und Rot, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "0756310d39e712d7a965bad243148a1969badf31a3190cf612ce0f3b0271a5e00756bfdf17666e7177199bf226c041ff966fe9ce48b5e224897b9f697154c4be"
+}

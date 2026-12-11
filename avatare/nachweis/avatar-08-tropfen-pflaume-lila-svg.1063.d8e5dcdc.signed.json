@@ -1,0 +1,74 @@
+{
+  "id": "8dc17c647edb035b652d7f411997ede5e44eeba1c9fe2042fc7a096427ba2b34",
+  "pubkey": "f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4",
+  "created_at": 1796996686,
+  "kind": 1063,
+  "tags": [
+    [
+      "url",
+      "https://blossom.edufeed.org/d8e5dcdc2d7a4d9eb9d16f36c4ee271c795b066f86acbe5ca34d758b347f10f0.svg"
+    ],
+    [
+      "x",
+      "d8e5dcdc2d7a4d9eb9d16f36c4ee271c795b066f86acbe5ca34d758b347f10f0"
+    ],
+    [
+      "m",
+      "image/svg+xml"
+    ],
+    [
+      "size",
+      "1079"
+    ],
+    [
+      "title",
+      "ReliHub-Avatar 08: Blüte mit sechs tropfenförmigen Blättern in Pflaume und Lila"
+    ],
+    [
+      "license",
+      "https://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    [
+      "credit",
+      "FOERBICO-Projektteam"
+    ],
+    [
+      "alt",
+      "ReliHub-Avatar 08: Blüte mit sechs tropfenförmigen Blättern in Pflaume und Lila, in der weißen Mitte ein freundliches Gesicht"
+    ],
+    [
+      "t",
+      "avatar"
+    ],
+    [
+      "t",
+      "profilbild"
+    ],
+    [
+      "t",
+      "blüte"
+    ],
+    [
+      "t",
+      "blume"
+    ],
+    [
+      "t",
+      "relihub"
+    ],
+    [
+      "t",
+      "flower"
+    ],
+    [
+      "t",
+      "profile picture"
+    ],
+    [
+      "ai",
+      "generated"
+    ]
+  ],
+  "content": "",
+  "sig": "a6306d1944c907a8276618e54d06ad50d3e83972043c334762784aed46cb01ed118e829b1235f3de143176f269ae322b76e2b8d91ce38bdff6f8031121cfef08"
+}
