@@ -55,8 +55,8 @@ Deno.test('Aktionen: nur mit Signer, frisch holen, Relays zählen; eigener Schl�
   assert(/const ICH = \{ hex: null, kann: false \}/.test(s) && /window\.nostr/.test(fn('anmelden')) && /let ichSk = null, ichLib = null;/.test(s) && /if \(ichSk\) ichSk\.fill\(0\); ichSk = null;/.test(s) && /skWeg\(\); ichSetzen\(null, false\)/.test(fn('abmelden')), 'NIP-07; der eigene Schlüssel wird beim Abmelden überschrieben');
   // ADR-0021: Der direkt eingegebene Schlüssel geht in keinen Speicher und an kein Relay; die Technik kommt aus dem geprüften Bündel
   const am = fn('anmeldenMitSchluessel');
-  assert(!/(setItem|send|fetch|WebSocket)\([^;]*(ichSk|nsec|\bsk\b)/.test(s) && /import\('\.\/schluessel-lib\.js'\)/.test(am) && /lib\.decrypt\(x, /.test(am) && /lib\.getPublicKey\(sk\)/.test(am) && /anFertig\(hex, true\)/.test(am) && /\.value = ''/.test(am), 'Schlüssel wird gespeichert, versendet oder mit eigener Technik verarbeitet');
-  assert(/<form class="an-ansehen an-nsec" data-an-nsec autocomplete="on" hidden>/.test(html) && /autocomplete="current-password"/.test(html) && /f\.hidden = false/.test(fn('anmelden')), 'Anmeldung mit Schlüssel fehlt oder steht ohne Anlass offen');
+  assert(!/(setItem|send|fetch|WebSocket)\([^;]*(ichSk|nsec|\bsk\b)/.test(s) && /import\('\.\/schluessel-lib\.js'\)/.test(am) && /lib\.decrypt\(x, /.test(am) && /lib\.getPublicKey\(sk\)/.test(am) && /anFertig\(hex, true\)/.test(am) && /r\.remove\(\)/.test(fn('anFertig')), 'Schlüssel wird gespeichert, versendet oder mit eigener Technik verarbeitet');
+  assert(!/anNsec|type="password"/.test(html) && !/querySelector\('\.an-mehr'\)/.test(fn('anmelden')), 'Die Hauptseite trägt noch ein eigenes Feld für den Schlüssel');
   const a = fn('aktion');
   assert(/listeSchreiben\(/.test(a) && /listeErgaenzen\(/.test(fn('listeSchreiben')) && /authors: \[ICH\.hex\]/.test(a) && /kinds: \[3\]/.test(a) && /kinds: \[30000\]/.test(a) && /kind: 31925/.test(a) && /kind: 7/.test(a) && /sammlungListe\(/.test(a), 'alle Aktionen über Listen-Ergänzung und Vorlagen');
   const su = fn('signierenUndSenden');
@@ -212,16 +212,16 @@ Deno.test('ADR-0009 und README nennen die Etappe', async () => {
   assert(/0009-beziehungsgefuege-mitmachen-anmeldung/.test(r) && /Ökosystem/.test(r) && /Mitmachen/.test(r) && /Anmeldung|anmelden/.test(r), 'README');
 });
 
-Deno.test('Neu hier: Der Weg zum Konto öffnet im Anmeldekasten, kein Link nach außen', () => {
+Deno.test('Anmeldekasten: nur der Anmeldeweg als Rahmen, kein Link nach außen, keine Ansicht davor', () => {
   const d = (html.match(/<dialog class="an-dialog" id="anmelden"[\s\S]*?<\/dialog>/) || [''])[0];
-  assert(!/href="https?:/.test(d), 'Der Anmeldekasten verlinkt nach außen');
-  assert(!/href="https:\/\/edufeed\.org"/.test(html), 'Ein Knopf führt noch zum Anlegen des Kontos nach außen');
-  assert(/<button type="button" class="an-btn zweit" data-an-neu>Konto anlegen ›<\/button>/.test(d) && /<div id="anWeg" hidden>/.test(d) && /data-an-zurueck/.test(d), 'Knopf, Bereich für den Weg oder der Rückweg fehlen');
-  const zeigen = (html.match(/function anWegZeigen\(an\) \{[\s\S]*?\n  \}/) || [''])[0];
-  assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite');
+  assert(!/href="https?:/.test(d) && !/href="https:\/\/edufeed\.org"/.test(html), 'Ein Knopf führt zum Anlegen oder Anmelden nach außen');
+  assert(d.indexOf('id="anFehler"') > 0 && d.indexOf('id="anFehler"') < d.indexOf('id="anWeg"') && !/anStart|data-an-/.test(html.replace(/data-an-ab/g, '')), 'Meldungen fehlen über dem Weg oder die alte Ansicht ist noch da');
+  assert(/function anDialogAuf\(\) \{\n[^\n]+\n    anWegZeigen\(\);/.test(html), 'Der Kasten beginnt nicht mit dem Weg');
+  const zeigen = (html.match(/function anWegZeigen\(\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen) && /if \(anWegEl\.querySelector\('iframe'\)\) return;/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite oder wird beim Wiederöffnen neu geladen');
   assert(/e\.source !== r\.contentWindow \|\| e\.origin !== location\.origin \|\| !d \|\| d\.relihub !== 'anmeldung'/.test(html), 'Meldungen werden nicht auf Rahmen und Herkunft geprüft');
-  const fertig = (html.match(/function anWegFertig\(npub\) \{[\s\S]*?\n  \}/) || [''])[0];
-  assert(/r\.remove\(\)/.test(fertig) && /\^npub1\[0-9a-z\]\{58\}\$/.test(fertig) && !/ichSk|anFertig|ichSetzen/.test(fertig), 'Der Abschluss räumt den Rahmen nicht weg oder meldet ohne Schlüsseleingabe an');
-  assert(/e\.target === anDialogEl && anWegEl\.hidden\) anDialogZu\(\)/.test(html), 'Ein Klick neben den Kasten bricht den Weg zum Konto ab');
-  assert(/\.bsp-k \[data-an-neu\]/.test(html) && /if \(a\.hasAttribute\('data-an-neu'\)\) anWegZeigen\(true\)/.test(html), '„Konto anlegen“ am Beispielprofil öffnet den Weg nicht');
+  const hoerer = (html.match(/window\.addEventListener\('message', e => \{[\s\S]*?\n  \}\);/) || [''])[0];
+  assert(/if \(d\.was === 'fertig'\) anmeldenMitSchluessel\(d\.eingabe, ''\)\.then\(\(\) => \{ if \(ICH\.kann\) go\('profil'\); \}\);/.test(hoerer), 'Nach dem Anlegen ist man nicht angemeldet im eigenen Profil');
+  assert(/d\.was === 'schluessel'\) anmeldenMitSchluessel\(d\.eingabe, d\.passwort\);/.test(hoerer) && /d\.was === 'erweiterung'\) anmelden\(\);/.test(hoerer) && /d\.was === 'ansehen'\) nurAnsehen\(d\.npub\);/.test(hoerer), 'Ein Weg der Anmeldung fehlt');
+  assert(!/localStorage|sessionStorage|hubSenden|WebSocket|fetch\(/.test(hoerer), 'Der übergebene Schlüssel wird gespeichert oder gesendet');
 });

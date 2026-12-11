@@ -72,12 +72,31 @@ Deno.test('Sendewege: auch WhatsApp, nur mit geschützter Fassung', () => {
   assert(/'whatsapp': \(\) => \{ window\.open\('https:\/\/wa\.me\/\?text=' \+ encodeURIComponent\(nachricht\(\)\), '_blank', 'noopener'\)/.test(seite), 'WhatsApp öffnet nicht die eigene App mit der vorbereiteten Nachricht');
 });
 
-Deno.test('Anmeldung im Anmeldekasten: Die Seite meldet sich beim Kasten, ohne den Schlüssel mitzugeben', () => {
+Deno.test('Anmeldung im Anmeldekasten: Ein Schlüssel geht nur mit zwei Knöpfen und nur an dieselbe Herkunft an den Kasten', () => {
   const sag = (skript.match(/function sag\([^\n]+/) || [''])[0];
-  assert(/window\.parent\.postMessage\(\{ relihub: 'anmeldung', was, npub: npub \|\| '' \}, location\.origin\)/.test(sag), 'Die Meldung an den Kasten fehlt oder geht an eine fremde Herkunft');
-  assert((skript.match(/postMessage/g) || []).length === 1 && !/nsec|\.sk|geschuetzt/.test(sag), 'Die Meldung an den Kasten kann den Schlüssel enthalten');
+  assert(/window\.parent\.postMessage\(Object\.assign\(\{ relihub: 'anmeldung', was \}, mehr\), location\.origin\)/.test(sag), 'Die Meldung an den Kasten fehlt oder geht an eine fremde Herkunft');
+  assert((skript.match(/postMessage/g) || []).length === 1 && !/'\*'/.test(sag), 'Es gibt einen zweiten Weg aus der Seite oder die Herkunft ist offen');
   const kasten = (skript.match(/if \(IM_KASTEN\) \{[\s\S]*?\n\}\n/) || [''])[0];
-  assert(/const npub = Z\.npub; if \(Z\.sk\) Z\.sk\.fill\(0\); Z = neu\(\);\s+sag\('fertig', npub\);/.test(kasten), 'Am Ende wird der Schlüssel nicht weggeräumt oder mehr als der Anhänger gemeldet');
-  assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten), 'Im Kasten würde der ReliHub im Rahmen geladen');
+  const rufe = skript.match(/sag\('[^\n]*?\)\)?;/g) || [];
+  assert(rufe.length === 5 && rufe.filter((r) => /nsec|\.sk|anKey|anPw|geschuetzt/.test(r)).length === 2, 'Ein Schlüssel geht an mehr als zwei Stellen an den Kasten: ' + rufe.join(' '));
+  assert(/if \(Z\.sk\) sag\('fertig', \{ eingabe: Z\.nsec \}\);/.test(kasten) && /sag\('schluessel', \{ eingabe: \$\('anKey'\)\.value, passwort: \$\('anPw'\)\.value \}\)/.test(kasten), 'Die zwei Übergaben sind nicht die erwarteten');
+  assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten) && /geh\('anmelden'\); return;/.test(kasten), 'Im Kasten würde der ReliHub im Rahmen geladen');
   assert(/data-fertig>Jetzt im ReliHub durchstarten/.test(seite), 'Der letzte Knopf ist nicht als Abschluss markiert');
+});
+
+Deno.test('Anmeldung im Anmeldekasten: Anmelden ist ein Schritt des Wegs, Fachwörter stehen erst hinter dem Aufklappen', () => {
+  const schritt = (seite.match(/data-schritt="anmelden"[\s\S]*?<\/section>/) || [''])[0], vor = schritt.split('<details')[0];
+  assert(/<h1>Anmelden<\/h1>/.test(vor) && /id="anKey" name="password" autocomplete="current-password"/.test(vor) && /autocomplete="username"/.test(vor), 'Das Feld für den Schlüssel fehlt oder der Passwortspeicher erkennt es nicht');
+  assert(!/Nostr|npub|NIP-07|nos2x|Alby/.test(vor.replace(/placeholder="[^"]*"/g, '')), 'Fachwörter stehen vor dem Aufklappen');
+  assert(/<summary>Wie funktioniert das genau\?<\/summary>/.test(schritt) && /id="anNpubWeg"/.test(schritt.split('<details')[1] || '') && /id="anBeispiel"/.test(schritt), 'Einzelheiten, Nur-Ansehen oder das Beispielprofil sind nicht erreichbar');
+  assert(/id="anErw" hidden>/.test(schritt) && /if \(name === 'anmelden'\) \$\('anErw'\)\.hidden = !erweiterung\(\);/.test(skript), 'Der Knopf für die Erweiterung steht auch ohne Erweiterung da');
+  assert(/data-geh="start">Zurück</.test(schritt) && /data-geh="bild1">Ich bin neu hier: Konto anlegen</.test(schritt), 'Vom Anmelden führt kein Weg zurück oder zum Anlegen');
+  assert(/\[hidden\]\{display:none!important\}/.test(seite), 'Verborgenes kann durch eine Klasse sichtbar werden');
+});
+
+Deno.test('Anmeldung: Der Einstieg sagt, was der ReliHub ist, und kommt ohne Fachwort aus; Nutzen und Selbstbestimmung stehen in den Bildern', () => {
+  const bild = (n: string) => (seite.match(new RegExp('data-schritt="' + n + '"[\\s\\S]*?</section>')) || [''])[0].replace(/<svg[\s\S]*?<\/svg>/g, '');
+  assert(/Der ReliHub verbindet Materialien, Termine, Menschen und Communities/.test(bild('start')) && !/nostr/i.test(bild('start')) && />Ich habe schon einen Schlüssel</.test(bild('start')), 'Der Einstieg erklärt den ReliHub nicht oder nennt ein Fachwort');
+  assert(/nicht für jedes Angebot ein neues Konto/.test(bild('bild2')), 'Bild 2 nennt den Nutzen nicht');
+  assert(/Du bestimmst selbst, wie viel du von dir zeigst/.test(bild('bild3')), 'Bild 3 sagt nicht, dass man selbst bestimmt, was sichtbar ist');
 });

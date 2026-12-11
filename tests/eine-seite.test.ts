@@ -91,8 +91,7 @@ Deno.test('Orte tragen keine Inhaltsfarbe: Art in Worten, Beiträge als Punkte; 
 Deno.test('Anmelden ohne Fachwörter; Wege vom Tun her als Blau-Treppe; Randblüten führen zur Seite', () => {
   const d = (html.match(/<dialog class="an-dialog" id="anmelden"[\s\S]*?<\/dialog>/) || [''])[0], vor = d.split('<details')[0];
   assert(!/Nostr|npub|NIP-07|nos2x|Alby|Schlüssel/.test(vor), 'Fachwörter stehen vor dem Aufklappen');
-  assert(/Ich habe schon ein Konto/.test(vor) && /Ich bin neu hier/.test(vor) && /Konto anlegen/.test(vor) && /data-an-schluessel/.test(vor), 'zwei Wege fehlen');
-  assert(/<summary>Wie funktioniert das genau\?<\/summary>/.test(d) && /id="anNpub"/.test(d.split('<details')[1] || ''), 'Einzelheiten und Nur-Ansehen sind nicht mehr erreichbar');
+  assert(/<div id="anWeg"><\/div>/.test(d) && !/<details|<input|href=|an-btn/.test(d), 'Der Kasten trägt neben dem Anmeldeweg noch eine eigene Ansicht');
   assert(/color: '#1F2F7A'/.test(c) && /color: '#2F74C0'/.test(c) && /color: '#63AEDD'/.test(c) && /color: '#B5D3EE'/.test(c) && /const FORM_T = \{ anlegen: '#10233A', bearbeiten: '#10233A' \}/.test(s), 'Wege sind nicht gestaffelt');
   assert(/function aktionVon\(action, label\) \{ let url = 'https:\/\/relihub\.example\/'; try \{ url = RelihubSteuerkonsole\.resolve\(action, 'hub-start'\)/.test(s) && !/url: '#' \}/.test(s), 'Randblüte ohne gültige Adresse');
 });
@@ -120,7 +119,7 @@ Deno.test('Beispielprofil: ohne Anmeldung ein echtes Profil mit Einwilligung, im
   const b = (html.match(/<section class="bsp" id="prBeispiel" hidden>[\s\S]*?<\/section>/) || [''])[0];
   assert(/mit Einwilligung der Person/.test(b) && /data-anmelden/.test(b) && /Konto anlegen/.test(b), 'Hinweis auf Einwilligung oder Wege zum eigenen Profil fehlen');
   assert(/document\.getElementById\('prBeispiel'\)\.hidden = !\(v === 'person' && new URLSearchParams\(qs \|\| ''\)\.get\('beispiel'\)\);/.test(s), 'Hinweis steht auch an anderen Profilen');
-  assert(/data-an-beispiel/.test(html), 'Anmeldedialog führt nicht zum Beispielprofil');
+  assert(/else if \(d\.was === 'beispiel'\) \{ anDialogZu\(\); go\('profil'\); \}/.test(html), 'Anmeldekasten führt nicht zum Beispielprofil');
 });
 
 Deno.test('Personenseite: Über mit Bereich, Fächern, Interessen und Orten, alle Communities; Kopf mit ReliHub links', () => {
