@@ -6704,13 +6704,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     else if (d.was === 'ansehen') nurAnsehen(d.npub);
     else if (d.was === 'beispiel') { anDialogZu(); go('profil'); }   // ohne Anmeldung zeigt die Profilseite das Beispielprofil
   });
-  /** Das Profil aus dem Anmeldeweg veröffentlichen (kind 0): Name, Text und eine der freien Blüten als Bild. Nur beim neuen Konto und nur, wenn die Person nicht anonym bleibt; der Knopf im Weg sagt es. */
+  /** Das Profil aus dem Anmeldeweg veröffentlichen (kind 0): Name, Text und als Bild eine der freien Blüten oder eine eigene https-Adresse. Nur beim neuen Konto und nur, wenn die Person nicht anonym bleibt; der Knopf im Weg sagt es. */
   function profilAusWeg(p) {
     const text = (x, n) => typeof x === 'string' ? x.trim().slice(0, n) : '';
     const name = text(p && p.name, 80); if (!name) return Promise.resolve(false);
     const inhalt = { name, display_name: name }, ueber = text(p.ueber, 400);
     if (ueber) inhalt.about = ueber;
+    const adresse = text(p.adresse, 500);
     if (istHex64(p.bild)) inhalt.picture = 'https://blossom.edufeed.org/' + p.bild + '.png';
+    else if (/^https:\/\/[^\s"<>]+$/.test(adresse)) inhalt.picture = adresse;   // eigenes Bild nur als https-Adresse; hochgeladen wird im Hub nichts
     const content = JSON.stringify(inhalt), hex = ICH.hex;
     return signierenUndSenden({ kind: 0, tags: [], content }, 'Profil veröffentlicht').then(ok => {
       if (!ok || ICH.hex !== hex) return false;

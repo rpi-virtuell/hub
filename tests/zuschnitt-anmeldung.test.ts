@@ -230,6 +230,6 @@ Deno.test('Anmeldekasten: nur der Anmeldeweg als Rahmen, kein Link nach außen, 
 Deno.test('Profil aus dem Anmeldeweg: nur mit Namen, nur Name, Text und freie Blüte, über den einen Sendeweg', () => {
   const f = fn('profilAusWeg');
   assert(/if \(!name\) return Promise\.resolve\(false\);/.test(f) && /signierenUndSenden\(\{ kind: 0, tags: \[\], content \}, 'Profil veröffentlicht'\)/.test(f), 'Ohne Namen würde gesendet, oder nicht über den einen Sendeweg');
-  assert(/if \(istHex64\(p\.bild\)\) inhalt\.picture = 'https:\/\/blossom\.edufeed\.org\/' \+ p\.bild \+ '\.png';/.test(f) && !/p\.(url|picture|banner|website|nip05|lud16)/.test(f), 'Das Bild ist nicht auf die freien Blüten begrenzt, oder weitere Felder gehen mit');
+  assert(/if \(istHex64\(p\.bild\)\) inhalt\.picture = 'https:\/\/blossom\.edufeed\.org\/' \+ p\.bild \+ '\.png';/.test(f) && /else if \(\/\^https:\\\/\\\/\[\^\\s\"<>\]\+\$\/\.test\(adresse\)\) inhalt\.picture = adresse;/.test(f) && !/p\.(url|picture|banner|website|nip05|lud16)/.test(f), 'Das Bild ist nicht auf eine freie Blüte oder eine https-Adresse begrenzt, oder weitere Felder gehen mit');
   assert((html.match(/profilAusWeg\(/g) || []).length === 2 && /sessionStorage\.removeItem\('relihub:ich:' \+ hex\)/.test(f), 'Das Profil wird an weiterer Stelle veröffentlicht oder nach dem Neuladen nicht gefunden');
 });
