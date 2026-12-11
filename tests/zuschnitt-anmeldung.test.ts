@@ -216,7 +216,9 @@ Deno.test('Neu hier: Der Weg zum Konto öffnet im Anmeldekasten, kein Link nach 
   const d = (html.match(/<dialog class="an-dialog" id="anmelden"[\s\S]*?<\/dialog>/) || [''])[0];
   assert(!/href="https?:/.test(d), 'Der Anmeldekasten verlinkt nach außen');
   assert(!/href="https:\/\/edufeed\.org"/.test(html), 'Ein Knopf führt noch zum Anlegen des Kontos nach außen');
-  assert(/<button type="button" class="an-btn zweit" data-an-neu>Konto anlegen ›<\/button>/.test(d) && /<div id="anWeg" hidden>/.test(d) && /data-an-zurueck/.test(d), 'Knopf, Bereich für den Weg oder der Rückweg fehlen');
+  assert(/Ich bin neu hier: <button type="button" class="an-zurueck" data-an-neu>Konto anlegen ›<\/button>/.test(d) && /<div id="anWeg" hidden>/.test(d) && (d.match(/an-btn/g) || []).length === 3, 'Knopf, Bereich für den Weg oder der Rückweg fehlen');
+  assert(/function anDialogAuf\(\) \{\n[^\n]+\n    anWegZeigen\(true\);/.test(html) && /else if \(d\.was === 'konto'\) anWegZeigen\(false\)/.test(html), 'Der Kasten beginnt nicht mit dem Weg, oder „Ich habe schon einen Schlüssel“ führt nicht zur Anmeldung');
+  assert(d.indexOf('id="anFehler"') < d.indexOf('id="anStart"'), 'Meldungen stehen nur in einer der beiden Ansichten');
   const zeigen = (html.match(/function anWegZeigen\(an\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite');
   assert(/e\.source !== r\.contentWindow \|\| e\.origin !== location\.origin \|\| !d \|\| d\.relihub !== 'anmeldung'/.test(html), 'Meldungen werden nicht auf Rahmen und Herkunft geprüft');

@@ -82,3 +82,10 @@ Deno.test('Anmeldung im Anmeldekasten: Der Schlüssel geht nur mit dem letzten K
   assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten), 'Im Kasten würde der ReliHub im Rahmen geladen');
   assert(/data-fertig>Jetzt im ReliHub durchstarten/.test(seite), 'Der letzte Knopf ist nicht als Abschluss markiert');
 });
+
+Deno.test('Anmeldung: Der Einstieg sagt, was der ReliHub ist, und kommt ohne Fachwort aus; Nutzen und Selbstbestimmung stehen in den Bildern', () => {
+  const bild = (n: string) => (seite.match(new RegExp('data-schritt="' + n + '"[\\s\\S]*?</section>')) || [''])[0].replace(/<svg[\s\S]*?<\/svg>/g, '');
+  assert(/Der ReliHub verbindet Materialien, Termine, Menschen und Communities/.test(bild('start')) && !/nostr/i.test(bild('start')) && />Ich habe schon einen Schlüssel</.test(bild('start')), 'Der Einstieg erklärt den ReliHub nicht oder nennt ein Fachwort');
+  assert(/nicht für jedes Angebot ein neues Konto/.test(bild('bild2')), 'Bild 2 nennt den Nutzen nicht');
+  assert(/Du bestimmst selbst, wie viel du von dir zeigst/.test(bild('bild3')), 'Bild 3 sagt nicht, dass man selbst bestimmt, was sichtbar ist');
+});

@@ -1425,6 +1425,7 @@ body.in-entw .view.on{padding-top:28px}
 .fl-form input{flex:1;min-width:0;font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:999px}
 .fl-form button{font:inherit;font-weight:600;padding:8px 14px;border:0;border-radius:999px;background:var(--n-ich);color:#fff;cursor:pointer}
 .an-wege{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.an-wege.ein{grid-template-columns:1fr}
 .an-wege div{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px}
 .an-wege a.an-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none}
 .an-mehr{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14.5px}
@@ -2003,13 +2004,13 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
 <dialog class="an-dialog" id="anmelden" aria-labelledby="anTitel">
   <form method="dialog" class="an-zu"><button type="submit" aria-label="Schließen">✕</button></form>
   <h2 id="anTitel">Anmelden</h2>
+  <p class="an-fehler" id="anFehler" role="alert" hidden></p>
   <div id="anStart">
   <p>Mit einem Konto kannst du Personen folgen, Communities beitreten, Terminen zusagen, Material sammeln und Eigenes veröffentlichen. Finden und Lesen geht immer ohne.</p>
-  <div class="an-wege">
+  <div class="an-wege ein">
     <div><b>Ich habe schon ein Konto</b><button type="button" class="an-btn" data-an-schluessel>Anmelden</button></div>
-    <div><b>Ich bin neu hier</b><button type="button" class="an-btn zweit" data-an-neu>Konto anlegen ›</button></div>
   </div>
-  <p class="an-fehler" id="anFehler" role="alert" hidden></p>
+  <p class="an-klein">Ich bin neu hier: <button type="button" class="an-zurueck" data-an-neu>Konto anlegen ›</button></p>
   <p class="an-klein"><a href="#profil" data-an-beispiel>Erst ansehen, wie ein Profil aussieht ›</a></p>
   <p class="an-klein">Das Konto legst du einmal an, gleich hier. Es gilt für alle Orte im ReliHub. Dein Konto gehört dir: Wir speichern keine Zugangsdaten.</p>
   <details class="an-mehr">
@@ -2030,7 +2031,6 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   </details>
   </div>
   <div id="anWeg" hidden>
-    <p class="an-klein"><button type="button" class="an-zurueck" data-an-zurueck>‹ Zurück zur Anmeldung</button></p>
     <div id="anWegRahmen"></div>
   </div>
 </dialog>
@@ -6710,6 +6710,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   function anDialogAuf() {
     const f = document.getElementById('anFehler'); f.hidden = true; f.textContent = '';
+    anWegZeigen(true);   // Der Kasten beginnt mit dem Weg; dessen erste Seite ist die einzige Weiche zwischen „mitmachen“ und „Ich habe schon einen Schlüssel“
     if (typeof anDialogEl.showModal === 'function') { if (!anDialogEl.open) anDialogEl.showModal(); } else anDialogEl.setAttribute('open', '');
   }
   function anDialogZu() {
@@ -6720,9 +6721,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Der Rahmen bleibt beim Schließen des Kastens bestehen, damit ein frisch erzeugter, noch nicht gesicherter Schlüssel nicht verloren geht. Er verschwindet erst, wenn der Weg fertig ist.
   const anStartEl = document.getElementById('anStart'), anWegEl = document.getElementById('anWeg');
   function anWegZeigen(an) {
-    if (an && !anWegEl.querySelector('iframe')) { const r = document.createElement('iframe'); r.title = 'Konto anlegen'; r.src = 'anmeldung.html'; document.getElementById('anWegRahmen').appendChild(r); }
+    if (an && !anWegEl.querySelector('iframe')) { const r = document.createElement('iframe'); r.title = 'Willkommen im ReliHub: Konto anlegen oder anmelden'; r.src = 'anmeldung.html'; document.getElementById('anWegRahmen').appendChild(r); }
     anStartEl.hidden = an; anWegEl.hidden = !an; anDialogEl.classList.toggle('weit', an);
-    document.getElementById('anTitel').textContent = an ? 'Konto anlegen' : 'Anmelden';
   }
   /** Der Weg ist durchlaufen: Rahmen entfernen und mit dem eben erzeugten Schlüssel anmelden. Der Schlüssel kommt als Kopie aus dem Rahmen und liegt wie bei der Anmeldung mit Schlüssel nur in `ichSk` im Arbeitsspeicher (ADR-0021). Kommt keiner an, bleibt die Anmeldung von Hand. */
   function anWegFertig(sk) {
@@ -7009,7 +7009,6 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   anDialogEl.addEventListener('click', e => {
     if (e.target.closest('[data-an-schluessel]')) anmelden();
     else if (e.target.closest('[data-an-neu]')) anWegZeigen(true);
-    else if (e.target.closest('[data-an-zurueck]')) anWegZeigen(false);
     else if (e.target === anDialogEl && anWegEl.hidden) anDialogZu();   // Klick auf den Hintergrund; nicht mitten im Weg zum Konto
   });
   anDialogEl.querySelector('[data-an-ansehen]').addEventListener('submit', e => { e.preventDefault(); nurAnsehen(document.getElementById('anNpub').value); });
