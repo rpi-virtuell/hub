@@ -211,3 +211,17 @@ Deno.test('ADR-0009 und README nennen die Etappe', async () => {
   const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
   assert(/0009-beziehungsgefuege-mitmachen-anmeldung/.test(r) && /Ökosystem/.test(r) && /Mitmachen/.test(r) && /Anmeldung|anmelden/.test(r), 'README');
 });
+
+Deno.test('Neu hier: Der Weg zum Konto öffnet im Anmeldekasten, kein Link nach außen', () => {
+  const d = (html.match(/<dialog class="an-dialog" id="anmelden"[\s\S]*?<\/dialog>/) || [''])[0];
+  assert(!/href="https?:/.test(d), 'Der Anmeldekasten verlinkt nach außen');
+  assert(!/href="https:\/\/edufeed\.org"/.test(html), 'Ein Knopf führt noch zum Anlegen des Kontos nach außen');
+  assert(/<button type="button" class="an-btn zweit" data-an-neu>Konto anlegen ›<\/button>/.test(d) && /<div id="anWeg" hidden>/.test(d) && /data-an-zurueck/.test(d), 'Knopf, Bereich für den Weg oder der Rückweg fehlen');
+  const zeigen = (html.match(/function anWegZeigen\(an\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite');
+  assert(/e\.source !== r\.contentWindow \|\| e\.origin !== location\.origin \|\| !d \|\| d\.relihub !== 'anmeldung'/.test(html), 'Meldungen werden nicht auf Rahmen und Herkunft geprüft');
+  const fertig = (html.match(/function anWegFertig\(npub\) \{[\s\S]*?\n  \}/) || [''])[0];
+  assert(/r\.remove\(\)/.test(fertig) && /\^npub1\[0-9a-z\]\{58\}\$/.test(fertig) && !/ichSk|anFertig|ichSetzen/.test(fertig), 'Der Abschluss räumt den Rahmen nicht weg oder meldet ohne Schlüsseleingabe an');
+  assert(/e\.target === anDialogEl && anWegEl\.hidden\) anDialogZu\(\)/.test(html), 'Ein Klick neben den Kasten bricht den Weg zum Konto ab');
+  assert(/\.bsp-k \[data-an-neu\]/.test(html) && /if \(a\.hasAttribute\('data-an-neu'\)\) anWegZeigen\(true\)/.test(html), '„Konto anlegen“ am Beispielprofil öffnet den Weg nicht');
+});

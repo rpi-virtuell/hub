@@ -71,3 +71,13 @@ Deno.test('Sendewege: auch WhatsApp, nur mit geschützter Fassung', () => {
   assert(/<button type="button" class="b s" data-weg="whatsapp" data-braucht-pw>Über WhatsApp<\/button>/.test(seite), 'Knopf fehlt oder geht ohne Passwort');
   assert(/'whatsapp': \(\) => \{ window\.open\('https:\/\/wa\.me\/\?text=' \+ encodeURIComponent\(nachricht\(\)\), '_blank', 'noopener'\)/.test(seite), 'WhatsApp öffnet nicht die eigene App mit der vorbereiteten Nachricht');
 });
+
+Deno.test('Anmeldung im Anmeldekasten: Die Seite meldet sich beim Kasten, ohne den Schlüssel mitzugeben', () => {
+  const sag = (skript.match(/function sag\([^\n]+/) || [''])[0];
+  assert(/window\.parent\.postMessage\(\{ relihub: 'anmeldung', was, npub: npub \|\| '' \}, location\.origin\)/.test(sag), 'Die Meldung an den Kasten fehlt oder geht an eine fremde Herkunft');
+  assert((skript.match(/postMessage/g) || []).length === 1 && !/nsec|\.sk|geschuetzt/.test(sag), 'Die Meldung an den Kasten kann den Schlüssel enthalten');
+  const kasten = (skript.match(/if \(IM_KASTEN\) \{[\s\S]*?\n\}\n/) || [''])[0];
+  assert(/const npub = Z\.npub; if \(Z\.sk\) Z\.sk\.fill\(0\); Z = neu\(\);\s+sag\('fertig', npub\);/.test(kasten), 'Am Ende wird der Schlüssel nicht weggeräumt oder mehr als der Anhänger gemeldet');
+  assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten), 'Im Kasten würde der ReliHub im Rahmen geladen');
+  assert(/data-fertig>Jetzt im ReliHub durchstarten/.test(seite), 'Der letzte Knopf ist nicht als Abschluss markiert');
+});

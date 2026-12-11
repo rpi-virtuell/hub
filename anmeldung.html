@@ -81,6 +81,10 @@ details{align-self:stretch}
   .bild{max-width:440px;margin:0 auto}
   .nav{margin-top:20px}
 }
+/* Im Anmeldekasten des ReliHub (als Rahmen): ohne eigenes Logo und mit weniger Rand */
+.im-kasten body{padding:14px 20px 28px}
+.im-kasten .kopf img{display:none}
+.im-kasten .kopf{margin-bottom:18px}
 #druck{display:none}
 @media print{
   body>*:not(#druck){display:none!important}
@@ -229,8 +233,8 @@ details{align-self:stretch}
 <section class="schritt anim" data-schritt="willkommen" data-stufe="4"><div class="spalten"><div><svg viewBox="0 0 600 440" role="img" aria-label="Dein Schlüssel mit Anhänger" class="bild"><rect width="600" height="440" rx="24" fill="#f2eee6"/><circle cx="500" cy="80" r="90" fill="#8566ad" opacity=".16"/><circle cx="80" cy="370" r="110" fill="#4a9494" opacity=".16"/><g transform="translate(150 200) rotate(0) scale(1.6)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path fill="#f0b64a" fill-rule="evenodd" d="M0-34a34 34 0 1 1-.1 0zM-12-14a12 12 0 1 0 .1 0z"/><path fill="#f0b64a" d="M28-8h92v16h-10v22h-16V8h-10v16H68V8H28z"/></g><path d="M150 254q60 60 220 -10" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/><g transform="translate(390 150) scale(1.8)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><rect x="-48" y="0" width="96" height="124" rx="16" fill="#c4568e"/><circle cx="0" cy="13" r="6" fill="#fbfaf7"/><rect x="-38" y="26" width="76" height="72" rx="8" fill="#fbfaf7"/><g transform="translate(0 34) scale(0.34)" style="filter:drop-shadow(3px 6px 4px rgba(28,27,25,.18))"><path d="M-62 190q0-92 62-92t62 92z" class="av-shirt" fill="#8a857c"/><circle cx="0" cy="48" r="44" class="av-skin" fill="#8a857c"/><path d="M-46 48q-6-52 46-54t46 54q-20-4-34-28q-20 24-58 28z" class="av-hair" fill="#8a857c"/><circle cx="-15" cy="52" r="4" fill="#1c1b19"/><circle cx="15" cy="52" r="4" fill="#1c1b19"/><path d="M-14 70q14 10 28 0" fill="none" stroke="#1c1b19" stroke-width="3" stroke-linecap="round"/></g><text x="0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">npub</text></g><text x="390" y="415" text-anchor="middle" font-size="22" font-weight="700" fill="#1c1b19" class="av-name">Dein Anhänger</text></svg></div><div class="text">
   <h1 id="wkTitel">Herzlich willkommen</h1>
   <p id="wkText"></p>
-  <a class="b p" href="index.html">Jetzt im ReliHub durchstarten</a>
-  <p class="note">Im Entwurf endet es hier. Es wurde nichts veröffentlicht. In der Umsetzung öffnet sich jetzt deine Profilseite im ReliHub, und du bist angemeldet.</p>
+  <a class="b p" href="index.html" data-fertig>Jetzt im ReliHub durchstarten</a>
+  <p class="note" id="wkHinweis">Im Entwurf endet es hier. Es wurde nichts veröffentlicht. In der Umsetzung öffnet sich jetzt deine Profilseite im ReliHub, und du bist angemeldet.</p>
 </div></div></section>
 
 </main>
@@ -261,6 +265,21 @@ function geh(name) {
   if (!lauf.an) { const h = document.querySelector('.schritt:not([hidden]) h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-geh]'); if (b) { laufStopp(); geh(b.dataset.geh); } });
+
+/* ---------- Im Anmeldekasten des ReliHub: Die Seite läuft dort als Rahmen. Statt den ReliHub im Rahmen zu laden, sagt sie dem Kasten Bescheid. Mit geht höchstens der öffentliche Anhänger, nie der Schlüssel. ---------- */
+const IM_KASTEN = window.parent !== window;
+function sag(was, npub) { try { window.parent.postMessage({ relihub: 'anmeldung', was, npub: npub || '' }, location.origin); } catch (er) { /* ohne Kasten bleibt die Seite, wie sie ist */ } }
+if (IM_KASTEN) {
+  document.documentElement.classList.add('im-kasten');
+  $('wkHinweis').textContent = 'Es wurde nichts veröffentlicht. Im nächsten Schritt meldest du dich mit deinem Schlüssel an.';
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="index.html"]'); if (!a) return;
+    e.preventDefault();
+    if (!a.hasAttribute('data-fertig')) { sag('konto'); return; }
+    const npub = Z.npub; if (Z.sk) Z.sk.fill(0); Z = neu();
+    sag('fertig', npub);
+  });
+}
 
 /* ---------- Bildfolge: von Hand blättern oder von selbst ablaufen lassen, 8 Sekunden je Bild ---------- */
 const lauf = { an: false, sek: 0, takt: 0 };

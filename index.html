@@ -1030,6 +1030,14 @@ a.bl-all{text-decoration:none}
 .an-dialog::backdrop{background:rgba(29,29,27,.45)}
 .an-dialog h2{margin:0 0 10px;color:var(--x-hub)}
 .an-dialog p{line-height:1.5}
+/* Neu hier: Der Weg zum eigenen Konto läuft im Kasten in einem Rahmen; dafür wird der Kasten breit und hoch */
+.an-dialog.weit{width:min(1180px,calc(100vw - 16px));max-height:calc(100vh - 16px);padding:14px 16px}
+.an-dialog.weit h2{margin-bottom:2px}
+#anWeg[hidden],#anStart[hidden]{display:none}
+#anWeg p{margin:0 0 6px}
+#anWeg iframe{display:block;width:100%;height:calc(100vh - 150px);min-height:320px;border:1px solid var(--line);border-radius:10px;background:#fbfaf7}
+.an-zurueck{font:inherit;font-weight:600;color:var(--x-hub);background:none;border:0;padding:0;min-height:44px;cursor:pointer}
+.an-zurueck:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .an-zu{float:right;margin:-10px -12px 0 0}
 .an-zu button{font:inherit;font-size:18px;min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
 .an-btn{font:inherit;font-weight:600;font-size:15px;color:#fff;background:var(--x-hub);border:0;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}
@@ -1862,7 +1870,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
     <nav><a href="#kooperieren/personen">Alle Personen</a><a href="#profil">Mein Profil</a><a class="btn btn-profil" href="#profil">Anmelden</a></nav>
   </header>
   <p class="stand" aria-live="polite"></p>
-  <section class="bsp" id="prBeispiel" hidden><b>Beispielprofil</b><span>So sieht ein Profil im ReliHub aus. Dieses Profil ist echt und wird mit Einwilligung der Person gezeigt. Dein eigenes siehst du nach der Anmeldung.</span><span class="bsp-k"><button type="button" class="an-btn" data-anmelden>Anmelden</button><a class="an-btn zweit" href="https://edufeed.org" target="_blank" rel="noopener">Konto anlegen ›</a></span></section>
+  <section class="bsp" id="prBeispiel" hidden><b>Beispielprofil</b><span>So sieht ein Profil im ReliHub aus. Dieses Profil ist echt und wird mit Einwilligung der Person gezeigt. Dein eigenes siehst du nach der Anmeldung.</span><span class="bsp-k"><button type="button" class="an-btn" data-anmelden>Anmelden</button><button type="button" class="an-btn zweit" data-an-neu>Konto anlegen ›</button></span></section>
   <main class="pe-in" id="prAus"></main>
   <footer class="mp-foot"><div class="in">
     <span>Quelle: offener Datenraum, drei Relays</span>
@@ -1995,14 +2003,15 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
 <dialog class="an-dialog" id="anmelden" aria-labelledby="anTitel">
   <form method="dialog" class="an-zu"><button type="submit" aria-label="Schließen">✕</button></form>
   <h2 id="anTitel">Anmelden</h2>
+  <div id="anStart">
   <p>Mit einem Konto kannst du Personen folgen, Communities beitreten, Terminen zusagen, Material sammeln und Eigenes veröffentlichen. Finden und Lesen geht immer ohne.</p>
   <div class="an-wege">
     <div><b>Ich habe schon ein Konto</b><button type="button" class="an-btn" data-an-schluessel>Anmelden</button></div>
-    <div><b>Ich bin neu hier</b><a class="an-btn zweit" href="https://edufeed.org" target="_blank" rel="noopener">Konto anlegen ›</a></div>
+    <div><b>Ich bin neu hier</b><button type="button" class="an-btn zweit" data-an-neu>Konto anlegen ›</button></div>
   </div>
   <p class="an-fehler" id="anFehler" role="alert" hidden></p>
   <p class="an-klein"><a href="#profil" data-an-beispiel>Erst ansehen, wie ein Profil aussieht ›</a></p>
-  <p class="an-klein">Das Konto legst du einmal im Datenraum an. Es gilt für alle Orte im ReliHub. Dein Konto gehört dir: Wir speichern keine Zugangsdaten.</p>
+  <p class="an-klein">Das Konto legst du einmal an, gleich hier. Es gilt für alle Orte im ReliHub. Dein Konto gehört dir: Wir speichern keine Zugangsdaten.</p>
   <details class="an-mehr">
     <summary>Wie funktioniert das genau?</summary>
     <p>Dein Konto ist ein Nostr-Schlüssel. Am sichersten bleibt er in einer kleinen Erweiterung deines Browsers (NIP-07, zum Beispiel nos2x oder Alby): Dann sieht diese Seite ihn nie. Ohne Erweiterung kannst du dich hier direkt mit dem Schlüssel anmelden. Gespeichert wird kein Schlüssel, und gesendet wird nur, wenn du auf den Knopf klickst, der es sagt.</p>
@@ -2019,6 +2028,11 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
       <p class="an-klein">So siehst du dein Profil und deine Communities; die Knöpfe zum Mitmachen bleiben aus.</p>
     </form>
   </details>
+  </div>
+  <div id="anWeg" hidden>
+    <p class="an-klein"><button type="button" class="an-zurueck" data-an-zurueck>‹ Zurück zur Anmeldung</button></p>
+    <div id="anWegRahmen"></div>
+  </div>
 </dialog>
 
 <script>
@@ -6702,6 +6716,29 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (!anDialogEl.open) return;
     try { anDialogEl.close(); } catch (e) { anDialogEl.removeAttribute('open'); }
   }
+  // Neu hier: Der Weg zum eigenen Konto (anmeldung.html) läuft im Anmeldekasten in einem Rahmen. Die Seite im Rahmen behält ihre Richtlinie ohne Verbindung nach außen, der Schlüssel bleibt dort.
+  // Der Rahmen bleibt beim Schließen des Kastens bestehen, damit ein frisch erzeugter, noch nicht gesicherter Schlüssel nicht verloren geht. Er verschwindet erst, wenn der Weg fertig ist.
+  const anStartEl = document.getElementById('anStart'), anWegEl = document.getElementById('anWeg');
+  function anWegZeigen(an) {
+    if (an && !anWegEl.querySelector('iframe')) { const r = document.createElement('iframe'); r.title = 'Konto anlegen'; r.src = 'anmeldung.html'; document.getElementById('anWegRahmen').appendChild(r); }
+    anStartEl.hidden = an; anWegEl.hidden = !an; anDialogEl.classList.toggle('weit', an);
+    document.getElementById('anTitel').textContent = an ? 'Konto anlegen' : 'Anmelden';
+  }
+  /** Der Weg ist durchlaufen: Rahmen samt Schlüssel im Arbeitsspeicher entfernen und zur Anmeldung mit dem eben gesicherten Schlüssel führen. Der Anhänger (npub) füllt nur das Namensfeld für den Passwortspeicher. */
+  function anWegFertig(npub) {
+    const r = anWegEl.querySelector('iframe'); if (r) r.remove();
+    anWegZeigen(false);
+    const mehr = anDialogEl.querySelector('.an-mehr'), f = anDialogEl.querySelector('[data-an-nsec]'), m = document.getElementById('anFehler');
+    if (/^npub1[0-9a-z]{58}$/.test(String(npub || ''))) document.getElementById('anNsecName').value = npub;
+    mehr.open = true; f.hidden = false;
+    m.textContent = 'Dein Konto ist angelegt. Melde dich jetzt unten mit deinem Schlüssel an. Hast du ihn im Passwortspeicher gesichert, bietet dein Browser ihn im Feld an.'; m.hidden = false;
+    document.getElementById('anNsec').focus();
+  }
+  window.addEventListener('message', e => {
+    const r = anWegEl.querySelector('iframe'), d = e.data;
+    if (!r || e.source !== r.contentWindow || e.origin !== location.origin || !d || d.relihub !== 'anmeldung') return;
+    if (d.was === 'fertig') anWegFertig(d.npub); else if (d.was === 'konto') anWegZeigen(false);
+  });
   /** Meldung als Toast und, solange der Dialog offen ist, auch darin (der Dialog liegt über dem Toast) */
   function anMeldung(text) {
     toast(esc(text));
@@ -6951,8 +6988,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Ohne Anmeldung öffnen „Anmelden“ in den Kopfzeilen und Knöpfe mit data-anmelden den Dialog statt der Route (Erfassung vor dem Router)
   document.addEventListener('click', e => {
     if (ICH.hex) return;
-    const a = e.target.closest('a.btn-profil, [data-anmelden]'); if (!a) return;
+    const a = e.target.closest('a.btn-profil, [data-anmelden], .bsp-k [data-an-neu]'); if (!a) return;
     e.preventDefault(); e.stopPropagation(); anDialogAuf();
+    if (a.hasAttribute('data-an-neu')) anWegZeigen(true);   // „Konto anlegen“ am Beispielprofil öffnet den Kasten gleich mit dem Weg
   }, true);
   document.addEventListener('click', e => {
     const k = e.target.closest('[data-ak]');
@@ -6963,7 +7001,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   document.getElementById('logout').addEventListener('click', () => { if (ICH.hex) abmelden(); else anDialogAuf(); });
   anDialogEl.addEventListener('click', e => {
     if (e.target.closest('[data-an-schluessel]')) anmelden();
-    else if (e.target === anDialogEl) anDialogZu();   // Klick auf den Hintergrund
+    else if (e.target.closest('[data-an-neu]')) anWegZeigen(true);
+    else if (e.target.closest('[data-an-zurueck]')) anWegZeigen(false);
+    else if (e.target === anDialogEl && anWegEl.hidden) anDialogZu();   // Klick auf den Hintergrund; nicht mitten im Weg zum Konto
   });
   anDialogEl.querySelector('[data-an-ansehen]').addEventListener('submit', e => { e.preventDefault(); nurAnsehen(document.getElementById('anNpub').value); });
   anDialogEl.querySelector('[data-an-nsec]').addEventListener('submit', e => { e.preventDefault(); anmeldenMitSchluessel(document.getElementById('anNsec').value, document.getElementById('anNsecPw').value); });
