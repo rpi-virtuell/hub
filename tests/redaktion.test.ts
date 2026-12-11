@@ -50,3 +50,8 @@ Deno.test('Bunker-Bündel: trägt Quelle und Lizenzhinweis, die Quelle nennt die
   assert(b.startsWith('/* bunker-lib.js:') && b.includes('tools/bunker-quelle.ts') && b.includes('BunkerSigner'));
   assertEquals((q.match(/npm:nostr-tools@2\.25\.2\//g) || []).length, 3);
 });
+
+Deno.test('Redaktion: die eine Frage steht vor der Liste', () => {
+  const i = seite.indexOf('id="frage"'), j = seite.indexOf('id="stand"');
+  assert(i > 0 && i < j && /Kommen hier zwei oder drei zusammen\? Dann wähle die Art\. Wenn nicht: ausblenden\. Unsicher: offen lassen/.test(seite.slice(i, j)), 'Die Frage fehlt oder steht nicht vor der Liste');
+});

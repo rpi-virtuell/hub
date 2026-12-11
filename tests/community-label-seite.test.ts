@@ -29,3 +29,12 @@ Deno.test('Logo: die runde Blume liegt als SVG mit fünf Kreisen und als PNG vor
   assertEquals(svg.split('<circle').length - 1, 5);
   assert(Deno.statSync(new URL('../logo/relihub-blume.png', import.meta.url)).size > 1000);
 });
+
+Deno.test('Erklärseite: ein Maßstab für Community, die Art ist nur der Rahmen', () => {
+  const i = seite.indexOf('<h2>Was hier als Community zählt</h2>'), j = seite.indexOf('<h2>Drei Arten</h2>');
+  assert(i > 0 && i < j, 'Der Maßstab steht nicht vor den Arten');
+  const text = seite.slice(i, j);
+  assert(/„Wo zwei oder drei versammelt sind“/.test(text) && /Menschen zusammenkommen und gemeinsam an religiöser Bildung arbeiten/.test(text), 'Der Maßstab fehlt');
+  assert(/hinter dem niemand zusammenkommt, ist keine Community/.test(text) && (text.match(/<p>/g) || []).length === 2, 'Die Abgrenzung fehlt oder der Abschnitt ist nicht knapp');
+  assert(/in welchem Rahmen die zwei oder drei zusammenkommen/.test(seite.slice(j, j + 200)), 'Die Arten sind nicht als Rahmen erklärt');
+});
