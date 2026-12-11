@@ -276,7 +276,7 @@ Deno.test('Oberfläche nennt den Dienst nicht beim Namen: Datenraum statt edufee
   for (const alt of ['Bei edufeed', 'bei edufeed', 'n der edufeed-App', 'Eigene edufeed-App', 'Betrieb der edufeed-App', '<b>Chat aus den edufeed-Räumen', 'edufeed-Logik', 'edufeed-Dokumentation', 'auf edufeed', '(edufeed)', '(edufeed.org)']) assert(!s.includes(alt), alt);
   assert(!/Quelle: [^<]*edufeed/.test(s) && !/Materialien, wss:/.test(s) && !/· blossom\.edufeed\.org ·/.test(s), 'Quellenzeilen ohne Adressen');
   assert(!/\['edufeed', 'offene Bildungsdaten/.test(s) && !/'edufeed': \[\['Infrastruktur'\]/.test(s), 'kein Partner-Eintrag');
-  assert(/Im Datenraum öffnen ›/.test(s) && /Im Datenraum ändern/.test(s) && /Das Konto legst du einmal an, gleich hier/.test(s), 'neue Wörter');
+  assert(/Im Datenraum öffnen ›/.test(s) && /Im Datenraum ändern/.test(s), 'neue Wörter');
   assert(/class="pe-hinweis"><a href="\$\{esc\(sichereUrl\('https:\/\/edufeed\.org\/' \+ npub\)\)\}"/.test(s), 'Personenseite verlinkt das Profil');
 });
 

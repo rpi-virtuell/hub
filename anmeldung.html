@@ -24,6 +24,8 @@ p{margin:0 0 4px}
 .stufen li.an{background:#3f4f86;color:#fff}
 main{max-width:1180px;margin:0 auto}
 .schritt[hidden]{display:none}
+[hidden]{display:none!important}
+.neben{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .spalten{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center}
 .spalten.oben{align-items:start}
 .schmal{max-width:620px;margin:0 auto}
@@ -134,6 +136,30 @@ details{align-self:stretch}
   <button type="button" class="b p" id="erzeugen">Schlüssel erzeugen</button>
   <p class="err meldung" id="erzeugenFehler" role="alert"></p>
 </div></div></section>
+
+<!-- Nur im Anmeldekasten des ReliHub erreichbar: Anmelden für alle, die schon einen Schlüssel haben. Angemeldet wird in der Seite um den Rahmen, hier wird nur eingegeben. -->
+<section class="schritt anim" data-schritt="anmelden"><div class="schmal text">
+  <h1>Anmelden</h1>
+  <p>Mit deinem Schlüssel kannst du Personen folgen, Communities beitreten, Terminen zusagen, Material sammeln und Eigenes veröffentlichen. Finden und Lesen geht immer ohne.</p>
+  <button type="button" class="b p" id="anErw" hidden>Mit dem Schlüssel aus meinem Browser anmelden</button>
+  <form class="box f" id="anForm" autocomplete="on">
+    <input id="anName" class="neben" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+    <label for="anKey">Dein Schlüssel</label><input type="password" id="anKey" name="password" autocomplete="current-password" spellcheck="false" placeholder="nsec1… oder ncryptsec1…">
+    <div class="f" id="anPwZeile" hidden><label for="anPw">Passwort der geschützten Fassung</label><input type="password" id="anPw" autocomplete="off"></div>
+    <div class="reihe" style="margin-top:10px"><button type="submit" class="b p">Anmelden</button></div>
+    <p class="k">Der Schlüssel bleibt im Arbeitsspeicher dieses Tabs. Er wird nicht gespeichert und nicht versendet. Nach dem Neuladen oder Schließen meldest du dich neu an. Hast du ihn im Passwortspeicher deines Browsers abgelegt, bietet der ihn hier an.</p>
+  </form>
+  <details><summary>Wie funktioniert das genau?</summary><div class="f">
+    <p>Dein Konto ist ein Nostr-Schlüssel. Am sichersten bleibt er in einer kleinen Erweiterung deines Browsers (NIP-07, zum Beispiel nos2x oder Alby): Dann sieht diese Seite ihn nie. Ist eine solche Erweiterung da, erscheint oben ein eigener Knopf dafür. Gesendet wird nur, wenn du auf den Knopf klickst, der es sagt.</p>
+    <form class="f" id="anSehen">
+      <label for="anNpubWeg">Nur ansehen mit deinem öffentlichen Anhänger (npub)</label><input id="anNpubWeg" type="text" autocomplete="off" spellcheck="false" placeholder="npub1…">
+      <div class="reihe"><button type="submit" class="b s">Ansehen</button></div>
+      <p class="k">So siehst du dein Profil und deine Communities; die Knöpfe zum Mitmachen bleiben aus.</p>
+    </form>
+  </div></details>
+  <button type="button" class="klein" id="anBeispiel">Erst ansehen, wie ein Profil aussieht</button>
+</div>
+<div class="nav"><div class="reihe"><button type="button" class="b s" data-geh="start">Zurück</button><button type="button" class="b s" data-geh="bild1">Ich bin neu hier: Konto anlegen</button></div></div></section>
 
 <div id="bildNav" hidden>
   <div id="laufBereich" hidden><progress id="lauf" max="40" value="0" aria-label="Fortschritt"></progress><p class="k" id="laufText"></p></div>
@@ -266,23 +292,30 @@ function geh(name) {
   $('bildNav').hidden = b < 0; $('bildWeiter').hidden = b === BILDER.length - 1;
   if (name === 'zusaetzlich') schutzZeigen();
   if (name === 'sichern') speicherFuellen();
+  if (name === 'anmelden') $('anErw').hidden = !erweiterung();
   if (!lauf.an) { const h = document.querySelector('.schritt:not([hidden]) h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-geh]'); if (b) { laufStopp(); geh(b.dataset.geh); } });
 
-/* ---------- Im Anmeldekasten des ReliHub: Die Seite läuft dort als Rahmen. Statt den ReliHub im Rahmen zu laden, sagt sie dem Kasten Bescheid. Erst der letzte Knopf übergibt dem Kasten eine Kopie des Schlüssels, damit man gleich angemeldet ist: nur an dieselbe Herkunft, nie vorher, nie an eine Adresse im Netz. ---------- */
+/* ---------- Im Anmeldekasten des ReliHub: Die Seite läuft dort als Rahmen und ist Konto anlegen und Anmelden in einem. Statt den ReliHub im Rahmen zu laden, sagt sie dem Kasten, was zu tun ist. Angemeldet wird dort. ---------- */
+/* Ein Schlüssel geht nur mit zwei Knöpfen an den Kasten: „Anmelden“ mit dem selbst eingegebenen, „Jetzt im ReliHub durchstarten“ mit dem eben erzeugten. Immer nur an dieselbe Herkunft, nie an eine Adresse im Netz. */
 const IM_KASTEN = window.parent !== window;
-function sag(was, sk) { try { window.parent.postMessage({ relihub: 'anmeldung', was, sk: sk || null }, location.origin); } catch (er) { /* ohne Kasten bleibt die Seite, wie sie ist */ } }
+function sag(was, mehr) { try { window.parent.postMessage(Object.assign({ relihub: 'anmeldung', was }, mehr), location.origin); } catch (er) { /* ohne Kasten bleibt die Seite, wie sie ist */ } }
+const erweiterung = () => { try { return !!(window.parent.nostr && typeof window.parent.nostr.getPublicKey === 'function'); } catch (er) { return false; } };
 if (IM_KASTEN) {
   document.documentElement.classList.add('im-kasten');
-  $('wkHinweis').textContent = 'Es wurde nichts veröffentlicht. Mit dem Knopf bist du gleich angemeldet. Nach dem Neuladen oder Schließen meldest du dich mit deinem gesicherten Schlüssel neu an.';
+  $('wkHinweis').textContent = 'Es wurde nichts veröffentlicht. Mit dem Knopf bist du angemeldet und landest in deinem Profil. Nach dem Neuladen oder Schließen meldest du dich mit deinem gesicherten Schlüssel neu an.';
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="index.html"]'); if (!a) return;
     e.preventDefault();
-    if (!a.hasAttribute('data-fertig')) { sag('konto'); return; }
-    const sk = Z.sk ? Z.sk.slice() : null; if (Z.sk) Z.sk.fill(0); Z = neu();
-    sag('fertig', sk); if (sk) sk.fill(0);   // der Kasten hat seine eigene Kopie, hier bleibt nichts zurück
+    if (!a.hasAttribute('data-fertig')) { laufStopp(); geh('anmelden'); return; }
+    if (Z.sk) sag('fertig', { eingabe: Z.nsec });   // die Seite behält den Schlüssel, bis der Kasten angemeldet hat und den Rahmen entfernt
   });
+  $('anForm').addEventListener('submit', e => { e.preventDefault(); sag('schluessel', { eingabe: $('anKey').value, passwort: $('anPw').value }); });
+  $('anKey').addEventListener('input', () => { $('anPwZeile').hidden = !$('anKey').value.trim().startsWith('ncryptsec1'); });
+  $('anErw').addEventListener('click', () => sag('erweiterung'));
+  $('anSehen').addEventListener('submit', e => { e.preventDefault(); sag('ansehen', { npub: $('anNpubWeg').value }); });
+  $('anBeispiel').addEventListener('click', () => sag('beispiel'));
 }
 
 /* ---------- Bildfolge: von Hand blättern oder von selbst ablaufen lassen, 8 Sekunden je Bild ---------- */
@@ -311,7 +344,7 @@ $('vonVorn').addEventListener('click', () => {
   laufStopp(); lauf.sek = 0; laufZeigen();
   if (Z.sk) Z.sk.fill(0);
   Z = neu();
-  ['pw1', 'pw2', 'spName', 'spPw', 'pfName', 'pfUeber', 'pfBereich', 'pfFaecher', 'pfInteressen', 'pfOrte'].forEach(i => { $(i).value = ''; });
+  ['pw1', 'pw2', 'spName', 'spPw', 'anName', 'anKey', 'anPw', 'anNpubWeg', 'pfName', 'pfUeber', 'pfBereich', 'pfFaecher', 'pfInteressen', 'pfOrte'].forEach(i => { $(i).value = ''; });
   $('qrBereich').hidden = true; $('qrBox').innerHTML = ''; $('druck').innerHTML = ''; $('speicher').hidden = false;
   ['erzeugenFehler', 'pwFehler', 'wegMeldung', 'wegMeldung1', 'speicherMeldung', 'pfFehler'].forEach(i => { $(i).textContent = ''; });
   anhaengerZeigen();
