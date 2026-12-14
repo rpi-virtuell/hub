@@ -28,12 +28,22 @@ Deno.test('Vergleich der Fassungen: rpi-virtuell ist das Ganze und kein Ort', ()
   for (const liste of ['PARTNERS', 'LEISTE', 'OEKO_ORTE']) assert(new RegExp(`if \\(RPI\\) ${liste}\\.splice\\(${liste}\\.findIndex\\(`).test(s), liste + ' führt rpi-virtuell weiter als Ort');
   assert(/if \(RPI\) \{ mkMarke\(\); mkWurzel\(document\.documentElement\); \}/.test(s), 'Die bisherige Fassung wird angefasst, oder die neue startet nicht');
   assert(/FARBE\.ich = \['#0073AA', '#FFFFFF'\]/.test(consoleScript()), 'Die Mitte trägt nicht die Farbe der Marke');
+  const mkKeinOrt = new Function('RPI', 'crHex', fn('mkKeinOrt') + '; return mkKeinOrt;');
+  const an = mkKeinOrt(true, () => 'ab'), aus = mkKeinOrt(false, () => 'ab');
+  assertEquals([an({ id: 'rpi-virtuell' }), an({ n: 'rpi-virtuell' }), an({ hex: 'ab', n: 'x' }), an({ id: 'relilab', n: 'relilab', hex: 'cd' })], [true, true, true, false]);
+  assertEquals(aus({ id: 'rpi-virtuell' }), false, 'Die bisherige Fassung verliert die Community');
+  assert(/cyDaten\.liste\.filter\(c => !mkKeinOrt\(c\)\)/.test(s) && /CY\.filter\(c => !mkKeinOrt\(c\) &&/.test(s), 'Die Liste der Communities führt rpi-virtuell weiter');
+  assert(/leit\.textContent = MK_CLAIM/.test(s) && /const MK_CLAIM = 'Kein Zentrum, eine Durchreiche:/.test(s), 'Der Leitsatz der Fassung fehlt');
 });
 
 Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten tragen ihr Ding', () => {
   const svg = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-bluete.svg', import.meta.url));
   assertEquals(svg.split('opacity=".66"').length - 1, 5, 'Die Blüte hat keine fünf Blätter');
   for (const f of ['#85992C', '#DAB000', '#F1693E', '#B549F0', '#AF4112']) assert(svg.includes(f), 'Farbe der Steuerung fehlt: ' + f);
-  assert(/src="logo\/rpi-virtuell-bluete\.svg" alt="rpi-virtuell"/.test(s), 'Die Marke hat keinen Alternativtext');
+  assert(/src="logo\/rpi-virtuell-bluete-bewegt\.svg" alt="rpi-virtuell"/.test(s), 'Die Marke hat keinen Alternativtext');
+  const bewegt = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-bluete-bewegt.svg', import.meta.url));
+  assert(/animation:auf 12s ease-in-out infinite/.test(bewegt), 'Die Blüte am i entfaltet sich nicht in einer Schleife');
+  assert(/@media\(prefers-reduced-motion:reduce\)\{\.b circle\{animation:none\}\}/.test(bewegt), 'Abgeschaltete Bewegung wird übergangen');
+  assertEquals(bewegt.split('<g class="b"').length - 1, 2, 'Weißer Grund und Farben wachsen nicht gemeinsam');
   for (const v of ['v-material', 'v-fortbildungen', 'v-personen', 'v-news', 'v-communities']) assert(s.includes(`'${v}': [`), 'Unterseite ohne Kennzeichnung: ' + v);
 });

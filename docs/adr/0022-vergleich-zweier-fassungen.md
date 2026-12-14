@@ -14,9 +14,10 @@ Zwei Leitlinien gelten für beide Fassungen:
 ## Entscheidung
 1. **Ein Umschalter oben auf der Seite** wechselt zwischen „ReliHub“ und „rpi-virtuell“. Die Wahl steht in der Adresse (`?marke=rpi`, `?marke=relihub`) und wird im Browser gemerkt. Ohne Angabe gilt die bisherige Fassung.
 2. **Die Fassung rpi-virtuell ändert vier Dinge:**
-   - Die Marke im Kopf ist das Zeichen von rpi-virtuell mit blühendem i-Punkt. Die fünf Kreise tragen die Farben der Steuerung, der Punkt bleibt als freie Mitte stehen.
+   - Die Marke im Kopf ist das Zeichen von rpi-virtuell mit blühendem i-Punkt. Die fünf Kreise tragen die Farben der Steuerung, der Punkt bleibt als freie Mitte stehen. Im Kopf entfaltet sich die Blüte in einer ruhigen Schleife; wer Bewegung abgeschaltet hat, sieht sie offen stehen.
    - Der Name „ReliHub“ wird in allen Texten durch „rpi-virtuell“ ersetzt, samt Artikel.
-   - rpi-virtuell steht nicht mehr als Ort unter den Orten, in der Leiste und bei den Partnerseiten. Es ist das Ganze.
+   - rpi-virtuell steht nicht mehr als Ort unter den Orten, in der Leiste, bei den Partnerseiten und in der Liste der Communities. Es ist das Ganze.
+   - Der Leitsatz der Startseite nennt die Durchreiche: „Kein Zentrum, eine Durchreiche: rpi-virtuell zeigt, was andere teilen, und führt dich zu ihnen.“
    - Die Unterseiten für Material, Termine, Personen, News und Communities nennen ihr Ding neben der Marke, tragen dessen Farbe als Linie und sind eckig gezeichnet. Die Startseite bleibt rund.
 3. **Die Mitte der Blume** trägt in dieser Fassung das Blau der Marke.
 4. **Nichts an den Daten ändert sich.** Abfragen, Anmeldung und Senden sind in beiden Fassungen gleich.
@@ -31,7 +32,6 @@ Zwei Leitlinien gelten für beide Fassungen:
 ## Grenzen
 - Das Ersetzen von Wörtern ist ein Mittel für den Vergleich, kein Zustand für den Betrieb. Fällt die Entscheidung, werden die Texte von Hand gesetzt und der Umschalter entfällt.
 - Der Anmeldeweg im Rahmen und die Seiten zur Redaktion und zur Community-Liste nennen weiter „ReliHub“.
-- In der Liste der Communities erscheint rpi-virtuell weiter, wenn sein Schlüssel im Datenraum als Community geführt ist.
 - Der Materialpool lädt als eigene Seite im Rahmen. Seine Gestaltung liegt nicht beim Hub.
 - Nicht berührt sind die Fragen nach Adresse, bisherigen Diensten und dem Weiterlauf des alten rpi-virtuell.
 
