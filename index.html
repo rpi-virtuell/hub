@@ -3770,10 +3770,34 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const partnerLogo = url => `https://edufeed.org/api/image?url=${encodeURIComponent(url)}&amp;w=160&amp;h=160&amp;fit=contain&amp;fmt=webp`;
   document.getElementById('pgrid').innerHTML = PARTNERS.map(([n, d, k, ab, href, back, tag, logo]) => {
     const extern = /^https:\/\//.test(href || ''), partner = (!href || extern) && !PARTNER_MIT_SCHLUESSEL.includes(n), marke = partner ? 'Partner' + (tag ? ' · ' + tag : '') : tag;   // Partner nur ohne eigenen Schlüssel; Einträge mit Schlüssel sind Communities. Ohne Seite im Hub und ohne eigene Adresse führen beide zu den Communities
-    return `<a class="pcard${partner ? ' partner' : ''}" href="${href || '#communities'}"${extern ? ' target="_blank" rel="noopener"' : ''} style="--bk:#EEF0F5;--bt:#1B2440" aria-label="${n}, ${ORT_INFO[n][0].join(' und ')}: ${back}"><span class="pin">`
+    return `<a class="pcard${partner ? ' partner' : ''}" data-ort="${n}" href="${href || '#communities'}"${extern ? ' target="_blank" rel="noopener"' : ''} style="--bk:#EEF0F5;--bt:#1B2440" aria-label="${n}, ${ORT_INFO[n][0].join(' und ')}: ${back}"><span class="pin">`
     + `<span class="pface"><span class="cc${logo ? ' cc-logo' : ''}">${ab}${logo ? `<img src="${partnerLogo(logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span><span class="art">${ORT_INFO[n][0].join(' · ')}</span><b>${n}</b><small>${d}</small>${ORT_INFO[n][1].length ? `<span class="bringt" title="Trägt bei: ${ORT_INFO[n][1].map(x => DING_WORT[x]).join(', ')}">${ORT_INFO[n][1].map(x => `<i style="--c:var(--n-${x})"></i>`).join('')}</span>` : ''}${marke ? `<span class="tag">${marke}</span>` : ''}</span></span>`
     + `<span class="pface pback"><p>${back}</p><em>${extern ? 'Zur Seite ›' : href ? 'Ansehen ›' : 'Zu den Communities ›'}</em></span></span></a>`;
   }).join('');
+  // Logos der Kacheln: Wer einen Schlüssel im Datenraum hat, zeigt das Bild aus seinem eigenen Profil; es läuft wie die festen Logos über den Bildproxy. Ohne Schlüssel oder Profilbild bleiben die Buchstaben.
+  // Geladen wird erst, wenn die Kacheln in Sicht kommen: dieselbe Abfrage wie für die Communities, je Sitzung einmal.
+  const PARTNER_ORT = { 'rpi-virtuell Materialpool': 'rpi-virtuell', 'Konfi-Arbeit bundesweit': 'konfi', 'Friedensarbeit EKD': 'frieden', 'OER-Community': 'oercommunity' };   // Kachelname → Kennung des Orts, wo der Name abweicht
+  function pgridLogos() {
+    if (!bzDaten) return;
+    document.querySelectorAll('#pgrid .pcard').forEach(karte => {
+      const cc = karte.querySelector('.cc'); if (!cc || cc.querySelector('img')) return;
+      const n = karte.dataset.ort, id = PARTNER_ORT[n] || (CY.find(c => c.n === n) || {}).id;
+      const live = ((cyDaten && cyDaten.liste) || []).find(c => c.n === n || (id && c.id === id));   // dieselbe Quelle wie die Kacheln unter Communities: auch Konten, die der Hub nur aus dem Datenraum kennt
+      const hx = id && crHex(id), ev = hx && bzDaten.profile.find(e => e.pubkey === hx);
+      let bild = (live && live.bild) || ''; if (!bild && ev) { try { bild = sichereUrl(String(JSON.parse(ev.content).picture || '').slice(0, 500)); } catch (e) {} }
+      if (!bild) return;
+      const img = document.createElement('img');
+      img.alt = ''; img.loading = 'lazy'; img.onerror = () => { img.remove(); cc.classList.remove('cc-logo'); };
+      img.src = `https://edufeed.org/api/image?url=${encodeURIComponent(bild)}&w=160&h=160&fit=contain&fmt=webp`;
+      cc.classList.add('cc-logo'); cc.appendChild(img);
+    });
+  }
+  (() => {
+    const holen = () => cyLaden().then(pgridLogos, () => {});
+    if (!('IntersectionObserver' in window)) { window.addEventListener('load', holen, { once: true }); return; }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); holen(); } }, { rootMargin: '300px' });
+    io.observe(document.getElementById('pgrid'));
+  })();
   // Auf Touch-Geräten: erstes Antippen dreht die Karte, zweites öffnet sie
   document.getElementById('pgrid').addEventListener('click', e => {
     const c = e.target.closest('.pcard'); if (!c || !matchMedia('(hover: none)').matches || c.classList.contains('flip')) return;

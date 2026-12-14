@@ -133,3 +133,11 @@ Deno.test('Startseite: aufgeklappte Knospen haben Abstand zum Themenfeld und zum
   assert(/\.flower-wrap\{display:flex;justify-content:center;padding:124px 0 366px\}/.test(html), 'großer Schirm');
   assert(/@media \(max-width:640px\)\{[^@]*\.flower-wrap\{padding:96px 0 358px\}/.test(html), 'kleiner Schirm');
 });
+
+Deno.test('Kacheln des Ökosystems: Logo aus dem eigenen Profil im Datenraum, über den Bildproxy, sonst Buchstaben', () => {
+  const html = Deno.readTextFileSync(new URL('../index.html', import.meta.url));
+  const f = (html.match(/  function pgridLogos\(\) \{[\s\S]*?\n  \}/) || [''])[0];
+  if (!/bzDaten\.profile\.find\(e => e\.pubkey === hx\)/.test(f) || !/sichereUrl\(String\(JSON\.parse\(ev\.content\)\.picture/.test(f) || !/\(\(cyDaten && cyDaten\.liste\) \|\| \[\]\)\.find\(c => c\.n === n \|\| \(id && c\.id === id\)\)/.test(f) || !/cyLaden\(\)\.then\(pgridLogos/.test(html)) throw new Error('Das Logo kommt nicht aus dem Profil des Schlüssels');
+  if (!/img\.src = `https:\/\/edufeed\.org\/api\/image\?url=\$\{encodeURIComponent\(bild\)\}/.test(f) || !/if \(!bild\) return;/.test(f) || !/img\.onerror = \(\) => \{ img\.remove\(\); cc\.classList\.remove\('cc-logo'\); \};/.test(f)) throw new Error('Das Logo geht nicht über den Bildproxy oder lässt bei Fehlern keine Buchstaben stehen');
+  if (!/data-ort="\$\{n\}"/.test(html) || !/new IntersectionObserver\(es => \{ if \(es\.some\(e => e\.isIntersecting\)\) \{ io\.disconnect\(\); holen\(\); \} \}/.test(html)) throw new Error('Die Kacheln sind nicht zuzuordnen oder laden schon vor dem Sichtbarwerden');
+});
