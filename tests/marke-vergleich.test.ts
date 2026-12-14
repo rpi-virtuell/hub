@@ -33,7 +33,7 @@ Deno.test('Vergleich der Fassungen: rpi-virtuell ist das Ganze und kein Ort', ()
   assertEquals([an({ id: 'rpi-virtuell' }), an({ n: 'rpi-virtuell' }), an({ hex: 'ab', n: 'x' }), an({ id: 'relilab', n: 'relilab', hex: 'cd' })], [true, true, true, false]);
   assertEquals(aus({ id: 'rpi-virtuell' }), false, 'Die bisherige Fassung verliert die Community');
   assert(/cyDaten\.liste\.filter\(c => !mkKeinOrt\(c\)\)/.test(s) && /CY\.filter\(c => !mkKeinOrt\(c\) &&/.test(s), 'Die Liste der Communities führt rpi-virtuell weiter');
-  assert(/leit\.textContent = MK_CLAIM/.test(s) && /const MK_CLAIM = 'Kein Zentrum, eine Durchreiche:/.test(s), 'Der Leitsatz der Fassung fehlt');
+  assert(/leit\.textContent = MK_CLAIM/.test(s) && /const MK_CLAIM = 'Dein Portal für religionsbezogene Bildung:/.test(s), 'Der Leitsatz der Fassung fehlt');
 });
 
 Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten tragen ihr Ding', () => {
@@ -43,7 +43,10 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
   assert(/src="logo\/rpi-virtuell-bluete-bewegt\.svg" alt="rpi-virtuell"/.test(s), 'Die Marke hat keinen Alternativtext');
   const bewegt = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-bluete-bewegt.svg', import.meta.url));
   assert(/animation:auf 12s ease-in-out infinite/.test(bewegt), 'Die Blüte am i entfaltet sich nicht in einer Schleife');
-  assert(/@media\(prefers-reduced-motion:reduce\)\{\.b circle\{animation:none\}\}/.test(bewegt), 'Abgeschaltete Bewegung wird übergangen');
+  assert(/@media\(prefers-reduced-motion:reduce\)\{\.b circle\{animation:none\}\.p\{animation:none;opacity:0\}\}/.test(bewegt), 'Abgeschaltete Bewegung wird übergangen');
   assertEquals(bewegt.split('<g class="b"').length - 1, 2, 'Weißer Grund und Farben wachsen nicht gemeinsam');
+  assert(bewegt.indexOf('<g transform="translate(461 118)') > bewegt.lastIndexOf('<path '), 'Die Blüte liegt hinter der Schrift');
+  assert(/<span class="mk-portal">Portal<\/span>/.test(s), 'Das Wort Portal fehlt an der Marke');
+  assert(/rx: window\.RH_MARKE === 'rpi' \? 0 : unter \? 22 : 19/.test(consoleScript()), 'Die Mitte der Blume ist in der Fassung nicht eckig');
   for (const v of ['v-material', 'v-fortbildungen', 'v-personen', 'v-news', 'v-communities']) assert(s.includes(`'${v}': [`), 'Unterseite ohne Kennzeichnung: ' + v);
 });
