@@ -1,0 +1,39 @@
+# ADR-0022: Vergleich zweier Fassungen, „ReliHub“ und „rpi-virtuell“
+
+## Status
+Zur Entscheidung · 14.12.2026 · Arbeitshypothese, kein Beschluss
+
+## Kontext
+Offen ist, ob der Hub eine eigene Marke bleibt oder ob er das neue rpi-virtuell ist. Für beides gibt es Gründe. Eine neue Marke braucht Jahre, bis sie trägt, und rpi-virtuell ist eingeführt. Zugleich läuft das bisherige rpi-virtuell weiter, und eine Seite gleichen Namens darf nicht zur Zentrale werden, die man als einzige braucht. Im Gespräch allein ließ sich das nicht klären. Es braucht beide Fassungen nebeneinander, an derselben Seite und mit denselben Daten.
+
+Zwei Leitlinien gelten für beide Fassungen:
+
+1. **Durchreiche.** Die Seite zeigt, was im Datenraum liegt, und führt zur Quelle. Sie wählt für religionsbezogene Bildung aus, hält aber nichts fest.
+2. **Die Person in der Mitte.** Was jemand einstellt, sammelt und teilt, hängt an seinem Schlüssel und geht auf jede angeschlossene Seite mit.
+
+## Entscheidung
+1. **Ein Umschalter oben auf der Seite** wechselt zwischen „ReliHub“ und „rpi-virtuell“. Die Wahl steht in der Adresse (`?marke=rpi`, `?marke=relihub`) und wird im Browser gemerkt. Ohne Angabe gilt die bisherige Fassung.
+2. **Die Fassung rpi-virtuell ändert vier Dinge:**
+   - Die Marke im Kopf ist das Zeichen von rpi-virtuell mit blühendem i-Punkt. Die fünf Kreise tragen die Farben der Steuerung, der Punkt bleibt als freie Mitte stehen.
+   - Der Name „ReliHub“ wird in allen Texten durch „rpi-virtuell“ ersetzt, samt Artikel.
+   - rpi-virtuell steht nicht mehr als Ort unter den Orten, in der Leiste und bei den Partnerseiten. Es ist das Ganze.
+   - Die Unterseiten für Material, Termine, Personen, News und Communities nennen ihr Ding neben der Marke, tragen dessen Farbe als Linie und sind eckig gezeichnet. Die Startseite bleibt rund.
+3. **Die Mitte der Blume** trägt in dieser Fassung das Blau der Marke.
+4. **Nichts an den Daten ändert sich.** Abfragen, Anmeldung und Senden sind in beiden Fassungen gleich.
+
+## Umsetzung
+- Die Fassung wird am Anfang des ersten Skripts bestimmt (`window.RH_MARKE`, Klasse `marke-rpi` am Wurzelelement).
+- `mkText` schreibt den Namen um. Ein Beobachter wendet es auf Texte und ausgewählte Attribute an, auch in den Schattenbäumen von Blume und Leiste. Skripte, Stile, Eingabefelder und der Umschalter bleiben unberührt.
+- `mkMarke` tauscht das Zeichen im Kopf und kennzeichnet die Unterseiten.
+- Die Marke liegt als `logo/rpi-virtuell-bluete.svg` vor. `logo/relihub-blume.svg` trägt jetzt ebenfalls die Farben der Steuerung.
+- Der Wechsel lädt die Seite neu, weil die Listen der Orte beim Start gekürzt werden.
+
+## Grenzen
+- Das Ersetzen von Wörtern ist ein Mittel für den Vergleich, kein Zustand für den Betrieb. Fällt die Entscheidung, werden die Texte von Hand gesetzt und der Umschalter entfällt.
+- Der Anmeldeweg im Rahmen und die Seiten zur Redaktion und zur Community-Liste nennen weiter „ReliHub“.
+- In der Liste der Communities erscheint rpi-virtuell weiter, wenn sein Schlüssel im Datenraum als Community geführt ist.
+- Der Materialpool lädt als eigene Seite im Rahmen. Seine Gestaltung liegt nicht beim Hub.
+- Nicht berührt sind die Fragen nach Adresse, bisherigen Diensten und dem Weiterlauf des alten rpi-virtuell.
+
+## Barrierefreiheit
+Der Umschalter ist eine beschriftete Gruppe mit zwei Knöpfen, die ihren Stand ansagen. Weiß auf dem Blau der Marke hält 4,5 zu 1. Die Marke im Kopf hat einen Alternativtext. Nicht geprüft sind Screenreader und Zoom in der neuen Fassung.
