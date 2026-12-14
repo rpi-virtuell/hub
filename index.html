@@ -1058,6 +1058,40 @@ a.bl-all{text-decoration:none}
 .an-knopf button.an-zustand{border-color:var(--x-hub);background:var(--t-hub);color:var(--x-hub);cursor:default}
 .an-knopf small{font-size:12px;color:var(--muted)}
 .an-btn:focus-visible,.an-knopf button:focus-visible,.an-ansehen input:focus-visible,.an-zu button:focus-visible,.an-klein a:focus-visible,.an-liste a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* Profil bearbeiten: eigener Kasten auf der Profilseite; Felder wie im Datenraum (Bild, Banner, Name, Beschreibung, pädagogischer Kontext, Website) */
+.pb-dialog{width:min(720px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;border:0;border-radius:14px;padding:0;color:var(--ink);background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.pb-dialog::backdrop{background:rgba(29,29,27,.45)}
+.pb-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 0}
+.pb-kopf h2{margin:0;color:var(--x-hub)}
+.pb-zu{font:inherit;font-size:18px;min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.pb-dialog .an-fehler{margin:10px 20px 0}
+#pbFelder{padding:6px 20px 16px}
+#pbFelder h3{margin:20px 0 8px;font-size:17px;color:var(--x-hub)}
+#pbFelder label,#pbFelder legend{display:block;margin:12px 0 4px;padding:0;font-weight:600;font-size:15px}
+#pbFelder input[type=text],#pbFelder input[type=url],#pbFelder textarea,#pbFelder select{box-sizing:border-box;width:100%;font:inherit;color:#1B2B2A;background:var(--card);border:1px solid #6F8A87;border-radius:8px;padding:9px 10px;min-height:44px}
+#pbFelder textarea{min-height:110px;resize:vertical}
+#pbFelder fieldset{border:0;margin:0;padding:0;min-width:0}
+.pb-klein{margin:4px 0 0;font-size:14px;color:#4A5D5B;line-height:1.45}
+.pb-bild{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pb-bild img{width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--t-hub);border:1px solid var(--line)}
+.pb-blueten{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin:6px 0 0}
+.pb-blueten button{padding:3px;border:2px solid transparent;border-radius:50%;background:transparent;cursor:pointer;line-height:0;min-width:44px;min-height:44px}
+.pb-blueten button[aria-pressed=true]{border-color:var(--x-hub)}
+.pb-blueten img{width:100%;height:auto;border-radius:50%}
+.pb-wahl{display:flex;flex-wrap:wrap;gap:6px 18px}
+#pbFelder .pb-wahl label{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:44px;font-weight:400}
+.pb-wahl input{width:20px;height:20px;margin:0}
+.pb-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0}
+.pb-chips li{display:inline-flex;align-items:center;gap:2px;padding:2px 2px 2px 12px;border-radius:999px;background:var(--t-hub);color:var(--x-hub);font-size:14px;font-weight:600}
+.pb-chips button{font:inherit;min-width:32px;min-height:32px;border:0;border-radius:50%;background:transparent;color:var(--x-hub);cursor:pointer}
+.pb-zeile{display:flex;gap:8px}
+.pb-zeile input{flex:1;min-width:0}
+.pb-zeile .an-btn{flex:none}
+.pb-leiste{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;background:var(--card);border-top:1px solid var(--line)}
+.pb-dialog button:focus-visible,.pb-dialog input:focus-visible,.pb-dialog textarea:focus-visible,.pb-dialog select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pb-dialog button[disabled]{opacity:.55;cursor:not-allowed}
+.pe-kontext{margin:6px 0 8px;max-width:68ch;font-size:14px;color:#36504D}
+.pe-kontext b{font-weight:600}
 .an-du{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:var(--t-hub);color:var(--x-hub);font-size:13px;font-weight:600}
 .an-ich{max-width:1180px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 60px}
 .an-ich:has(+.an-konsole:not([hidden])){padding-bottom:0}
@@ -2004,6 +2038,15 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   <form method="dialog" class="an-zu"><button type="submit" aria-label="Schließen">✕</button></form>
   <p class="an-fehler" id="anFehler" role="alert" hidden></p>
   <div id="anWeg"></div>
+</dialog>
+
+<dialog class="pb-dialog" id="profilBearbeiten" aria-labelledby="pbTitel">
+  <form id="pbForm" novalidate>
+    <div class="pb-kopf"><h2 id="pbTitel">Profil bearbeiten</h2><button type="button" class="pb-zu" data-pb-zu aria-label="Schließen">✕</button></div>
+    <p class="an-fehler" id="pbFehler" role="alert" hidden></p>
+    <div id="pbFelder"></div>
+    <div class="pb-leiste"><button type="button" class="an-btn zweit" data-pb-zu>Abbrechen</button><button type="submit" class="an-btn" id="pbSpeichern">Profil speichern</button></div>
+  </form>
 </dialog>
 
 <script>
@@ -6675,11 +6718,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Profil, Mitgliedsliste (kind 30000, d=communities) und Folgeliste (kind 3) der angemeldeten Person in einer Abfrage je Relay */
   function ichLaden() {
     const hex = ICH.hex, lauf = ichLauf;
-    return hubFetch('ich:' + hex, [{ kinds: [0], authors: [hex], limit: 1 }, { kinds: [30000], authors: [hex], '#d': ['communities'], limit: 1 }, { kinds: [3], authors: [hex], limit: 1 }]).then(evs => {
+    return hubFetch('ich:' + hex, [{ kinds: [0], authors: [hex], limit: 1 }, { kinds: [30000], authors: [hex], '#d': ['communities'], limit: 1 }, { kinds: [3], authors: [hex], limit: 1 }, { kinds: [10015], authors: [hex], limit: 1 }]).then(evs => {
       if (lauf !== ichLauf) return;
       const neuestes = (kind, d) => evs.filter(e => e && e.kind === kind && e.pubkey === hex && (d == null || tagWert(e, 'd') === d)).sort((a, b) => b.created_at - a.created_at)[0] || null;
       const k0 = neuestes(0), pa = k0 && profilAus(k0), vorher = ichDaten;
       ichDaten = { antwort: evs.length > 0, profil: pa ? Object.assign(pa, { zeit: k0.created_at }) : null, liste: null, kontakte: null };
+      let roh = null; try { roh = k0 ? JSON.parse(k0.content) : null; } catch (e) {}
+      const k10015 = neuestes(10015); ichDaten.kontext = pbKontext(roh); if (k10015) ichDaten.kontext.interests = pbInteressen(k10015);   // pädagogischer Kontext; die Liste der Interessen geht vor
       [neuestes(30000, 'communities'), neuestes(3), vorher && vorher.liste, vorher && vorher.kontakte].forEach(ichListeMerken);   // Gesendetes dieser Sitzung bleibt, wenn es neuer ist
       kopfzeilen(); RelihubLeiste.setItems(leisteItems()); akZeichnen();
       try { sbRender(); } catch (e) {}   // Name und Bild im Kopf der rechten Spalte
@@ -6952,6 +6997,203 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     else if (pfad === 'materialpool' && mpAktuell) mpDetail(mpAktuell.d, mpAktuell.pk);
     else if (pfad === 'profil') ichRender();
   }
+  // ── Profil bearbeiten ──
+  // Felder wie im Datenraum: Bild, Banner, Name, Beschreibung, pädagogischer Kontext (Bildungsbereich, Fächer, Interessen, Orte) und Website.
+  // Gespeichert wird ein kind 0, das über dem bisherigen Profil liegt: Felder, die der Hub nicht kennt, und die Tags bleiben. Die Interessen stehen in der Liste kind 10015.
+  // Hochgeladen wird im Hub nichts: Ein Bild ist eine der freien Blüten oder eine https-Adresse.
+  const PB_BEREICH_NS = 'https://edufeed.org/ns/bildungsbereich#', PB_FACH_NS = 'http://w3id.org/kim/schulfaecher/';
+  const PB_BEREICHE = [['schule', 'Schule', 'School'], ['hochschule', 'Hochschule', 'Higher Education'], ['extra', 'Non-formale und informelle Bildung', 'Non-formal and informal education'], ['konfi', 'Konfi-Arbeit', 'Confirmation program']];
+  const PB_FAECHER = [['s1000','Alt-Griechisch'],['s1048','Arbeitslehre'],['s1040','Astronomie'],['s1049','Berufs- und Studienorientierung'],['s1001','Biologie'],['s1002','Chemie'],['s1003','Chinesisch'],['s1004','Darstellendes Spiel'],['s1005','Deutsch'],['s1006','Deutsch als Zweitsprache'],['s1041','Deutsche Gebärdensprache'],['s1007','Englisch'],['s1044','Ernährung'],['s1045','Erziehungswissenschaften'],['s1008','Ethik'],['s1009','Französisch'],['s1050','Fremdsprachen'],['s1010','Geografie'],['s1011','Geschichte'],['s1042','Gesellschaftswissenschaften'],['s1012','Gesundheit'],['s1047','Hauswirtschaft'],['s1034','Hebräisch'],['s1051','Herkunftssprachen'],['s1013','Informatik'],['s1014','Italienisch'],['s1035','Japanisch'],['s1015','Kunst'],['s1016','Latein'],['s1017','Mathematik'],['s1046','Medienbildung'],['s1019','MINT'],['s1020','Musik'],['s1052','Naturwissenschaften'],['s1036','Neugriechisch'],['s1053','Niederdeutsch'],['s1021','Philosophie'],['s1022','Physik'],['s1023','Politik'],['s1037','Polnisch'],['s1038','Portugiesisch'],['s1043','Psychologie'],['s1054','Recht'],['s1055','Religion'],['s1056','Religionslehre (alevitisch)'],['s1024','Religionslehre (evangelische)'],['s1025','Religionslehre (islamisch)'],['s1057','Religionslehre (jüdisch)'],['s1026','Religionslehre (katholische)'],['s1027','Russisch'],['s1028','Sachunterricht'],['s1029','Sexualerziehung'],['s1039','Sorbisch'],['s1058','Sozialkunde'],['s1030','Spanisch'],['s1031','Sport'],['s1059','Technik'],['s1060','Textiles Gestalten'],['s1032','Türkisch'],['s1061','Werken und Gestalten'],['s1033','Wirtschaftskunde']];   // Schulfächer: Werteliste von KIM (CC0), Kennung und Name
+  const PB_BLUETEN = [['01-sechs-blau-himmel','71cc7220d118ee0e46481c289bb5fdfcba111d21ec67a5060f64abb82ca44d27','Blüte mit sechs runden Blättern in Blau und Himmelblau'],['02-acht-gelb-orange','f480bc5c864f35637a878923dcb4adedacb858635ffc1f7af57fd72e5d17e239','Blüte mit acht ovalen Blättern in Gelb und Orange'],['03-tropfen-tuerkis-mint','290a7dbf5b0334db717f8b9195012989f7faafa7850673abb3a6548e69703c6f','Blüte mit sechs tropfenförmigen Blättern in Türkis und Mint'],['04-spitz6-pink-rosa','1a9dbabea7e68e4477eb367edb44436fcab0c74caa2c3acdb338e8a8c85af4f0','Blüte mit sechs spitzen Blättern in zwei Kränzen in Pink und Rosa'],['05-strahlen-gruen-gelb','f9a4eeeeae946b56a15c032e762d1d357c8511883b83fb2166f3148343a83462','Blüte mit zwölf schmalen Blättern in Grün und Gelb'],['06-spitz8-himmel-blau','f6b0480239a438318302acb1a7538714c7a8929719c1000c355deb9d0bd91fe4','Blüte mit acht spitzen Blättern in Himmelblau und Blau'],['07-sechs-rot-rosa','18a7953c7c2f72019eaacd3359d964c4045fae48d8b0835ad16caa8869665095','Blüte mit sechs runden Blättern in Rot und Rosa'],['08-tropfen-pflaume-lila','91e6ebb3179546b40779dbff98e5defe4ee5b99cf6b6da81539dec4e6c4bad96','Blüte mit sechs tropfenförmigen Blättern in Pflaume und Lila'],['09-acht-tuerkis-himmel','a2c313244eb3384d9a7e32c10c80e6c89b1e61859b2fb66fa61c7663c07a6c73','Blüte mit acht ovalen Blättern in Türkis und Himmelblau'],['10-spitz6-senf-rot','9cb9b8a3dd4d779ecc0bb098cb99374f71bbc2f5b3cdd8e58a5f6040cbf236f9','Blüte mit sechs spitzen Blättern in zwei Kränzen in Senf und Rot']];   // die zehn freien Blüten (CC0): Datei in avatare/, Fingerabdruck des PNG im Datenraum, Beschreibung
+  const PB_BILD = /^https:\/\/[^\s"<>]+$/, PB_WEB = /^https?:\/\/[^\s"<>]+$/;
+  let pb = null, pbRoh = null;   // Stand des offenen Kastens; zuletzt in dieser Sitzung Gespeichertes ({ hex, profil, liste }), falls ein Relay noch die ältere Fassung liefert
+  /** Texte gestutzt, ohne leere und ohne Doppelte (Groß- und Kleinschreibung egal, die erste Schreibweise bleibt). Rein. */
+  function pbOhneDoppelte(l) {
+    const s = new Set();
+    return l.map(x => x.trim()).filter(x => x && !s.has(x.toLowerCase()) && s.add(x.toLowerCase()));
+  }
+  /** Pädagogischer Kontext aus dem Inhalt eines kind 0 (Feld `edufeed`), nachsichtig gelesen: immer Listen; Begriffe brauchen eine Kennung, Orte einen Namen. Rein. */
+  function pbKontext(c) {
+    const e = c && typeof c.edufeed === 'object' && c.edufeed && !Array.isArray(c.edufeed) ? c.edufeed : {};
+    const begriffe = l => { const s = new Set(); return (Array.isArray(l) ? l : []).filter(x => x && typeof x === 'object' && typeof x.id === 'string' && !s.has(x.id) && s.add(x.id)); };
+    const orte = (Array.isArray(e.locations) ? e.locations : []).filter(o => o && typeof o === 'object' && typeof o.name === 'string' && o.name.trim()).map(o => Object.assign({ name: o.name.trim() }, Number.isFinite(o.lat) && Number.isFinite(o.lng) ? { lat: o.lat, lng: o.lng } : {}));
+    return { educationalLevels: begriffe(e.educationalLevels), subjects: begriffe(e.subjects), locations: orte, interests: pbOhneDoppelte((Array.isArray(e.interests) ? e.interests : []).filter(i => typeof i === 'string')) };
+  }
+  /** Interessen aus der Liste kind 10015 (t-Tags). Rein. */
+  function pbInteressen(ev) {
+    return pbOhneDoppelte((ev && Array.isArray(ev.tags) ? ev.tags : []).filter(t => Array.isArray(t) && t[0] === 't' && typeof t[1] === 'string').map(t => t[1]));
+  }
+  /** Name eines Begriffs (Bildungsbereich, Fach): deutsch, sonst englisch, sonst der erste, sonst die Kennung. Rein. */
+  function pbLabel(c) {
+    const l = c && c.prefLabel && typeof c.prefLabel === 'object' ? c.prefLabel : {}, n = l.de || l.en || Object.values(l)[0];
+    return typeof n === 'string' && n ? n : String((c && c.id) || '');
+  }
+  /** Neuer Inhalt des kind 0: Das bisherige Profil (`alt` oder null) bleibt, die Felder des Kastens liegen darüber; geleerte Felder gehen als '' hinaus.
+   *  Der Name wird nur geschrieben, wenn er geändert ist (`nameAlt`); `display_name` folgt ihm dann, wo es das Feld schon gibt oder das Profil neu ist (der Hub zeigt es zuerst).
+   *  Das Feld `edufeed` wird ganz ersetzt, ohne Interessen (die stehen in kind 10015). Rein. */
+  function pbInhalt(alt, f) {
+    const c = Object.assign({}, alt && typeof alt === 'object' && !Array.isArray(alt) ? alt : {}, { about: f.about, picture: f.picture, banner: f.banner, website: f.website });
+    if (!alt || f.name !== f.nameAlt || typeof c.name !== 'string') {
+      c.name = f.name;
+      if (!alt || typeof c.display_name === 'string') c.display_name = f.name;
+    }
+    c.edufeed = { educationalLevels: f.educationalLevels, subjects: f.subjects, locations: f.locations };
+    return c;
+  }
+  /** Liste der Interessen (kind 10015) als Vorlage: Alle Tags außer t und der Inhalt bleiben, die t-Tags sind die neuen Interessen. null, wenn sich nichts ändert. Rein. */
+  function pbListe(alt, neu) {
+    const bisher = pbInteressen(alt);
+    if (bisher.length === neu.length && bisher.every((x, i) => x === neu[i])) return null;
+    const rest = (alt && Array.isArray(alt.tags) ? alt.tags : []).filter(t => Array.isArray(t) && t[0] !== 't').map(t => t.slice());
+    return { kind: 10015, content: alt && typeof alt.content === 'string' ? alt.content : '', tags: [...rest, ...neu.map(x => ['t', x])] };
+  }
+  /** Meldung im Kasten (er liegt über dem Toast); leer blendet sie aus */
+  function pbMeldung(text) {
+    const f = document.getElementById('pbFehler');
+    f.textContent = text; f.hidden = !text;
+  }
+  /** Kasten öffnen: Profil und Interessen frisch von den Relays, ohne Zwischenspeicher. Antworten die Relays nicht, gibt es keine Felder, damit kein Profil blind überschrieben wird. */
+  function pbAuf() {
+    if (!ICH.kann || !ICH.hex) { toast('Zum Bearbeiten bitte mit Schlüssel anmelden.'); return Promise.resolve(false); }
+    const hex = ICH.hex, lauf = ichLauf, dlg = document.getElementById('profilBearbeiten'), felder = document.getElementById('pbFelder'), knopf = document.getElementById('pbSpeichern');
+    pb = null; pbMeldung(''); felder.innerHTML = '<p class="pe-satz">Dein Profil wird geladen …</p>'; knopf.disabled = true;
+    if (!dlg.open) dlg.showModal();
+    return hubFetch('ich:bearbeiten:' + hex, [{ kinds: [0], authors: [hex], limit: 1 }, { kinds: [10015], authors: [hex], limit: 1 }, { kinds: [0], authors: [FO_HEX], limit: 1 }], { bericht: true }).then(({ events }) => {   // dritter Filter: Gesundheitsblick
+      if (lauf !== ichLauf || !dlg.open) return false;
+      if (!events.length) { felder.innerHTML = '<p class="pe-satz">Die Relays antworten gerade nicht. Bearbeiten geht erst, wenn dein bisheriges Profil gelesen werden kann.</p>'; return false; }
+      const eigen = pbRoh && pbRoh.hex === hex ? [pbRoh.profil, pbRoh.liste] : [];
+      const neuestes = kind => [...events, ...eigen].filter(e => e && e.kind === kind && e.pubkey === hex).sort((a, b) => b.created_at - a.created_at)[0] || null;
+      const ev = neuestes(0), liste = neuestes(10015);
+      let alt = null; try { alt = ev ? JSON.parse(ev.content) : null; } catch (e) {}
+      if (!alt || typeof alt !== 'object' || Array.isArray(alt)) alt = null;
+      const text = (x, n) => typeof x === 'string' ? x.trim().slice(0, n) : '', k = pbKontext(alt);
+      pb = { hex, alt, tags: ev && Array.isArray(ev.tags) ? ev.tags : [], liste, name: alt ? text(alt.display_name, 80) || text(alt.name, 80) : '', about: alt ? text(alt.about, 4000) : '', picture: alt ? text(alt.picture, 500) : '', banner: alt ? text(alt.banner, 500) : '', website: alt ? text(alt.website, 500) : '',
+        educationalLevels: k.educationalLevels, subjects: k.subjects, locations: k.locations, interests: liste ? pbInteressen(liste) : k.interests };
+      pbZeichnen(); knopf.disabled = false;
+      return true;
+    }, () => false);
+  }
+  /** Felder des Kastens aus `pb` zeichnen */
+  function pbZeichnen() {
+    const wahl = new Set(pb.educationalLevels.map(c => c.id));
+    const blueten = PB_BLUETEN.map(([datei, x, alt]) => `<button type="button" data-pb-bluete="https://blossom.edufeed.org/${x}.png" aria-pressed="false" aria-label="${esc(alt)}"><img src="avatare/avatar-${datei}.svg" alt="" width="56" height="56" loading="lazy"></button>`).join('');
+    const chips = feld => `<ul class="pb-chips" data-pb-chips="${feld}"></ul>`;
+    document.getElementById('pbFelder').innerHTML = '<h3>Wer bist du?</h3>'
+      + `<fieldset><legend>Profilbild</legend><div class="pb-bild"><img id="pbBildVorschau" alt="Dein Profilbild" hidden><p class="pb-klein">Wähle eine der freien Blüten oder gib die Adresse eines eigenen Bilds an.</p></div><div class="pb-blueten" role="group" aria-label="Freie Blüten">${blueten}</div>`
+      + `<label for="pbBild">Adresse eines eigenen Bilds</label><input type="url" id="pbBild" inputmode="url" placeholder="https://…" maxlength="500" value="${esc(pb.picture)}"><p class="pb-klein">Nimm nur ein Bild, das du zeigen darfst. Ohne Adresse bleibt das Profil ohne Bild.</p>`
+      + '<p><button type="button" class="an-btn zweit" disabled aria-describedby="pbHochHinweis">Eigenes Bild hochladen</button></p><p class="pb-klein" id="pbHochHinweis">Das Hochladen wird erst freigeschaltet, wenn dein Konto verifiziert ist.</p></fieldset>'
+      + `<label for="pbBanner">Adresse eines Bannerbilds</label><input type="url" id="pbBanner" inputmode="url" placeholder="https://…" maxlength="500" value="${esc(pb.banner)}">`
+      + `<label for="pbName">Name *</label><input type="text" id="pbName" required maxlength="80" autocomplete="nickname" placeholder="Dein Name oder Spitzname" value="${esc(pb.name)}">`
+      + `<h3>Beschreibung: Wie möchtest du gesehen werden?</h3><label for="pbUeber">Über mich</label><textarea id="pbUeber" maxlength="4000" placeholder="Erzähl etwas über dich">${esc(pb.about)}</textarea>`
+      + '<h3>Dein pädagogischer Kontext</h3>'
+      + `<fieldset><legend>In welchem Bildungsbereich arbeitest du?</legend><div class="pb-wahl">${PB_BEREICHE.map(([k, de]) => `<label><input type="checkbox" data-pb-bereich="${k}"${wahl.has(PB_BEREICH_NS + k) ? ' checked' : ''}>${esc(de)}</label>`).join('')}</div></fieldset>`
+      + `<label for="pbFach">Fächer</label>${chips('subjects')}<div id="pbFachWahl"><select id="pbFach"><option value="">Fach wählen …</option>${PB_FAECHER.map(([id, name]) => `<option value="${id}">${esc(name)}</option>`).join('')}</select></div><p class="pb-klein" id="pbFachHinweis">Fächer kannst du wählen, wenn du „Schule“ oder „Non-formale und informelle Bildung“ angekreuzt hast.</p>`
+      + `<label for="pbInteresse">Interessen</label>${chips('interests')}<div class="pb-zeile"><input type="text" id="pbInteresse" maxlength="60" placeholder="z. B. Friedensbildung"><button type="button" class="an-btn zweit" data-pb-dazu="interests">Hinzufügen</button></div>`
+      + `<label for="pbOrt">Orte, mit denen du dich verbunden fühlst</label>${chips('locations')}<div class="pb-zeile"><input type="text" id="pbOrt" maxlength="80" placeholder="z. B. Münster"><button type="button" class="an-btn zweit" data-pb-dazu="locations">Hinzufügen</button></div><p class="pb-klein">Hilft später, dich lokal zu vernetzen. Mehrere Orte sind möglich.</p>`
+      + `<h3>Website</h3><label for="pbWeb">Adresse deiner Website</label><input type="url" id="pbWeb" inputmode="url" placeholder="https://…" maxlength="500" value="${esc(pb.website)}">`
+      + '<p class="pb-klein">Dein Profil ist öffentlich und liegt unter deinem Schlüssel im Datenraum. Angaben aus anderen Anwendungen, die der ReliHub nicht kennt, bleiben beim Speichern erhalten.</p>';
+    pbChips(); pbBildZeigen();
+  }
+  /** Gewählte Fächer, Interessen und Orte als Marken zum Entfernen; die Fächerwahl nur mit passendem Bildungsbereich */
+  function pbChips() {
+    const liste = (feld, name) => {
+      const ul = document.querySelector(`[data-pb-chips="${feld}"]`);
+      if (ul) ul.innerHTML = pb[feld].map((x, i) => { const n = esc(name(x)); return `<li>${n}<button type="button" data-pb-weg="${feld}" data-i="${i}" aria-label="${n} entfernen">✕</button></li>`; }).join('');
+    };
+    liste('subjects', pbLabel); liste('interests', x => x); liste('locations', o => o.name);
+    const mitFach = pb.educationalLevels.some(c => c.id === PB_BEREICH_NS + 'schule' || c.id === PB_BEREICH_NS + 'extra'), hat = new Set(pb.subjects.map(c => c.id));
+    document.getElementById('pbFachWahl').hidden = !mitFach; document.getElementById('pbFachHinweis').hidden = mitFach;
+    document.querySelectorAll('#pbFach option').forEach(o => { o.disabled = !!o.value && hat.has(PB_FACH_NS + o.value); });
+  }
+  /** Vorschau des Profilbilds und Markierung der gewählten Blüte aus dem Adressfeld */
+  function pbBildZeigen() {
+    const url = document.getElementById('pbBild').value.trim(), img = document.getElementById('pbBildVorschau'), ok = PB_BILD.test(url);
+    img.hidden = !ok; if (ok) img.src = url; else img.removeAttribute('src');
+    document.querySelectorAll('[data-pb-bluete]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pbBluete === url)));
+  }
+  /** Getipptes Interesse oder getippten Ort übernehmen (ohne Doppelte); Orte nur mit Namen, weil der Hub keinen Ortsdienst fragt */
+  function pbDazu(feld) {
+    const ein = document.getElementById(feld === 'interests' ? 'pbInteresse' : 'pbOrt'), wert = ein.value.trim();
+    ein.value = '';
+    if (!pb || !wert) return;
+    if (feld === 'interests') pb.interests = pbOhneDoppelte([...pb.interests, wert]);
+    else if (!pb.locations.some(o => o.name.toLowerCase() === wert.toLowerCase())) pb.locations = [...pb.locations, { name: wert }];
+    pbChips();
+  }
+  /** Speichern: prüfen, das kind 0 über das bisherige Profil legen, danach die Interessen (kind 10015), wenn sie sich geändert haben. Schließt den Kasten, wenn alles angenommen ist. */
+  function pbSpeichern() {
+    if (!pb || akLaeuft) return Promise.resolve(false);
+    const hex = pb.hex, wert = id => document.getElementById(id).value.trim(), knopf = document.getElementById('pbSpeichern');
+    if (!ICH.kann || ICH.hex !== hex) { pbMeldung('Du bist nicht mehr mit diesem Schlüssel angemeldet; nichts gespeichert.'); return Promise.resolve(false); }
+    pbDazu('interests'); pbDazu('locations');   // was noch im Feld steht, gilt mit
+    const f = { name: wert('pbName').slice(0, 80), nameAlt: pb.name, about: wert('pbUeber').slice(0, 4000), picture: wert('pbBild'), banner: wert('pbBanner'), website: wert('pbWeb'), educationalLevels: pb.educationalLevels, subjects: pb.subjects, locations: pb.locations };
+    const fehler = !f.name ? ['pbName', 'Bitte gib einen Namen an.']
+      : f.picture && !PB_BILD.test(f.picture) ? ['pbBild', 'Die Adresse des Profilbilds muss mit https:// beginnen.']
+      : f.banner && !PB_BILD.test(f.banner) ? ['pbBanner', 'Die Adresse des Bannerbilds muss mit https:// beginnen.']
+      : f.website && !PB_WEB.test(f.website) ? ['pbWeb', 'Die Adresse der Website muss mit https:// oder http:// beginnen.'] : null;
+    if (fehler) { pbMeldung(fehler[1]); document.getElementById(fehler[0]).focus(); return Promise.resolve(false); }
+    const neu = pbInhalt(pb.alt, f), content = JSON.stringify(neu), tags = pb.tags, interessen = pb.interests.slice(), vorlage = pbListe(pb.liste, interessen), jetzt = Math.floor(Date.now() / 1000);
+    pbMeldung(''); knopf.disabled = true; knopf.textContent = 'Speichert …'; akLaeuft = true;
+    return signierenUndSenden({ kind: 0, tags, content }, 'Profil gespeichert').then(ok => {
+      if (!ok) return 'nichts';
+      const profil = { kind: 0, pubkey: hex, created_at: jetzt, tags, content };
+      pbRoh = { hex, profil, liste: pbRoh && pbRoh.hex === hex ? pbRoh.liste : null };
+      if (pb && pb.hex === hex) { pb.alt = neu; pb.name = f.name; }
+      if (ICH.hex === hex) {
+        const pa = profilAus(profil);
+        if (!ichDaten) ichDaten = { antwort: true, profil: null, liste: null, kontakte: null };
+        ichDaten.profil = pa ? Object.assign(pa, { zeit: jetzt }) : null;
+        ichDaten.kontext = Object.assign(pbKontext(neu), { interests: ichDaten.kontext ? ichDaten.kontext.interests : [] });
+        try { sessionStorage.removeItem('relihub:ich:' + hex); } catch (e) {}   // nach dem Neuladen nicht das alte Profil aus dem Zwischenspeicher
+      }
+      if (!vorlage) return 'alles';
+      return signierenUndSenden(vorlage, 'Interessen gespeichert').then(ok2 => {
+        if (!ok2) return 'teil';
+        pbRoh.liste = Object.assign({ pubkey: hex, created_at: jetzt }, vorlage);
+        if (pb && pb.hex === hex) pb.liste = pbRoh.liste;
+        if (ICH.hex === hex && ichDaten && ichDaten.kontext) ichDaten.kontext.interests = interessen;
+        return 'alles';
+      });
+    }).catch(() => 'nichts').then(erg => {
+      akLaeuft = false; knopf.disabled = false; knopf.textContent = 'Profil speichern';
+      if (erg === 'alles') { document.getElementById('profilBearbeiten').close(); pb = null; }
+      else pbMeldung(erg === 'teil' ? 'Das Profil ist gespeichert, die Interessen noch nicht. Bitte speichere noch einmal.' : 'Nichts gespeichert: Das Signieren wurde abgebrochen, oder kein Relay hat das Profil angenommen.');
+      kopfzeilen(); try { sbRender(); } catch (e) {}
+      akZeichnen();
+      return erg === 'alles';
+    });
+  }
+  (() => {   // Bedienung des Kastens; geöffnet wird er über Knöpfe mit data-pb-auf
+    const dlg = document.getElementById('profilBearbeiten');
+    document.addEventListener('click', e => { if (e.target.closest('[data-pb-auf]')) pbAuf(); });
+    dlg.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-pb-zu')) { dlg.close(); pb = null; return; }
+      if (!pb) return;
+      if (t.dataset.pbBluete) { document.getElementById('pbBild').value = t.dataset.pbBluete; pbBildZeigen(); }
+      else if (t.dataset.pbWeg && Array.isArray(pb[t.dataset.pbWeg])) { pb[t.dataset.pbWeg] = pb[t.dataset.pbWeg].filter((x, i) => i !== Number(t.dataset.i)); pbChips(); }
+      else if (t.dataset.pbDazu) pbDazu(t.dataset.pbDazu);
+    });
+    dlg.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || !e.target.matches('#pbInteresse, #pbOrt')) return;
+      e.preventDefault(); pbDazu(e.target.id === 'pbInteresse' ? 'interests' : 'locations');   // Eingabetaste fügt hinzu, statt zu speichern
+    });
+    dlg.addEventListener('input', e => { if (e.target.id === 'pbBild') pbBildZeigen(); });
+    dlg.addEventListener('change', e => {
+      if (!pb) return;
+      if (e.target.id === 'pbFach' && e.target.value) {
+        const fach = PB_FAECHER.find(x => x[0] === e.target.value), id = PB_FACH_NS + e.target.value;
+        if (fach && !pb.subjects.some(c => c.id === id)) pb.subjects = [...pb.subjects, { id, prefLabel: { de: fach[1] }, vocab: 'schulfaecher' }];
+        e.target.value = ''; pbChips();
+      } else if (e.target.matches('[data-pb-bereich]')) {
+        const fremd = pb.educationalLevels.filter(c => !PB_BEREICHE.some(b => PB_BEREICH_NS + b[0] === c.id));   // Begriffe, die der Hub nicht kennt, bleiben
+        const gewaehlt = PB_BEREICHE.filter(b => dlg.querySelector(`[data-pb-bereich="${b[0]}"]`).checked).map(b => ({ id: PB_BEREICH_NS + b[0], prefLabel: { de: b[1], en: b[2] } }));
+        pb.educationalLevels = [...gewaehlt, ...fremd]; pbChips();
+      }
+    });
+    dlg.addEventListener('close', () => { pb = null; });
+    document.getElementById('pbForm').addEventListener('submit', e => { e.preventDefault(); pbSpeichern(); });
+  })();
   /** Route #profil: angemeldet das eigene Profil (eine Abfrage für Veröffentlichungen und Sammlungen), sonst die Persona */
   function ichOpen() {
     ichRender();
@@ -6972,11 +7214,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     document.getElementById('konsoleRahmen').hidden = false;   // die Einstellung der Konsole gehört zum eigenen Profil, nicht zur Beispielansicht
     const npub = zuschnittNpub(ICH.hex), d = ichDaten, inh = ichInhalte, modus = ICH.kann ? 'angemeldet' : 'nur ansehen';
     if (!d) { box.innerHTML = '<h1>Mein Profil</h1><p class="pe-satz">Dein Profil wird geladen …</p>'; datenstand('v-profil', 'nachbau', 'Profil laden · ' + modus); return; }
-    const p = d.profil, antwort = d.antwort || !!(inh && inh.antwort);
+    const p = d.profil, antwort = d.antwort || !!(inh && inh.antwort), kx = d.kontext;
+    const kzeile = (titel, l) => l.length ? `<b>${titel}:</b> ${l.map(esc).join(', ')}` : '';
+    const kontext = kx ? [kzeile('Bildungsbereich', kx.educationalLevels.map(pbLabel)), kzeile('Fächer', kx.subjects.map(pbLabel)), kzeile('Interessen', kx.interests), kzeile('Orte', kx.locations.map(o => o.name))].filter(Boolean).join(' · ') : '';
     const kopf = `<div class="pe-kopf">${p ? peAv(p, true) : ''}<div><p class="an-du">Das bist du${ICH.kann ? '' : ' · nur ansehen'}</p><h1>${p ? p.name : esc(npub.slice(0, 14)) + '…'}</h1>`
-      + (p && p.about ? `<p class="pe-about">${p.about}</p>` : '') + (p && p.nip05 ? `<p><small>${p.nip05}</small></p>` : '')
-      + (p ? '' : `<p class="pe-satz">${antwort ? 'Zu deinem Schlüssel liegt noch kein Profil vor; anlegen kannst du es im Datenraum.' : 'Die Relays antworten gerade nicht.'}</p>`)
-      + `<div class="pe-act"><a class="pe-btn" href="#person?p=${esc(npub)}">So sehen dich andere ›</a><button type="button" class="an-btn zweit" data-an-ab>Abmelden</button></div></div></div>`;
+      + (p && p.about ? `<p class="pe-about">${p.about}</p>` : '') + (kontext ? `<p class="pe-kontext">${kontext}</p>` : '') + (p && (p.nip05 || p.web) ? `<p><small>${[p.nip05, p.web ? `<a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a>` : ''].filter(Boolean).join(' · ')}</small></p>` : '')
+      + (p ? '' : `<p class="pe-satz">${antwort ? 'Zu deinem Schlüssel liegt noch kein Profil vor' + (ICH.kann ? '; anlegen kannst du es gleich hier.' : '.') : 'Die Relays antworten gerade nicht.'}</p>`)
+      + `<div class="pe-act">${ICH.kann && antwort ? `<button type="button" class="an-btn" data-pb-auf>${p ? 'Profil bearbeiten' : 'Profil anlegen'}</button>` : ''}<a class="pe-btn" href="#person?p=${esc(npub)}">So sehen dich andere ›</a><button type="button" class="an-btn zweit" data-an-ab>Abmelden</button></div></div></div>`;
     const q = bzQuellen(); if (d.liste) q.mitgliedschaften = q.mitgliedschaften.concat([d.liste]);
     const g = bzBauen(q), comms = bzNachbarn(g.kanten, g.ents, 'p:' + ICH.hex, 'community');
     const cLink = e => { const id = zuschnittCyId(e.pk); return id ? '#community?c=' + id : '#oekosystem?wahl=' + encodeURIComponent(e.id); };
