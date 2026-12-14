@@ -1482,9 +1482,22 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   .tun-zeile{padding:6px 16px;font-size:14px}.tun-zeile button{min-height:34px;padding:4px 12px}
   .st-sicht>span:first-child{display:none}
 }
+/* Vergleich zweier Fassungen (ADR-0022): Umschalter oben, Fassung rpi-virtuell mit Marke, Farbe der Mitte und eckigen Unterseiten */
+.mk-leiste{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:5px 12px;background:#1B2B2A;color:#fff;font:500 13px/1.2 Barlow,system-ui,sans-serif}
+.mk-leiste button{font:inherit;border:1px solid #fff;background:transparent;color:#fff;padding:3px 10px;border-radius:999px;cursor:pointer}
+.mk-leiste button[aria-pressed="true"]{background:#fff;color:#1B2B2A;font-weight:600}
+.mk-leiste button:focus-visible{outline:3px solid #FFD54A;outline-offset:2px}
+html.marke-rpi{--c-hub:#0073AA}
+.mk-logo{width:40px;height:40px;display:block;flex:none}
+html.marke-rpi .brand svg.mark{display:none}
+html.marke-rpi .brand{font-family:Barlow,sans-serif;font-size:20px}
+.mk-unter{padding-left:10px;border-left:3px solid var(--mk,#0073AA)}
+html.marke-rpi .mk-eckig .hub-top,html.marke-rpi .mk-eckig .mp-head{border-bottom:6px solid var(--mk,#0073AA)}
+html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,span,p):not([class*="av"]):not(.sb-logo){border-radius:0!important}
 </style>
 </head>
 <body>
+<div class="mk-leiste" role="group" aria-label="Vergleich zweier Fassungen" data-mk-fest><span>Vergleich der Fassungen</span><button type="button" data-marke="relihub">ReliHub</button><button type="button" data-marke="rpi">rpi-virtuell</button></div>
 
 <!-- ===================== Ansicht 1: Startseite (nicht angemeldet) ===================== -->
 <div class="view" id="v-start">
@@ -2050,6 +2063,13 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
 </dialog>
 
 <script>
+// Vergleich zweier Fassungen (ADR-0022): ?marke=rpi oder ?marke=relihub, gemerkt im Browser
+(function () {
+  var m = null;
+  try { var q = new URLSearchParams(location.search).get('marke'); if (q === 'rpi' || q === 'relihub') localStorage.setItem('relihub:marke', q); m = localStorage.getItem('relihub:marke'); } catch (e) { m = /[?&]marke=rpi(&|$)/.test(location.search) ? 'rpi' : null; }
+  window.RH_MARKE = m === 'rpi' ? 'rpi' : 'relihub';
+  if (window.RH_MARKE === 'rpi') document.documentElement.classList.add('marke-rpi');
+})();
 /*!
  * ReliHub-Steuerkonsole – Steuerelement (Prototyp)
  * FOERBICO · nach dem Projektlogo (fünf überlagerte Kreise)
@@ -2145,6 +2165,7 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   // Farbe einer Knospe, wenn sie zu einem anderen Ding gehört als ihr Blatt: „Materialien“ am Blatt „ich“ trägt die Farbe der Materialien
   // Communities gehören zu den Menschen und tragen deren Farbe; Violett steht für Artikel. Blau heißt: Das mache ich mit meinen eigenen Dingen.
   const FARBE = { ich: ['#2A3B8E', '#FFFFFF'], menschen: ['#AF4112', '#FFFFFF'], communities: ['#B549F0', '#1B0A2A'], material: ['#85992C', '#1B2400'], termine: ['#DAB000', '#2B1A00'], news: ['#F1693E', '#2B1000'], gespraeche: ['#B549F0', '#1B0A2A'] };   // Werte aus dem Erscheinungsbild des Instituts (ADR-0017)
+  if (window.RH_MARKE === 'rpi') FARBE.ich = ['#0073AA', '#FFFFFF'];   // Fassung rpi-virtuell (ADR-0022): die Mitte in der Farbe der Marke
   // Belegung nach ADR-0015: ich, Menschen, Materialien, Termine, Artikel. Die Knospen sind die Wege zu dem, was im Datenraum liegt:
   // finden, teilen, erstellen, bearbeiten. label: Verb plus Ding; kurz: nur das Verb, für enge Schirme; ding: Name des Dings in der Sicht vom Tun her.
   // Blatt „ich“: aufgeklappt steht „mein(e)“ auf dem Blatt, das Profil in der Mitte, daneben Materialien und Termine, außen Personen und Communities.
@@ -2930,6 +2951,59 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
 </script>
 <script>
 (() => {
+  // ---------- Vergleich zweier Fassungen (ADR-0022): dieselbe Seite als „ReliHub“ oder als „rpi-virtuell“ ----------
+  const RPI = window.RH_MARKE === 'rpi';
+  /** Text der Fassung rpi-virtuell: Der Name wird samt Artikel ersetzt, alles andere bleibt */
+  function mkText(s) {
+    return String(s)
+      .replace(/\b[Dd]e[rnm] ReliHub\b/g, 'rpi-virtuell')
+      .replace(/\b[Dd]es ReliHubs?\b/g, 'von rpi-virtuell')
+      .replace(/\bIm ReliHub\b/g, 'Bei rpi-virtuell').replace(/\bim ReliHub\b/g, 'bei rpi-virtuell')
+      .replace(/\b([Zz])um ReliHub\b/g, '$1u rpi-virtuell').replace(/\b([Vv])om ReliHub\b/g, '$1on rpi-virtuell')
+      .replace(/ReliHubs?/g, 'rpi-virtuell');
+  }
+  const MK_ATTR = ['aria-label', 'title', 'placeholder', 'alt', 'data-wort', 'mitte', 'label'];
+  const MK_OPT = { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: MK_ATTR };
+  const mkGesehen = new WeakSet();
+  function mkAttr(n) {
+    if (n.nodeType !== 1 || n.closest('[data-mk-fest]')) return;
+    for (const a of MK_ATTR) { const w = n.getAttribute(a); if (w && w.includes('ReliHub')) n.setAttribute(a, mkText(w)); }
+  }
+  /** Einen Knoten samt Kindern und Schattenbaum umschreiben; Skripte, Stile, Eingaben und der Umschalter bleiben */
+  function mkKnoten(n) {
+    if (n.nodeType === 3) { const p = n.parentElement; if (!(p && p.closest('script,style,textarea,[data-mk-fest]')) && n.data.includes('ReliHub')) n.data = mkText(n.data); return; }
+    if (n.nodeType !== 1 && n.nodeType !== 11) return;
+    if (n.nodeType === 1) { if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName) || n.closest('[data-mk-fest]')) return; mkAttr(n); if (n.shadowRoot) mkWurzel(n.shadowRoot); }
+    for (const k of n.childNodes) mkKnoten(k);
+  }
+  const mkBeob = new MutationObserver(ms => {
+    for (const m of ms) { if (m.type === 'childList') m.addedNodes.forEach(mkKnoten); else if (m.type === 'characterData') mkKnoten(m.target); else mkAttr(m.target); }
+    document.querySelectorAll('relihub-steuerkonsole,relihub-leiste').forEach(k => { if (k.shadowRoot) mkWurzel(k.shadowRoot); });
+  });
+  function mkWurzel(w) { if (mkGesehen.has(w)) return; mkGesehen.add(w); mkKnoten(w); mkBeob.observe(w, MK_OPT); }
+  // Unterseiten der Fassung rpi-virtuell: Beschriftung neben der Marke und das Ding, dessen Farbe die Seite trägt
+  const MK_UNTER = { 'v-material': ['Material', 'material'], 'v-materialpool': ['', 'material'], 'v-sammlung': ['', 'material'], 'v-fortbildungen': ['Termine', 'termine'], 'v-personen': ['Personen', 'menschen'], 'v-person': ['Personen', 'menschen'], 'v-news': ['News', 'news'], 'v-communities': ['Communities', 'communities'], 'v-community': ['Communities', 'communities'] };
+  /** Marke im Kopf jeder Ansicht tauschen und die Unterseiten kennzeichnen: eckig, mit der Farbe ihres Dings */
+  function mkMarke() {
+    const bild = '<img class="mk-logo" src="logo/rpi-virtuell-bluete.svg" alt="rpi-virtuell" width="40" height="40">';
+    document.querySelectorAll('.brand').forEach(b => {
+      const v = b.closest('.view'), u = v && MK_UNTER[v.id];
+      [...b.childNodes].forEach(k => { if (k.nodeType === 3) k.remove(); });
+      b.insertAdjacentHTML('afterbegin', bild + (u && u[0] ? `<span class="mk-unter">${u[0]}</span>` : ''));
+    });
+    document.querySelectorAll('.mp-brand').forEach(b => b.insertAdjacentHTML('afterbegin', bild));
+    Object.keys(MK_UNTER).forEach(id => { const v = document.getElementById(id); if (!v) return; v.classList.add('mk-eckig'); v.style.setProperty('--mk', RelihubSteuerkonsole.farben[MK_UNTER[id][1]][0]); });
+  }
+  if (RPI) { mkMarke(); mkWurzel(document.documentElement); }
+  document.querySelectorAll('[data-marke]').forEach(k => {
+    k.setAttribute('aria-pressed', String(k.dataset.marke === window.RH_MARKE));
+    k.addEventListener('click', () => {
+      if (k.dataset.marke === window.RH_MARKE) return;
+      try { localStorage.setItem('relihub:marke', k.dataset.marke); } catch (e) {}
+      const u = new URL(location.href); u.searchParams.set('marke', k.dataset.marke);
+      location.replace(u.pathname + u.search + u.hash);
+    });
+  });
   // Alle Bereichsfarben kommen aus :root (Issue fd31ec90): ein Theme-Wechsel ist ein Austausch der Variablen.
   const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const C = { ich:cssVar('--c-hub'), menschen:cssVar('--c-koop'), communities:cssVar('--c-ver'), material:cssVar('--c-finden'), termine:cssVar('--c-erstellen'), news:cssVar('--c-ver'), hub:cssVar('--c-hub'), finden:cssVar('--c-finden'), erstellen:cssVar('--c-erstellen'), kooperieren:cssVar('--c-koop'), koop:cssVar('--c-koop'), veroeffentlichen:cssVar('--c-ver') };
@@ -3796,6 +3870,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     ['Comenius-Institut', 'Evangelische Bildungsforschung', 'hub', 'CI', null, 'Evangelische Arbeitsstätte für Erziehungswissenschaft in Münster – Forschung, Netzwerke und Projekte wie FOERBICO, aus dem der ReliHub entsteht.'],
     ['OER-Community', 'Schaufenster des Projekts FOERBICO', 'hub', 'OC', '#oercommunity', 'Community of Communities: Blog, Tagungen, Wissensgrundlagen zu OER und Qualität und das Team des Projekts, aus dem der ReliHub hervorgeht.']
   ];
+  if (RPI) PARTNERS.splice(PARTNERS.findIndex(p => p[0] === 'rpi-virtuell'), 1);   // Fassung rpi-virtuell (ADR-0022): das Ganze ist kein Ort unter Orten
   const TINT = { finden:cssVar('--t-finden'), erstellen:cssVar('--t-erstellen'), kooperieren:cssVar('--t-koop'), hub:cssVar('--t-hub') };
   const TINK = { finden:X.finden, erstellen:X.erstellen, kooperieren:X.kooperieren, hub:X.hub };
   const PARTNER_MIT_SCHLUESSEL = ['reliGlobal', 'Konfi-Arbeit bundesweit', 'Friedensarbeit EKD'];   // Einträge von PARTNERS mit eigenem Schlüssel (Community-Konto, Schlüsselliste)
@@ -6488,6 +6563,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     { id: 'relidesk', label: 'relidesk', href: '#relidesk', kind: 'instanz', color: '#AD5F00' },
     { id: 'oercommunity', label: 'FOERBICO', href: '#oercommunity', kind: 'instanz', color: '#B02A5B' }
   ];
+  if (RPI) LEISTE.splice(LEISTE.findIndex(x => x.id === 'rpi-virtuell'), 1);   // Fassung rpi-virtuell (ADR-0022)
   // Ebene 1, je Community/Instanz: Einträge, die auf dieser Instanz nicht erscheinen (Beispiel aus dem Issue). Ohne Eintrag zeigt eine Instanz alles.
   const LEISTE_KONTEXT = { relilab: { aus: ['relidesk', 'oercommunity'] } };
   // Ebene 2, je Person: abgewählte IDs als JSON im Speicher; alles Ungültige zählt als „nichts abgewählt“
@@ -7668,6 +7744,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     { id: 'narrt', n: 'narrt', web: 'https://narrt.de/', hub: 'partner', c: '#AF4112', ohne: true, tab: true, wege: {} },
     { id: 'relimentar', n: 'relimentar', web: 'https://relimentar.de/', hub: 'partner', c: '#AF4112', ohne: true, tab: true, wege: {} }
   ];
+  if (RPI) OEKO_ORTE.splice(OEKO_ORTE.findIndex(o => o.id === 'rpi-virtuell'), 1);   // Fassung rpi-virtuell (ADR-0022)
   const ortVon = id => OEKO_ORTE.find(o => o.id === id) || null;
   /** Wo die Navigation gerade steht: { art: 'hub' | 'ort' | 'relilab' | 'raum', o: Ort oder null }. Im Rahmen und in der Hub-Ansicht eines Orts gelten seine Wege und seine Wörter. */
   var sbIch = false;   // „Mein ReliHub“ im Blumenmenü: zeigt die eigene Konsole dort, wo man gerade ist, ohne die Seite zu wechseln
