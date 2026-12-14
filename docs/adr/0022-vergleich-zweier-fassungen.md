@@ -14,12 +14,12 @@ Zwei Leitlinien gelten für beide Fassungen:
 ## Entscheidung
 1. **Ein Umschalter oben auf der Seite** wechselt zwischen „ReliHub“ und „rpi-virtuell“. Die Wahl steht in der Adresse (`?marke=rpi`, `?marke=relihub`) und wird im Browser gemerkt. Ohne Angabe gilt die bisherige Fassung.
 2. **Die Fassung rpi-virtuell ändert vier Dinge:**
-   - Die Marke im Kopf ist das Zeichen von rpi-virtuell mit blühendem i-Punkt. Die fünf Kreise tragen die Farben der Steuerung, der Punkt bleibt als freie Mitte stehen. Im Kopf entfaltet sich die Blüte in einer ruhigen Schleife; wer Bewegung abgeschaltet hat, sieht sie offen stehen.
+   - Die Marke im Kopf ist das Zeichen von rpi-virtuell. Die Blume ersetzt den Punkt auf dem i und liegt vor der Schrift. Ihre fünf Kreise tragen die Farben der Steuerung. Sie entfaltet sich in einer ruhigen Schleife; wer Bewegung abgeschaltet hat, sieht sie offen stehen. Daneben steht das Wort „Portal“; Blume und Wort ergeben zusammen einen Schlüssel.
    - Der Name „ReliHub“ wird in allen Texten durch „rpi-virtuell“ ersetzt, samt Artikel.
    - rpi-virtuell steht nicht mehr als Ort unter den Orten, in der Leiste, bei den Partnerseiten und in der Liste der Communities. Es ist das Ganze.
-   - Der Leitsatz der Startseite nennt die Durchreiche: „Kein Zentrum, eine Durchreiche: rpi-virtuell zeigt, was andere teilen, und führt dich zu ihnen.“
+   - Der Leitsatz der Startseite heißt: „Dein Portal für religionsbezogene Bildung: Material, Termine und Menschen aus Instituten und Communities.“
    - Die Unterseiten für Material, Termine, Personen, News und Communities nennen ihr Ding neben der Marke, tragen dessen Farbe als Linie und sind eckig gezeichnet. Die Startseite bleibt rund.
-3. **Die Mitte der Blume** trägt in dieser Fassung das Blau der Marke.
+3. **Die Mitte der Blume** trägt in dieser Fassung das Blau der Marke und ist eckig. Der eckige Punkt des alten Zeichens kehrt so dort wieder, wo die Blume eine Mitte braucht.
 4. **Nichts an den Daten ändert sich.** Abfragen, Anmeldung und Senden sind in beiden Fassungen gleich.
 
 ## Umsetzung

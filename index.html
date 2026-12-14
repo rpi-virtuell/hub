@@ -1490,12 +1490,14 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
 html.marke-rpi{--c-hub:#0073AA}
 .mk-logo{width:60px;height:60px;display:block;flex:none}
 .mp-brand .mk-logo{width:44px;height:44px}
-@media(max-width:640px){.mk-logo{width:48px;height:48px}}
+.brand .mk-logo{position:relative;z-index:1}
+.mk-portal{align-self:flex-start;margin:1px 0 0 -20px;padding:1px 12px 1px 18px;background:#fff;color:#1B2440;border-radius:0 999px 999px 0;box-shadow:0 1px 4px rgba(0,0,0,.18);font:600 19px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.2px}
+@media(max-width:640px){.mk-logo{width:48px;height:48px}.mk-portal{font-size:16px;margin-left:-16px;padding-left:14px}}
 html.marke-rpi .brand svg.mark{display:none}
 html.marke-rpi .brand{font-family:Barlow,sans-serif;font-size:20px}
 .mk-unter{padding-left:10px;border-left:3px solid var(--mk,#0073AA)}
 html.marke-rpi .mk-eckig .hub-top,html.marke-rpi .mk-eckig .mp-head{border-bottom:6px solid var(--mk,#0073AA)}
-html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,span,p):not([class*="av"]):not(.sb-logo){border-radius:0!important}
+html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,span,p):not([class*="av"]):not(.sb-logo):not(.mk-portal){border-radius:0!important}
 </style>
 </head>
 <body>
@@ -2485,7 +2487,7 @@ svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulat
       if (this.hasAttribute('ohne-mitte')) mitte.setAttribute('display', 'none');
       // Mit mitte-unter wird die Mitte zum Knopf für „ich“: Unter dem Ort steht klein, wohin der Klick führt (anmelden oder mein Profil)
       const unter = this.getAttribute('mitte-unter'), mFarbe = ort && ort.color ? '#FFFFFF' : '#1B2440';
-      el('rect', { x: -mBreit / 2, y: unter ? -24 : -19, width: mBreit, height: unter ? 54 : 38, rx: unter ? 22 : 19, fill: ort && ort.color ? ort.color : '#FFFFFF', 'fill-opacity': ort && ort.color ? 1 : 0.94 }, mitte);
+      el('rect', { x: -mBreit / 2, y: unter ? -24 : -19, width: mBreit, height: unter ? 54 : 38, rx: window.RH_MARKE === 'rpi' ? 0 : unter ? 22 : 19, fill: ort && ort.color ? ort.color : '#FFFFFF', 'fill-opacity': ort && ort.color ? 1 : 0.94 }, mitte);
       this.text(mitte, mText, 0, unter ? -7 : 1, 23, mFarbe, 'lbl');
       if (unter) { const u = this.text(mitte, unter, 0, 15, 15, mFarbe, 'lbl'); u.setAttribute('text-decoration', 'underline'); }
       if (unter || this.hasAttribute('mitte-knopf')) {   // mitte-knopf: klickbar ohne Unterzeile, etwa „Mein ReliHub“ nach der Anmeldung
@@ -2985,15 +2987,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function mkWurzel(w) { if (mkGesehen.has(w)) return; mkGesehen.add(w); mkKnoten(w); mkBeob.observe(w, MK_OPT); }
   // Unterseiten der Fassung rpi-virtuell: Beschriftung neben der Marke und das Ding, dessen Farbe die Seite trägt
   const MK_UNTER = { 'v-material': ['Material', 'material'], 'v-materialpool': ['', 'material'], 'v-sammlung': ['', 'material'], 'v-fortbildungen': ['Termine', 'termine'], 'v-personen': ['Personen', 'menschen'], 'v-person': ['Personen', 'menschen'], 'v-news': ['News', 'news'], 'v-communities': ['Communities', 'communities'], 'v-community': ['Communities', 'communities'] };
-  const MK_CLAIM = 'Kein Zentrum, eine Durchreiche: rpi-virtuell zeigt, was andere teilen, und führt dich zu ihnen.';
+  const MK_CLAIM = 'Dein Portal für religionsbezogene Bildung: Material, Termine und Menschen aus Instituten und Communities.';
   /** Marke im Kopf jeder Ansicht tauschen und die Unterseiten kennzeichnen: eckig, mit der Farbe ihres Dings */
   function mkMarke() {
-    const bild = '<img class="mk-logo" src="logo/rpi-virtuell-bluete-bewegt.svg" alt="rpi-virtuell" width="60" height="60">';   // die Blüte am i entfaltet sich in einer Schleife; wer Bewegung abgeschaltet hat, sieht sie offen stehen
+    const bild = '<img class="mk-logo" src="logo/rpi-virtuell-bluete-bewegt.svg" alt="rpi-virtuell" width="60" height="60">', portal = '<span class="mk-portal">Portal</span>';   // die Blüte am i entfaltet sich in einer Schleife (steht offen, wenn Bewegung abgeschaltet ist); mit dem Wort daneben ergibt sie einen Schlüssel
     const leit = document.querySelector('.st-leit'); if (leit) leit.textContent = MK_CLAIM;
     document.querySelectorAll('.brand').forEach(b => {
       const v = b.closest('.view'), u = v && MK_UNTER[v.id];
       [...b.childNodes].forEach(k => { if (k.nodeType === 3) k.remove(); });
-      b.insertAdjacentHTML('afterbegin', bild + (u && u[0] ? `<span class="mk-unter">${u[0]}</span>` : ''));
+      b.insertAdjacentHTML('afterbegin', bild + portal + (u && u[0] ? `<span class="mk-unter">${u[0]}</span>` : ''));
     });
     document.querySelectorAll('.mp-brand').forEach(b => b.insertAdjacentHTML('afterbegin', bild));
     Object.keys(MK_UNTER).forEach(id => { const v = document.getElementById(id); if (!v) return; v.classList.add('mk-eckig'); v.style.setProperty('--mk', RelihubSteuerkonsole.farben[MK_UNTER[id][1]][0]); });
