@@ -1488,7 +1488,9 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
 .mk-leiste button[aria-pressed="true"]{background:#fff;color:#1B2B2A;font-weight:600}
 .mk-leiste button:focus-visible{outline:3px solid #FFD54A;outline-offset:2px}
 html.marke-rpi{--c-hub:#0073AA}
-.mk-logo{width:40px;height:40px;display:block;flex:none}
+.mk-logo{width:60px;height:60px;display:block;flex:none}
+.mp-brand .mk-logo{width:44px;height:44px}
+@media(max-width:640px){.mk-logo{width:48px;height:48px}}
 html.marke-rpi .brand svg.mark{display:none}
 html.marke-rpi .brand{font-family:Barlow,sans-serif;font-size:20px}
 .mk-unter{padding-left:10px;border-left:3px solid var(--mk,#0073AA)}
@@ -2983,9 +2985,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function mkWurzel(w) { if (mkGesehen.has(w)) return; mkGesehen.add(w); mkKnoten(w); mkBeob.observe(w, MK_OPT); }
   // Unterseiten der Fassung rpi-virtuell: Beschriftung neben der Marke und das Ding, dessen Farbe die Seite trägt
   const MK_UNTER = { 'v-material': ['Material', 'material'], 'v-materialpool': ['', 'material'], 'v-sammlung': ['', 'material'], 'v-fortbildungen': ['Termine', 'termine'], 'v-personen': ['Personen', 'menschen'], 'v-person': ['Personen', 'menschen'], 'v-news': ['News', 'news'], 'v-communities': ['Communities', 'communities'], 'v-community': ['Communities', 'communities'] };
+  const MK_CLAIM = 'Kein Zentrum, eine Durchreiche: rpi-virtuell zeigt, was andere teilen, und führt dich zu ihnen.';
   /** Marke im Kopf jeder Ansicht tauschen und die Unterseiten kennzeichnen: eckig, mit der Farbe ihres Dings */
   function mkMarke() {
-    const bild = '<img class="mk-logo" src="logo/rpi-virtuell-bluete.svg" alt="rpi-virtuell" width="40" height="40">';
+    const bild = '<img class="mk-logo" src="logo/rpi-virtuell-bluete-bewegt.svg" alt="rpi-virtuell" width="60" height="60">';   // die Blüte am i entfaltet sich in einer Schleife; wer Bewegung abgeschaltet hat, sieht sie offen stehen
+    const leit = document.querySelector('.st-leit'); if (leit) leit.textContent = MK_CLAIM;
     document.querySelectorAll('.brand').forEach(b => {
       const v = b.closest('.view'), u = v && MK_UNTER[v.id];
       [...b.childNodes].forEach(k => { if (k.nodeType === 3) k.remove(); });
@@ -4887,12 +4891,16 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
         <div class="cy-f cy-back"><div class="cy-kopf"><small>Über die Community</small>${katalog}</div><h3>${nm}</h3><p>${esc(c.back)}</p>${meta}${hinweis}${ctxRel && !art ? cyRel(c) : ''}<span style="flex:1"></span>${raum}${knopf}</div>
       </div></div>`; }).join('') || '<p class="cy-empty">Keine Community gefunden.</p>'; }
   /** Liste der Communities: mit Antwort die Live-Einträge (nach Mitgliedern), dahinter Partnerkacheln der eingebetteten Einträge ohne Schlüssel (cy-partner); ohne Antwort der eingebettete Stand vom 26.10.2026 */
+  /** Fassung rpi-virtuell (ADR-0022): Das Ganze steht nicht als Community in der eigenen Liste */
+  function mkKeinOrt(c) {
+    return RPI && (c.id === 'rpi-virtuell' || c.n === 'rpi-virtuell' || (!!c.hex && c.hex === crHex('rpi-virtuell')));
+  }
   function cyRender() {
-    const live = cyDaten && cyDaten.liste.length ? cyDaten.liste : null;
+    const live = cyDaten && cyDaten.liste.length ? cyDaten.liste.filter(c => !mkKeinOrt(c)) : null;
     const meine = c => live ? !!(istHex64(c.hex) && akZustand('beitreten', c.hex)) : cyFollow.has(c.id);   // live: nur die eigene Mitgliedsliste, keine Persona
     const passt = c => (cyFilter === 'alle' || (cyFilter === 'meine' ? meine(c) : c.ty.split(' ').includes(cyFilter))) && c.n.toLowerCase().includes(cyQ);
     const ohne = '<p class="cy-ohne">Hier stehen Communities mit eigenem Schlüssel im Datenraum, die das Team als thematisch, institutionell oder projektbezogen eingeordnet hat. Weitere erscheinen, sobald ihr Konto angelegt und eingeordnet ist. <a href="community-label.html">So entsteht die Liste ›</a></p>';
-    if (!live) document.getElementById('cyGrid').innerHTML = cyCards(CY.filter(c => (crHex(c.id) || c.id === 'oercommunity') && passt(c)), true) + ohne;
+    if (!live) document.getElementById('cyGrid').innerHTML = cyCards(CY.filter(c => !mkKeinOrt(c) && (crHex(c.id) || c.id === 'oercommunity') && passt(c)), true) + ohne;
     else {
       // In der Übersicht stehen nur Communities mit einer Art: Einzelkonten, Konten ohne Namen und noch nicht eingeordnete Communities bleiben draußen, bis sie eine Art tragen
       const mitArt = live.filter(c => c.ty);
