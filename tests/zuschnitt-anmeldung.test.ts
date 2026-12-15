@@ -219,7 +219,7 @@ Deno.test('Anmeldekasten: nur der Anmeldeweg als Rahmen, kein Link nach außen, 
   assert(/function anDialogAuf\(\) \{\n[^\n]+\n    anWegZeigen\(\);/.test(html), 'Der Kasten beginnt nicht mit dem Weg');
   assert(/aria-label="Anmelden"/.test(d) && !/<h2/.test(d), 'Der Kasten trägt eine eigene Überschrift über der des Wegs oder hat keinen Namen');
   const zeigen = (html.match(/function anWegZeigen\(\) \{[\s\S]*?\n  \}/) || [''])[0];
-  assert(/r\.src = 'anmeldung\.html'/.test(zeigen) && !/sandbox/.test(zeigen) && /if \(anWegEl\.querySelector\('iframe'\)\) return;/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite oder wird beim Wiederöffnen neu geladen');
+  assert(/r\.src = 'anmeldung\.html\?v=' \+ Date\.now\(\);/.test(zeigen) && !/sandbox/.test(zeigen) && /if \(anWegEl\.querySelector\('iframe'\)\) return;/.test(zeigen), 'Der Rahmen lädt nicht die Anmeldeseite oder wird beim Wiederöffnen neu geladen');
   assert(/e\.source !== r\.contentWindow \|\| e\.origin !== location\.origin \|\| !d \|\| d\.relihub !== 'anmeldung'/.test(html), 'Meldungen werden nicht auf Rahmen und Herkunft geprüft');
   const hoerer = (html.match(/window\.addEventListener\('message', e => \{[\s\S]*?\n  \}\);/) || [''])[0];
   assert(/if \(d\.was === 'fertig'\) anmeldenMitSchluessel\(d\.eingabe, ''\)\.then\(\(\) => ICH\.kann \? profilAusWeg\(d\.profil\) : false\)\.then\(\(\) => \{ if \(ICH\.kann\) go\('profil'\); \}\);/.test(hoerer), 'Nach dem Anlegen ist man nicht angemeldet im eigenen Profil');
