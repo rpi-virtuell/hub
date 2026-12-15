@@ -107,3 +107,15 @@ Deno.test('Der Satz der Zeichen liegt im Logo-Ordner, mit Quadrat und Übersicht
   assert(!/<img |<script|Portal|ReliHub/.test(blatt) && blatt.split('<svg ').length - 1 > 20, 'Die Übersicht lädt Bilder nach, trägt ein Skript oder nennt alte Namen');
   assert(/Dein Netzwerk für religionsbezogene Bildung/.test(blatt), 'Der Leitsatz fehlt in der Übersicht');
 });
+
+Deno.test('Jedes Zeichen liegt auch als PNG vor, das Quadrat in drei Größen', () => {
+  const kante = (n: string) => {
+    const b = Deno.readFileSync(new URL('../logo/' + n, import.meta.url));
+    assertEquals([...b.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'Keine PNG-Datei: ' + n);
+    const v = new DataView(b.buffer, b.byteOffset);
+    return [v.getUint32(16), v.getUint32(20), b[25]];   // Breite, Höhe, Farbtyp (6 = mit Durchsicht)
+  };
+  for (const n of ['rpi-virtuell-blume', 'rpi-virtuell-zeichen', 'rpi-virtuell-zeichen-weiss', 'rpi-virtuell-zeichen-schrift', 'rpi-virtuell-zeichen-weiss-schrift']) assertEquals(kante(n + '.png'), [1024, 1024, 6], n + ' ist nicht 1024 Pixel groß oder hat keinen durchsichtigen Grund');
+  for (const [n, g] of [['rpi-virtuell-blume-quadrat', 1024], ['rpi-virtuell-blume-quadrat-512', 512], ['rpi-virtuell-blume-quadrat-192', 192]] as const) assertEquals(kante(n + '.png').slice(0, 2), [g, g], n + ' hat die falsche Größe');
+});
+
