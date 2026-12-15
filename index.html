@@ -1064,6 +1064,12 @@ a.bl-all{text-decoration:none}
 /* Profil bearbeiten: eigener Kasten auf der Profilseite; Felder wie im Datenraum (Bild, Banner, Name, Beschreibung, pädagogischer Kontext, Website) */
 .pb-dialog{width:min(720px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;border:0;border-radius:14px;padding:0;color:var(--ink);background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .pb-dialog::backdrop{background:rgba(29,29,27,.45)}
+.tm-inhalt{padding:6px 20px 20px;font-size:16px;line-height:1.5}
+.tm-inhalt p{margin:0 0 8px}.tm-zeit{font-weight:600}.tm-ort,.tm-wer{color:var(--muted)}
+.tm-bild{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:8px;margin:10px 0}
+.tm-text{margin:12px 0;overflow-wrap:anywhere}.tm-text img{max-width:100%;height:auto}
+.tm-tags{display:flex;flex-wrap:wrap;gap:6px}.tm-tags span{padding:2px 9px;border-radius:999px;background:var(--bg,#f4f1ea);font-size:13px}
+.tm-akt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.tm-quelle{font-weight:600}
 .pb-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 0}
 .pb-kopf h2{margin:0;color:var(--x-hub)}
 .pb-zu{font:inherit;font-size:18px;min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
@@ -2070,6 +2076,10 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   <div id="anWeg"></div>
 </dialog>
 
+<dialog class="pb-dialog tm-dialog" id="terminAnsicht" aria-labelledby="tmTitel">
+  <div class="pb-kopf"><h2 id="tmTitel">Termin</h2><button type="button" class="pb-zu" data-tm-zu aria-label="Schließen">✕</button></div>
+  <div class="tm-inhalt" id="tmInhalt"></div>
+</dialog>
 <dialog class="pb-dialog" id="profilBearbeiten" aria-labelledby="pbTitel">
   <form id="pbForm" novalidate>
     <div class="pb-kopf"><h2 id="pbTitel">Profil bearbeiten</h2><button type="button" class="pb-zu" data-pb-zu aria-label="Schließen">✕</button></div>
@@ -3492,10 +3502,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     }
     if (ev.kind === 31923) {
       const t = evToTermin(ev);
-      return `<a class="kat-card" href="${esc(sichereUrl(t.u))}"><b>${esc(t.t || t.id)}</b><span>${esc(datum(t.s))}</span>${von}</a>`;
+      return `<a class="kat-card" href="${esc(t.u)}"><b>${esc(t.t || t.id)}</b><span>${esc(datum(t.s))}</span>${von}</a>`;
     }
-    const d = tagWert(ev, 'd'), href = ev.pubkey === FO_HEX ? beitragUrl(ev) : 'https://edufeed.org/' + naddr(d, ev.pubkey, ev.kind);
-    return `<a class="kat-card" href="${esc(sichereUrl(href))}"><b>${esc(tagWert(ev, 'title') || d)}</b><span>${esc(datum(+tagWert(ev, 'published_at') || ev.created_at))}</span>${von}</a>`;
+    const d = tagWert(ev, 'd'), eigen = ev.pubkey === FO_HEX, innen = `<b>${esc(tagWert(ev, 'title') || d)}</b><span>${esc(datum(+tagWert(ev, 'published_at') || ev.created_at))}</span>${von}`;
+    if (!eigen && ev.kind !== 30023) return `<span class="kat-card">${innen}</span>`;   // keine Ansicht auf dieser Seite: ohne Link, statt auf eine andere Instanz zu schicken
+    if (!eigen) nwExtra.set(ev.pubkey + ':' + d, ev);   // der Beitrag öffnet sich unter News auf dieser Seite
+    return `<a class="kat-card" href="${esc(eigen ? sichereUrl(beitragUrl(ev)) : '#news?b=' + encodeURIComponent(ev.pubkey + ':' + d))}">${innen}</a>`;
   }
 
   // ---------- Beziehungsgefüge (ADR-0009) ----------
@@ -3980,10 +3992,38 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const tag = k => (ev.tags.find(t => t[0] === k) || [])[1] || '', d = tag('d'), n = naddr(d, ev.pubkey, ev.kind), loc = tag('location');
     let x = (tag('summary') || ev.content).replace(/\s+/g, ' ').trim(); if (x.length > 300) x = x.slice(0, x.lastIndexOf(' ', 300)) + ' …';
     return { id: d, k: ev.kind, t: tag('title'), s: +tag('start'), e: +tag('end') || 0, x, l: /zoom/i.test(loc) ? 'Online (Zoom)' : /^https?:/.test(loc) ? 'Online' : loc,
-      g: ev.tags.filter(t => t[0] === 't' && t[1] !== 'relilab').map(t => t[1]), m: [...new Set(ev.tags.filter(t => t[0] === 'performer:name' || t[0] === 'contributor:name').sort((a, b) => (a[0] === 'performer:name' ? 0 : 1) - (b[0] === 'performer:name' ? 0 : 1)).map(t => String(t[1] || '').replace(/\s+/g, ' ').trim()).filter(Boolean))], i: sichereUrl(tag('image')), u: 'https://edufeed.org/' + n, src: sichereUrl(tag('r')), a: RT_HEX[ev.pubkey] || ev.pubkey.slice(0, 8), n };
+      g: ev.tags.filter(t => t[0] === 't' && t[1] !== 'relilab').map(t => t[1]), m: [...new Set(ev.tags.filter(t => t[0] === 'performer:name' || t[0] === 'contributor:name').sort((a, b) => (a[0] === 'performer:name' ? 0 : 1) - (b[0] === 'performer:name' ? 0 : 1)).map(t => String(t[1] || '').replace(/\s+/g, ' ').trim()).filter(Boolean))], i: sichereUrl(tag('image')), u: terminAdr(ev), src: sichereUrl(tag('r')), a: RT_HEX[ev.pubkey] || ev.pubkey.slice(0, 8), n };
   }
   /** Kurztext eines Termins für die kurzen Listen: höchstens rund 140 Zeichen, am Wort gekürzt; leer, wenn der Termin keinen trägt oder er nur den Titel wiederholt */
   /** Mitwirkende eines Termins, so wie sie am Termin stehen (erst performer, dann contributor): „Mit A, B und C“, ab fünf Namen „und n weiteren“. Ohne Angabe leer */
+  const terminMerk = new Map();   // Adresse (kind:pubkey:d) → Event, damit sich ein Termin auf dieser Seite öffnen lässt
+  /** Adresse der Terminansicht auf dieser Seite; merkt das Event dafür vor */
+  function terminAdr(ev) { const adr = ev.kind + ':' + ev.pubkey + ':' + tagWert(ev, 'd'); terminMerk.set(adr, ev); return '#termin?a=' + encodeURIComponent(adr); }
+  const fTmTag = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), fTmZeit = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+  /** Ein Termin öffnet sich auf dieser Seite: Zeit, Ort, Beschreibung, Mitwirkende; zur Veranstalterseite führt „Zur Quelle“. Niemand muss zum Ansehen die Instanz wechseln. */
+  function terminZeigen(adr) {
+    const ev = terminMerk.get(adr), dlg = document.getElementById('terminAnsicht'); if (!ev || !dlg) return;
+    const t = evToTermin(ev), ortRoh = tagWert(ev, 'location'), raum = sichereUrl(ortRoh), merk = akMerken(ev), wer0 = istHex64(ev.pubkey) ? pkAutor(ev.pubkey) : '', wer = /npub1/.test(wer0) ? '' : wer0;   // nur mit Namen: ein gekürzter Schlüssel sagt niemandem etwas
+    const zeit = fTmTag.format(t.s * 1000) + ', ' + fTmZeit.format(t.s * 1000) + (t.e ? '–' + fTmZeit.format(t.e * 1000) : '') + ' Uhr';
+    const klar = x => String(x || '').replace(/&(amp|quot|lt|gt|#39|nbsp);/g, (m, w) => ({ amp: '&', quot: '"', lt: '<', gt: '>', '#39': "'", nbsp: ' ' })[w]);   // manche Quellen liefern den Text schon mit Zeichenkürzeln; sonst stünde „&amp;“ im Text
+    const text = (ev.content || '').trim() ? mdSeite(klar(ev.content)) : t.x ? `<p>${esc(klar(t.x))}</p>` : '';
+    document.getElementById('tmTitel').textContent = t.t || 'Termin';
+    document.getElementById('tmInhalt').innerHTML = `<p class="tm-zeit">${esc(zeit)}</p>`
+      + (t.l ? `<p class="tm-ort">${esc(t.l)}${raum ? ` · <a href="${esc(raum)}" target="_blank" rel="noopener">Zum Online-Raum ›</a>` : ''}</p>` : '')
+      + (wer ? `<p class="tm-wer">Eingetragen von <a href="#person?p=${esc(bech32('npub', ev.pubkey.match(/../g).map(h => parseInt(h, 16))))}">${wer}</a></p>` : '')
+      + (t.i ? `<img class="tm-bild" src="${esc(t.i)}" alt="" loading="lazy" onerror="this.remove()">` : '')
+      + (text ? `<div class="tm-text">${text}</div>` : '')
+      + (t.m.length ? `<p class="tm-mit"><b>Mit:</b> ${esc(t.m.join(', '))}</p>` : '')
+      + (t.g.length ? `<p class="tm-tags">${t.g.map(g => `<span>${esc(g)}</span>`).join('')}</p>` : '')
+      + `<div class="tm-akt">${merk ? akKnopf('zusagen', merk, 'Zusagen') + akKnopf('vielleicht', merk, 'Vielleicht') : ''}${t.src ? `<a class="tm-quelle" href="${esc(t.src)}" target="_blank" rel="noopener">Zur Quelle ›</a>` : ''}</div>`;
+    if (!dlg.open) dlg.showModal();
+  }
+  document.addEventListener('click', e => {
+    const ziel = e.target && e.target.closest ? e.target : null; if (!ziel) return;
+    const a = ziel.closest('a[href^="#termin?a="]'), dlg = document.getElementById('terminAnsicht');
+    if (a) { e.preventDefault(); e.stopPropagation(); terminZeigen(decodeURIComponent(a.getAttribute('href').slice(10))); return; }   // vor der Navigation der Seite abfangen: Die Ansicht dahinter bleibt stehen
+    if (dlg && dlg.open && (ziel.closest('[data-tm-zu]') || ziel === dlg || ziel.closest('#terminAnsicht a[href^="#"]'))) dlg.close();   // Schließen-Knopf, Klick neben den Kasten oder ein Weg weiter auf dieser Seite
+  }, true);
   function terminMit(t) {
     const m = (t && t.m) || []; if (!m.length) return '';
     const z = m.slice(0, 4);
@@ -4192,7 +4232,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       const bildSrc = sichereUrl(tagWert(ev, 'image'));
       const bild = bildSrc ? `<img class="mp-bild" src="${esc(bildSrc)}" alt="" loading="lazy">` : `<div class="mp-bild-fehlt">${esc(m.art || 'Material')}</div>`;
       const roh = JSON.stringify(ambJsonLd(ev), null, 2);
-      const links = (m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">Zur Ressource ›</a>` : '') + `<a href="https://edufeed.org/${naddr(m.d, m.pk, 30142)}" target="_blank" rel="noopener">Im Datenraum ansehen ›</a>`;
+      const links = (m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">Zur Ressource ›</a>` : '');
       box.innerHTML = `${zurueck}<h1>${esc(m.t)}</h1>${bild}<p class="mp-beschr">${esc(m.x)}</p>
         <dl>${felder.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
         <div class="mp-links">${links}</div>
@@ -5242,20 +5282,23 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     b.liste.setAttribute('aria-label', titel + (wahl ? ' zu ' + ozEntesc(nm) : ''));
     ozPolster(typ); b.liste.scrollTop = oben;
   }
-  /** Adresse zum Eintrag im Kelch oder leer: Community, Person und Material im Hub, Termin und Beitrag an ihrer Quelle; nur ohne Quelle die Ansicht im Datenraum */
+  /** Adresse zum Eintrag im Kelch oder leer: Community, Person, Material und Beitrag auf dieser Seite, Termin und eigener Beitrag an ihrer Quelle. Kein Link führt zum Ansehen auf eine andere Instanz. */
   function ozLink(e) {
     const npub = istHex64(e.pk) ? bech32('npub', e.pk.match(/../g).map(h => parseInt(h, 16))) : '';
-    if (e.typ === 'community') { const k = CO_SCHLUESSEL.find(c => c.hex === e.pk); return k ? '#community?c=' + k.id : npub ? 'https://edufeed.org/c/' + npub : ''; }
+    if (e.typ === 'community') { const k = CO_SCHLUESSEL.find(c => c.hex === e.pk), id = k ? k.id : zuschnittCyId(e.pk); return id ? '#community?c=' + id : ''; }   // ohne eigene Seite hier: kein Link, der Kelch zeigt die Community schon
     if (e.typ === 'person') return npub ? '#person?p=' + npub : '';
     if (!e.ev) return '';
-    if (e.typ === 'event') { const t = evToTermin(e.ev); return t.src || sichereUrl(t.u); }
+    if (e.typ === 'event') { const t = evToTermin(e.ev); return t.src || t.u; }
     const d = tagWert(e.ev, 'd');
     if (e.ev.kind === 30142) return `#material?d=${encodeURIComponent(d)}&p=${e.pk}`;
-    return sichereUrl(e.pk === FO_HEX ? beitragUrl(e.ev) : 'https://edufeed.org/' + naddr(d, e.pk, e.ev.kind));
+    if (e.pk === FO_HEX) return sichereUrl(beitragUrl(e.ev));
+    if (e.ev.kind !== 30023) return '';
+    nwExtra.set(e.pk + ':' + d, e.ev);   // der Beitrag öffnet sich unter News auf dieser Seite
+    return '#news?b=' + encodeURIComponent(e.pk + ':' + d);
   }
-  /** Beschriftung zum Link des Kelchs: im Hub „Ansehen“, bei der Herkunftsseite „Zur Quelle“, sonst die Ansicht im Datenraum */
+  /** Beschriftung zum Link des Kelchs: auf dieser Seite „Ansehen“, bei der Herkunftsseite „Zur Quelle“ */
   function ozLinkWort(href) {
-    return !/^https?:/.test(href) ? 'Ansehen' : /^https:\/\/edufeed\.org\//.test(href) ? 'Im Datenraum ansehen' : 'Zur Quelle';
+    return !/^https?:/.test(href) ? 'Ansehen' : 'Zur Quelle';
   }
   /** Zahl der sichtbaren Nachbarn je Typ als Satzteil („3 Communities · 1 Termin“) */
   function ozZahlen(e, alle) {
@@ -5795,7 +5838,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const archiv = termine.length
       ? `<ul class="oc-termine">${termine.map(e => (e.e || e.s) < jetzt
         ? `<li class="oc-termin vergangen"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> <b>${esc(e.t)}</b> · vergangen</li>`
-        : `<li class="oc-termin"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> ${ocExt(esc(e.u), esc(e.t))}${terminKurz(e) ? `<span class="t-kurz">${esc(terminKurz(e))}</span>` : ''}${terminMit(e) ? `<span class="t-mit">${esc(terminMit(e))}</span>` : ''}</li>`).join('')}</ul>`
+        : `<li class="oc-termin"><span class="oc-date">${ocZeitFmt.format(new Date(e.s * 1000))}</span> <a href="${esc(e.u)}">${esc(e.t)}</a>${terminKurz(e) ? `<span class="t-kurz">${esc(terminKurz(e))}</span>` : ''}${terminMit(e) ? `<span class="t-mit">${esc(terminMit(e))}</span>` : ''}</li>`).join('')}</ul>`
       : '<p>Unter dem Schaufenster-Schlüssel liegen noch keine Termine; Tagungen stehen auf der <a href="#oercommunity/tagungen">Tagungsseite</a>.</p>';
     const team = OC_TEAM.map(g => `<h3 class="oc-g">${ocExt(g.url, g.g)}</h3><div class="oc-team">${g.p.map(m => `<div class="oc-person"><span class="oc-av" aria-hidden="true">${ocInit(m.n)}</span><div><b>${m.n}</b><small>${m.f}</small></div></div>`).join('')}</div>`).join('');
     const start = daten && sf.has('startseite')
@@ -5904,7 +5947,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (crTab === 'art') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Artikel</span><button type="button" class="cr-pill" data-cract="blog">+ Artikel schreiben</button></h2>${sitz.filter(i => i.type === 'Artikel').map(i => crItem(i, c)).join('')}<div id="crBeitr" data-alle>${lade}</div></section></div>`;
     if (crTab === 'lern') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Lernen</span><button type="button" class="cr-pill" data-cract="learn">+ Lerninhalt teilen</button></h2><div id="crMat" data-alle></div></section></div>`;
     if (crTab === 'kal') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Kalender</span>${mem ? '<button type="button" class="cr-pill" data-cract="event">+ Termin anlegen</button>' : ''}</h2><div id="crTerm" data-alle>${lade}</div></section></div>`;
-    if (crTab === 'chat') return `<div class="cr-cols one"><section><h2 class="cr-h"># Allgemein</h2><div class="cr-lock"><b>Das Gespräch läuft noch außerhalb des ReliHub</b>Der ReliHub zeigt die Unterhaltungen einer Community noch nicht.<div style="margin-top:14px"><a class="cr-pill" href="${esc(sichereUrl('https://edufeed.org/c/' + bech32('npub', hx.match(/../g).map(h => parseInt(h, 16)))))}" target="_blank" rel="noopener">Im Datenraum öffnen ›</a></div></div></section></div>`;
+    if (crTab === 'chat') return `<div class="cr-cols one"><section><h2 class="cr-h"># Allgemein</h2><div class="cr-lock"><b>Das Gespräch läuft noch außerhalb des ReliHub</b>Der ReliHub zeigt die Unterhaltungen einer Community noch nicht.</div></section></div>`;
     if (crTab === 'mem') return `<div class="cr-cols one"><section><h2 class="cr-h">Mitglieder</h2><div id="crPers">${lade}</div></section></div>`;
     return `<div class="cr-cols one"><section><h2 class="cr-h">Einstellungen</h2>${mem ? ['Benachrichtigungen bei neuen Terminen', 'Benachrichtigungen bei neuen Artikeln', 'Wöchentliche Zusammenfassung per E-Mail'].map((t, i) => `<div class="cr-set"><label>${t}<input type="checkbox" ${i < 2 ? 'checked' : ''}></label></div>`).join('') + '<button type="button" class="cr-pill ghost" data-cract="leave">Community verlassen</button>' : lock('Einstellungen')}</section></div>`;
   }
@@ -5964,7 +6007,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       }
       if (t) {
         const alle = t.hasAttribute('data-alle'), kommend = d.termine.filter(x => (x.e || x.s) >= jetzt), vergangen = d.termine.length - kommend.length, ls = alle ? kommend : kommend.slice(0, 5);
-        t.innerHTML = (ls.length ? ls.map(x => `<a class="cr-ev" href="${esc(sichereUrl(x.u))}" target="_blank" rel="noopener"><span><small>${esc(fCrZeit.format(new Date(x.s * 1000)))}</small><b>${esc(x.t || x.id)}</b></span></a>`).join('') : leer(d.antwort ? 'Keine bevorstehenden Termine von dieser Community im Netz.' : stumm))
+        t.innerHTML = (ls.length ? ls.map(x => `<a class="cr-ev" href="${esc(x.u)}"><span><small>${esc(fCrZeit.format(new Date(x.s * 1000)))}</small><b>${esc(x.t || x.id)}</b></span></a>`).join('') : leer(d.antwort ? 'Keine bevorstehenden Termine von dieser Community im Netz.' : stumm))
           + (!alle && kommend.length > 5 ? `<p class="mt-ort"><button type="button" class="cr-pill ghost" data-crtab="kal">Alle ${kommend.length} Termine ›</button></p>` : '') + (alle && vergangen ? leer(`und ${vergangen} vergangene`) : '');
       }
     }, () => { ['crBeitr', 'crTerm'].forEach(id => { const x = el(id); if (x && lauf === crFuellLauf) x.innerHTML = leer('Die Relays antworten gerade nicht.'); }); });
@@ -6001,7 +6044,6 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const lauf = ++katLauf, k = CO_SCHLUESSEL.find(x => x.id === c.id), standSetzen = (z, i) => { if (crRootEl.id === 'crRoot' && crTab === 'katalog' && crId === c.id) datenstand('v-community', z, i); };
     const kopf = `<div class="kat-kopf"><h2>Katalog von ${esc(c.n)}</h2><p>Was diese Community aus dem gemeinsamen Datenraum teilt und zusammenstellt.</p></div>`;
     if (!k) { wurzel.innerHTML = kopf + `<p class="kat-leer">Kataloge gibt es für Communities mit eigenem Schlüssel im Datenraum. <a href="#communities">Zu den Communities ›</a></p>`; standSetzen('nachbau', 'Beispielinhalte'); return; }
-    const appLink = `<a href="${esc(sichereUrl('https://edufeed.org/c/' + k.npub))}" target="_blank" rel="noopener">Im Datenraum öffnen ›</a>`;
     const pool = k.pool ? `<section class="kat-pool"><h2>Der Materialpool als Katalog der Instanz</h2><p>Der Materialpool von rpi-virtuell ist der offene Katalog der Instanz. <span class="kat-poolzahl"></span></p><a href="#materialpool">Zum Materialpool ›</a></section>` : '';
     const fertig = (html, z, i) => {
       katCache.set(c.id, { html, z, i });
@@ -6014,11 +6056,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     standSetzen('nachbau', 'Katalog wird geladen');
     coLaden(k.hex).then(daten => {
       if (lauf !== katLauf) return;
-      if (!daten.antwort) { wurzel.innerHTML = kopf + `<p class="kat-leer">Die Relays antworten gerade nicht. ${appLink}</p>` + pool; standSetzen('nachbau', 'Relays nicht erreichbar'); if (k.pool) mpLaden().then(m => { const el = wurzel.querySelector('.kat-poolzahl'); if (lauf === katLauf && el) el.textContent = `${m.length} Materialien bei 3 Relays.`; }, () => {}); return; }
+      if (!daten.antwort) { wurzel.innerHTML = kopf + `<p class="kat-leer">Die Relays antworten gerade nicht.</p>` + pool; standSetzen('nachbau', 'Relays nicht erreichbar'); if (k.pool) mpLaden().then(m => { const el = wurzel.querySelector('.kat-poolzahl'); if (lauf === katLauf && el) el.textContent = `${m.length} Materialien bei 3 Relays.`; }, () => {}); return; }
       const eintraege = coEintraege(daten);
       const listen = daten.listen.map(l => ({ l, es: l.eintraege.map(e => ({ ...e, ev: null, geteilt: null, zeit: 0 })) }));
       if (!eintraege.length && !listen.length) {
-        const leer = kopf + `<div class="kat-leer"><p><b>In dieser Community wurde noch nichts geteilt.</b></p><p>Teile Material, Beiträge oder Termine im Datenraum in diese Community; sie erscheinen hier ohne Umweg. ${appLink}</p></div>` + pool;
+        const leer = kopf + `<div class="kat-leer"><p><b>In dieser Community wurde noch nichts geteilt.</b></p><p>Teile Material, Beiträge oder Termine im Datenraum in diese Community; sie erscheinen hier ohne Umweg.</p></div>` + pool;
         fertig(leer, 'live', 'noch nichts geteilt'); return;
       }
       return eintraegeAufloesen([...eintraege, ...listen.flatMap(x => x.es)]).then(() => {
@@ -6045,7 +6087,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       });
     }).catch(() => {
       if (lauf !== katLauf) return;
-      wurzel.innerHTML = kopf + `<p class="kat-leer">Die Relays antworten gerade nicht. ${appLink}</p>` + pool; standSetzen('nachbau', 'Relays nicht erreichbar');
+      wurzel.innerHTML = kopf + `<p class="kat-leer">Die Relays antworten gerade nicht.</p>` + pool; standSetzen('nachbau', 'Relays nicht erreichbar');
     });
   }
   function crClick(e) {
@@ -6082,7 +6124,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function rtIcs(list, name) {
     const z = t => new Date(t * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//relilab//relilab-Termine via Nostr//DE'];
-    list.forEach(e => L.push('BEGIN:VEVENT', 'UID:' + e.id + '@relilab', 'DTSTAMP:' + z(Date.now() / 1000 | 0), 'DTSTART:' + z(e.s), ...(e.e ? ['DTEND:' + z(e.e)] : []), 'SUMMARY:' + rtIc(e.t), 'DESCRIPTION:' + rtIc(e.x + '\n' + e.u), 'LOCATION:' + rtIc(e.l), 'URL:' + e.u, 'END:VEVENT'));
+    list.forEach(e => L.push('BEGIN:VEVENT', 'UID:' + e.id + '@relilab', 'DTSTAMP:' + z(Date.now() / 1000 | 0), 'DTSTART:' + z(e.s), ...(e.e ? ['DTEND:' + z(e.e)] : []), 'SUMMARY:' + rtIc(e.t), 'DESCRIPTION:' + rtIc(e.x + (e.src ? '\n' + e.src : '')), 'LOCATION:' + rtIc(e.l), ...(e.src ? ['URL:' + e.src] : []), 'END:VEVENT'));   // die Kalenderdatei nennt die Veranstalterseite, keine andere Instanz
     L.push('END:VCALENDAR');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     toast(`${list.length === 1 ? 'Termin' : list.length + ' Termine'} als Kalenderdatei (.ics) heruntergeladen.`);
@@ -6194,7 +6236,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       if (monat !== mo) { h += `<h2 class="ka-month">${rtEsc(monat)}</h2>`; mo = monat; }
       const merk = [m.online === true ? 'online' : m.online === false ? 'Präsenz' : '', m.anmeldung ? 'mit Anmeldung' : '', m.kostenfrei === true ? 'kostenfrei' : m.kostenfrei === false ? 'kostenpflichtig' : ''].filter(Boolean);
       h += `<article class="ka-ev"><time>${rtEsc(fKaD.format(e.s * 1000))}<br>${fT.format(e.s * 1000)}${e.e ? '–' + fT.format(e.e * 1000) : ''} Uhr</time>
-        <div><h3><a href="${rtEsc(e.u)}" target="_blank" rel="noopener">${rtEsc(e.t || 'ohne Titel')}</a></h3>
+        <div><h3><a href="${rtEsc(e.u)}">${rtEsc(e.t || 'ohne Titel')}</a></h3>
         <p class="ka-meta">${rtEsc(e.a)}<span class="ka-pill ka-logik-${t.logik}">${t.logik === 'labor' ? 'Labor' : 'Institut'}</span></p>
         <p class="ka-merk">${merk.length ? merk.map(w => `<span>${rtEsc(w)}</span>`).join('') : '<span>keine Angabe</span>'}</p>
         <div class="ka-act">${(adr => adr ? akKnopf('zusagen', adr, 'Zusagen') + akKnopf('vielleicht', adr, 'Vielleicht') : '')(akMerken(t.ev))}<button type="button" data-kaics="${i}" aria-label="${rtEsc('Als Kalenderdatei: ' + e.t)}">.ics</button></div></div></article>`;   // ohne den Knopf „nostr:“: die Adresse für Nostr-Apps braucht hier niemand
@@ -6402,7 +6444,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const kopf = p
       ? `${peAv(p, true)}<div><h1>${p.name}</h1>${p.bot ? '<p class="pe-chips"><span>automatisches Konto</span></p>' : ''}${m.about ? '' : p.about ? `<p class="pe-about">${p.about}</p>` : ''}${p.nip05 ? `<p><small>${p.nip05}</small></p>` : ''}${p.web ? `<p><a href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\//i, ''))}</a></p>` : ''}${m.comms.length ? '' : peChips(d.mitglied)}<div class="pe-act">${d.hex === ICH.hex ? '<p class="an-du">Das bist du</p>' : akKnopf('folgen', d.hex, 'Folgen')}</div></div>`
       : `<div><h1>${esc(npub.slice(0, 14))}…</h1><p class="pe-satz">Zu diesem Schlüssel liegt kein Profil vor.</p></div>`;
-    aus.innerHTML = `<div class="pe-kopf">${kopf}</div>${ueber}${comms}${abschnitt('Materialien', 30142)}${abschnitt('Beiträge', 30023)}${abschnitt('Termine', 31923)}<p class="pe-hinweis"><a href="${esc(sichereUrl('https://edufeed.org/' + npub))}" target="_blank" rel="noopener">Im Datenraum ansehen ›</a></p><p><a class="pe-btn" href="#kooperieren/personen">Zu den Personen ›</a></p>`;
+    aus.innerHTML = `<div class="pe-kopf">${kopf}</div>${ueber}${comms}${abschnitt('Materialien', 30142)}${abschnitt('Beiträge', 30023)}${abschnitt('Termine', 31923)}<p><a class="pe-btn" href="#kooperieren/personen">Zu den Personen ›</a></p>`;
     if (p) datenstand('v-person', 'live', `Profil vom ${peDatum(p.zeit)}`); else datenstand('v-person', 'nachbau', 'Profil nicht gefunden');
   }
 
@@ -7332,7 +7374,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const pubs = alle.filter(e => [30142, 30023, 31923].includes(e.kind)).slice(0, 12), samml = alle.filter(e => e.kind === 30004 && tagWert(e, 'd').startsWith('sammlung'));
     const leer = text => `<p class="pe-leer">${!inh ? 'wird geladen …' : inh.antwort ? text : 'Die Relays antworten gerade nicht.'}</p>`;
     const pubHtml = pubs.length ? `<div class="pe-pubs">${pubs.map(e => eintragKarte({ adr: e.kind + ':' + e.pubkey + ':' + tagWert(e, 'd'), ev: e, geteilt: null })).join('')}</div>` : leer('noch nichts veröffentlicht');
-    const samHtml = samml.length ? `<ul class="an-liste">${samml.map(e => `<li><a href="${esc('https://edufeed.org/' + naddr(tagWert(e, 'd'), e.pubkey, 30004))}" target="_blank" rel="noopener">${esc(tagWert(e, 'title') || tagWert(e, 'd'))}</a> <small>${tagWerte(e, 'a').length} Einträge</small></li>`).join('')}</ul>`
+    const samHtml = samml.length ? `<ul class="an-liste">${samml.map(e => `<li><b>${esc(tagWert(e, 'title') || tagWert(e, 'd'))}</b> <small>${tagWerte(e, 'a').length} Einträge</small></li>`).join('')}</ul>`
       : leer('noch keine Sammlung gespeichert; das geht in der Sammlung unter „Abonnieren“');
     box.innerHTML = kopf + `<section class="pe-sek"><h2>Meine Communities</h2>${commHtml}</section><section class="pe-sek"><h2>Meine Veröffentlichungen</h2>${pubHtml}</section><section class="pe-sek"><h2>Meine Sammlungen</h2>${samHtml}</section>`;
     if (antwort) datenstand('v-profil', 'live', modus); else datenstand('v-profil', 'nachbau', 'Relays nicht erreichbar · ' + modus);

@@ -264,8 +264,9 @@ Deno.test('Ökosystem-Blume gleicht der Grundnavigation: Blätter, Farben, Zuord
   assert(/const OZ_BLATT = \{ material: 'Material', event: 'Termine', news: 'News', person: 'Personen', community: 'Communities' \}/.test(s), 'Namen wie in der Grundnavigation');
   for (const [typ, farbe] of [['material', 'material'], ['event', 'termine'], ['news', 'news'], ['person', 'menschen'], ['community', 'gespraeche']]) assert(new RegExp(`#v-oekosystem \\[data-typ="${typ}"\\]\\{--tc:var\\(--n-${farbe}\\)`).test(html), 'Farbe ' + typ);
   const wort = new Function(fn('ozLinkWort') + '; return ozLinkWort;')();
-  assertEquals([wort('#material?d=x'), wort('https://oer.community/alpika-tagung-2026/'), wort('https://edufeed.org/naddr1x')], ['Ansehen', 'Zur Quelle', 'Im Datenraum ansehen']);
-  assert(!/Bei edufeed ansehen ›<\/a>/.test(s) && !/Details auf edufeed/.test(s) && /t\.src \|\| sichereUrl\(t\.u\)/.test(fn('ozLink')) && /'#community\?c=' \+ k\.id/.test(fn('ozLink')), 'Links nennen die Quelle, Termine führen zuerst dorthin, Hub-Communities bleiben im Hub');
+  assertEquals([wort('#material?d=x'), wort('#news?b=x'), wort('https://oer.community/alpika-tagung-2026/')], ['Ansehen', 'Ansehen', 'Zur Quelle']);
+  assert(!/edufeed\.org/.test(fn('ozLink')) && !/Im Datenraum ansehen/.test(s) && /return '#news\?b=' \+ encodeURIComponent\(e\.pk \+ ':' \+ d\);/.test(fn('ozLink')) && /zuschnittCyId\(e\.pk\)/.test(fn('ozLink')), 'Ein Eintrag im Ökosystem führt zum Ansehen auf eine andere Instanz');
+  assert(!/Bei edufeed ansehen ›<\/a>/.test(s) && !/Details auf edufeed/.test(s) && /t\.src \|\| t\.u;/.test(fn('ozLink')) && /return id \? '#community\?c=' \+ id : '';/.test(fn('ozLink')), 'Links nennen die Quelle, Termine führen zuerst dorthin, Communities bleiben auf dieser Seite');
   const li = fn('ozListe');
   assert(/ozListeTyp\(blatt === 'news' \? 'material' : blatt, blatt\)/.test(li) && !/ozAktivListe|ozMenschArt|data-oz-m/.test(s), 'je Ding ein Blatt: keine Aktivitäten, keine Wahl zwischen Personen und Communities (ADR-0020)');
   assert(/id="ozSuche"/.test(html) && /id="ozTrefferZeile" role="status"/.test(html) && /ozTreffer\[0\]\.id/.test(s), 'Suchfeld über der Blume, Zahl der Treffer als Meldung, Eingabetaste wählt den ersten');
@@ -276,7 +277,11 @@ Deno.test('Oberfläche nennt den Dienst nicht beim Namen: Datenraum statt edufee
   for (const alt of ['Bei edufeed', 'bei edufeed', 'n der edufeed-App', 'Eigene edufeed-App', 'Betrieb der edufeed-App', '<b>Chat aus den edufeed-Räumen', 'edufeed-Logik', 'edufeed-Dokumentation', 'auf edufeed', '(edufeed)', '(edufeed.org)']) assert(!s.includes(alt), alt);
   assert(!/Quelle: [^<]*edufeed/.test(s) && !/Materialien, wss:/.test(s) && !/· blossom\.edufeed\.org ·/.test(s), 'Quellenzeilen ohne Adressen');
   assert(!/\['edufeed', 'offene Bildungsdaten/.test(s) && !/'edufeed': \[\['Infrastruktur'\]/.test(s), 'kein Partner-Eintrag');
-  assert(/Im Datenraum öffnen ›/.test(s) && /Im Datenraum ändern/.test(s), 'neue Wörter');
-  assert(/class="pe-hinweis"><a href="\$\{esc\(sichereUrl\('https:\/\/edufeed\.org\/' \+ npub\)\)\}"/.test(s), 'Personenseite verlinkt das Profil');
+  assert(!/Im Datenraum öffnen ›/.test(s) && !/Im Datenraum ansehen/.test(s) && /Im Datenraum ändern/.test(s), 'Zum Ansehen oder Öffnen führt noch ein Link auf eine andere Instanz');
+  assert(!/https:\/\/edufeed\.org\/(c\/|\$\{|' \+)/.test(s), 'Eine Adresse der anderen Instanz steht noch als Ziel in der Seite');
+  assert(/u: terminAdr\(ev\)/.test(s) && /return '#termin\?a=' \+ encodeURIComponent\(adr\);/.test(s) && /<dialog class="pb-dialog tm-dialog" id="terminAnsicht" aria-labelledby="tmTitel">/.test(s) && /a\[href\^="#termin\?a="\]/.test(s), 'Ein Termin öffnet sich nicht auf dieser Seite');
+  assert(/\.\.\.\(e\.src \? \['URL:' \+ e\.src\] : \[\]\)/.test(s), 'Die Kalenderdatei nennt eine andere Instanz statt der Veranstalterseite');
+  assert(!/sichereUrl\('https:\/\/edufeed\.org\/' \+ npub\)/.test(s) && !/edufeed\.org\/\$\{naddr\(m\.d, m\.pk, 30142\)\}/.test(s), 'Personenseite oder Materialseite schickt zum Ansehen auf eine andere Instanz');
+  assert(!/edufeed\.org/.test(fn('eintragKarte').split('31923')[1] || 'edufeed.org') && /'#news\?b=' \+ encodeURIComponent\(ev\.pubkey \+ ':' \+ d\)/.test(fn('eintragKarte')), 'Eine Karte in Katalog oder Profil schickt einen Beitrag auf eine andere Instanz');
 });
 
