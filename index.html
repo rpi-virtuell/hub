@@ -1496,6 +1496,9 @@ html.marke-rpi{--c-hub:#0073AA}
 html.marke-rpi .brand svg.mark{display:none}
 html.marke-rpi .brand{font-family:Barlow,sans-serif;font-size:20px}
 .mk-unter{padding-left:10px;border-left:3px solid var(--mk,#0073AA)}
+.st-fuehr{position:relative;z-index:1;margin:0 auto 12px;max-width:60ch;padding:0 12px;text-align:center;font-size:16px;line-height:1.4;color:#1B2440}
+.st-runter{font:inherit;font-weight:600;color:#0073AA;background:none;border:0;padding:0;min-height:24px;text-decoration:underline;cursor:pointer}
+html.marke-rpi .st-leit{margin-bottom:4px;font-size:clamp(19px,4.6vw,26px)}
 html.marke-rpi .an-dialog{border-top:8px solid #0073AA;border-radius:4px}html.marke-rpi #anWeg iframe{border-radius:4px;background:#f4f8fb}
 html.marke-rpi .mk-eckig .hub-top,html.marke-rpi .mk-eckig .mp-head{border-bottom:6px solid var(--mk,#0073AA)}
 html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,span,p):not([class*="av"]):not(.sb-logo):not(.mk-portal){border-radius:0!important}
@@ -2994,11 +2997,16 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function mkWurzel(w) { if (mkGesehen.has(w)) return; mkGesehen.add(w); mkKnoten(w); mkBeob.observe(w, MK_OPT); }
   // Unterseiten der Fassung rpi-virtuell: Beschriftung neben der Marke und das Ding, dessen Farbe die Seite trägt
   const MK_UNTER = { 'v-material': ['Material', 'material'], 'v-materialpool': ['', 'material'], 'v-sammlung': ['', 'material'], 'v-fortbildungen': ['Termine', 'termine'], 'v-personen': ['Personen', 'menschen'], 'v-person': ['Personen', 'menschen'], 'v-news': ['News', 'news'], 'v-communities': ['Communities', 'communities'], 'v-community': ['Communities', 'communities'] };
-  const MK_CLAIM = 'Dein Portal für religionsbezogene Bildung: Material, Termine und Menschen aus Instituten und Communities.';
+  const MK_CLAIM = 'Dein Portal für religionsbezogene Bildung';
+  const MK_FUEHR = 'Die Blume führt dich zu Material, Terminen, News, Communities und Personen aus vielen Instituten und Netzwerken.';   // zweite Zeile im Kopf: sagt, was die Blume ist; der Knopf dahinter führt zu den Erklärungen darunter
   /** Marke im Kopf jeder Ansicht tauschen und die Unterseiten kennzeichnen: eckig, mit der Farbe ihres Dings */
   function mkMarke() {
     const bild = '<img class="mk-logo" src="logo/rpi-virtuell-bluete-bewegt.svg" alt="rpi-virtuell" width="74" height="74">', portal = '<span class="mk-portal">Portal</span>';   // die Blüte am i entfaltet sich in einer Schleife (steht offen, wenn Bewegung abgeschaltet ist); mit dem Wort daneben ergibt sie einen Schlüssel
     const leit = document.querySelector('.st-leit'); if (leit) leit.textContent = MK_CLAIM;
+    if (leit && !document.querySelector('.st-fuehr')) {
+      leit.insertAdjacentHTML('afterend', `<p class="st-fuehr">${MK_FUEHR} <button type="button" class="st-runter">Mehr dazu weiter unten</button></p>`);
+      document.querySelector('.st-runter').addEventListener('click', () => { const z = document.getElementById('vDrei'); if (z) window.scrollTo({ top: z.getBoundingClientRect().top + window.scrollY - 12, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });   /* nur das Fenster rollen: scrollIntoView verschöbe auch die Bühne mit ihrem verdeckten Überstand */ });
+    }
     document.querySelectorAll('.brand').forEach(b => {
       const v = b.closest('.view'), u = v && MK_UNTER[v.id];
       [...b.childNodes].forEach(k => { if (k.nodeType === 3) k.remove(); });
