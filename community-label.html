@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Communities im ReliHub: die Liste als Label</title>
-<link rel="icon" href="logo/relihub-blume.svg">
+<title>Communities bei rpi-virtuell: die Liste als Label</title>
+<link rel="icon" href="logo/rpi-virtuell-blume.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 /* Erklärseite: ein schmaler Lesetext, darunter der Stand der Label, wie er gerade auf den Relays liegt */
@@ -54,10 +54,10 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
 </head>
 <body>
 <div class="innen">
-<header class="kopf"><img src="logo/relihub-blume.svg" alt=""><a href="index.html#communities">Zurück zu den Communities im ReliHub</a></header>
+<header class="kopf"><img src="logo/rpi-virtuell-blume.svg" alt=""><a href="index.html#communities">Zurück zu den Communities bei rpi-virtuell</a></header>
 
-<h1>Welche Communities der ReliHub zeigt und woher er das weiß</h1>
-<p>Im offenen Datenraum kann jede und jeder eine Community anlegen. Der ReliHub zeigt davon nur die, die zum Feld der religiösen Bildung passen und sich einordnen lassen. Diese Auswahl stand bisher als Liste im Code. Jetzt liegt sie offen im Datenraum: als Label, die das Konto des ReliHub vergibt. Diese Seite erklärt, wie das geht, und zeigt den Stand von jetzt.</p>
+<h1>Welche Communities rpi-virtuell zeigt und woher es das weiß</h1>
+<p>Im offenen Datenraum kann jede und jeder eine Community anlegen. rpi-virtuell zeigt davon nur die, die zum Feld der religiösen Bildung passen und sich einordnen lassen. Diese Auswahl stand bisher als Liste im Code. Jetzt liegt sie offen im Datenraum: als Label, die das Konto von rpi-virtuell vergibt. Diese Seite erklärt, wie das geht, und zeigt den Stand von jetzt.</p>
 
 <h2>Was hier als Community zählt</h2>
 <p>„Wo zwei oder drei versammelt sind“: Das ist der Maßstab. Eine Community ist da, wo Menschen zusammenkommen und gemeinsam an religiöser Bildung arbeiten.</p>
@@ -74,10 +74,10 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
 
 <h2>Zwei Wege zu einem Label</h2>
 <div class="wege">
-  <div><p><b>Das ReliHub-Konto ordnet ein.</b></p><p>Das Konto veröffentlicht je Community ein kleines Label. Nur dieses Label nimmt eine Community in den ReliHub auf. Fehlt es, erscheint sie nicht.</p></div>
+  <div><p><b>Das Konto von rpi-virtuell ordnet ein.</b></p><p>Das Konto veröffentlicht je Community ein kleines Label. Nur dieses Label nimmt eine Community bei rpi-virtuell auf. Fehlt es, erscheint sie nicht.</p></div>
   <div><p><b>Die Community ordnet sich selbst ein.</b></p><p>Eine Community kann ihre Art an die eigene Beschreibung hängen. Dieses Eigenlabel hat Vorrang, wenn es um die Art geht. Es nimmt aber niemanden auf.</p></div>
 </div>
-<p>Kurz gesagt: Ob eine Community erscheint, entscheidet das Projektteam über das ReliHub-Konto. Als was sie erscheint, kann die Community selbst bestimmen.</p>
+<p>Kurz gesagt: Ob eine Community erscheint, entscheidet das Projektteam über das Konto von rpi-virtuell. Als was sie erscheint, kann die Community selbst bestimmen.</p>
 
 <h2>So sieht ein Label aus</h2>
 <p>Ein Label ist ein signiertes Event nach NIP-32. Es nennt einen Namensraum, eine oder mehrere Arten und die Community, um die es geht.</p>
@@ -93,7 +93,7 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
 <ul>
   <li>Der Namensraum liegt testweise auf der Domain des Prototyps. Er zieht später um.</li>
   <li>Ein Label lässt sich nicht überschreiben. Ändert sich die Art, wird das alte Label zurückgezogen und ein neues veröffentlicht.</li>
-  <li>Der ReliHub zählt je Community nur das neueste Label des ReliHub-Kontos. Label von anderen Konten zählen nicht.</li>
+  <li>rpi-virtuell zählt je Community nur das neueste Label des Kontos von rpi-virtuell. Label von anderen Konten zählen nicht.</li>
   <li>Die Redaktion kann eine Community auch bewusst ausblenden. Dann trägt ihr Label den Wert <code>verborgen</code>, und sie erscheint nicht.</li>
   <li>Für das Eigenlabel hängt eine Community dieselben Zeilen mit <code>L</code> und <code>l</code> an ihre Community-Beschreibung.</li>
 </ul>
@@ -101,7 +101,7 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
 <h2>Stand von jetzt</h2>
 <p class="stand" id="stand" role="status">Der Stand wird geladen …</p>
 <div class="tafel" id="tafel" hidden><table>
-  <thead><tr><th>Community</th><th>Label des ReliHub-Kontos</th><th>Eigenlabel</th><th>Im ReliHub gilt</th></tr></thead>
+  <thead><tr><th>Community</th><th>Label des Kontos von rpi-virtuell</th><th>Eigenlabel</th><th>Bei rpi-virtuell gilt</th></tr></thead>
   <tbody id="zeilen"></tbody>
 </table></div>
 <p class="leise" id="konto"></p>
@@ -109,8 +109,8 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
 
 <h2>Wie die Liste gepflegt wird</h2>
 <p>Die Redaktion pflegt die Label auf einer eigenen Seite: <a href="redaktion.html">Redaktion: Communities einordnen</a>. Dort stehen alle Communities des Datenraums mit je drei Schaltern für die Arten. Vor dem Veröffentlichen zeigt die Seite, was sich ändert.</p>
-<p>Ansehen kann die Seite jede und jeder. Ändern kann nur, wer mit dem ReliHub-Konto verbunden ist. Der Schlüssel des Kontos bleibt dabei in der Signier-App, die jede Signatur freigibt.</p>
-<p>Solange das Konto noch kein Label veröffentlicht hat, nutzt der ReliHub die Liste im Code. Sobald das erste Label da ist, gelten nur noch die Label.</p>
+<p>Ansehen kann die Seite jede und jeder. Ändern kann nur, wer mit dem Konto von rpi-virtuell verbunden ist. Der Schlüssel des Kontos bleibt dabei in der Signier-App, die jede Signatur freigibt.</p>
+<p>Solange das Konto noch kein Label veröffentlicht hat, nutzt rpi-virtuell die Liste im Code. Sobald das erste Label da ist, gelten nur noch die Label.</p>
 
 <h2>Noch offen</h2>
 <ul>
@@ -193,7 +193,7 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
       const alt = je.get(ziel);
       if (!alt || ev.created_at > alt.zeit) je.set(ziel, { arten: a, zeit: ev.created_at });
     }
-    for (const [hex, e] of je) if (!e.arten.length) je.delete(hex);   // ausgeblendet oder ohne Art: nicht im ReliHub
+    for (const [hex, e] of je) if (!e.arten.length) je.delete(hex);   // ausgeblendet oder ohne Art: nicht bei rpi-virtuell
     return je;
   }
 
@@ -214,7 +214,7 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
     let code;
     try { code = ausCode(await (await fetch('index.html', { cache: 'no-cache' })).text()); }
     catch (_) { stand.textContent = 'Die Hauptseite ließ sich nicht lesen. Der Stand kann gerade nicht gezeigt werden.'; return; }
-    if (!code.konto) { stand.textContent = 'Es ist noch kein ReliHub-Konto eingetragen. Der ReliHub nutzt die Liste im Code.'; }
+    if (!code.konto) { stand.textContent = 'Es ist noch kein Konto von rpi-virtuell eingetragen. rpi-virtuell nutzt die Liste im Code.'; }
     const label = code.konto ? labelStand(await abfrage([{ kinds: [1985], authors: [code.konto], '#L': [NS], limit: 300 }, { kinds: [5], authors: [code.konto], '#k': ['1985'], limit: 300 }]), code.konto) : new Map();
     const mitLabel = label.size > 0, ziele = [...(mitLabel ? label.keys() : code.liste.keys())];
     const namen = new Map(), eigen = new Map();
@@ -241,9 +241,9 @@ button{font:inherit;font-weight:600;color:var(--hub);background:transparent;bord
     }
     $('tafel').hidden = !ziele.length;
     if (code.konto) stand.textContent = mitLabel
-      ? `Das ReliHub-Konto hat ${label.size} Communities eingeordnet. Der ReliHub nutzt diese Label.`
-      : `Das ReliHub-Konto hat noch kein Label veröffentlicht. Der ReliHub nutzt die Liste im Code mit ${code.liste.size} Communities.`;
-    $('konto').textContent = code.konto ? `Schlüssel des ReliHub-Kontos (Hex): ${code.konto}` : '';
+      ? `Das Konto von rpi-virtuell hat ${label.size} Communities eingeordnet. rpi-virtuell nutzt diese Label.`
+      : `Das Konto von rpi-virtuell hat noch kein Label veröffentlicht. rpi-virtuell nutzt die Liste im Code mit ${code.liste.size} Communities.`;
+    $('konto').textContent = code.konto ? `Schlüssel des Kontos von rpi-virtuell (Hex): ${code.konto}` : '';
   }
 
   $('neu').addEventListener('click', laden);

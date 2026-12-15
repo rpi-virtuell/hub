@@ -96,7 +96,7 @@ button,input,select{font:inherit;color:inherit}
 .weg button{border:0;border-left:2px solid var(--c);background:var(--karte);color:var(--tinte);font-weight:500;font-size:15px;padding:0 14px;cursor:pointer;margin:3px 0}
 .weg button:last-child{border-radius:0 999px 999px 0;margin-right:3px;padding-right:16px}
 .weg button:hover,.weg button:focus-visible{background:color-mix(in srgb,var(--c) 26%,var(--karte))}
-/* Zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub unter der kleinen Blume, rechts der Ort als Feld in seiner Farbe */
+/* Zwei Spalten, sobald ein Ort gewählt ist: links ganz rpi-virtuell unter der kleinen Blume, rechts der Ort als Feld in seiner Farbe */
 #wege.zw{display:grid;grid-template-columns:max-content max-content;column-gap:13px;row-gap:7px;justify-items:start;padding:7px 21px 0 0}
 .weg.zwei{display:contents}
 .weg.zwei>*{position:relative;z-index:1;grid-row:var(--r);height:40px;box-sizing:border-box;transform:translateX(-108%);opacity:0;transition:transform .25s,opacity .2s}
@@ -234,7 +234,7 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
 
 <div class="schleier" id="schleier" hidden></div>
 <div class="wuchs" id="wuchs">
-  <button type="button" class="knospe" id="knospe" aria-expanded="false" aria-label="Zeichen des ReliHub-Ökosystems">
+  <button type="button" class="knospe" id="knospe" aria-expanded="false" aria-label="Zeichen des Ökosystems von rpi-virtuell">
     <svg viewBox="-50 -50 100 100" aria-hidden="true">
       <circle cx="0" cy="-22" r="22" fill="#85992C" fill-opacity=".82"/><circle cx="21" cy="-7" r="22" fill="#DAB000" fill-opacity=".82"/><circle cx="13" cy="18" r="22" fill="#F1693E" fill-opacity=".82"/>
       <circle cx="-13" cy="18" r="22" fill="#B549F0" fill-opacity=".82"/><circle cx="-21" cy="-7" r="22" fill="#AF4112" fill-opacity=".82"/><circle cx="0" cy="0" r="11" id="mitte" fill="#1F6F6B" stroke="#fff" stroke-width="2.5"/>
@@ -273,13 +273,12 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
     global: { material: ['Material zum Globalen Lernen finden', 'Material teilen'], termine: ['Werkstätten finden', 'Werkstatt eintragen'] }
   };
   var ORTE = [
-    { n: 'ReliHub', art: 'Überblick und Suche', u: 'https://hub.rpi-virtuell.net/', c: '#2A3B8E' },
+    { n: 'rpi-virtuell', art: 'Überblick und Suche', u: 'https://hub.rpi-virtuell.net/', c: '#2A3B8E' },
     { n: 'relilab', art: 'Labor', u: 'https://relilab.org/', c: '#B549F0' },
     { n: 'reliGlobal', art: 'Community', u: 'https://religlobal.org/', c: '#AF4112' },
     { n: 'Konfiarbeit EKD', art: 'Community', u: 'https://konfi-arbeit.de/', c: '#AF4112' },
     { n: 'ALPIKA Grundschule', art: 'Community', u: 'https://alpika.de/blog/grundschulen/', c: '#AF4112' },
     { n: 'Friedenspädagogik', art: 'Community', u: 'https://hub.rpi-virtuell.net/#community?c=frieden', c: '#AF4112' },
-    { n: 'rpi-virtuell', art: 'Materialpool und Kalender', u: 'https://rpi-virtuell.de', c: '#85992C' },
     { n: 'OER-Community', art: 'Projektseite', u: 'https://oer.community/', c: '#F1693E' }
   ];
   var RAHMEN = true;   // Orte laden in einen Rahmen unter dem Element; wo das Einbetten nicht geht, öffnen sie sich in einem neuen Tab
@@ -295,7 +294,7 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
     ranke: { marke: 'Stufe 4 · Nachbarn', titel: 'Ranke: Die Navigation geht mit zu den Nachbarn',
       text: ['Unter der Blume schauen die Orte des Ökosystems als kurze Ranken aus dem Rand. Fährst du darüber oder tippst sie an, wachsen sie mit ihren Namen heraus.', 'Ein Klick auf einen Ort lädt seine Seite hier hinein. Blume, Wege und Ranken bleiben stehen: Du nimmst die Navigation mit, auch wenn du die Seite wechselst.'],
       probier: 'Probier es: über die Ranken fahren und einen Ort wählen.',
-      pruef: ['Jeder Ort erscheint mit seiner eigenen Seite und seinem eigenen Design.', 'Die Ranken sind freiwillig. Eine Seite kann bei der Blüte bleiben.', 'Die Ranken führen zu Nachbarn. Der ReliHub ist darin ein Ort unter anderen.'] }
+      pruef: ['Jeder Ort erscheint mit seiner eigenen Seite und seinem eigenen Design.', 'Die Ranken sind freiwillig. Eine Seite kann bei der Blüte bleiben.', 'Die Ranken führen zu Nachbarn. rpi-virtuell ist darin ein Ort unter anderen.'] }
   };
   var PRUEF = ['Eigene Identität', 'Schrittweise hineinwachsen', 'Keine Zentrale'];
 
@@ -332,11 +331,11 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
     wege.innerHTML = ''; wortlaut.hidden = true;
     if (bedienbar) {
       zettel.hidden = true;
-      // Zwei Spalten, sobald ein Ort im Rahmen geladen ist: links der ganze ReliHub, rechts die Wege dieses Orts
+      // Zwei Spalten, sobald ein Ort im Rahmen geladen ist: links ganz rpi-virtuell, rechts die Wege dieses Orts
       var ho = stufe === 'ranke' && hier ? ORTE.filter(function (o) { return o.n === hier; })[0] : null, zw = !!ho;
       wege.classList.toggle('zw', zw);
       if (zw) {
-        wege.insertAdjacentHTML('beforeend', '<i class="feld-ort" style="--o:' + ho.c + '" aria-hidden="true"></i><div class="weg zwei kopf" style="--c:#2A3B8E;--t:#FFFFFF;--o:' + ho.c + ';--r:1;--v:.22"><button type="button" class="ding" id="zurHub">' + MINI + 'ReliHub</button><span class="teil"><span class="logo" aria-hidden="true">' + esc(ho.n.slice(0, 2)) + '</span>' + esc(ho.n) + '</span></div>');
+        wege.insertAdjacentHTML('beforeend', '<i class="feld-ort" style="--o:' + ho.c + '" aria-hidden="true"></i><div class="weg zwei kopf" style="--c:#2A3B8E;--t:#FFFFFF;--o:' + ho.c + ';--r:1;--v:.22"><button type="button" class="ding" id="zurHub">' + MINI + 'rpi-virtuell</button><span class="teil"><span class="logo" aria-hidden="true">' + esc(ho.n.slice(0, 2)) + '</span>' + esc(ho.n) + '</span></div>');
         $('zurHub').addEventListener('click', function () { laden(null); });
       }
       ds.forEach(function (d, i) {
@@ -345,7 +344,7 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
         var dn = d.id === 'gespraeche' ? 'Aktivitäten' : d.name, ziel = z;
         if (zw) {
           z.style.setProperty('--o', ho.c); z.style.setProperty('--r', i + 2);
-          var g = document.createElement('button'); g.type = 'button'; g.className = 'ding'; g.textContent = dn; g.setAttribute('aria-label', dn + ' im ganzen ReliHub');
+          var g = document.createElement('button'); g.type = 'button'; g.className = 'ding'; g.textContent = dn; g.setAttribute('aria-label', dn + ' in ganz rpi-virtuell');
           g.addEventListener('click', function () { ausgeben(d, 'ganz'); });
           z.appendChild(g);
           ziel = document.createElement('span'); ziel.className = 'teil'; ziel.setAttribute('role', 'group'); ziel.setAttribute('aria-label', dn + ' bei ' + ho.n); z.appendChild(ziel);
@@ -369,7 +368,7 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
     wuchs.classList.toggle('auf', bedienbar && auf); wuchs.classList.toggle('zeigt', !bedienbar && !zettel.hidden);
     if (bedienbar && auf && !liste().length) { wortlaut.textContent = 'Diese Seite teilt noch nichts. Setz oben ein Häkchen.'; wortlaut.hidden = false; } else if (!auf) wortlaut.hidden = true;
     knospe.setAttribute('aria-expanded', String(bedienbar ? auf : !zettel.hidden));
-    knospe.setAttribute('aria-label', !bedienbar ? 'Zeichen des ReliHub-Ökosystems, erklärt sich bei Klick' : auf ? 'Schließen' : 'Wege dieser Seite öffnen');
+    knospe.setAttribute('aria-label', !bedienbar ? 'Zeichen des Ökosystems von rpi-virtuell, erklärt sich bei Klick' : auf ? 'Schließen' : 'Wege dieser Seite öffnen');
     wege.querySelectorAll('button').forEach(function (b) { b.tabIndex = auf ? 0 : -1; });
     rad.querySelectorAll('.rad-blatt').forEach(function (b) { b.tabIndex = auf ? 0 : -1; });
     if (!auf) radZeig(-1);
@@ -378,16 +377,16 @@ body.im-rahmen .ausgabe{position:fixed;z-index:48;left:50%;top:50%;transform:tra
   }
   function zettelFuellen() {
     var ds = liste();
-    zettel.innerHTML = '<b>Teil des ReliHub-Ökosystems</b><p>Diese Seite teilt Inhalte im gemeinsamen Datenraum für religionsbezogene Bildung.</p>'
+    zettel.innerHTML = '<b>Teil des Ökosystems von rpi-virtuell</b><p>Diese Seite teilt Inhalte im gemeinsamen Datenraum für religionsbezogene Bildung.</p>'
       + (ds.length ? '<div class="teilt">' + ds.map(function (d) { return '<span style="--c:var(--d-' + d.id + ');--t:var(--t-' + d.id + ')">' + esc(d.id === 'gespraeche' ? 'Aktivitäten' : d.name) + '</span>'; }).join('') + '</div>' : '<p>Noch ist nichts angebunden.</p>')
       + '<a href="https://hub.rpi-virtuell.net/" target="_blank" rel="noopener">Was ist das Ökosystem? ›</a>';
   }
   var MINI = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle cx="0" cy="-22" r="22" fill="#85992C"/><circle cx="21" cy="-7" r="22" fill="#DAB000"/><circle cx="13" cy="18" r="22" fill="#F1693E"/><circle cx="-13" cy="18" r="22" fill="#B549F0"/><circle cx="-21" cy="-7" r="22" fill="#AF4112"/><circle cx="0" cy="0" r="12" fill="#fff"/></svg>';
   function ausgeben(d, richtung) {
-    var titel = richtung === 'ganz' ? (d.id === 'gespraeche' ? 'Aktivitäten' : d.name) + ' im ganzen ReliHub' : wort(d, richtung);
+    var titel = richtung === 'ganz' ? (d.id === 'gespraeche' ? 'Aktivitäten' : d.name) + ' in ganz rpi-virtuell' : wort(d, richtung);
     ausgabe.style.setProperty('--c', 'var(--d-' + d.id + ')');
     if (richtung === 'ganz') {
-      ausgabe.innerHTML = '<h3>' + esc(titel) + '</h3><p class="wo">Die linke Spalte führt immer in den ReliHub: alle Einträge aus dem gemeinsamen Datenraum, nicht gefiltert auf einen Ort.</p>'
+      ausgabe.innerHTML = '<h3>' + esc(titel) + '</h3><p class="wo">Die linke Spalte führt immer zu rpi-virtuell: alle Einträge aus dem gemeinsamen Datenraum, nicht gefiltert auf einen Ort.</p>'
         + '<div class="platz"><div>Platzhalter für einen Eintrag aus dem Datenraum</div><div>Platzhalter für einen Eintrag aus dem Datenraum</div><div>Platzhalter für einen Eintrag aus dem Datenraum</div></div>'
         + '<p class="status">Jeder Eintrag nennt seine Quelle und führt dorthin.</p>';
     } else if (richtung === 'raus') {

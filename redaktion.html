@@ -5,10 +5,10 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Redaktion: Communities einordnen</title>
-<link rel="icon" href="logo/relihub-blume.svg">
+<link rel="icon" href="logo/rpi-virtuell-blume.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
-/* Redaktionsseite: oben die Verbindung zum ReliHub-Konto, darunter alle Communities mit drei Schaltern je Zeile, unten fest die Leiste mit den offenen Änderungen */
+/* Redaktionsseite: oben die Verbindung zum Konto von rpi-virtuell, darunter alle Communities mit drei Schaltern je Zeile, unten fest die Leiste mit den offenen Änderungen */
 :root{
   --grund:#F6F4EE; --karte:#FFFFFF; --tinte:#1C2333; --leise:#5C6475; --linie:#DAD6CB; --hub:#203A8F; --hub-tinte:#FFFFFF; --warn:#A3340B; --gut:#1F6F4A; --marke:#FFF3C9;
   --a-thema:#007A75; --a-institution:#203A8F; --a-projekt:#7B4FB8;
@@ -64,12 +64,12 @@ td small{display:block;color:var(--leise);font-size:14px;line-height:1.35;max-wi
 </head>
 <body>
 <div class="innen">
-<header class="kopf"><img src="logo/relihub-blume.svg" alt=""><a href="index.html#communities">Zu den Communities im ReliHub</a><a href="community-label.html">So entsteht die Liste</a></header>
+<header class="kopf"><img src="logo/rpi-virtuell-blume.svg" alt=""><a href="index.html#communities">Zu den Communities bei rpi-virtuell</a><a href="community-label.html">So entsteht die Liste</a></header>
 
 <h1>Redaktion: Communities einordnen</h1>
-<p>Hier legst du fest, welche Communities der ReliHub zeigt und als was. Jede Änderung wird als Label unter dem ReliHub-Konto veröffentlicht. Ansehen kann die Liste jede und jeder, ändern nur, wer mit dem ReliHub-Konto verbunden ist.</p>
+<p>Hier legst du fest, welche Communities rpi-virtuell zeigt und als was. Jede Änderung wird als Label unter dem Konto von rpi-virtuell veröffentlicht. Ansehen kann die Liste jede und jeder, ändern nur, wer mit dem Konto von rpi-virtuell verbunden ist.</p>
 
-<h2>Verbindung zum ReliHub-Konto</h2>
+<h2>Verbindung zum Konto von rpi-virtuell</h2>
 <div class="karte" id="anKarte">
   <div id="anAus">
     <p>Der Schlüssel des Kontos liegt in einer Signier-App und bleibt dort. Erzeuge in der App eine neue Verbindung und füge den Verbindungslink hier ein. Die App fragt dich dann, ob diese Seite Label signieren darf.</p>
@@ -77,7 +77,7 @@ td small{display:block;color:var(--leise);font-size:14px;line-height:1.35;max-wi
     <p class="leise" style="margin-top:10px">Der Link gilt nur einmal. Diese Seite merkt sich danach die Verbindung auf diesem Gerät, nicht den Schlüssel des Kontos.</p>
   </div>
   <div id="anEin" hidden>
-    <div class="zeile"><span><b>Verbunden mit dem ReliHub-Konto.</b> <span class="leise" id="anWie"></span></span><button type="button" class="b" id="anTrennen">Verbindung trennen</button></div>
+    <div class="zeile"><span><b>Verbunden mit dem Konto von rpi-virtuell.</b> <span class="leise" id="anWie"></span></span><button type="button" class="b" id="anTrennen">Verbindung trennen</button></div>
   </div>
   <p class="meldung" id="anMeldung" role="status"></p>
 </div>
@@ -86,14 +86,14 @@ td small{display:block;color:var(--leise);font-size:14px;line-height:1.35;max-wi
 <p class="karte" id="frage"><b>Die eine Frage vor dem Haken:</b> Kommen hier zwei oder drei zusammen? Dann wähle die Art. Wenn nicht: ausblenden. Unsicher: offen lassen und im Team klären.</p>
 <p class="karte" id="stand" role="status">Die Communities werden geladen …</p>
 <div class="zeile" style="margin-bottom:12px">
-  <div class="seg" role="group" aria-label="Auswahl"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="ein" aria-pressed="false">Im ReliHub</button><button type="button" data-f="offen" aria-pressed="false">Offen</button><button type="button" data-f="aus" aria-pressed="false">Ausgeblendet</button></div>
+  <div class="seg" role="group" aria-label="Auswahl"><button type="button" data-f="alle" aria-pressed="true">Alle</button><button type="button" data-f="ein" aria-pressed="false">Bei rpi-virtuell</button><button type="button" data-f="offen" aria-pressed="false">Offen</button><button type="button" data-f="aus" aria-pressed="false">Ausgeblendet</button></div>
   <input type="search" id="suche" placeholder="Nach Namen suchen" aria-label="Nach Namen suchen">
 </div>
 <div class="tafel" id="tafel" hidden><table>
   <thead><tr><th>Community</th><th>Art und Anzeige</th><th>Eigenlabel</th><th>Stand</th></tr></thead>
   <tbody id="zeilen"></tbody>
 </table></div>
-<p class="leise" style="margin-top:12px">Im ReliHub erscheint eine Community, wenn sie mindestens eine Art hat und nicht ausgeblendet ist. Mehrere Arten sind möglich. „Ausblenden“ hält fest, dass eine Community bewusst nicht gezeigt wird; ihre Art bleibt dabei erhalten. Ohne Haken gilt sie als offen. Hat eine Community sich selbst eingeordnet, gilt für die Art ihr Eigenlabel.</p>
+<p class="leise" style="margin-top:12px">Bei rpi-virtuell erscheint eine Community, wenn sie mindestens eine Art hat und nicht ausgeblendet ist. Mehrere Arten sind möglich. „Ausblenden“ hält fest, dass eine Community bewusst nicht gezeigt wird; ihre Art bleibt dabei erhalten. Ohne Haken gilt sie als offen. Hat eine Community sich selbst eingeordnet, gilt für die Art ihr Eigenlabel.</p>
 </div>
 
 <div class="leiste" id="leiste" hidden><div class="in">
@@ -211,7 +211,7 @@ async function verbinden(eingabe) {
     const frist = (p) => Promise.race([p, new Promise((_, nein) => setTimeout(() => nein(new Error('frist')), 90000))]);
     if (neu) await frist(s.connect());
     const pk = await frist(s.getPublicKey());
-    if (pk !== konto) { try { await s.close(); } catch (_) { /* schon zu */ } localStorage.removeItem(MERK); return meldung('Diese Verbindung gehört zu einem anderen Konto als dem ReliHub-Konto. Es wurde nichts verändert.', 'warn'); }
+    if (pk !== konto) { try { await s.close(); } catch (_) { /* schon zu */ } localStorage.removeItem(MERK); return meldung('Diese Verbindung gehört zu einem anderen Konto als dem Konto von rpi-virtuell. Es wurde nichts verändert.', 'warn'); }
     signierer = { signEvent: (ev) => s.signEvent(ev), schliessen: () => s.close() };
     localStorage.setItem(MERK, JSON.stringify({ sk: bytesHex(sk), pubkey: bp.pubkey, relays: bp.relays }));
     meldung(''); anZeigen('Signiert wird in deiner Signier-App.');
@@ -223,11 +223,11 @@ async function verbinden(eingabe) {
   }
 }
 
-/** Mit einer Browser-Erweiterung (NIP-07), falls sie das ReliHub-Konto führt */
+/** Mit einer Browser-Erweiterung (NIP-07), falls sie das Konto von rpi-virtuell führt */
 async function mitErweiterung() {
   try {
     const pk = await window.nostr.getPublicKey();
-    if (pk !== konto) return meldung('Die Erweiterung führt ein anderes Konto als das ReliHub-Konto.', 'warn');
+    if (pk !== konto) return meldung('Die Erweiterung führt ein anderes Konto als das Konto von rpi-virtuell.', 'warn');
     signierer = { signEvent: (ev) => window.nostr.signEvent(ev), schliessen: () => {} };
     meldung(''); anZeigen('Signiert wird in der Browser-Erweiterung.');
   } catch (_) { meldung('Die Erweiterung hat die Anfrage abgelehnt.', 'warn'); }
@@ -245,12 +245,12 @@ function leisteZeigen() {
   for (const s of p) {
     const li = document.createElement('li');
     li.dataset.hex = s.hex;
-    li.textContent = `${s.name}: ` + (s.nach === 'aus' ? 'ausblenden' : s.nach === 'offen' ? 'Entscheidung zurücknehmen, wieder offen' : `${s.von === 'ein' ? 'ändern zu' : 'im ReliHub zeigen als'} ${s.arten.map((a) => ARTEN[a]).join(', ')}`);
+    li.textContent = `${s.name}: ` + (s.nach === 'aus' ? 'ausblenden' : s.nach === 'offen' ? 'Entscheidung zurücknehmen, wieder offen' : `${s.von === 'ein' ? 'ändern zu' : 'bei rpi-virtuell zeigen als'} ${s.arten.map((a) => ARTEN[a]).join(', ')}`);
     ul.appendChild(li);
   }
   $('senden').disabled = !signierer || !p.length;
   $('senden').textContent = p.length === 1 ? '1 Änderung veröffentlichen' : `${p.length} Änderungen veröffentlichen`;
-  $('sendeHinweis').textContent = signierer ? '' : 'Zum Veröffentlichen oben mit dem ReliHub-Konto verbinden.';
+  $('sendeHinweis').textContent = signierer ? '' : 'Zum Veröffentlichen oben mit dem Konto von rpi-virtuell verbinden.';
 }
 
 function zeichnen() {
@@ -287,14 +287,14 @@ function zeichnen() {
   }
   $('tafel').hidden = !liste.length;
 }
-function standText(z) { return kennung(z.soll) !== kennung(z.ist) ? 'geändert, noch nicht veröffentlicht' : { ein: 'im ReliHub', aus: 'ausgeblendet', offen: 'offen, noch nicht entschieden' }[lage(z.ist)]; }
+function standText(z) { return kennung(z.soll) !== kennung(z.ist) ? 'geändert, noch nicht veröffentlicht' : { ein: 'bei rpi-virtuell', aus: 'ausgeblendet', offen: 'offen, noch nicht entschieden' }[lage(z.ist)]; }
 
 /** Alles laden: Konto aus der Hauptseite, Label des Kontos, alle Communities im Datenraum mit Name und Beschreibung */
 async function laden() {
   $('stand').textContent = 'Die Communities werden geladen …';
   try { konto = ((await (await fetch('index.html', { cache: 'no-cache' })).text()).match(/const RELIHUB_KONTO = '([0-9a-f]{64})?';/) || [])[1] || ''; }
   catch (_) { konto = ''; }
-  if (!konto) { $('stand').textContent = 'Das ReliHub-Konto ließ sich nicht aus der Hauptseite lesen. Ohne Konto ist keine Pflege möglich.'; return; }
+  if (!konto) { $('stand').textContent = 'Das Konto von rpi-virtuell ließ sich nicht aus der Hauptseite lesen. Ohne Konto ist keine Pflege möglich.'; return; }
   const [labelEv, defs] = await Promise.all([
     abfrage([{ kinds: [1985], authors: [konto], '#L': [NS], limit: 300 }, { kinds: [5], authors: [konto], '#k': ['1985'], limit: 300 }]),
     abfrage([{ kinds: [10222], limit: 500 }])
@@ -311,7 +311,7 @@ async function laden() {
       ist, soll: { arten: [...ist.arten], verb: ist.verb }, ids: l ? l.ids : [], eigen: neueste.has(hex) ? arten(neueste.get(hex)) : [] });
   }
   const zahl = (w) => [...zeilen.values()].filter((z) => lage(z.ist) === w).length;
-  $('stand').textContent = `${zeilen.size} Communities im Datenraum: ${zahl('ein')} im ReliHub, ${zahl('aus')} ausgeblendet, ${zahl('offen')} offen.`;
+  $('stand').textContent = `${zeilen.size} Communities im Datenraum: ${zahl('ein')} bei rpi-virtuell, ${zahl('aus')} ausgeblendet, ${zahl('offen')} offen.`;
   zeichnen(); leisteZeigen();
 }
 

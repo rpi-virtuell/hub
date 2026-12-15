@@ -40,7 +40,11 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
   const svg = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-bluete.svg', import.meta.url));
   assertEquals(svg.split('opacity=".66"').length - 1, 5, 'Die Blüte hat keine fünf Blätter');
   for (const f of ['#85992C', '#DAB000', '#F1693E', '#B549F0', '#AF4112']) assert(svg.includes(f), 'Farbe der Steuerung fehlt: ' + f);
-  assert(/zeichen\('rpi-virtuell-zeichen-weiss'\)/.test(s) && /html\.marke-rpi \.hub-top\{background:#0073AA;color:#fff\}/.test(html) && /<b class="mk-name">rpi-virtuell<\/b>/.test(s), 'Das Zeichen oder der Name daneben fehlt im Kopf');
+  assert(/zeichen\('rpi-virtuell-blume'\)/.test(s) && /html\.marke-rpi \.hub-top\{background:#0073AA;color:#fff\}/.test(html) && /<b class="mk-name">rpi-virtuell<\/b>/.test(s), 'Das Zeichen oder der Name daneben fehlt im Kopf');
+  const blume = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-blume.svg', import.meta.url));
+  for (const f of ['#85992C', '#DAB000', '#F1693E', '#B549F0', '#AF4112']) assert(blume.includes(`r="100" fill="${f}" opacity=".66"`), 'Der Blume im Kopf fehlt ein Blatt: ' + f);
+  assert(/<g fill="#fff">(<circle [^>]*r="100"\/>){5}<\/g>/.test(blume) && !blume.includes('stroke'), 'Die Blume im Kopf hat keinen deckenden Grund oder ist aus Ringen gezeichnet');
+  assert(/\.brand \.mk-logo\{[^}]*filter:drop-shadow/.test(html) && /\.brand:hover \.mk-logo,\.brand:focus-visible \.mk-logo\{/.test(html), 'Die Blume im Kopf hebt sich nicht wie ein Knopf ab');
   for (const [datei, farbe] of [['rpi-virtuell-zeichen', '#0073aa'], ['rpi-virtuell-zeichen-weiss', '#fff']]) {
     const z = Deno.readTextFileSync(new URL(`../logo/${datei}.svg`, import.meta.url));
     assertEquals(z.split('stroke-width="18"').length - 1, 5, 'Das Zeichen hat keine fünf Ringe: ' + datei);
@@ -77,7 +81,7 @@ Deno.test('Vergleich der Fassungen: Der Anmeldeweg folgt der Fassung, ohne Speic
   assertEquals(mk('Jetzt im ReliHub durchstarten'), 'Jetzt im Netzwerk durchstarten');
   assertEquals(mk('Mein ReliHub-Schlüssel'), 'Mein rpi-virtuell-Schlüssel');
   assert(!/ReliHub/.test(weg.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/ReliHub/g, (m) => mk(m))), 'Ein Name bleibt stehen');
-  assert(/<b>rpi-virtuell <span class="mk-netz">Netzwerk<\/span><\/b>/.test(skript) && /const MK_LOGO = '<svg [^']*stroke="#fff" stroke-width="18"/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Netzwerk und Blau fehlt');
+  assert(/<b>rpi-virtuell <span class="mk-netz">Netzwerk<\/span><\/b>/.test(skript) && /const MK_LOGO = '<svg [^']*fill="#85992C" opacity="\.66"/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Netzwerk und Blau fehlt');
   assert(/html\.marke-rpi \.an-dialog\{border-top:8px solid #0073AA/.test(html), 'Der Anmeldekasten trägt die Farbe der Marke nicht');
 });
 
