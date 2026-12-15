@@ -176,11 +176,11 @@ Deno.test('Räume und relilab zeigen nur, was unter echten Schlüsseln im Netz s
   assert(!/Anna Krüger|Willkommen im Kanal|Kürzliche Aktivität|Digitales Community-Treffen/.test(s), 'erfundene Inhalte in den Räumen');
   assert(/const CR = \{\};/.test(s) && /function crHex\(id\)/.test(s), 'Sitzungsspeicher und Schlüsselsuche');
   const m = fn('crMain');
-  assert(/if \(!hx\) return/.test(m) && /Noch kein Schlüssel im Datenraum/.test(m) && /id="crBeitr"/.test(m) && /id="crTerm"/.test(m) && /id="crPers"/.test(m) && /edufeed\.org\/c\//.test(m), 'Raum ohne Schlüssel bleibt leer, mit Schlüssel füllt das Netz');
+  assert(/if \(!hx\) return/.test(m) && /Noch kein Schlüssel im Datenraum/.test(m) && /id="crBeitr"/.test(m) && /id="crTerm"/.test(m) && /id="crPers"/.test(m) && !/edufeed\.org\/c\//.test(m), 'Raum ohne Schlüssel bleibt leer, mit Schlüssel füllt das Netz');
   const l = fn('crLaden');
   assert(/coLaden\(hx\)/.test(l) && /kinds: \[30023, 31923\], authors: \[hx\]/.test(l) && /eintraegeAufloesen\(es\)/.test(l) && /nwExtra\.set\(/.test(l), 'Beiträge und Termine: eigene und geteilte');
   const f = fn('crFuellen');
-  assert(/ls\.map\(nwKarte\)/.test(f) && /class="cr-ev" href="\$\{esc\(sichereUrl\(x\.u\)\)\}"/.test(f) && /lauf !== crFuellLauf \|\| crId !== c\.id/.test(f), 'Kacheln, Termine, Schutz gegen späte Antworten');
+  assert(/ls\.map\(nwKarte\)/.test(f) && /class="cr-ev" href="\$\{esc\(x\.u\)\}">/.test(f) && /lauf !== crFuellLauf \|\| crId !== c\.id/.test(f), 'Kacheln, Termine, Schutz gegen späte Antworten');
   assert(/nwExtra\.forEach\(ev => auf\(ev, ev\.pubkey !== FO_HEX\)\)/.test(fn('nwListe')), 'Beiträge aus den Räumen öffnen sich unter News');
   // relilab: Überschrift, echte Communities, Beiträge als Kacheln
   const h = fn('rlHome');

@@ -150,7 +150,7 @@ Deno.test('ambJsonLd und ambWerte: aus Tags gebildet, nichts erfunden', () => {
 Deno.test('Material-Detail: Felder, Lizenzstand, Rohdaten, kein zweiter REQ bei Treffer im Cache', () => {
   const det = block(/function mpDetail\(d, p\)[\s\S]*?\n  \}/);
   assert(/mpDaten/.test(det) && /hubFetch\('material:' \+ d/.test(det) && /kinds: \[30142\], '#d': \[d\]/.test(det) && det.indexOf('mpDaten') < det.indexOf('hubFetch'), 'Cache vor Netz');
-  assert(/Material nicht gefunden/.test(det) && /ambJsonLd\(/.test(det) && /lizenzAktionen\(/.test(det) && /spielregelLink\(/.test(det) && /naddr\(/.test(det), 'Bausteine');
+  assert(/Material nicht gefunden/.test(det) && /ambJsonLd\(/.test(det) && /lizenzAktionen\(/.test(det) && /spielregelLink\(/.test(det) && !/edufeed\.org\/\$\{naddr/.test(det), 'Bausteine');
   assert(/Begriff im Vokabular/.test(det) && /target="_blank" rel="noopener"/.test(det), 'Vokabular-Links');
   assert(/Offen lizenziert/.test(det) && /nur mit offener Lizenz/.test(det) && /disabled aria-disabled="true"/.test(det), 'Lizenzstand mit ausgegrauten Aktionen');
   assert(/image:license:id|image:creator:name/.test(det), 'Bildnachweis nur mit Tag');
