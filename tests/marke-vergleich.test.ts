@@ -74,3 +74,9 @@ Deno.test('Vergleich der Fassungen: Der Anmeldeweg folgt der Fassung, ohne Speic
   assert(/<b>Portal<\/b>/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Portal und Blau fehlt');
   assert(/html\.marke-rpi \.an-dialog\{border-top:8px solid #0073AA/.test(html), 'Der Anmeldekasten trägt die Farbe der Marke nicht');
 });
+
+Deno.test('Startseite: Der Satz neben der Blume beginnt bei der Mitte und nennt keinen Markennamen', () => {
+  const satz = fn('startSatz');
+  assert((satz.match(/'Die Mitte bist du: /g) || []).length === 2 && !/ReliHub|rpi-virtuell/.test(satz), 'Der Satz beginnt nicht bei der Mitte oder hängt an einem Namen');
+  assert(/'ich': 'Die Mitte bist du: Hier meldest du dich an und kommst zu deinem Profil\.'/.test(s), 'Der Satz beim Überfahren der Mitte fehlt');
+});

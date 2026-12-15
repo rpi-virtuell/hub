@@ -6444,8 +6444,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     try { const v = CUR.split('?')[0].split('/').pop(); tunZeile(v); sbRender(); entwStand(v); } catch (e) {}   // Anmeldung ändert graue Knöpfe und Demo-Profil; beim ersten Aufruf stehen die Blüten am Rand noch nicht
   }
   function startSatz() {
-    return LOGGED ? 'Du kannst jetzt auch veröffentlichen, erstellen, sammeln und mitreden. Die Mitte führt zu deinem ReliHub.'
-      : 'Ohne Anmeldung kannst du alles finden und lesen. Zum Veröffentlichen, Sammeln und Mitreden führt die Mitte zur Anmeldung.';
+    return LOGGED ? 'Die Mitte bist du: Dort kommst du zu deinem Profil. Du kannst jetzt auch veröffentlichen, erstellen, sammeln und mitreden.'
+      : 'Die Mitte bist du: Dort meldest du dich an, um zu veröffentlichen, zu sammeln und mitzureden. Finden und lesen kannst du alles auch ohne Anmeldung.';
   }
   function standardAktion(d, ctx) {
     if (brauchtAnmeldung(d)) return false;   // ausgegraute Knospen: erst anmelden
@@ -7517,7 +7517,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     't-mitreden': 'Mitreden: Kommentare, Reaktionen, Antworten und Zusagen, öffentlich oder aus deinen Communities.',
     'gespraeche.oeffentlich': 'Aktivitäten: was gerade geteilt und besprochen wird, aus allen Communities.', 'gespraeche.communities': 'Aktivitäten aus deinen Communities.', 'gespraeche.eigenes': 'Kommentare, Reaktionen, Antworten, Erwähnungen und Zusagen zu deinen Dingen.', 'gespraeche.chat': 'Chat aus den edufeed-Räumen: gewollt und noch nicht gebaut.',
     't-teilen': 'Teilen: Gib weiter, was du hast.', 't-erstellen': 'Erstellen: Material, Termin oder Beitrag neu anlegen.', 't-bearbeiten': 'Bearbeiten: deine eigenen Dinge und dein Profil.',
-    'material.erstellen': 'Erstelle Material auf deinem Schreibtisch.', 'material.bearbeiten': 'Sammle Material in deinen Listen.', 'news.finden': 'Längere Beiträge aus den Instituten und Communities.', 'news.veroeffentlichen': 'Schreib einen Beitrag.', 'ich': 'Die Mitte führt zur Anmeldung oder zu deinem ReliHub.'
+    'material.erstellen': 'Erstelle Material auf deinem Schreibtisch.', 'material.bearbeiten': 'Sammle Material in deinen Listen.', 'news.finden': 'Längere Beiträge aus den Instituten und Communities.', 'news.veroeffentlichen': 'Schreib einen Beitrag.', 'ich': 'Die Mitte bist du: Hier meldest du dich an und kommst zu deinem Profil.'
   };
   Object.keys(BLUMEN).forEach(k => {
     const b = BLUMEN[k].blaetter, dinge = [...new Set(b.map(x => x.ding))];
