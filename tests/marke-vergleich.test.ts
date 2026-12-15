@@ -78,7 +78,7 @@ Deno.test('Vergleich der Fassungen: Der Anmeldeweg folgt der Fassung, ohne Speic
   assertEquals(mk('Jetzt im ReliHub durchstarten'), 'Jetzt im Netzwerk durchstarten');
   assertEquals(mk('Mein ReliHub-Schlüssel'), 'Mein rpi-virtuell-Schlüssel');
   assert(!/ReliHub/.test(weg.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/ReliHub/g, (m) => mk(m))), 'Ein Name bleibt stehen');
-  assert(/<b>Netzwerk<\/b>/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Netzwerk und Blau fehlt');
+  assert(/<b>rpi-virtuell <span class="mk-netz">Netzwerk<\/span><\/b>/.test(skript) && /const MK_LOGO = '<svg [^']*stroke="#fff" stroke-width="18"/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Netzwerk und Blau fehlt');
   assert(/html\.marke-rpi \.an-dialog\{border-top:8px solid #0073AA/.test(html), 'Der Anmeldekasten trägt die Farbe der Marke nicht');
 });
 
