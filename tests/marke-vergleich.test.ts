@@ -90,3 +90,20 @@ Deno.test('Startseite: Der Satz neben der Blume beginnt bei der Mitte und nennt 
   assert((satz.match(/'Die Mitte bist du: /g) || []).length === 2 && !/ReliHub|rpi-virtuell/.test(satz), 'Der Satz beginnt nicht bei der Mitte oder hängt an einem Namen');
   assert(/'ich': 'Die Mitte bist du: Hier meldest du dich an und kommst zu deinem Profil\.'/.test(s), 'Der Satz beim Überfahren der Mitte fehlt');
 });
+
+Deno.test('Der Satz der Zeichen liegt im Logo-Ordner, mit Quadrat und Übersicht', () => {
+  const lies = (n: string) => Deno.readTextFileSync(new URL('../logo/' + n, import.meta.url));
+  for (const n of ['rpi-virtuell-zeichen.svg', 'rpi-virtuell-zeichen-weiss.svg', 'rpi-virtuell-zeichen-schrift.svg', 'rpi-virtuell-zeichen-weiss-schrift.svg', 'rpi-virtuell-blume.svg', 'rpi-virtuell-blume-quadrat.svg']) {
+    const z = lies(n);
+    assert(z.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox=') && /<title>rpi-virtuell<\/title>/.test(z), 'Kein eigenständiges Bild mit Titel: ' + n);
+    assert(!/<script|href=|<image/.test(z), 'Das Bild lädt etwas nach oder trägt ein Skript: ' + n);
+  }
+  const q = lies('rpi-virtuell-blume-quadrat.svg');
+  assert(/viewBox="-256 -256 512 512"/.test(q) && /<rect x="-256" y="-256" width="512" height="512" fill="#0073aa"\/>/.test(q), 'Das Quadrat ist nicht quadratisch oder nicht im Blau der Marke');
+  for (const f of ['#85992C', '#DAB000', '#F1693E', '#B549F0', '#AF4112']) assert(q.includes(`fill="${f}" opacity=".66"`), 'Der Blume im Quadrat fehlt ein Blatt: ' + f);
+  assert(/feDropShadow/.test(q), 'Die Blume im Quadrat hebt sich nicht ab');
+  for (const n of ['rpi-virtuell-zeichen-schrift.svg', 'rpi-virtuell-zeichen-weiss-schrift.svg']) assert(lies(n).includes('<path '), 'Die Schrift fehlt im Zeichen: ' + n);
+  const blatt = lies('rpi-virtuell-zeichen.html');
+  assert(!/<img |<script|Portal|ReliHub/.test(blatt) && blatt.split('<svg ').length - 1 > 20, 'Die Übersicht lädt Bilder nach, trägt ein Skript oder nennt alte Namen');
+  assert(/Dein Netzwerk für religionsbezogene Bildung/.test(blatt), 'Der Leitsatz fehlt in der Übersicht');
+});
