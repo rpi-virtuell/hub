@@ -119,3 +119,15 @@ Deno.test('Jedes Zeichen liegt auch als PNG vor, das Quadrat in drei Größen', 
   for (const [n, g] of [['rpi-virtuell-blume-quadrat', 1024], ['rpi-virtuell-blume-quadrat-512', 512], ['rpi-virtuell-blume-quadrat-192', 192]] as const) assertEquals(kante(n + '.png').slice(0, 2), [g, g], n + ' hat die falsche Größe');
 });
 
+Deno.test('Das Quadrat mit Blume ist das Symbol jeder Seite', async () => {
+  for (const n of ['index.html', 'community-label.html', 'redaktion.html', 'wuchsformen.html']) {
+    const seite = await Deno.readTextFile(new URL('../' + n, import.meta.url));
+    assert(seite.includes('<link rel="icon" href="logo/rpi-virtuell-blume-quadrat.svg" type="image/svg+xml">'), 'Das Symbol fehlt: ' + n);
+    assert(seite.includes('<link rel="icon" href="logo/rpi-virtuell-blume-quadrat-192.png" type="image/png" sizes="192x192">') && seite.includes('<link rel="apple-touch-icon" href="logo/rpi-virtuell-blume-quadrat-192.png">'), 'Die PNG-Fassung des Symbols fehlt: ' + n);
+    assertEquals(seite.split('rel="icon"').length - 1, 2, 'Ein altes Symbol steht noch in ' + n);
+  }
+  const weg = await Deno.readTextFile(new URL('../anmeldung.html', import.meta.url));
+  assert(/<link rel="icon" href="data:image\/svg\+xml,[^"]*0073aa[^"]*" type="image\/svg\+xml">/.test(weg), 'Der Anmeldeweg trägt das Symbol nicht eingebettet');
+  assert(/img-src data: blob:; connect-src 'none'/.test(weg), 'Die Sicherheitsregel des Anmeldewegs wurde für das Symbol gelockert');
+});
+
