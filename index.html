@@ -1488,14 +1488,22 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
 .mk-leiste button[aria-pressed="true"]{background:#fff;color:#1B2B2A;font-weight:600}
 .mk-leiste button:focus-visible{outline:3px solid #FFD54A;outline-offset:2px}
 html.marke-rpi{--c-hub:#0073AA}
-.mk-logo{width:74px;height:74px;display:block;flex:none}
-.mp-brand .mk-logo{width:44px;height:44px}
+.mk-logo{width:40px;height:40px;display:block;flex:none}
+.mp-brand .mk-logo{width:36px;height:36px}
+.mk-wort{display:flex;align-items:baseline;gap:8px}
+.mk-name{font:600 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.2px}
 .brand .mk-logo{position:relative;z-index:1}
-.mk-portal{align-self:flex-start;margin:4px 0 0 -18px;padding:1px 12px 1px 16px;background:#fff;color:#1B2440;border-radius:0 999px 999px 0;box-shadow:0 1px 4px rgba(0,0,0,.18);font:600 19px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.2px}
-@media(max-width:640px){.mk-logo{width:58px;height:58px}.mk-portal{font-size:16px;margin:2px 0 0 -15px;padding-left:13px}}
+.mk-portal{color:var(--muted);font:500 15px/1 Barlow,system-ui,sans-serif}
+@media(max-width:640px){.mk-logo{width:34px;height:34px}.mk-name{font-size:24px}.mk-portal{font-size:13px}}
 html.marke-rpi .brand svg.mark{display:none}
 html.marke-rpi .brand{font-family:Barlow,sans-serif;font-size:20px}
 .mk-unter{padding-left:10px;border-left:3px solid var(--mk,#0073AA)}
+html.marke-rpi .hub-top{background:#0073AA;color:#fff}
+html.marke-rpi .hub-top .brand,html.marke-rpi .hub-top .brand small,html.marke-rpi .hub-top .mk-portal,html.marke-rpi .hub-top nav a:not(.btn),html.marke-rpi .hub-top .who-name{color:#fff}
+html.marke-rpi .hub-top nav a:not(.btn):hover{color:#fff;text-decoration:underline}
+html.marke-rpi .hub-top nav a.btn-profil{background:#fff;color:#00527A;box-shadow:none}
+html.marke-rpi .hub-top .mk-unter{border-left-color:#fff}
+html.marke-rpi .hub-top :focus-visible{outline:3px solid #FFD54A;outline-offset:2px}
 .st-fuehr{position:relative;z-index:1;margin:0 auto 12px;max-width:60ch;padding:0 12px;text-align:center;font-size:16px;line-height:1.4;color:#1B2440}
 .st-runter{font:inherit;font-weight:600;color:#0073AA;background:none;border:0;padding:0;min-height:24px;text-decoration:underline;cursor:pointer}
 html.marke-rpi .st-leit{margin-bottom:4px;font-size:clamp(19px,4.6vw,26px)}
@@ -3001,7 +3009,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const MK_FUEHR = 'Die Blume führt dich zu Material, Terminen, News, Communities und Personen aus vielen Instituten und Netzwerken.';   // zweite Zeile im Kopf: sagt, was die Blume ist; der Knopf dahinter führt zu den Erklärungen darunter
   /** Marke im Kopf jeder Ansicht tauschen und die Unterseiten kennzeichnen: eckig, mit der Farbe ihres Dings */
   function mkMarke() {
-    const bild = '<img class="mk-logo" src="logo/rpi-virtuell-bluete-bewegt.svg" alt="rpi-virtuell" width="74" height="74">', portal = '<span class="mk-portal">Portal</span>';   // die Blüte am i entfaltet sich in einer Schleife (steht offen, wenn Bewegung abgeschaltet ist); mit dem Wort daneben ergibt sie einen Schlüssel
+    const zeichen = f => `<img class="mk-logo" src="logo/${f}.svg" alt="" width="40" height="40">`, bild = zeichen('rpi-virtuell-zeichen-weiss'), portal = '<span class="mk-wort"><b class="mk-name">rpi-virtuell</b><span class="mk-portal">Portal</span></span>';   // die Blüte aus fünf Ringen als Zeichen, weiß auf der blauen Leiste; der Name steht in Schrift daneben und wird vorgelesen; das Bild selbst bleibt deshalb stumm
     const leit = document.querySelector('.st-leit'); if (leit) leit.textContent = MK_CLAIM;
     if (leit && !document.querySelector('.st-fuehr')) {
       leit.insertAdjacentHTML('afterend', `<p class="st-fuehr">${MK_FUEHR} <button type="button" class="st-runter">Mehr dazu weiter unten</button></p>`);
