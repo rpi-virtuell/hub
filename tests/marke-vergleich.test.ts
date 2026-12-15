@@ -14,13 +14,12 @@ Deno.test('Vergleich der Fassungen: Der Name wird samt Artikel ersetzt', () => {
   assertEquals(mkText('relihub-leiste und RelihubSteuerkonsole'), 'relihub-leiste und RelihubSteuerkonsole', 'Technische Kennungen werden umgeschrieben');
 });
 
-Deno.test('Vergleich der Fassungen: Umschalter, Merken und Voreinstellung', () => {
-  assert(/<div class="mk-leiste" role="group" aria-label="Vergleich zweier Fassungen" data-mk-fest>/.test(html), 'Umschalter fehlt oder wird selbst umgeschrieben');
-  assert(/data-marke="relihub">ReliHub<\/button><button type="button" data-marke="rpi">rpi-virtuell<\/button>/.test(html), 'Die beiden Knöpfe fehlen');
+Deno.test('Eine Marke (ADR-0023): kein Umschalter, keine zweite Fassung', () => {
+  assert(!/mk-leiste/.test(html) && !/data-marke=/.test(html) && !/Vergleich der Fassungen/.test(html), 'Der Umschalter steht noch in der Seite');
   const c = consoleScript();
-  assert(/window\.RH_MARKE = m === 'rpi' \? 'rpi' : 'relihub'/.test(c), 'Ohne Angabe gilt nicht die bisherige Fassung');
-  assert(/localStorage\.setItem\('relihub:marke', q\)/.test(c) && /get\('marke'\)/.test(c), 'Die Fassung kommt nicht aus der Adresse oder wird nicht gemerkt');
-  assert(/aria-pressed/.test(s) && /searchParams\.set\('marke'/.test(s), 'Der Umschalter sagt seinen Stand nicht an oder schreibt ihn nicht in die Adresse');
+  assert(/window\.RH_MARKE = 'rpi';\n  document\.documentElement\.classList\.add\('marke-rpi'\);/.test(c), 'rpi-virtuell gilt nicht ohne Bedingung');
+  assert(/localStorage\.removeItem\('relihub:marke'\)/.test(c) && !/localStorage\.setItem\('relihub:marke'/.test(html) && !/get\('marke'\)/.test(c), 'Die Fassung lässt sich noch über Adresse oder Speicher wählen');
+  assert(/<title>rpi-virtuell · Prototyp<\/title>/.test(html), 'Der Seitentitel nennt noch den alten Namen');
   assert(/closest\('script,style,textarea,\[data-mk-fest\]'\)/.test(s), 'Skripte, Stile, Eingaben oder der Umschalter werden umgeschrieben');
 });
 
@@ -69,7 +68,7 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
 Deno.test('Vergleich der Fassungen: Der Anmeldeweg folgt der Fassung, ohne Speicher und ohne Abruf', async () => {
   const weg = await Deno.readTextFile(new URL('../anmeldung.html', import.meta.url));
   const skript = (weg.match(/<script type="module">([\s\S]*?)<\/script>/) || ['', ''])[1];
-  assert(/const RPI = \(\(\) => \{ try \{ if \(IM_KASTEN && window\.parent\.RH_MARKE\) return window\.parent\.RH_MARKE === 'rpi'; \}/.test(skript), 'Der Weg fragt die Fassung nicht bei der Seite um den Rahmen');
+  assert(/const RPI = true;/.test(skript) && !/RH_MARKE/.test(skript) && /<title>rpi-virtuell · Anmeldung/.test(weg), 'Der Weg trägt nicht immer die Gestalt von rpi-virtuell');
   assert(!/localStorage/.test(skript) && /const MK_LOGO = '<svg /.test(skript) && /'data:image\/svg\+xml,' \+ encodeURIComponent\(MK_LOGO\)/.test(skript), 'Die Marke käme aus dem Speicher oder von außen');
   const wort = JSON.parse((skript.match(/const MK_WORT = (\[\[.*?\]\]);/) || ['', '[]'])[1].replaceAll("'", '"'));
   const mk = (t: string) => wort.reduce((x: string, [alt, neu]: string[]) => x.split(alt).join(neu), t);

@@ -1,7 +1,7 @@
 # ADR-0022: Vergleich zweier Fassungen, „ReliHub“ und „rpi-virtuell“
 
 ## Status
-Zur Entscheidung · 14.12.2026 · Arbeitshypothese, kein Beschluss
+Abgelöst durch [ADR-0023](0023-eine-marke-rpi-virtuell.md) · 15.12.2026 · war Arbeitshypothese vom 14.12.2026
 
 ## Kontext
 Offen ist, ob der Hub eine eigene Marke bleibt oder ob er das neue rpi-virtuell ist. Für beides gibt es Gründe. Eine neue Marke braucht Jahre, bis sie trägt, und rpi-virtuell ist eingeführt. Zugleich läuft das bisherige rpi-virtuell weiter, und eine Seite gleichen Namens darf nicht zur Zentrale werden, die man als einzige braucht. Im Gespräch allein ließ sich das nicht klären. Es braucht beide Fassungen nebeneinander, an derselben Seite und mit denselben Daten.

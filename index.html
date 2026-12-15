@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReliHub · Prototyp</title>
+<title>rpi-virtuell · Prototyp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@400;500;600&family=Oswald:wght@500;600&family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1483,10 +1483,6 @@ body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;j
   .st-sicht>span:first-child{display:none}
 }
 /* Vergleich zweier Fassungen (ADR-0022): Umschalter oben, Fassung rpi-virtuell mit Marke, Farbe der Mitte und eckigen Unterseiten */
-.mk-leiste{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:5px 12px;background:#1B2B2A;color:#fff;font:500 13px/1.2 Barlow,system-ui,sans-serif}
-.mk-leiste button{font:inherit;border:1px solid #fff;background:transparent;color:#fff;padding:3px 10px;border-radius:999px;cursor:pointer}
-.mk-leiste button[aria-pressed="true"]{background:#fff;color:#1B2B2A;font-weight:600}
-.mk-leiste button:focus-visible{outline:3px solid #FFD54A;outline-offset:2px}
 html.marke-rpi{--c-hub:#0073AA}
 .mk-logo{width:40px;height:40px;display:block;flex:none}
 .mp-brand .mk-logo{width:36px;height:36px}
@@ -1513,7 +1509,6 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 </style>
 </head>
 <body>
-<div class="mk-leiste" role="group" aria-label="Vergleich zweier Fassungen" data-mk-fest><span>Vergleich der Fassungen</span><button type="button" data-marke="relihub">ReliHub</button><button type="button" data-marke="rpi">rpi-virtuell</button></div>
 
 <!-- ===================== Ansicht 1: Startseite (nicht angemeldet) ===================== -->
 <div class="view" id="v-start">
@@ -2079,12 +2074,11 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 </dialog>
 
 <script>
-// Vergleich zweier Fassungen (ADR-0022): ?marke=rpi oder ?marke=relihub, gemerkt im Browser
+// Eine Marke (ADR-0023): Die Seite heißt rpi-virtuell. Der Vergleich zweier Fassungen (ADR-0022) ist beendet; eine früher gemerkte Wahl wird gelöscht.
 (function () {
-  var m = null;
-  try { var q = new URLSearchParams(location.search).get('marke'); if (q === 'rpi' || q === 'relihub') localStorage.setItem('relihub:marke', q); m = localStorage.getItem('relihub:marke'); } catch (e) { m = /[?&]marke=rpi(&|$)/.test(location.search) ? 'rpi' : null; }
-  window.RH_MARKE = m === 'rpi' ? 'rpi' : 'relihub';
-  if (window.RH_MARKE === 'rpi') document.documentElement.classList.add('marke-rpi');
+  try { localStorage.removeItem('relihub:marke'); } catch (e) {}
+  window.RH_MARKE = 'rpi';
+  document.documentElement.classList.add('marke-rpi');
 })();
 /*!
  * ReliHub-Steuerkonsole – Steuerelement (Prototyp)
@@ -3024,15 +3018,6 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     Object.keys(MK_UNTER).forEach(id => { const v = document.getElementById(id); if (!v) return; v.classList.add('mk-eckig'); v.style.setProperty('--mk', RelihubSteuerkonsole.farben[MK_UNTER[id][1]][0]); });
   }
   if (RPI) { mkMarke(); mkWurzel(document.documentElement); }
-  document.querySelectorAll('[data-marke]').forEach(k => {
-    k.setAttribute('aria-pressed', String(k.dataset.marke === window.RH_MARKE));
-    k.addEventListener('click', () => {
-      if (k.dataset.marke === window.RH_MARKE) return;
-      try { localStorage.setItem('relihub:marke', k.dataset.marke); } catch (e) {}
-      const u = new URL(location.href); u.searchParams.set('marke', k.dataset.marke);
-      location.replace(u.pathname + u.search + u.hash);
-    });
-  });
   // Alle Bereichsfarben kommen aus :root (Issue fd31ec90): ein Theme-Wechsel ist ein Austausch der Variablen.
   const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const C = { ich:cssVar('--c-hub'), menschen:cssVar('--c-koop'), communities:cssVar('--c-ver'), material:cssVar('--c-finden'), termine:cssVar('--c-erstellen'), news:cssVar('--c-ver'), hub:cssVar('--c-hub'), finden:cssVar('--c-finden'), erstellen:cssVar('--c-erstellen'), kooperieren:cssVar('--c-koop'), koop:cssVar('--c-koop'), veroeffentlichen:cssVar('--c-ver') };
