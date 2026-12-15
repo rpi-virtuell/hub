@@ -33,7 +33,7 @@ Deno.test('Vergleich der Fassungen: rpi-virtuell ist das Ganze und kein Ort', ()
   assertEquals([an({ id: 'rpi-virtuell' }), an({ n: 'rpi-virtuell' }), an({ hex: 'ab', n: 'x' }), an({ id: 'relilab', n: 'relilab', hex: 'cd' })], [true, true, true, false]);
   assertEquals(aus({ id: 'rpi-virtuell' }), false, 'Die bisherige Fassung verliert die Community');
   assert(/cyDaten\.liste\.filter\(c => !mkKeinOrt\(c\)\)/.test(s) && /CY\.filter\(c => !mkKeinOrt\(c\) &&/.test(s), 'Die Liste der Communities führt rpi-virtuell weiter');
-  assert(/leit\.textContent = MK_CLAIM/.test(s) && /const MK_CLAIM = 'Dein Portal für religionsbezogene Bildung';/.test(s), 'Der Leitsatz der Fassung fehlt');
+  assert(/leit\.textContent = MK_CLAIM/.test(s) && /const MK_CLAIM = 'Dein Netzwerk für religionsbezogene Bildung';/.test(s), 'Der Leitsatz der Fassung fehlt');
   assert(/const MK_FUEHR = 'Die Blume führt dich zu Material, Terminen, News, Communities und Personen /.test(s) && /class="st-runter">Mehr dazu weiter unten</.test(s) && /getElementById\('vDrei'\)/.test(s) && !/scrollIntoView\(\{ behavior: matchMedia/.test(s), 'Die zweite Zeile im Kopf oder ihr Weg nach unten fehlt');
 });
 
@@ -60,7 +60,8 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
   const c = consoleScript();
   assert(/marke = rpi && !attrMitte && !!ort && ort\.label === 'ReliHub'/.test(c) && /if \(marke && unter\) \{[^\n]*\n\s+el\('rect', \{ x: -66, y: -24, width: 132, height: 48, rx: 8, fill: '#0073AA' \}, mitte\);\n\s+this\.text\(mitte, unter, 0, 1, 23, '#FFFFFF', 'lbl'\);/.test(c), 'In der Mitte der Startblume steht nicht nur das Wort, weiß auf Blau');
   assert(/mFarbe = \(ort && ort\.color\) \|\| rpi \? '#FFFFFF' : '#1B2440'/.test(c) && /rpi \? '#0073AA' : '#FFFFFF'/.test(c), 'Die Mitte ist in der Fassung nicht weiß auf Blau');
-  assert(/<span class="mk-portal">Portal<\/span>/.test(s), 'Das Wort Portal fehlt an der Marke');
+  assert(/<span class="mk-portal">Netzwerk<\/span>/.test(s), 'Das Wort Netzwerk fehlt an der Marke');
+  assert(/k\.nodeType === 3 \|\| k\.nodeName === 'SMALL'\) k\.remove\(\)/.test(s), 'Der Zusatz hinter dem Namen bleibt in der Fassung stehen');
   assert(/rx: window\.RH_MARKE === 'rpi' \? 8 : unter \? 22 : 19/.test(consoleScript()), 'Die Mitte der Blume hat in der Fassung nicht die knappen Ecken');
   for (const v of ['v-material', 'v-fortbildungen', 'v-personen', 'v-news', 'v-communities']) assert(s.includes(`'${v}': [`), 'Unterseite ohne Kennzeichnung: ' + v);
 });
@@ -72,12 +73,12 @@ Deno.test('Vergleich der Fassungen: Der Anmeldeweg folgt der Fassung, ohne Speic
   assert(!/localStorage/.test(skript) && /const MK_LOGO = '<svg /.test(skript) && /'data:image\/svg\+xml,' \+ encodeURIComponent\(MK_LOGO\)/.test(skript), 'Die Marke käme aus dem Speicher oder von außen');
   const wort = JSON.parse((skript.match(/const MK_WORT = (\[\[.*?\]\]);/) || ['', '[]'])[1].replaceAll("'", '"'));
   const mk = (t: string) => wort.reduce((x: string, [alt, neu]: string[]) => x.split(alt).join(neu), t);
-  assertEquals(mk('Der ReliHub verbindet Materialien'), 'Das Portal verbindet Materialien');
-  assertEquals(mk('Der ReliHub versendet nichts. Er öffnet deine eigene App'), 'Das Portal versendet nichts. Es öffnet deine eigene App');
-  assertEquals(mk('Jetzt im ReliHub durchstarten'), 'Jetzt im Portal durchstarten');
+  assertEquals(mk('Der ReliHub verbindet Materialien'), 'Das Netzwerk verbindet Materialien');
+  assertEquals(mk('Der ReliHub versendet nichts. Er öffnet deine eigene App'), 'Das Netzwerk versendet nichts. Es öffnet deine eigene App');
+  assertEquals(mk('Jetzt im ReliHub durchstarten'), 'Jetzt im Netzwerk durchstarten');
   assertEquals(mk('Mein ReliHub-Schlüssel'), 'Mein rpi-virtuell-Schlüssel');
   assert(!/ReliHub/.test(weg.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/ReliHub/g, (m) => mk(m))), 'Ein Name bleibt stehen');
-  assert(/<b>Portal<\/b>/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Portal und Blau fehlt');
+  assert(/<b>Netzwerk<\/b>/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Netzwerk und Blau fehlt');
   assert(/html\.marke-rpi \.an-dialog\{border-top:8px solid #0073AA/.test(html), 'Der Anmeldekasten trägt die Farbe der Marke nicht');
 });
 
