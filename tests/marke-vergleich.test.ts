@@ -41,7 +41,13 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
   const svg = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-bluete.svg', import.meta.url));
   assertEquals(svg.split('opacity=".66"').length - 1, 5, 'Die Blüte hat keine fünf Blätter');
   for (const f of ['#85992C', '#DAB000', '#F1693E', '#B549F0', '#AF4112']) assert(svg.includes(f), 'Farbe der Steuerung fehlt: ' + f);
-  assert(/src="logo\/rpi-virtuell-bluete-bewegt\.svg" alt="rpi-virtuell"/.test(s), 'Die Marke hat keinen Alternativtext');
+  assert(/zeichen\('rpi-virtuell-zeichen-weiss'\)/.test(s) && /html\.marke-rpi \.hub-top\{background:#0073AA;color:#fff\}/.test(html) && /<b class="mk-name">rpi-virtuell<\/b>/.test(s), 'Das Zeichen oder der Name daneben fehlt im Kopf');
+  for (const [datei, farbe] of [['rpi-virtuell-zeichen', '#0073aa'], ['rpi-virtuell-zeichen-weiss', '#fff']]) {
+    const z = Deno.readTextFileSync(new URL(`../logo/${datei}.svg`, import.meta.url));
+    assertEquals(z.split('stroke-width="18"').length - 1, 5, 'Das Zeichen hat keine fünf Ringe: ' + datei);
+    assertEquals(z.split('<clipPath ').length - 1, 10, 'Die Überlagerungen der Ringe sind nicht gefüllt: ' + datei);
+    assert(!z.includes('<path ') && z.split(`"${farbe}"`).length - 1 === 15, 'Das Zeichen ist nicht einfarbig und ohne Schrift: ' + datei);
+  }
   const bewegt = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-bluete-bewegt.svg', import.meta.url));
   assert(/animation:auf 6s ease-in-out infinite/.test(bewegt), 'Die Blüte am i entfaltet sich nicht in einer Schleife');
   assert(/@media\(prefers-reduced-motion:reduce\)\{\.f,\.b circle\{animation:none\}\.p\{animation:none;opacity:0\}\}/.test(bewegt), 'Abgeschaltete Bewegung wird übergangen');
