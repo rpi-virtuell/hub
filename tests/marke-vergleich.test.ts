@@ -57,3 +57,19 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
   assert(/rx: window\.RH_MARKE === 'rpi' \? 8 : unter \? 22 : 19/.test(consoleScript()), 'Die Mitte der Blume hat in der Fassung nicht die knappen Ecken');
   for (const v of ['v-material', 'v-fortbildungen', 'v-personen', 'v-news', 'v-communities']) assert(s.includes(`'${v}': [`), 'Unterseite ohne Kennzeichnung: ' + v);
 });
+
+Deno.test('Vergleich der Fassungen: Der Anmeldeweg folgt der Fassung, ohne Speicher und ohne Abruf', async () => {
+  const weg = await Deno.readTextFile(new URL('../anmeldung.html', import.meta.url));
+  const skript = (weg.match(/<script type="module">([\s\S]*?)<\/script>/) || ['', ''])[1];
+  assert(/const RPI = \(\(\) => \{ try \{ if \(IM_KASTEN && window\.parent\.RH_MARKE\) return window\.parent\.RH_MARKE === 'rpi'; \}/.test(skript), 'Der Weg fragt die Fassung nicht bei der Seite um den Rahmen');
+  assert(!/localStorage/.test(skript) && /const MK_LOGO = '<svg /.test(skript) && /'data:image\/svg\+xml,' \+ encodeURIComponent\(MK_LOGO\)/.test(skript), 'Die Marke käme aus dem Speicher oder von außen');
+  const wort = JSON.parse((skript.match(/const MK_WORT = (\[\[.*?\]\]);/) || ['', '[]'])[1].replaceAll("'", '"'));
+  const mk = (t: string) => wort.reduce((x: string, [alt, neu]: string[]) => x.split(alt).join(neu), t);
+  assertEquals(mk('Der ReliHub verbindet Materialien'), 'Das Portal verbindet Materialien');
+  assertEquals(mk('Der ReliHub versendet nichts. Er öffnet deine eigene App'), 'Das Portal versendet nichts. Es öffnet deine eigene App');
+  assertEquals(mk('Jetzt im ReliHub durchstarten'), 'Jetzt im Portal durchstarten');
+  assertEquals(mk('Mein ReliHub-Schlüssel'), 'Mein rpi-virtuell-Schlüssel');
+  assert(!/ReliHub/.test(weg.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/ReliHub/g, (m) => mk(m))), 'Ein Name bleibt stehen');
+  assert(/<b>Portal<\/b>/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Portal und Blau fehlt');
+  assert(/html\.marke-rpi \.an-dialog\{border-top:8px solid #0073AA/.test(html), 'Der Anmeldekasten trägt die Farbe der Marke nicht');
+});
