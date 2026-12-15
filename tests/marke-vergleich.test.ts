@@ -33,7 +33,8 @@ Deno.test('Vergleich der Fassungen: rpi-virtuell ist das Ganze und kein Ort', ()
   assertEquals([an({ id: 'rpi-virtuell' }), an({ n: 'rpi-virtuell' }), an({ hex: 'ab', n: 'x' }), an({ id: 'relilab', n: 'relilab', hex: 'cd' })], [true, true, true, false]);
   assertEquals(aus({ id: 'rpi-virtuell' }), false, 'Die bisherige Fassung verliert die Community');
   assert(/cyDaten\.liste\.filter\(c => !mkKeinOrt\(c\)\)/.test(s) && /CY\.filter\(c => !mkKeinOrt\(c\) &&/.test(s), 'Die Liste der Communities führt rpi-virtuell weiter');
-  assert(/leit\.textContent = MK_CLAIM/.test(s) && /const MK_CLAIM = 'Dein Portal für religionsbezogene Bildung:/.test(s), 'Der Leitsatz der Fassung fehlt');
+  assert(/leit\.textContent = MK_CLAIM/.test(s) && /const MK_CLAIM = 'Dein Portal für religionsbezogene Bildung';/.test(s), 'Der Leitsatz der Fassung fehlt');
+  assert(/const MK_FUEHR = 'Die Blume führt dich zu Material, Terminen, News, Communities und Personen /.test(s) && /class="st-runter">Mehr dazu weiter unten</.test(s) && /getElementById\('vDrei'\)/.test(s) && !/scrollIntoView\(\{ behavior: matchMedia/.test(s), 'Die zweite Zeile im Kopf oder ihr Weg nach unten fehlt');
 });
 
 Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten tragen ihr Ding', () => {
