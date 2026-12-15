@@ -1488,7 +1488,10 @@ html.marke-rpi{--c-hub:#0073AA}
 .mp-brand .mk-logo{width:36px;height:36px}
 .mk-wort{display:flex;align-items:baseline;gap:8px}
 .mk-name{font:600 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.2px}
-.brand .mk-logo{position:relative;z-index:1}
+.brand .mk-logo{position:relative;z-index:1;width:46px;height:46px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));transition:transform .15s ease,filter .15s ease}
+.brand:hover .mk-logo,.brand:focus-visible .mk-logo{transform:scale(1.1);filter:drop-shadow(0 0 7px rgba(255,255,255,.95))}
+.brand:active .mk-logo{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.brand .mk-logo{transition:none}.brand:hover .mk-logo,.brand:focus-visible .mk-logo,.brand:active .mk-logo{transform:none}}
 .mk-portal{color:var(--muted);font:500 15px/1 Barlow,system-ui,sans-serif}
 @media(max-width:640px){.mk-logo{width:34px;height:34px}.mk-name{font-size:24px}.mk-portal{font-size:13px}}
 html.marke-rpi .brand svg.mark{display:none}
@@ -3003,7 +3006,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const MK_FUEHR = 'Die Blume führt dich zu Material, Terminen, News, Communities und Personen aus vielen Instituten und Netzwerken.';   // zweite Zeile im Kopf: sagt, was die Blume ist; der Knopf dahinter führt zu den Erklärungen darunter
   /** Marke im Kopf jeder Ansicht tauschen und die Unterseiten kennzeichnen: eckig, mit der Farbe ihres Dings */
   function mkMarke() {
-    const zeichen = f => `<img class="mk-logo" src="logo/${f}.svg" alt="" width="40" height="40">`, bild = zeichen('rpi-virtuell-zeichen-weiss'), portal = '<span class="mk-wort"><b class="mk-name">rpi-virtuell</b><span class="mk-portal">Netzwerk</span></span>';   // die Blüte aus fünf Ringen als Zeichen, weiß auf der blauen Leiste; der Name steht in Schrift daneben und wird vorgelesen; das Bild selbst bleibt deshalb stumm
+    const zeichen = f => `<img class="mk-logo" src="logo/${f}.svg" alt="" width="40" height="40">`, bild = zeichen('rpi-virtuell-blume'), portal = '<span class="mk-wort"><b class="mk-name">rpi-virtuell</b><span class="mk-portal">Netzwerk</span></span>';   // dieselbe vielfarbige Blume wie die Blume zum Einrollen; sie führt zur Startseite und hebt sich deshalb wie ein Knopf ab; der Name steht in Schrift daneben und wird vorgelesen; das Bild selbst bleibt deshalb stumm
     const leit = document.querySelector('.st-leit'); if (leit) leit.textContent = MK_CLAIM;
     if (leit && !document.querySelector('.st-fuehr')) {
       leit.insertAdjacentHTML('afterend', `<p class="st-fuehr">${MK_FUEHR} <button type="button" class="st-runter">Mehr dazu weiter unten</button></p>`);
