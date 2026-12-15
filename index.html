@@ -6855,7 +6855,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const anWegEl = document.getElementById('anWeg');
   function anWegZeigen() {
     if (anWegEl.querySelector('iframe')) return;
-    const r = document.createElement('iframe'); r.title = 'Willkommen im ReliHub: Konto anlegen oder anmelden'; r.src = 'anmeldung.html'; anWegEl.appendChild(r);
+    const r = document.createElement('iframe'); r.title = 'Willkommen im ReliHub: Konto anlegen oder anmelden'; r.src = 'anmeldung.html?v=' + Date.now();   /* jedes Mal frisch: Ohne die Zahl zeigt der Browser nach einer Auslieferung noch den alten Weg aus dem Zwischenspeicher */ anWegEl.appendChild(r);
   }
   window.addEventListener('message', e => {
     const r = anWegEl.querySelector('iframe'), d = e.data;
