@@ -3909,7 +3909,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const q = String(text || '').replace(/#/g, '').trim(); if (q.length < 2) return;
     stFeld.value = '';
     const feld = document.getElementById('ozSuche'); feld.value = q; ozQ = q;
-    go('oekosystem'); feld.focus({ preventScroll: true });
+    go('oekosystem?q=' + encodeURIComponent(q)); feld.focus({ preventScroll: true });
   }
   stChips.addEventListener('click', e => { const b = e.target.closest('[data-thema-weg]'); if (b) themenSetzen(THEMEN.filter(t => t !== b.dataset.themaWeg)); });
   // themenRender() läuft einmal am Skriptende, vor der ersten Route (esc steht erst weiter unten)
@@ -5441,10 +5441,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ozBlaetterNeu() { if (!ozGefuege || !ozBlaetter) return; OZ_TYPEN.forEach(t => { ozListen[t] = ozMatFiltern(t, ozListe(t)); ozBlatt(t); }); ozPassen(); }
   /** Route zur Auswahl schreiben, ohne nach oben zu springen */
   function ozRoute() {
-    CUR = 'oekosystem' + (ozWahl ? '?wahl=' + encodeURIComponent(ozWahl) : '');
+    CUR = ozAdresse();
     try { history.pushState(null, '', '#' + CUR); } catch (e) {}
     ozRender();
   }
+  /** Adresse der vernetzten Suche: die Auswahl, sonst das Suchwort (ab zwei Zeichen). So lässt sich eine Suche verlinken, etwa `#oekosystem?q=Grundschule`. */
+  function ozAdresse() { const q = (document.getElementById('ozSuche') || { value: ozQ }).value.replace(/#/g, '').trim(); return 'oekosystem' + (ozWahl ? '?wahl=' + encodeURIComponent(ozWahl) : q.length >= 2 ? '?q=' + encodeURIComponent(q) : ''); }
   /** Auswahl in den Weg aufnehmen (höchstens sieben, nicht doppelt hintereinander) */
   function ozWegMerken() {
     if (ozWahl && ozWeg[ozWeg.length - 1] !== ozWahl) { ozWeg.push(ozWahl); if (ozWeg.length > 7) ozWeg.shift(); }
@@ -5461,7 +5463,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     return Promise.all([mpLaden(), ocLaden(), kalLaden(), peLaden(), bzLaden(), ...hubBuendeln('communities', () => CO_SCHLUESSEL.map(k => coLaden(k.hex)))]).then(r => cyLaden().then(() => r));
   }
   function ozOpen(qs) {
-    ozWahl = new URLSearchParams(qs || '').get('wahl') || '';
+    const pp = new URLSearchParams(qs || '');
+    ozWahl = pp.get('wahl') || '';
+    if (pp.has('q')) { const q = String(pp.get('q') || '').replace(/#/g, '').trim().slice(0, 200), feld = document.getElementById('ozSuche'); if (feld) feld.value = q; ozQ = q; }   // Suchwort aus der Adresse: reiner Text, er landet nur im Feld
     ozWegMerken();
     const lauf = ++ozLauf;
     if (!ozGefuege) { ozGefuege = ozSchnappschuss(); ozLive = false; datenstand('v-oekosystem', 'stand', ozStandDatum()); }
@@ -5496,7 +5500,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (e.target.closest('[data-alle-zu]') || e.target === d) d.close();
   });
   document.getElementById('v-oekosystem').addEventListener('input', e => {
-    if (e.target.id === 'ozSuche') { ozMarkiert = 0; if (ozWahl && e.target.value.trim().length >= 2) { ozWahl = ''; ozRoute(); } else { ozSucheRender(); ozBlaetterNeu(); } }   // wer tippt, sucht neu: die Auswahl weicht den Treffern
+    if (e.target.id === 'ozSuche') { ozMarkiert = 0; if (ozWahl && e.target.value.trim().length >= 2) { ozWahl = ''; ozRoute(); } else { ozSucheRender(); ozBlaetterNeu(); CUR = ozAdresse(); try { history.replaceState(null, '', '#' + CUR); } catch (er) {} } }   // wer tippt, sucht neu: die Auswahl weicht den Treffern; die Adresse schreibt das Wort mit, ohne den Verlauf zu füllen
     if (e.target.id === 'ozAlleFilter') ozAlleFuellen();
   });
   document.getElementById('v-oekosystem').addEventListener('change', e => {   // Filter im Materialblatt

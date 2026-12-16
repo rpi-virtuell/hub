@@ -141,7 +141,7 @@ Deno.test('Ökosystem als Blume: Kelch, fünf Blätter, ähnlich Verbundene, Akt
   assert(/'start' : 'treffer'/.test(l) && /art: 'nachbar'/.test(l) && /ozAehnlich\(/.test(l) && (l.match(/hier\(|\(hier\)/g) || []).length >= 4 && /ozSichtbar\(e\) && ozBlattVon\(e\) === blatt/.test(l) && /direkt verbunden/.test(l), 'drei Arten, jede mit Sichtbarkeitsregel');
   const k = fn('ozKelch');
   assert(/akKnopf\('folgen'/.test(k) && /akKnopf\('beitreten'/.test(k) && /akKnopf\('zusagen'/.test(k) && /akKnopf\('vielleicht'/.test(k) && /akKnopf\('gefaellt'/.test(k) && /esc\(href\)/.test(k) && /rel="noopener"/.test(k), 'Aktionen und Link im Kelch');
-  assert(/prefers-reduced-motion/.test(fn('ozFliegen')) && /ozWeg\.length > 7/.test(fn('ozWegMerken')) && /'\?wahl=' \+ encodeURIComponent\(ozWahl\)/.test(fn('ozRoute')), 'Bewegung abschaltbar, Weg begrenzt, Route');
+  assert(/prefers-reduced-motion/.test(fn('ozFliegen')) && /ozWeg\.length > 7/.test(fn('ozWegMerken')) && /CUR = ozAdresse\(\);/.test(fn('ozRoute')) && /'\?wahl=' \+ encodeURIComponent\(ozWahl\)/.test(fn('ozAdresse')), 'Bewegung abschaltbar, Weg begrenzt, Route');
   assert(/@media \(max-width:760px\)\{\s*\.bl-wrap/.test(html) && /max-width:760px/.test(s.slice(s.indexOf('const ozSchmal'), s.indexOf('const ozSchmal') + 80)), 'schmale Schirme: Blätter untereinander');
 });
 
