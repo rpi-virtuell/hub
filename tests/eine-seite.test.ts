@@ -12,13 +12,11 @@ Deno.test('Eine Seite: kein Entwurfsvergleich mehr, kein sichtbarer Claim', () =
   assert(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1])) && !stage.includes('id="stSicht"'), 'Reihenfolge: Suche, Blume, vier Antworten; kein Umschalter auf der Startseite (ADR-0020)');
 });
 
-Deno.test('Suchschlitz: Beispiele als Platzhalter, beim Tippen geht das Ökosystem auf', () => {
+Deno.test('Suchschlitz: Beispiele als Platzhalter, die Suche führt auf die ganze Seite, nichts geht über der Startseite auf', () => {
   assert(/<input id="stThemenFeld" type="search"[^>]*placeholder="Advent, Frieden, relilab"/.test(html), 'Platzhalter fehlt');
-  assert(!/stFeld\.addEventListener\('input'/.test(s) && /function stSuchen\(text\) \{[\s\S]*?document\.body\.classList\.remove\('oz-pop'\);[\s\S]*?feld\.value = q; ozQ = q;\s*go\('oekosystem'\);/.test(s) && /addEventListener\('submit', e => \{\s*e\.preventDefault\(\);\s*stSuchen\(stFeld\.value\);/.test(s), 'Die Suche der Startseite führt nicht gleich auf die ganze Seite');
-  assert(/if \(q\.length < 2\) \{ ozPopZu\(false\); return; \}/.test(s) && /document\.body\.classList\.add\('oz-pop'\);/.test(s), 'ohne Eingabe bleibt das Ökosystem nicht zu');
-  assert(/body\.oz-pop #v-start\{display:block\}/.test(html) && /body\.oz-pop #v-oekosystem\{position:fixed;[^}]*top:var\(--oz-top,150px\)/.test(html), 'Ökosystem liegt nicht unter dem Suchschlitz');
+  assert(!/stFeld\.addEventListener\('input'/.test(s) && /function stSuchen\(text\) \{[\s\S]*?if \(q\.length < 2\) return;[\s\S]*?feld\.value = q; ozQ = q;\s*go\('oekosystem'\);/.test(s) && /addEventListener\('submit', e => \{\s*e\.preventDefault\(\);\s*stSuchen\(stFeld\.value\);/.test(s), 'Die Suche der Startseite führt nicht gleich auf die ganze Seite');
+  assert(!/oz-pop|ozPop|oz-zu|data-oz-ganz|data-oz-zu|--oz-top/.test(html), 'Reste des Suchfensters über der Startseite stehen noch in der Seite');
   assert(/art: q\.length < 2 \? 'start' : 'treffer'/.test(s) && /Treffer zu „\$\{esc\(ozQ\)\}“/.test(s), 'Treffer erscheinen nicht in jedem Blatt');
-  assert(/if \(v !== 'oekosystem' && document\.body\.classList\.contains\('oz-pop'\)\)/.test(s) && /data-oz-zu/.test(html) && /e\.key === 'Escape'/.test(s), 'Schließen fehlt');
 });
 
 Deno.test('Umschalter nur in der Einstellung der Konsole: ein Schalter, gilt nur angemeldet', () => {
