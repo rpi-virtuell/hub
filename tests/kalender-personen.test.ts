@@ -72,16 +72,16 @@ Deno.test('ADR-0008 und README nennen die Etappe', async () => {
   assert(/0008-community-inhalte-und-listen/.test(r) && /Sammlung/.test(r) && /Personen/.test(r), 'README');
 });
 
-Deno.test('Personenseite: Band „Gerade im Gespräch“ zeigt Anrufe und Kanäle nur als Tatsache', () => {
+Deno.test('Personenseite: Band „Gerade im Gespräch“ zeigt Anrufe und Kanäle, den Wortlaut gekürzt und als reinen Text', () => {
   const s = appScript();
   assert(/<section id="peGespraech" aria-labelledby="pgTitel"><\/section>/.test(html), 'Das Band fehlt in der Ansicht');
   assert(/hubFetch\('gespraech', \[\{ kinds: \[39000\], limit: 80 \}, \{ kinds: \[39004\], limit: 40 \}, \{ kinds: \[9, 11\], limit: 60 \}\], \{ relays: \[GRUPPEN_RELAY\], gruppen: true \}\)/.test(s), 'Das Gruppen-Relay wird nicht mit einer sparsamen Abfrage gelesen');
   const l = s.slice(s.indexOf('function grLesen('), s.indexOf('function grLaden('));
   assert(/t\[0\] === 'private' \|\| t\[0\] === 'hidden'/.test(l) && /n === '\[deleted\]'/.test(l), 'Private, versteckte oder gelöschte Kanäle werden gezeigt');
   assert(/tagWerte\(ev, 'participant'\)/.test(l) && /jetzt - ev\.created_at < 43200/.test(l) && /filter\(a => a\.wer\.length\)/.test(l), 'Anrufe ohne Teilnehmende oder alte Anrufe werden gezeigt');
-  assert(!/content/.test(l), 'Der Wortlaut aus Kanälen wird gelesen');
+  assert(/w\.length > 160 \? w\.slice\(0, 160\)/.test(l) && !/innerHTML|mdSeite/.test(l), 'Der Wortlaut aus Kanälen ist nicht gekürzt oder wird als Markup gelesen');
   const g = s.slice(s.indexOf('function peGespraech('), s.indexOf('function peSchreib('));
-  assert(/\[7, 1111, 1\]\.includes\(e\.ev\.kind\)/.test(g) && /hat im Kanal „\$\{esc\(c\.gruppe\)\}“/.test(g) && /bzProfil\(hex\) \? pkAutor\(hex\) : 'Jemand'/.test(g), 'Das Band zeigt Material oder Termine, oder Kanalnamen ungeschützt, oder Kennungen statt Namen');
+  assert(/\[7, 1111, 1\]\.includes\(e\.ev\.kind\)/.test(g) && /im Kanal „\$\{esc\(c\.gruppe\)\}“/.test(g) && /`: „\$\{esc\(c\.text\)\}“`/.test(g) && /bzProfil\(hex\) \? pkAutor\(hex\) : 'Jemand'/.test(g), 'Das Band zeigt Material oder Termine, oder Kanalnamen und Wortlaut ungeschützt, oder Kennungen statt Namen');
 });
 
 Deno.test('Voransicht „kontaktieren“: links die Personen, rechts das Schreibfenster, es wird nichts gesendet', () => {

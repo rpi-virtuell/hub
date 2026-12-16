@@ -6420,7 +6420,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   document.getElementById('peAus').addEventListener('change', e => { if (e.target.id === 'peCWahl') { peC = e.target.value; peFiltern(); } });
   // ---------- Gespräch auf der Personenseite: Reaktionen, Kommentare und kurze Beiträge aus dem Protokoll; Kanäle und laufende Anrufe vom Gruppen-Relay (NIP-29) ----------
   let grDaten = null, grLauf = null, peKontakt = false, peAn = '';   // Antwort des Gruppen-Relays; Voransicht „kontaktieren“ und die angeschriebene Person (Hex)
-  /** Events des Gruppen-Relays ordnen: Kanäle (kind 39000, ohne private, versteckte und gelöschte), laufende Anrufe (kind 39004 mit participant-Tags, höchstens zwölf Stunden alt), Chat und Themen (kind 9, 11) nur als Tatsache ohne Wortlaut */
+  /** Events des Gruppen-Relays ordnen: Kanäle (kind 39000, ohne private, versteckte und gelöschte), laufende Anrufe (kind 39004 mit participant-Tags, höchstens zwölf Stunden alt), Chat und Themen (kind 9, 11) mit gekürztem Wortlaut als reiner Text */
   function grLesen(events, jetzt) {
     const neu = new Map();
     for (const ev of events) { if (!ev || !Array.isArray(ev.tags) || (ev.kind !== 39000 && ev.kind !== 39004)) continue; const k = ev.kind + ':' + tagWert(ev, 'd'), alt = neu.get(k); if (!alt || ev.created_at > alt.created_at) neu.set(k, ev); }
@@ -6429,7 +6429,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const anrufe = [...neu.values()].filter(ev => ev.kind === 39004 && gruppen.has(tagWert(ev, 'd')) && jetzt - ev.created_at < 43200)
       .map(ev => ({ gruppe: gruppen.get(tagWert(ev, 'd')), zeit: ev.created_at, wer: [...new Set(tagWerte(ev, 'participant').filter(istHex64))] })).filter(a => a.wer.length).sort((a, b) => b.zeit - a.zeit);
     const chats = events.filter(ev => ev && (ev.kind === 9 || ev.kind === 11) && istHex64(ev.pubkey) && Array.isArray(ev.tags) && gruppen.has(tagWert(ev, 'h')) && ev.created_at <= jetzt + 86400)
-      .map(ev => ({ pk: ev.pubkey, zeit: ev.created_at, thema: ev.kind === 11, gruppe: gruppen.get(tagWert(ev, 'h')) }));
+      .map(ev => { const t = String(ev.content || '').replace(/\s+/g, ' ').trim(), titel = ev.kind === 11 ? String(tagWert(ev, 'title') || '').replace(/\s+/g, ' ').trim() : '', w = titel || t;
+        return { pk: ev.pubkey, zeit: ev.created_at, thema: ev.kind === 11, gruppe: gruppen.get(tagWert(ev, 'h')), text: w.length > 160 ? w.slice(0, 160).trimEnd() + '…' : w }; });
     return { anrufe, chats };
   }
   /** Eine Abfrage an das Gruppen-Relay, je Sitzung gehalten; ohne Antwort beim nächsten Öffnen erneut */
@@ -6446,12 +6447,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Band „Gerade im Gespräch“: laufende Anrufe oben, darunter die neuesten Reaktionen, Kommentare, kurzen Beiträge und Meldungen aus Kanälen */
   function peGespraech() {
     const el = document.getElementById('peGespraech'); if (!el || !document.getElementById('v-personen').classList.contains('on')) return;
-    const kopf = '<h2 id="pgTitel">Gerade im Gespräch</h2><p class="pg-sub">Reaktionen, Kommentare und Gespräche aus dem Netzwerk. Aus Kanälen steht hier nur, dass geschrieben wurde, nicht was.</p>';
+    const kopf = '<h2 id="pgTitel">Gerade im Gespräch</h2><p class="pg-sub">Reaktionen, Kommentare und Gespräche aus dem Netzwerk, auch aus den offenen Kanälen.</p>';
     if (!pkGeladen && !grDaten) { el.innerHTML = kopf + '<p class="pe-satz">Wird geladen …</p>'; return; }
     const wer = hex => bzProfil(hex) ? pkAutor(hex) : 'Jemand';
     const zeilen = pkListe.filter(e => [7, 1111, 1].includes(e.ev.kind) && (bzProfil(e.ev.pubkey) || CO_SCHLUESSEL.some(c => c.hex === e.ev.pubkey))).slice(0, 30)   /* ohne Namen keine Zeile: Eine Kennung sagt hier niemandem etwas */.map(e => ({ zeit: e.zeit, html: e.html }));
     const gr = grDaten || { anrufe: [], chats: [] };
-    gr.chats.forEach(c => zeilen.push({ zeit: c.zeit, html: `${wer(c.pk)} hat im Kanal „${esc(c.gruppe)}“ ${c.thema ? 'ein Thema eröffnet' : 'geschrieben'}` }));
+    gr.chats.forEach(c => zeilen.push({ zeit: c.zeit, html: `${wer(c.pk)} ${c.thema ? 'eröffnet' : 'schreibt'} im Kanal „${esc(c.gruppe)}“${c.thema ? ' ein Thema' : ''}${c.text ? `: „${esc(c.text)}“` : ''}` }));
     zeilen.sort((a, b) => b.zeit - a.zeit);
     const anrufe = gr.anrufe.map(a => { const da = a.wer.filter(h => bzProfil(h)).slice(0, 6).map(pkAutor).join(', ');
       return `<li class="pg-anruf"><span class="pg-punkt" aria-hidden="true"></span><span><b>Anruf im Kanal „${esc(a.gruppe)}“</b> · ${a.wer.length === 1 ? 'eine Person' : a.wer.length + ' Personen'}${da ? ', dabei ' + da : ''} · ${esc(pkZeit(a.zeit))}</span></li>`; }).join('');
