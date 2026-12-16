@@ -1311,7 +1311,6 @@ a.kat-card:hover{border-color:var(--c-koop)}
 .vk b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .vk:focus-visible{outline:3px solid var(--n-ich);outline-offset:2px;border-radius:10px}
 .vk-kopf{margin:10px 0 0;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
-body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .v-hinweis a{font-weight:600;color:var(--x-hub)}
 .v-drei{position:relative;z-index:1;display:grid;list-style:none;padding:0;margin:26px auto 0;max-width:1040px;grid-template-columns:repeat(2,1fr);gap:16px;text-align:left}
 .v-drei li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;font-size:19px;line-height:1.5}
@@ -1497,14 +1496,6 @@ body.in-entw .view.on{padding-top:28px}
 .an-mehr{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14.5px}
 .an-mehr summary{cursor:pointer;font-weight:600;color:var(--x-hub)}
 @media (max-width:520px){.an-wege{grid-template-columns:1fr}}
-.oz-zu{display:none}
-body.oz-pop{overflow:hidden}
-body.oz-pop #v-start{display:block}
-body.oz-pop #v-oekosystem{position:fixed;left:10px;right:10px;bottom:10px;top:var(--oz-top,150px);z-index:7500;overflow:auto;background:var(--paper,#fff);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px rgba(20,24,40,.32)}
-body.oz-pop #v-oekosystem .hub-top,body.oz-pop #v-oekosystem .hub-foot,body.oz-pop #v-oekosystem .oz-wrap>h1,body.oz-pop #v-oekosystem .oz-sub,body.oz-pop #v-oekosystem .stand,body.oz-pop #v-oekosystem .bl-search,body.oz-pop #ozFlower{display:none}
-body.oz-pop .oz-zu{display:flex;position:sticky;top:0;z-index:5;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;margin:0 0 10px;padding:10px 0;background:var(--paper,#fff);border-bottom:1px solid var(--line);font-size:15px}
-.oz-zu b{color:var(--x-hub)}
-.oz-zu a{font-weight:600;color:var(--x-hub);margin-right:12px}
 @media (max-width:820px){
   .v-drei{grid-template-columns:1fr}
   .st-sicht{font-size:14px;gap:6px;flex-wrap:nowrap;white-space:nowrap}
@@ -1726,7 +1717,6 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   </header>
   <p class="stand" aria-live="polite"></p>
   <main class="oz-wrap">
-    <div class="oz-zu"><span>Treffer im Ökosystem zu <b id="ozPopWort"></b></span><span><a href="#oekosystem" data-oz-ganz>Als ganze Seite öffnen</a><button type="button" class="btn btn-ghost" data-oz-zu>Schließen ✕</button></span></div>
     <h1>Vernetzte Suche</h1>
     <p class="oz-sub">Im Kelch liegt, was du gewählt hast. Die Blätter ringsum zeigen, womit es verbunden ist. Tippe einen Eintrag an, um ihn in den Kelch zu holen, oder suche im Feld über der Blume.</p>
     <nav class="bl-trail" id="ozWeg" aria-label="Bisheriger Weg"></nav>
@@ -3917,11 +3907,10 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   /** Suche der Startseite: führt gleich auf die ganze Seite der vernetzten Suche, mit dem Wort im Feld dort; nichts geht mehr über der Startseite auf */
   function stSuchen(text) {
     const q = String(text || '').replace(/#/g, '').trim(); if (q.length < 2) return;
-    document.body.classList.remove('oz-pop'); stFeld.value = '';
+    stFeld.value = '';
     const feld = document.getElementById('ozSuche'); feld.value = q; ozQ = q;
     go('oekosystem'); feld.focus({ preventScroll: true });
   }
-  stFeld.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('oz-pop')) { e.preventDefault(); ozPopZu(true); } });
   stChips.addEventListener('click', e => { const b = e.target.closest('[data-thema-weg]'); if (b) themenSetzen(THEMEN.filter(t => t !== b.dataset.themaWeg)); });
   // themenRender() läuft einmal am Skriptende, vor der ersten Route (esc steht erst weiter unten)
   // Sheet schließen: ✕ oder Tipp außerhalb von Karte und Konsole
@@ -5443,36 +5432,13 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     document.getElementById('ozMeldung').textContent = ozMeldung || (e ? `Gewählt: ${ozArt(e)} „${ozEntesc(ozName(e))}“. Verbunden: ${ozZahlen(e, true).join(', ')}.` : '');
     pkStreifen(); ozPassen();
   }
-  /** Suchwort: Im aufgegangenen Ökosystem gilt das Feld der Startseite, sonst das Feld im oberen Blatt */
+  /** Suchwort: Es gilt das Feld im oberen Blatt der vernetzten Suche */
   let ozQ = '';
   function ozWortLesen() {
     const feld = document.getElementById('ozSuche'); if (!feld) return;
-    if (document.body.classList.contains('oz-pop')) feld.value = ozQ; else ozQ = feld.value.trim();
+    ozQ = feld.value.trim();
   }
   function ozBlaetterNeu() { if (!ozGefuege || !ozBlaetter) return; OZ_TYPEN.forEach(t => { ozListen[t] = ozMatFiltern(t, ozListe(t)); ozBlatt(t); }); ozPassen(); }
-  /** Tippen im Suchschlitz der Startseite: Das Ökosystem geht darunter auf, der Schlitz bleibt das Eingabefeld */
-  function ozPopAuf(text) {
-    const q = String(text || '').replace(/#/g, '').trim();
-    if (q.length < 2) { ozPopZu(false); return; }
-    ozQ = q; document.getElementById('ozPopWort').textContent = '„' + q + '“';
-    if (!document.body.classList.contains('oz-pop')) {
-      document.documentElement.style.setProperty('--oz-top', Math.round(stFeld.getBoundingClientRect().bottom + window.scrollY + 12) + 'px');
-      document.body.classList.add('oz-pop');
-      if (ozWahl) ozWahl = '';
-      go('oekosystem');
-      stFeld.focus({ preventScroll: true });
-    } else { if (ozWahl) { ozWahl = ''; ozRoute(); } else { ozMarkiert = 0; ozSucheRender(); ozBlaetterNeu(); } }
-  }
-  function ozPopZu(leeren) {
-    if (!document.body.classList.contains('oz-pop')) return;
-    if (leeren) stFeld.value = '';
-    CUR = 'start'; try { history.replaceState(null, '', '#start'); } catch (e) {}
-    route();
-  }
-  document.getElementById('v-oekosystem').addEventListener('click', e => {
-    if (e.target.closest('[data-oz-zu]')) { ozPopZu(true); stFeld.focus({ preventScroll: true }); }
-    else if (e.target.closest('[data-oz-ganz]')) { document.body.classList.remove('oz-pop'); stFeld.value = ''; }
-  });
   /** Route zur Auswahl schreiben, ohne nach oben zu springen */
   function ozRoute() {
     CUR = 'oekosystem' + (ozWahl ? '?wahl=' + encodeURIComponent(ozWahl) : '');
@@ -7582,7 +7548,6 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     RelihubSteuerkonsole.setOrt(leisteEl.getAttribute('current'));   // der Stiel markiert denselben Ort wie die Leiste
     tunZeile(v); sbRender(); entwStand(v);
     document.getElementById('prBeispiel').hidden = !(v === 'person' && new URLSearchParams(qs || '').get('beispiel'));
-    if (v !== 'oekosystem' && document.body.classList.contains('oz-pop')) { document.body.classList.remove('oz-pop'); ozQ = ''; }
     if (v === 'communities') { document.getElementById('cyProf').textContent = LOGGED ? 'Mein Profil' : 'Anmelden'; cyFocus(new URLSearchParams(qs || '').get('c')); cyOpen(); }
     if (v === 'oekosystem') ozOpen(qs);
     if (v === 'mitmachen') pkOpen(qs);
