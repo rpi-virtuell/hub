@@ -46,7 +46,7 @@ Deno.test('Tun auf der Seite des Dings: Knöpfe im Materialpool, im Kalender und
 });
 
 Deno.test('Farbnavigation: eine Farbe je Inhaltsart aus dem Erscheinungsbild des Instituts', () => {
-  assert(/--n-ich:#2A3B8E;--n-material:#85992C;--n-termine:#DAB000;--n-menschen:#AF4112;--n-gespraeche:#B549F0;--n-news:#F1693E;/.test(html), 'Farbwerte fehlen');
+  assert(/--n-ich:#0073AA;--n-material:#85992C;--n-termine:#DAB000;--n-menschen:#AF4112;--n-gespraeche:#B549F0;--n-news:#F1693E;/.test(html), 'Farbwerte fehlen');
   assert(/material: \['#85992C', '#1B2400'\], termine: \['#DAB000', '#2B1A00'\], news: \['#F1693E', '#2B1000'\], gespraeche: \['#B549F0', '#1B0A2A'\]/.test(c), 'Blume trägt die Farben nicht');
   assert(/\[data-typ="material"\]\{--tc:var\(--n-material\)/.test(html) && /\[data-typ="event"\]\{--tc:var\(--n-termine\)/.test(html) && /\[data-typ="person"\]\{--tc:var\(--n-menschen\)/.test(html), 'Ökosystem trägt andere Farben als die Blume');
   assert(/vInfo\.style\.setProperty\('--hc', blattFarbe\(e\.detail\.action\)\)/.test(s) && /@media \(min-width:1240px\)\{\.v-info\{position:absolute;left:calc\(50% \+ 318px\)/.test(html), 'Erläuterung steht nicht neben dem Blatt in dessen Farbe');
@@ -139,7 +139,7 @@ Deno.test('Material und Termine: Hub-Seiten mit allem aus dem Ökosystem, Kopf d
   assert(/class="mt-bild"/.test(k) && /mtBild\(m\.bild\)/.test(k) && /class="stufe"/.test(k) && /m\.art/.test(k) && /m\.fach/.test(k), 'Karte ohne Vorschaubild oder ohne Bildungsstufe');
   assert(/class="mt-lic lic-\$\{m\.stand\} amp-\$\{m\.ampel\}/.test(k) && /cc \? CC_ZEICHEN : ''/.test(k) && /\.mt-lic\{position:absolute/.test(html), 'Lizenzpille liegt nicht auf dem Bild oder trägt kein CC-Zeichen');
   assert(/<b>Materialfeed<\/b>/.test(html) && /Materialpool mit Redaktion und Filtern nach Alter und Thema ist noch in Entwicklung/.test(html), 'Seite sagt nicht, dass sie ein Feed ist und der Pool noch aussteht');
-  assert(/#v-fortbildungen\{--c-finden:var\(--n-termine\)/.test(html), 'Terminseite trägt noch Grün');
+  assert(/\.ka-in h1\{[^}]*color:var\(--nx-termine\)/.test(html) && !/--[cxt]-(finden|koop|ver|erstellen|profil)\b/.test(html), 'Terminseite trägt nicht die Farbe der Termine, oder eine Farbe nach dem Tun steht noch in der Seite');
   for (const v of ['v-material', 'v-fortbildungen', 'v-personen', 'v-person', 'v-news']) {
     const kopf = (html.match(new RegExp('<div class="view" id="' + v + '"[\\s\\S]*?</header>')) || [''])[0];
     assert(/class="hub-top"/.test(kopf) && /<a class="brand" href="#start">/.test(kopf), v + ': Kopf ohne rpi-virtuell links');

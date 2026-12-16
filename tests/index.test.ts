@@ -11,17 +11,21 @@ Deno.test('Alle Inline-Skripte sind syntaktisch gültig', () => {
 
 Deno.test('Textfarben je Bereich erreichen 4,5:1 auf paper, card und Tint', () => {
   const v = rootVars();
-  for (const b of ['hub', 'finden', 'erstellen', 'koop', 'ver']) {
-    for (const bg of [v['paper'], v['card'], v['t-' + b]]) {
-      assert(contrast(v['x-' + b], bg) >= 4.5, `${b}: ${v['x-' + b]} auf ${bg} = ${contrast(v['x-' + b], bg).toFixed(2)}`);
+  // Blau der Marke und die fünf Dinge; die früheren Farben nach dem Tun gibt es nicht mehr
+  const paare: [string, string, string][] = [['hub', 'x-hub', 't-hub'], ...['material', 'termine', 'menschen', 'gespraeche', 'news'].map((d): [string, string, string] => [d, 'nx-' + d, 'nt-' + d])];
+  for (const [b, x, t] of paare) {
+    for (const bg of [v['paper'], v['card'], v[t]]) {
+      assert(contrast(v[x], bg) >= 4.5, `${b}: ${v[x]} auf ${bg} = ${contrast(v[x], bg).toFixed(2)}`);
     }
   }
+  for (const alt of ['c-finden', 'c-erstellen', 'c-koop', 'c-ver', 'c-profil']) assert(v[alt] === undefined, 'Farbe nach dem Tun steht noch in :root: ' + alt);
 });
 
 Deno.test('Weiß bzw. Dunkel auf Bereichsflächen', () => {
   const v = rootVars();
-  for (const b of ['hub', 'finden', 'koop', 'ver']) assert(contrast('#FFFFFF', v['c-' + b]) >= 4.5, `${b}: ${contrast('#FFFFFF', v['c-' + b]).toFixed(2)}`);
-  assert(contrast('#2B1A00', v['c-erstellen']) >= 4.5, 'erstellen dunkel');
+  assert(contrast('#FFFFFF', v['c-hub']) >= 4.5, `hub: ${contrast('#FFFFFF', v['c-hub']).toFixed(2)}`);
+  for (const d of ['material', 'termine', 'menschen', 'gespraeche', 'news']) assert(contrast('#FFFFFF', v['nx-' + d]) >= 4.5, `${d} dunkel: ${contrast('#FFFFFF', v['nx-' + d]).toFixed(2)}`);
+  assert(contrast('#2B1A00', v['n-termine']) >= 4.5, 'Gelb mit dunkler Schrift');
   assert(contrast(v['muted'], v['paper']) >= 4.5, 'muted auf paper');
 });
 
