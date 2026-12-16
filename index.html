@@ -380,6 +380,30 @@ a.mp-card:hover{border-color:var(--mp)}
 .pe-in .sub{margin:0 0 20px;color:#36504D;max-width:68ch}
 .pe-in h2{font-family:"Space Grotesk",sans-serif;font-size:20px;margin:26px 0 10px;color:var(--x-koop)}
 .pe-satz{margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--pe-hell);color:var(--pe-text);max-width:68ch}
+/* Personenseite: Band „Gerade im Gespräch“ und Voransicht „kontaktieren“ (links die Personen, rechts das Schreibfenster) */
+#peGespraech{margin:0 0 22px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 18px 12px}
+#peGespraech h2{margin:12px 0 4px}
+.pg-sub{margin:0 0 8px;color:var(--muted);font-size:14px;max-width:70ch}
+.pg-anrufe{list-style:none;margin:0 0 6px;padding:0}
+.pg-anruf{display:flex;gap:10px;align-items:baseline;padding:9px 12px;margin:0 0 6px;border-radius:10px;background:#E8F3EA;color:#173D25;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.pg-anruf a{color:inherit}
+.pg-punkt{flex:none;width:10px;height:10px;border-radius:50%;background:#2E8B57}
+.pe-kontakt #peGespraech,.pe-kontakt .pe-hinweis{display:none}
+.pe-kontakt .pe-zwei{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:20px;align-items:start}
+.pe-kontakt .pe-liste{grid-template-columns:1fr;max-height:70vh;overflow:auto;padding:3px 6px 3px 3px;gap:8px}
+.pe-kontakt .pe-card{padding:10px 12px;gap:10px}
+.pe-kontakt .pe-card p,.pe-kontakt .pe-card small{display:none}
+.pe-kontakt .pe-card{cursor:pointer}
+.pe-card.gewaehlt{outline:3px solid var(--x-koop);outline-offset:0}
+#peSchreib{position:sticky;top:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 18px 16px}
+#peSchreib h2{margin:12px 0 8px}
+.ps-an{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+.ps-an>span{color:var(--muted);font-size:14px}
+.ps-verlauf{min-height:180px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--muted);font-size:14px;margin:12px 0;padding:12px;text-align:center}
+#psText{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;background:#fff;color:var(--ink)}
+.ps-fuss{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 0}
+.ps-fuss small{color:var(--muted);flex:1 1 240px;line-height:1.4}
+@media(max-width:760px){.pe-kontakt .pe-zwei{grid-template-columns:1fr}.pe-kontakt .pe-liste{max-height:38vh}#peSchreib{position:static}}
 .pe-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin:0 0 12px}
 .pe-card{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card);overflow-wrap:anywhere}
 .pe-card b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px;line-height:1.3;margin-bottom:4px}
@@ -1927,9 +1951,10 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   </header>
   <p class="stand" aria-live="polite"></p>
   <main class="pe-in">
-    <h1>Personen</h1>
-    <p class="sub">Alle Menschen, die im Ökosystem sichtbar sind: Lehrkräfte, Fortbildende, Forschende, Teams der Institute.</p>
-    <div id="peAus"></div>
+    <h1 id="peTitel">Personen</h1>
+    <p class="sub" id="peSub">Alle Menschen, die im Netzwerk sichtbar sind: Lehrkräfte, Fortbildende, Forschende, Teams der Institute.</p>
+    <section id="peGespraech" aria-labelledby="pgTitel"></section>
+    <div class="pe-zwei"><div id="peAus"></div><aside id="peSchreib" aria-labelledby="psTitel" hidden></aside></div>
   </main>
   <footer class="mp-foot"><div class="in">
     <span>Es erscheint, wer ein Profil hat und mit einer Community, einem Material oder einem Termin verbunden ist.</span>
@@ -3071,9 +3096,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   let hubSammler = null;   // offene Sammelabfrage von hubBuendeln (Liste der angemeldeten Aufrufe), sonst null
   /** Holt Events je Ansicht; Cache in sessionStorage `relihub:<name>`. Löst immer auf (bei Fehlern mit dem bis dahin Empfangenen), nie ab.
    *  `opts.bericht`: am Cache vorbei, ohne Cache-Eintrag, Ergebnis `{ events, alle }`; `alle` ist true, wenn jedes Relay mit EOSE geendet hat (NOTICE, CLOSED, Fehler und Zeitgrenze zählen nicht). */
-  const GRUPPEN_RELAY = 'wss://groups.edufeed.org';   // NIP-29: Mitglieder und Rollen moderierter Communities; nur coPruefen fragt dort, nur lesend
+  const GRUPPEN_RELAY = 'wss://groups.edufeed.org';   // NIP-29: Mitglieder und Rollen moderierter Communities (coPruefen) sowie Kanäle und laufende Anrufe für die Personenseite (grLaden); nur lesend
   function hubFetch(name, filters, opts = {}) {
-    const key = 'relihub:' + name, relays = (opts.relays || RELAYS).filter(r => RELAYS.includes(r) || (opts.gruppen === true && r === GRUPPEN_RELAY));   // das Gruppen-Relay nur auf ausdrücklichen Wunsch (Mitgliederlisten)
+    const key = 'relihub:' + name, relays = (opts.relays || RELAYS).filter(r => RELAYS.includes(r) || (opts.gruppen === true && r === GRUPPEN_RELAY));   // das Gruppen-Relay nur auf ausdrücklichen Wunsch (Mitgliederlisten, Gespräch der Personenseite)
     let cache = null; try { cache = opts.bericht ? null : JSON.parse(sessionStorage.getItem(key)); } catch (e) {}
     if (cache && Date.now() - cache.t < RETRY_MS) return Promise.resolve(cache.events);   // innerhalb von RETRY_MS kein Netz
     if (hubSammler && !opts.bericht) return new Promise(resolve => hubSammler.push({ key, filters, relays, resolve }));   // innerhalb von hubBuendeln: geht mit den anderen in einem REQ hinaus
@@ -5702,7 +5727,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function pkAktualisieren() {
     const a = document.activeElement;
     if (pkWurzel && pkWurzel.closest('.view.on') && !(a && a.matches && a.matches('[data-pkc]'))) pkRender(pkWurzel);
-    pkStreifen();
+    pkStreifen(); peGespraech();
     if (pulsStand === 'da') pulsRender();   // die Startseite zeichnet mit, wenn Neues eintrifft
   }
   /** Subscription starten, Quellen und Abfrage `mitmachen` laden (Caches der anderen Ansichten werden mitgenutzt), Protokoll berechnen */
@@ -6379,12 +6404,12 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (peC && !cListe.some(c => c[0] === peC)) peC = '';   // die gewählte Community hat hier niemanden (mehr)
     const karte = ([e, p]) => {
       const comms = peCs(e).map(id => ozEntesc(bzName(g.ents.get(id)))).slice(0, 4);
-      return `<article class="pe-card" data-pe-c="${esc(peCs(e).join(' '))}" data-pe-name=""${esc(ozEntesc(p.name).toLowerCase())}">${peAv(p)}<div><b>${p.name}</b>${p.about ? `<p>${p.about}</p>` : ''}${p.nip05 ? `<small>${p.nip05}</small>` : ''}${peChips(comms)}<div class="pe-act"><a class="pe-btn" href="#person?p=${esc(p.npub)}">Profil ansehen ›</a>${ICH.hex ? akKnopf('folgen', p.pk, 'Folgen') : `<span class="pe-folgen"><button type="button" disabled aria-disabled="true">Folgen</button><small>${AN_HINWEIS}</small></span>`}</div></div></article>`;
+      return `<article class="pe-card${peKontakt && p.pk === peAn ? ' gewaehlt' : ''}" data-pe-c="${esc(peCs(e).join(' '))}" data-pe-name=""${esc(ozEntesc(p.name).toLowerCase())}">${peAv(p)}<div><b>${p.name}</b>${p.about ? `<p>${p.about}</p>` : ''}${p.nip05 ? `<small>${p.nip05}</small>` : ''}${peChips(comms)}<div class="pe-act">${peKontakt ? `<button type="button" class="pe-btn" data-pe-an="${esc(p.pk)}" aria-pressed="${p.pk === peAn}">Anschreiben</button>` : ''}<a class="pe-btn" href="#person?p=${esc(p.npub)}">Profil ansehen ›</a>${peKontakt ? '' : ICH.hex ? akKnopf('folgen', p.pk, 'Folgen') : `<span class="pe-folgen"><button type="button" disabled aria-disabled="true">Folgen</button><small>${AN_HINWEIS}</small></span>`}</div></div></article>`;
     };
     aus.innerHTML = zsatz + `<p class="pe-suche"><label for="peFilter">Person suchen</label><input type="search" id="peFilter" autocomplete="off" placeholder="Name" value="${esc(peWort)}">${cFilterHtml('peCWahl', cListe, peC)}</p>`
       + (alle.length ? `<div class="pe-liste">${alle.map(karte).join('')}</div><p class="pe-satz" id="peKein" hidden>Niemand passt zu dieser Auswahl.</p>` : '<p class="pe-satz">Noch keine Personen mit Profil und Verbindung.</p>') + hinweis;
     datenstand('v-personen', 'live', `${alle.length} Personen`);
-    peFiltern();
+    peFiltern(); peSchreib();
   }
   function peFiltern() {
     const q = peWort.trim().toLowerCase(); let n = 0;
@@ -6393,7 +6418,79 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   document.getElementById('peAus').addEventListener('input', e => { if (e.target.id === 'peFilter') { peWort = e.target.value; peFiltern(); } });
   document.getElementById('peAus').addEventListener('change', e => { if (e.target.id === 'peCWahl') { peC = e.target.value; peFiltern(); } });
-  function peOpen() {
+  // ---------- Gespräch auf der Personenseite: Reaktionen, Kommentare und kurze Beiträge aus dem Protokoll; Kanäle und laufende Anrufe vom Gruppen-Relay (NIP-29) ----------
+  let grDaten = null, grLauf = null, peKontakt = false, peAn = '';   // Antwort des Gruppen-Relays; Voransicht „kontaktieren“ und die angeschriebene Person (Hex)
+  /** Events des Gruppen-Relays ordnen: Kanäle (kind 39000, ohne private, versteckte und gelöschte), laufende Anrufe (kind 39004 mit participant-Tags, höchstens zwölf Stunden alt), Chat und Themen (kind 9, 11) nur als Tatsache ohne Wortlaut */
+  function grLesen(events, jetzt) {
+    const neu = new Map();
+    for (const ev of events) { if (!ev || !Array.isArray(ev.tags) || (ev.kind !== 39000 && ev.kind !== 39004)) continue; const k = ev.kind + ':' + tagWert(ev, 'd'), alt = neu.get(k); if (!alt || ev.created_at > alt.created_at) neu.set(k, ev); }
+    const gruppen = new Map();
+    for (const ev of neu.values()) { if (ev.kind !== 39000) continue; const n = String(tagWert(ev, 'name') || '').trim(); if (!n || n === '[deleted]' || ev.tags.some(t => t[0] === 'private' || t[0] === 'hidden')) continue; gruppen.set(tagWert(ev, 'd'), n.slice(0, 80)); }
+    const anrufe = [...neu.values()].filter(ev => ev.kind === 39004 && gruppen.has(tagWert(ev, 'd')) && jetzt - ev.created_at < 43200)
+      .map(ev => ({ gruppe: gruppen.get(tagWert(ev, 'd')), zeit: ev.created_at, wer: [...new Set(tagWerte(ev, 'participant').filter(istHex64))] })).filter(a => a.wer.length).sort((a, b) => b.zeit - a.zeit);
+    const chats = events.filter(ev => ev && (ev.kind === 9 || ev.kind === 11) && istHex64(ev.pubkey) && Array.isArray(ev.tags) && gruppen.has(tagWert(ev, 'h')) && ev.created_at <= jetzt + 86400)
+      .map(ev => ({ pk: ev.pubkey, zeit: ev.created_at, thema: ev.kind === 11, gruppe: gruppen.get(tagWert(ev, 'h')) }));
+    return { anrufe, chats };
+  }
+  /** Eine Abfrage an das Gruppen-Relay, je Sitzung gehalten; ohne Antwort beim nächsten Öffnen erneut */
+  function grLaden() {
+    if (grDaten) return Promise.resolve(grDaten);
+    if (grLauf) return grLauf;
+    grLauf = hubFetch('gespraech', [{ kinds: [39000], limit: 80 }, { kinds: [39004], limit: 40 }, { kinds: [9, 11], limit: 60 }], { relays: [GRUPPEN_RELAY], gruppen: true }).then(events => {
+      const d = grLesen(events, Date.now() / 1000);
+      if (events.length) grDaten = d; else grLauf = null;
+      return d;
+    }, () => { grLauf = null; return { anrufe: [], chats: [] }; });
+    return grLauf;
+  }
+  /** Band „Gerade im Gespräch“: laufende Anrufe oben, darunter die neuesten Reaktionen, Kommentare, kurzen Beiträge und Meldungen aus Kanälen */
+  function peGespraech() {
+    const el = document.getElementById('peGespraech'); if (!el || !document.getElementById('v-personen').classList.contains('on')) return;
+    const kopf = '<h2 id="pgTitel">Gerade im Gespräch</h2><p class="pg-sub">Reaktionen, Kommentare und Gespräche aus dem Netzwerk. Aus Kanälen steht hier nur, dass geschrieben wurde, nicht was.</p>';
+    if (!pkGeladen && !grDaten) { el.innerHTML = kopf + '<p class="pe-satz">Wird geladen …</p>'; return; }
+    const wer = hex => bzProfil(hex) ? pkAutor(hex) : 'Jemand';
+    const zeilen = pkListe.filter(e => [7, 1111, 1].includes(e.ev.kind) && (bzProfil(e.ev.pubkey) || CO_SCHLUESSEL.some(c => c.hex === e.ev.pubkey))).slice(0, 30)   /* ohne Namen keine Zeile: Eine Kennung sagt hier niemandem etwas */.map(e => ({ zeit: e.zeit, html: e.html }));
+    const gr = grDaten || { anrufe: [], chats: [] };
+    gr.chats.forEach(c => zeilen.push({ zeit: c.zeit, html: `${wer(c.pk)} hat im Kanal „${esc(c.gruppe)}“ ${c.thema ? 'ein Thema eröffnet' : 'geschrieben'}` }));
+    zeilen.sort((a, b) => b.zeit - a.zeit);
+    const anrufe = gr.anrufe.map(a => { const da = a.wer.filter(h => bzProfil(h)).slice(0, 6).map(pkAutor).join(', ');
+      return `<li class="pg-anruf"><span class="pg-punkt" aria-hidden="true"></span><span><b>Anruf im Kanal „${esc(a.gruppe)}“</b> · ${a.wer.length === 1 ? 'eine Person' : a.wer.length + ' Personen'}${da ? ', dabei ' + da : ''} · ${esc(pkZeit(a.zeit))}</span></li>`; }).join('');
+    el.innerHTML = kopf + (anrufe ? `<ul class="pg-anrufe">${anrufe}</ul>` : '')
+      + (zeilen.length ? `<ul class="pk-liste">${zeilen.slice(0, 8).map(z => `<li class="pk-zeile"><span class="pk-zeit">${esc(pkZeit(z.zeit))}</span><span class="pk-satz">${z.html}</span></li>`).join('')}</ul><p class="puls-mehr"><a href="#mitmachen">Alle Aktivitäten ansehen ›</a></p>` : anrufe ? '' : '<p class="pe-satz">Gerade ist es still.</p>');
+  }
+  /** Schreibfenster der Voransicht „kontaktieren“: zeigt die angeschriebene Person, ein Feld und einen Knopf ohne Funktion. Es wird nichts gesendet und nichts gespeichert; einen Verlauf gibt es nicht. */
+  function peSchreib() {
+    const el = document.getElementById('peSchreib'); if (!el) return;
+    el.hidden = !peKontakt; if (!peKontakt) { el.innerHTML = ''; return; }
+    const p = peAn && bzProfil(peAn), text = (document.getElementById('psText') || {}).value || '';
+    el.innerHTML = '<h2 id="psTitel">Nachricht</h2>'
+      + (p ? `<p class="ps-an"><span>An</span>${peAv(p)}<b>${p.name}</b><a class="pe-btn" href="#person?p=${esc(p.npub)}">Profil ansehen ›</a></p>` : '<p class="ps-an"><span>Wähle links eine Person aus.</span></p>')
+      + `<div class="ps-verlauf">${p ? 'Hier steht später euer Gespräch.' : 'Hier stehen später deine Gespräche.'}</div>`
+      + `<label class="bl-sr" for="psText">Nachricht</label><textarea id="psText" rows="4" maxlength="2000" placeholder="${p ? 'Nachricht an ' + esc(ozEntesc(p.name)) : 'Nachricht'}"${p ? '' : ' disabled'}></textarea>`
+      + '<p class="ps-fuss"><button type="button" class="btn" disabled aria-disabled="true">Senden</button><small>Voransicht: Nachrichten lassen sich hier noch nicht senden. Geplant sind private Nachrichten, die nur ihr beide lesen könnt.</small></p>';
+    if (p && text) document.getElementById('psText').value = text;
+  }
+  document.getElementById('peAus').addEventListener('click', e => {
+    if (!peKontakt || e.target.closest('a')) return;   // ein Klick irgendwo auf die Karte setzt die Person ein; Links auf der Karte bleiben Links
+    const karte = e.target.closest('.pe-card'), b = karte && karte.querySelector('[data-pe-an]'); if (!b || !istHex64(b.dataset.peAn)) return;
+    peAn = b.dataset.peAn;
+    document.querySelectorAll('#peAus .pe-card').forEach(c => { const k = c.querySelector('[data-pe-an]'), an = !!k && k.dataset.peAn === peAn; c.classList.toggle('gewaehlt', an); if (k) k.setAttribute('aria-pressed', String(an)); });
+    const p = bzProfil(peAn);
+    CUR = 'kooperieren/personen?kontakt=1' + (p ? '&an=' + p.npub : ''); try { history.replaceState(null, '', '#' + CUR); } catch (er) {}
+    peSchreib();
+    const t = document.getElementById('psText'); if (t) { if (window.matchMedia('(max-width:760px)').matches) document.getElementById('peSchreib').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); t.focus({ preventScroll: true }); }
+  });
+  /** Route `kooperieren/personen`; mit `?kontakt=1` als Voransicht „kontaktieren“, `&an=<npub>` setzt die Person ein */
+  function peOpen(qs) {
+    const pp = new URLSearchParams(qs || ''), an = pp.get('an') || '';
+    peKontakt = pp.has('kontakt'); peAn = '';
+    if (peKontakt && /^npub1[0-9a-z]+$/.test(an)) { try { const h = npubToHex(an); if (istHex64(h)) peAn = h; } catch (e) {} }
+    document.querySelector('#v-personen .pe-in').classList.toggle('pe-kontakt', peKontakt);
+    document.getElementById('peTitel').textContent = peKontakt ? 'Kontakt aufnehmen' : 'Personen';
+    document.getElementById('peSub').textContent = peKontakt ? 'Wähle eine Person und schreib ihr. Das ist eine Voransicht: Sie zeigt, wie es gedacht ist.' : 'Alle Menschen, die im Netzwerk sichtbar sind: Lehrkräfte, Fortbildende, Forschende, Teams der Institute.';
+    document.title = peKontakt ? 'rpi-virtuell · Kontakt aufnehmen' : 'rpi-virtuell · Personen';
+    peSchreib();
+    if (!peKontakt) { peGespraech(); pkAnstossen(); grLaden().then(peGespraech); }
     peRender(null);
     const lauf = ++peStart;
     ozQuellenLaden().then(r => {
@@ -7502,7 +7599,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     if (v === 'materialpool') mpOpen(qs);
     if (v === 'sammlung') saOpen(qs);
     if (v === 'fortbildungen') kaOpen(qs);
-    if (v === 'personen') peOpen();
+    if (v === 'personen') peOpen(qs);
     if (v === 'person') prOpen(qs);
     window.scrollTo(0, 0);
   }
@@ -7814,7 +7911,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Je Inhaltsart ein Streifen mit zwei Wegen: einer holt etwas heraus (geht immer), einer gibt etwas hinein (erst nach Anmeldung, bis dahin grau; das vierte Feld sagt es, wo die Aktion selbst es nicht tut). Reihenfolge wie die Blume zeilenweise gelesen: Material, Personen, Termine, Communities, News
   const STREIFEN = [
     { ding: 'material', name: 'Material', raus: ['finden', 'material.finden', 'Material finden'], rein: ['teilen', 'material.teilen', 'Material teilen'] },
-    { ding: 'menschen', name: 'Personen', raus: ['finden', 'menschen.personen', 'Personen finden'], rein: ['kontaktieren', 'menschen.personen', 'Person kontaktieren', true] },
+    { ding: 'menschen', name: 'Personen', raus: ['finden', 'menschen.personen', 'Personen finden'], rein: ['kontaktieren', 'menschen.kontakt', 'Person kontaktieren'] },
     { ding: 'termine', name: 'Termine', raus: ['finden', 'termine.finden', 'Termine finden'], rein: ['eintragen', 'termine.erstellen', 'Termin eintragen'] },
     { ding: 'communities', name: 'Communities', raus: ['finden', 'menschen.communities', 'Communities finden'], rein: ['mitgestalten', 'menschen.communities', 'Community mitgestalten', true] },
     { ding: 'news', name: 'News', raus: ['lesen', 'news.finden', 'News lesen'], rein: ['schreiben', 'news.veroeffentlichen', 'Beitrag schreiben'] }
@@ -7895,7 +7992,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const eigen = akt => bl.find(x => x.aktion === akt);   // Wörter der Community, wo sie welche eingestellt hat
     let nr = 0; const vz = () => (0.22 + nr++ * 0.06).toFixed(2);
     const knopf = (w, ganz) => {   // `ganz`: Ohne gewählten Ort führt der erste Weg dorthin, wohin auch das Ding links führt; dann trägt er dasselbe Wort
-      const e = eigen(w[1]), ziel = k.o && k.o.wege[w[1]];
+      const akt = w[1] === 'menschen.kontakt' ? 'menschen.personen' : w[1];   // Orte kennen nur einen Weg zu ihren Menschen
+      const e = eigen(akt), ziel = k.o && k.o.wege[akt];
       if (k.art === 'ort' && !/^https:\/\//.test(ziel || '')) return '<i class="sb-leer"></i>';   // Leerstelle: Was die Community auf ihrer Seite nicht hat, baut der Hub nicht nach
       const grau = !LOGGED && !ziel && (NUR_ANGEMELDET.includes(w[1]) || !!w[3]), voll = (ganz && !zwei ? ganz + ' im ganzen Netzwerk' : e ? e.wort : w[2]) + (grau ? ' · nach Anmeldung' : '');
       return `<button type="button"${grau ? ' class="grau"' : ''}${grau && w[3] ? ' data-sb-an="1"' : ''} data-sb="${w[1]}" data-wort="${esc(voll)}" title="${esc(voll)}" aria-label="${esc(voll)}">${esc(e && e.kurz ? e.kurz : w[0])}</button>`;
@@ -8010,7 +8108,9 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const auf = !sbEl.classList.contains('auf'); if (!auf) { sbZu(); return; } sbEl.classList.add('auf'); sbGriff.setAttribute('aria-expanded', 'true'); sbGriff.setAttribute('aria-label', 'Navigation schließen'); sbTab(); });
   /** Ein Weg: bei einer Community nur, was sie selbst auf ihrer eigenen Seite festgelegt hat; sonst der ganze Hub */
   function sbWeg(akt, label) {
-    const k = sbKontext(), ziel = k.o && k.o.wege[akt], d = aktionVon(akt, label);
+    const k = sbKontext();
+    if (akt === 'menschen.kontakt') { if (k.art !== 'ort') { go('kooperieren/personen?kontakt=1'); return false; } akt = 'menschen.personen'; }   // im ganzen Netzwerk die Voransicht „kontaktieren“; ein Ort führt auf seine eigene Seite
+    const ziel = k.o && k.o.wege[akt], d = aktionVon(akt, label);
     if (akt === 'ich') return standardAktion(d, 'hub');
     if (k.art === 'ort') { if (/^https:\/\//.test(ziel || '')) go('ort?o=' + k.o.id + '&w=' + akt); return false; }   // rechte Spalte: nur Wege auf die eigene Seite der Community
     return standardAktion(d, 'hub');

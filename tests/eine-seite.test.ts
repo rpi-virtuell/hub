@@ -37,7 +37,7 @@ Deno.test('Von den Dingen her direkt zum Ding: fünf Blätter ohne Knospen; vom 
   assert(/anmelden: \{ fill: '#C9CED6', text: '#2B2F36' \}/.test(c) && /anmelden: 'anmelden' \}/.test(c), 'graue Knospe sagt nicht, dass die Anmeldung fehlt');
   assert(/function standardAktion\(d, ctx\) \{\n    if \(brauchtAnmeldung\(d\)\) return false;/.test(s), 'graue Knospe führt nicht zuerst zur Anmeldung');
   for (const k of ['gespraeche.oeffentlich', 'gespraeche.communities', 'gespraeche.eigenes']) assert(s.includes(`if (d.action === '${k}')`), 'Ziel fehlt: ' + k);
-  assert(/'gespraeche\.chat', 'Chat', \{ stand: 'offen' \}/.test(s) && (s.match(/groups\.edufeed\.org/g) || []).length === 1 && (s.match(/gruppen: true/g) || []).length === 1, 'Chat ist nicht als „bald“ gezeichnet oder liest die Räume');
+  assert(/'gespraeche\.chat', 'Chat', \{ stand: 'offen' \}/.test(s) && (s.match(/groups\.edufeed\.org/g) || []).length === 1 && (s.match(/gruppen: true/g) || []).length === 2, 'Chat ist nicht als „bald“ gezeichnet, oder das Gruppen-Relay wird an mehr als zwei Stellen gelesen');
 });
 
 Deno.test('Tun auf der Seite des Dings: Knöpfe im Materialpool, im Kalender und bei den Gesprächen', () => {
@@ -69,7 +69,7 @@ Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispie
   assert(/setProperty\('--dreh', \(90 - 72 \* SB_PLATZ\[ding\]\) \+ 'deg'\)/.test(l) && /const SB_PLATZ = \{ material: 0, termine: 1, news: 2, communities: 3, menschen: 4 \}/.test(s) && /\.sb\.lugt:not\(\.auf\) \.sb-blume svg\{transform:rotate\(var\(--dreh,0deg\)\)\}/.test(html), 'kleine Blume dreht das Blatt nicht zu den Streifen');
   assert(/const SB_SEITE = \{ material: 'material', materialpool: 'material', fortbildungen: 'termine', news: 'news', personen: 'menschen', communities: 'communities' \}/.test(s) && /sbFest && SB_SEITE\[v\] && !imRahmen \? SB_SEITE\[v\] : '', v !== 'start'\)/.test(st) && /const imRahmen = v === 'material' && !\/\[\?&\]d=\/\.test\(CUR\);/.test(st) && !/body\.sb-steht #mtRahmen/.test(html) && /\(hover:hover\) and \(min-width:1200px\)/.test(l) && /\.sb\.lugt\.steht:not\(\.auf\) \.sb-weg\{opacity:1;filter:none\}/.test(html) && /sbLugStand\(v\);\n  \}/.test(s), 'Standort auf der Seite des Dings fehlt');
   assert(/startBlume\.addEventListener\('click', \(\) => \{ sbFest = true; \}, true\)/.test(s) && /\{ sbFest = false; sbLugDing = ''; sbLugSetz\(''\); return; \}/.test(s), 'Standort folgt nicht dem Klick oder lässt sich nicht wegräumen');
-  assert(/rein: \['kontaktieren', 'menschen\.personen', 'Person kontaktieren', true\]/.test(s) && /rein: \['mitgestalten', 'menschen\.communities', 'Community mitgestalten', true\]/.test(s) && /NUR_ANGEMELDET\.includes\(w\[1\]\) \|\| !!w\[3\]/.test(s) && /b\.dataset\.sbAn && !LOGGED\) \{ anDialogAuf\(\)/.test(s), 'kontaktieren und mitgestalten sind ohne Anmeldung nicht grau oder führen nicht zur Anmeldung');
+  assert(/rein: \['kontaktieren', 'menschen\.kontakt', 'Person kontaktieren'\]/.test(s) && /if \(akt === 'menschen\.kontakt'\) \{ if \(k\.art !== 'ort'\) \{ go\('kooperieren\/personen\?kontakt=1'\); return false; \} akt = 'menschen\.personen'; \}/.test(s) && /rein: \['mitgestalten', 'menschen\.communities', 'Community mitgestalten', true\]/.test(s) && /NUR_ANGEMELDET\.includes\(w\[1\]\) \|\| !!w\[3\]/.test(s) && /b\.dataset\.sbAn && !LOGGED\) \{ anDialogAuf\(\)/.test(s), 'kontaktieren führt nicht zur Voransicht, oder mitgestalten ist ohne Anmeldung nicht grau');
 });
 
 Deno.test('Blüten am linken Rand ersetzen Leiste und kleine Blume', () => {
@@ -217,7 +217,7 @@ Deno.test('Blume am Rand: Wege als Streifen, Orte als Ranken, Orte im Rahmen (AD
   assert(/'termine\.finden': 'https:\/\/relilab\.org\/termine\/'/.test(orte) && /'termine\.finden': 'https:\/\/religlobal\.org\/termine\/'/.test(orte), 'Wege auf die eigene Seite');
   assert(![...orte.matchAll(/'[a-z]+\.[a-z]+': '([^']+)'/g)].some((m) => !/^https:\/\//.test(m[1])) && /id: 'rpi-virtuell'[^\n]*wege: \{\}/.test(orte) && /id: 'frieden', n: 'Friedenspädagogik', web: ''[^\n]*wege: \{\}/.test(orte), 'ein Weg führt noch in den Hub statt auf die eigene Seite');
   const w = fn('sbWeg');
-  assert(/const k = sbKontext\(\), ziel = k\.o && k\.o\.wege\[akt\]/.test(w) && /if \(\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) go\('ort\?o=' \+ k\.o\.id \+ '&w=' \+ akt\); return false;/.test(w), 'es gilt nur, was der Ort festgelegt hat');
+  assert(/const k = sbKontext\(\);/.test(w) && /const ziel = k\.o && k\.o\.wege\[akt\]/.test(w) && /if \(\/\^https:\\\/\\\/\/\.test\(ziel \|\| ''\)\) go\('ort\?o=' \+ k\.o\.id \+ '&w=' \+ akt\); return false;/.test(w), 'es gilt nur, was der Ort festgelegt hat');
   // Rahmen: nur Adressen aus der Tabelle, kein Wechsel der Hub-Adresse durch die eingebettete Seite
   const o = fn('ortOpen');
   assert(/ortVon\(p\.get\('o'\)\)/.test(o) && /o\.wege\[p\.get\('w'\)\]/.test(o) && !/p\.get\('u'\)|p\.get\('url'\)/.test(o) && /rahmen\.removeAttribute\('src'\)/.test(o), 'Rahmen lädt nur Adressen aus der Tabelle und leert sich beim Verlassen');
