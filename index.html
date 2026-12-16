@@ -46,7 +46,7 @@ button{font:inherit}
 .view.on{display:block}
 .cond{font-family:"Barlow Condensed",Barlow,sans-serif}
 
-/* ---------- ReliHub: gemeinsame Kopfzeile ---------- */
+/* ---------- rpi-virtuell: gemeinsame Kopfzeile ---------- */
 .hub-top{display:flex;align-items:center;gap:18px;padding:14px clamp(16px,4vw,40px);position:relative;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:28px;letter-spacing:.2px}
 .brand svg{width:34px;height:34px}
@@ -621,7 +621,7 @@ relihub-steuerkonsole[hidden]{display:none}
 .ef-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid #E1D9CC}
 .ef-ctx{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#4A453D;background:#ECE6DB;border-radius:999px;padding:4px 12px 4px 6px;margin:-6px 0 6px}
 .ef-ctx svg{width:18px;height:18px}
-/* Bereichsauswahl (ReliHub) */
+/* Bereichsauswahl (rpi-virtuell) */
 .ef-pick{width:min(100%,720px);font-family:Barlow,system-ui,sans-serif}
 .ef-pick h2{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:600;margin:4px 0 4px}
 .ef-pick .sub{color:#5F5E5A;margin:0 0 18px}
@@ -696,7 +696,7 @@ relihub-steuerkonsole[hidden]{display:none}
 .ef-wide{width:100%;margin-top:22px;font-size:15px;padding:13px}
 .ef-sq{width:42px;height:42px;padding:0;font-size:18px}
 
-/* ---------- Ansicht 6: Communities (Funktionen nach edufeed, Gestaltung in der Sprache des ReliHub) ---------- */
+/* ---------- Ansicht 6: Communities (Funktionen nach edufeed, Gestaltung in der Sprache von rpi-virtuell) ---------- */
 .cy-wrap{max-width:1180px;margin:0 auto;padding:6px clamp(16px,4vw,40px) 70px}
 .cy-head{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin:10px 0 18px}
 .cy-head h1{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:46px;line-height:1;margin:0 0 8px}
@@ -1118,7 +1118,7 @@ a.bl-all{text-decoration:none}
 .cy-av img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;object-fit:cover;z-index:2}
 @media (max-width:640px){.oz-wrap h1{font-size:38px}}
 
-/* ---------- Ansicht 7: Community-Raum (Funktionen nach edufeed, Gestaltung ReliHub) ---------- */
+/* ---------- Ansicht 7: Community-Raum (Funktionen nach edufeed, Gestaltung rpi-virtuell) ---------- */
 #v-community{background:var(--paper);min-height:100vh}
 .cr-back{font-weight:600;text-decoration:none;color:var(--muted)}
 .cr{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0 28px;padding:4px clamp(12px,3vw,40px) 70px;align-items:start;font-family:Barlow,sans-serif;color:var(--ink)}
@@ -1313,7 +1313,7 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 /* Blüten am linken Rand: ragen ein Stück herein und blättern beim Überfahren auf; ersetzen Leiste und kleine Blume */
 #leiste,relihub-steuerkonsole[floating]{display:none!important}
 /* Navigation am linken Rand (ADR-0018): Die Blume schaut halb herein und rollt beim Klick heraus. Aus dem Rand springen die Wege als Streifen, darunter wachsen die Orte als Ranken. */
-/* Größen in zwei Stufen: Hauptzeilen (die fünf Dinge) 44px hoch, Name 17px, Wege 16px; Nebenzeilen (ReliHub, Anmelden, Kopf der Community, Orte) 36px hoch mit 15px. 44px ist die Mindesthöhe für den Finger. */
+/* Größen in zwei Stufen: Hauptzeilen (die fünf Dinge) 44px hoch, Name 17px, Wege 16px; Nebenzeilen (rpi-virtuell, Anmelden, Kopf der Community, Orte) 36px hoch mit 15px. 44px ist die Mindesthöhe für den Finger. */
 .sb{position:fixed;left:0;top:clamp(96px,19vh,180px);z-index:7200;width:0;height:0;font-size:16px;--sb-h:44px;--sb-h2:36px;--sb-ding:128px}
 .sb-blume{position:absolute;left:0;top:0;width:92px;height:92px;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;transform:translateX(-52%);transition:transform .7s cubic-bezier(.3,.8,.3,1);z-index:3}
 .sb-blume:hover{transform:translateX(-44%)}
@@ -1348,14 +1348,14 @@ body.oz-pop .bl-pw[data-typ="suche"]{order:9}
 .sb-weg button.grau:hover,.sb-weg button.grau:focus-visible{background:#D6D9DF}
 .sb-weg.ein b{min-width:0}
 .sb-weg.ein{height:var(--sb-h2);font-size:15px}
-/* Das Ding links ist selbst ein Knopf: Er führt in den ganzen ReliHub. */
+/* Das Ding links ist selbst ein Knopf: Er führt in den ganzen rpi-virtuell. */
 .sb-weg .sb-ding{border:0;margin:0;background:var(--c);color:var(--t,#fff);font-weight:600;font-size:17px;min-width:var(--sb-ding);box-sizing:border-box;padding:0 12px 0 14px;border-radius:0}
 .sb-weg .sb-ding:hover,.sb-weg .sb-ding:focus-visible{background:var(--c);filter:brightness(1.1)}
 .sb-teil{display:contents}
 .sb-leer{flex:1;min-width:34px}
 .sb-weg.zwei:not(.ein) .sb-teil:not(:has(button)){opacity:.22}
 .sb-teil>:last-child{border-radius:0 999px 999px 0;margin-right:3px;padding-right:16px}
-/* Zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub unter der kleinen Blume, rechts der Ort unter seinem Logo, als Feld in seiner Farbe */
+/* Zwei Spalten, sobald ein Ort gewählt ist: links der ganze rpi-virtuell unter der kleinen Blume, rechts der Ort unter seinem Logo, als Feld in seiner Farbe */
 #sbWege.zw{display:grid;grid-template-columns:max-content max-content;column-gap:13px;row-gap:7px;justify-items:start;padding:7px 21px 0 0}
 #sbWege.zw>.sb-weg:not(.zwei){grid-column:1/-1;margin-top:5px}
 .sb-weg.zwei{display:contents}
@@ -1506,6 +1506,11 @@ html.marke-rpi{--c-hub:#0073AA}
 html.marke-rpi .brand svg.mark{display:none}
 html.marke-rpi .brand{font-family:Barlow,sans-serif;font-size:20px}
 .mk-unter{padding-left:10px;border-left:3px solid var(--mk,#0073AA)}
+/* Vergleich zweier Zeichen im Kopf (offen seit ADR-0023): vielfarbige Blume oder sachliche Blüte; die Leiste fällt weg, sobald entschieden ist */
+.zk-leiste{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:5px 12px;background:#1B2B2A;color:#fff;font:500 13px/1.2 Barlow,system-ui,sans-serif}
+.zk-leiste button{font:inherit;border:1px solid #fff;background:transparent;color:#fff;padding:3px 10px;border-radius:999px;cursor:pointer}
+.zk-leiste button[aria-pressed="true"]{background:#fff;color:#1B2B2A;font-weight:600}
+.zk-leiste button:focus-visible{outline:3px solid #FFD54A;outline-offset:2px}
 html.marke-rpi .hub-top{background:#0073AA;color:#fff}
 html.marke-rpi .hub-top .brand,html.marke-rpi .hub-top .brand small,html.marke-rpi .hub-top .mk-portal,html.marke-rpi .hub-top nav a:not(.btn),html.marke-rpi .hub-top .who-name{color:#fff}
 html.marke-rpi .hub-top nav a:not(.btn):hover{color:#fff;text-decoration:underline}
@@ -1521,11 +1526,12 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 </style>
 </head>
 <body>
+<div class="zk-leiste" role="group" aria-label="Vergleich zweier Zeichen" data-mk-fest><span>Zeichen im Kopf</span><button type="button" data-zeichen="bunt">Vielfarbige Blume</button><button type="button" data-zeichen="blau">Sachliche Blüte</button></div>
 
 <!-- ===================== Ansicht 1: Startseite (nicht angemeldet) ===================== -->
 <div class="view" id="v-start">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub<small>offen · vernetzt · digital</small></a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell<small>offen · vernetzt · digital</small></a>
     <span class="sp"></span>
     <nav>
       <a href="#profil">Mein Profil</a>
@@ -1539,9 +1545,9 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
     <span class="deco" style="width:520px;height:520px;background:var(--c-finden);right:-220px;top:-120px"></span>
     <span class="deco" style="width:420px;height:420px;background:var(--c-koop);left:-200px;top:260px"></span>
     <span class="deco" style="width:300px;height:300px;background:var(--c-erstellen);right:-60px;bottom:-140px"></span>
-    <h1>ReliHub</h1>
-    <p class="st-leit">Keine weitere Plattform: Der ReliHub verbindet, was es gibt.</p>
-    <form class="st-themen" id="stThemen" role="search" aria-label="Suche im ReliHub">
+    <h1>rpi-virtuell</h1>
+    <p class="st-leit">Keine weitere Plattform: rpi-virtuell verbindet, was es gibt.</p>
+    <form class="st-themen" id="stThemen" role="search" aria-label="Suche bei rpi-virtuell">
       <label for="stThemenFeld">Wonach suchst du?</label>
       <span class="st-themen-zeile"><input id="stThemenFeld" type="search" autocomplete="off" maxlength="200" placeholder="Advent, Frieden, relilab" aria-controls="v-oekosystem"><button type="submit" class="btn btn-ghost">Suchen</button></span>
       <p class="st-chips" id="stThemenChips" aria-live="polite"></p>
@@ -1558,8 +1564,8 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 
   <section class="narrativ">
     <h2>Worum es hier geht</h2>
-    <p>Hinter diesem Ort stehen Institute, die Fortbildung und Material verantworten. Und er ist eine Einladung: Wer Religion unterrichtet oder vermittelt, kann hier mitmachen, nicht nur abholen.</p>
-    <p>Offene Praktiken sind hier nicht ein Thema unter vielen, sondern das, was alles ordnet: Material wird weitergegeben, weiterbearbeitet und zurückgespielt. Was offen lizenziert ist, lässt sich auf den Schreibtisch holen und in der Community weiterentwickeln; geschütztes Material darf dazu, bleibt aber beim Ansehen. Die offene Lizenz ist der Weg, nicht die Eintrittskarte.</p>
+    <p>Hinter diesem Ort stehen Institute und Communities, die Fortbildung, Material und Austausch verantworten. Und er ist eine Einladung: Wer Religion unterrichtet oder vermittelt, kann hier mitmachen, nicht nur abholen.</p>
+    <p>Offene Praktiken sind hier nicht ein Thema unter vielen, sondern das, was alles ordnet: Material wird weitergegeben, weiterbearbeitet und zurückgespielt. Was offen lizenziert ist, lässt sich übernehmen und in der Community weiterentwickeln; geschütztes Material darf dazu, bleibt aber beim Ansehen. Die offene Lizenz ist der Weg, nicht die Eintrittskarte.</p>
     <p>Zeig dich mit deinem Profil. Teile, was du hast: ein Material, einen Beitrag, einen Termin. Lade andere ein, daran weiterzuarbeiten.</p>
     <p class="einladung"><a class="btn btn-ghost" href="#profil">Profil anlegen</a><a class="btn btn-ghost" href="#" data-open="lerninhalt">Etwas teilen</a><a class="btn btn-ghost" href="#" data-open="termin">Zu einem Termin einladen</a></p>
   </section>
@@ -1567,27 +1573,27 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   <!-- Was gerade passiert: ein Band aus Karten zum Durchwischen, je Ding in seiner Farbe, mit echten aktuellen Einträgen und Aktivitäten -->
   <section class="puls" id="puls" aria-labelledby="pulsTitel">
     <h2 id="pulsTitel">Was gerade passiert</h2>
-    <p class="puls-leit">Der ReliHub lebt von dem, was Menschen und Communities teilen, eintragen, kommentieren und besprechen. Das ist der Stand von eben.</p>
+    <p class="puls-leit">rpi-virtuell lebt von dem, was Menschen und Communities teilen, eintragen, kommentieren und besprechen. Das ist der Stand von eben.</p>
     <div class="puls-band"><button type="button" class="puls-pfeil" data-puls="-1" aria-label="Zurück blättern" aria-controls="pulsRaster">‹</button><div class="puls-raster" id="pulsRaster" tabindex="0" role="group" aria-labelledby="pulsTitel"></div><button type="button" class="puls-pfeil" data-puls="1" aria-label="Weiter blättern" aria-controls="pulsRaster">›</button></div>
     <p class="puls-mehr"><a href="#mitmachen">Alle Aktivitäten ansehen ›</a></p>
   </section>
 
   <section class="partners" id="partner">
-    <h2>Das Ökosystem des ReliHub</h2>
-    <p>ReliHub ist keine weitere Plattform. Er verbindet bestehende Angebote: Wer die ReliHub-Steuerkonsole auf der eigenen Seite einbindet, wird Teil des Ökosystems. Auf jeder Seite hast du damit Tools und Abläufe, die du kennst. Von jeder Seite aus erreichst du alle anderen – und dein Profil nimmst du überall mit hin.</p>
-    <h3>Wer zum Ökosystem des ReliHub dazugehört</h3>
+    <h2>Das Ökosystem von rpi-virtuell</h2>
+    <p>rpi-virtuell ist keine weitere Plattform. Er verbindet bestehende Angebote: Wer die rpi-virtuell-Steuerkonsole auf der eigenen Seite einbindet, wird Teil des Ökosystems. Auf jeder Seite hast du damit Tools und Abläufe, die du kennst. Von jeder Seite aus erreichst du alle anderen – und dein Profil nimmst du überall mit hin.</p>
+    <h3>Wer zum Ökosystem von rpi-virtuell dazugehört</h3>
     <div class="pgrid" id="pgrid"></div>
-    <p class="puls-mehr"><a href="#oekosystem">Zum Ökosystem ›</a></p>
+    <p class="puls-mehr"><a href="#oekosystem">Zur vernetzten Suche ›</a></p>
   </section>
 
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
   <relihub-steuerkonsole id="startFloat" floating size="58" popover-size="210" context="hub-start-float" hidden></relihub-steuerkonsole>
 </div>
 
 <!-- ===================== Ansicht 2: Profilseite (angemeldet) ===================== -->
 <div class="view" id="v-profil" data-stand="nachbau:Persona Luca Beispiel">
   <header class="hub-top">
-    <a class="brand" href="#profil"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#profil"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
     <span class="who-name" style="font-weight:600" id="prWer">Luca Beispiel</span>
     <button type="button" class="btn btn-ghost" id="logout">Anmelden</button>
@@ -1659,16 +1665,16 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
       </div>
     </div>
   </main>
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
   <relihub-steuerkonsole id="profilFlower" floating size="58" popover-size="210" context="hub-profil"></relihub-steuerkonsole>
 </div>
 
 <!-- ===================== Ansicht 6: Communities ===================== -->
 <div class="view" id="v-communities" data-stand="stand:26.10.2026 · Texte teils Beispiel">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
-    <nav><a href="#oekosystem">Ökosystem</a><a class="btn btn-profil" href="#profil" id="cyProf">Mein Profil</a></nav>
+    <nav><a href="#oekosystem">Vernetzte Suche</a><a class="btn btn-profil" href="#profil" id="cyProf">Mein Profil</a></nav>
   </header>
   <p class="stand" aria-live="polite"></p>
   <main class="cy-wrap">
@@ -1683,25 +1689,25 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
     </div>
     <div class="cy-grid" id="cyGrid"></div>
   </main>
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
   <relihub-steuerkonsole id="cyFlower" floating size="58" popover-size="210" context="hub-communities"></relihub-steuerkonsole>
 </div>
 
 <!-- ===================== Ansicht: Ökosystem (Beziehungsgefüge, ADR-0009) ===================== -->
 <div class="view" id="v-oekosystem" data-stand="nachbau:Gefüge laden">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
     <nav><a href="#communities">Communities</a><a href="#kooperieren/personen">Personen</a><a class="btn btn-profil" href="#profil">Mein Profil</a></nav>
   </header>
   <p class="stand" aria-live="polite"></p>
   <main class="oz-wrap">
     <div class="oz-zu"><span>Treffer im Ökosystem zu <b id="ozPopWort"></b></span><span><a href="#oekosystem" data-oz-ganz>Als ganze Seite öffnen</a><button type="button" class="btn btn-ghost" data-oz-zu>Schließen ✕</button></span></div>
-    <h1>Ökosystem</h1>
+    <h1>Vernetzte Suche</h1>
     <p class="oz-sub">Im Kelch liegt, was du gewählt hast. Die Blätter ringsum zeigen, womit es verbunden ist. Tippe einen Eintrag an, um ihn in den Kelch zu holen, oder suche im Feld über der Blume.</p>
     <nav class="bl-trail" id="ozWeg" aria-label="Bisheriger Weg"></nav>
     <p class="oz-meldung" id="ozMeldung" role="status"></p>
-    <div class="oz-such" data-typ="suche"><div class="bl-search"><label class="bl-sr" for="ozSuche">Im Ökosystem suchen</label><input id="ozSuche" type="search" autocomplete="off" placeholder="Name, Titel oder Thema …"></div><span class="oz-trefferzeile" id="ozTrefferZeile" role="status"></span><button type="button" class="oz-rest" id="ozRest" hidden>Weniger passende Materialien zeigen ›</button><button type="button" class="bl-clear" data-aufheben hidden>Auswahl aufheben ✕</button></div>
+    <div class="oz-such" data-typ="suche"><div class="bl-search"><label class="bl-sr" for="ozSuche">Im ganzen Netzwerk suchen</label><input id="ozSuche" type="search" autocomplete="off" placeholder="Name, Titel oder Thema …"></div><span class="oz-trefferzeile" id="ozTrefferZeile" role="status"></span><button type="button" class="oz-rest" id="ozRest" hidden>Weniger passende Materialien zeigen ›</button><button type="button" class="bl-clear" data-aufheben hidden>Auswahl aufheben ✕</button></div>
     <div class="bl-wrap" id="ozRahmen"><div class="bl-stage" id="ozBuehne"></div></div>
     <dialog id="ozAlle" aria-labelledby="ozAlleTitel">
       <div class="dh"><h2 id="ozAlleTitel"></h2><span class="bl-count" id="ozAlleZahl"></span><button type="button" class="x" data-alle-zu aria-label="Schließen">×</button></div>
@@ -1710,27 +1716,27 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
     </dialog>
     <section class="pk-streifen" id="ozProtokoll" aria-label="Was gerade passiert" hidden></section>
   </main>
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
   <relihub-steuerkonsole id="ozFlower" floating size="58" popover-size="210" context="hub-communities"></relihub-steuerkonsole>
 </div>
 
 <!-- ===================== Ansicht: Mitmachen (Aktivitätsprotokoll, ADR-0009) ===================== -->
 <div class="view" id="v-mitmachen" data-stand="nachbau:Aktivitäten verbinden">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
-    <nav><a href="#oekosystem">Ökosystem</a><a href="#communities">Communities</a><a class="btn btn-profil" href="#profil">Mein Profil</a></nav>
+    <nav><a href="#oekosystem">Vernetzte Suche</a><a href="#communities">Communities</a><a class="btn btn-profil" href="#profil">Mein Profil</a></nav>
   </header>
   <p class="stand" aria-live="polite"></p>
   <main class="pk-wrap" id="pkRoot"></main>
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
   <relihub-steuerkonsole id="pkFlower" floating size="58" popover-size="210" context="hub-communities"></relihub-steuerkonsole>
 </div>
 
 <!-- ===================== Ansicht: Material (alles Material des Ökosystems, ADR-0017) ===================== -->
 <div class="view" id="v-material" data-stand="nachbau:Material laden">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
     <nav><a href="#finden/fortbildungen">Termine</a><a href="#profil">Mein Profil</a><a class="btn btn-profil" href="#profil">Anmelden</a></nav>
   </header>
@@ -1743,31 +1749,31 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   </main>
   <iframe id="mtRahmen" title="Materialpool" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
   <p class="ort-zeile" id="mtZeile" role="status"><span>Du bist im <b>Materialpool</b></span><a href="https://material.rpi-virtuell.net/" target="_blank" rel="noopener">in neuem Tab öffnen</a></p>
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
 </div>
 
 <!-- ===================== Ansicht: News (längere Beiträge als Kacheln, ADR-0017) ===================== -->
 <div class="view" id="v-news" data-stand="nachbau:Beiträge laden">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
-    <nav><a href="#oekosystem">Ökosystem</a><a href="#mitmachen">Aktivitäten</a><a class="btn btn-profil" href="#profil">Mein Profil</a></nav>
+    <nav><a href="#oekosystem">Vernetzte Suche</a><a href="#mitmachen">Aktivitäten</a><a class="btn btn-profil" href="#profil">Mein Profil</a></nav>
   </header>
   <p class="stand" aria-live="polite"></p>
   <main class="nw-wrap" id="nwRoot"></main>
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
 </div>
 
 <!-- ===================== Ansicht: Eigene Instanz (Zuschnitt, ADR-0009) ===================== -->
 <div class="view" id="v-eigene-instanz" data-stand="nachbau:Vorschau">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
-    <nav><a href="#communities">Communities</a><a href="#oekosystem">Ökosystem</a><a class="btn btn-profil" href="#profil">Mein Profil</a></nav>
+    <nav><a href="#communities">Communities</a><a href="#oekosystem">Vernetzte Suche</a><a class="btn btn-profil" href="#profil">Mein Profil</a></nav>
   </header>
   <p class="stand" aria-live="polite"></p>
   <main class="ei-wrap" id="eiRoot"></main>
-  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> ReliHub · ein Vorhaben von FOERBICO · Prototyp</footer>
+  <footer class="hub-foot"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> rpi-virtuell · ein Vorhaben von FOERBICO · Prototyp</footer>
   <relihub-steuerkonsole id="eiFlower" floating size="58" popover-size="210" context="hub-communities"></relihub-steuerkonsole>
 </div>
 
@@ -1780,7 +1786,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 </div>
 <div class="view" id="v-community" data-stand="nachbau:Beispielinhalte">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <a class="cr-back" href="#communities">‹ Alle Communities</a>
     <span class="sp"></span>
   </header>
@@ -1852,7 +1858,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   <footer class="mp-foot"><div class="in">
     <span id="mpFuss">Materialdaten aus dem Spiegel vom 22.10.2026, 16:45 (296 Materialien aus dem offenen Datenraum)</span>
     <span>Materialpool 2.0 · ein Prototyp des Comenius-Instituts</span>
-    <span class="hubmark"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg> Teil des ReliHub</span>
+    <span class="hubmark"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg> Teil von rpi-virtuell</span>
   </div></footer>
   <relihub-steuerkonsole id="mpFlower" floating size="58" popover-size="210" context="rpi-materialpool"></relihub-steuerkonsole>
 </div>
@@ -1888,7 +1894,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 <!-- ===================== Ansicht: Fortbildungen (finden › Fortbildungen) ===================== -->
 <div class="view" id="v-fortbildungen" data-stand="stand:Schnappschuss">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
     <nav><a href="#material">Material</a><a href="#profil">Mein Profil</a><a class="btn btn-profil" href="#profil">Anmelden</a></nav>
   </header>
@@ -1915,7 +1921,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 <!-- ===================== Ansicht: Personen (kooperieren › Personen) ===================== -->
 <div class="view" id="v-personen" data-stand="nachbau:Personen laden">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
     <nav><a href="#communities">Communities</a><a href="#profil">Mein Profil</a><a class="btn btn-profil" href="#profil">Anmelden</a></nav>
   </header>
@@ -1935,12 +1941,12 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 <!-- ===================== Ansicht: Person (Profil aus kind:0 mit Veröffentlichungen) ===================== -->
 <div class="view" id="v-person" data-stand="nachbau:Profil laden">
   <header class="hub-top">
-    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>ReliHub</a>
+    <a class="brand" href="#start"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg>rpi-virtuell</a>
     <span class="sp"></span>
     <nav><a href="#kooperieren/personen">Alle Personen</a><a href="#profil">Mein Profil</a><a class="btn btn-profil" href="#profil">Anmelden</a></nav>
   </header>
   <p class="stand" aria-live="polite"></p>
-  <section class="bsp" id="prBeispiel" hidden><b>Beispielprofil</b><span>So sieht ein Profil im ReliHub aus. Dieses Profil ist echt und wird mit Einwilligung der Person gezeigt. Dein eigenes siehst du nach der Anmeldung.</span><span class="bsp-k"><button type="button" class="an-btn" data-anmelden>Anmelden</button><button type="button" class="an-btn zweit" data-anmelden>Konto anlegen ›</button></span></section>
+  <section class="bsp" id="prBeispiel" hidden><b>Beispielprofil</b><span>So sieht ein Profil bei rpi-virtuell aus. Dieses Profil ist echt und wird mit Einwilligung der Person gezeigt. Dein eigenes siehst du nach der Anmeldung.</span><span class="bsp-k"><button type="button" class="an-btn" data-anmelden>Anmelden</button><button type="button" class="an-btn zweit" data-anmelden>Konto anlegen ›</button></span></section>
   <main class="pe-in" id="prAus"></main>
   <footer class="mp-foot"><div class="in">
     <span>Quelle: offener Datenraum, drei Relays</span>
@@ -1961,7 +1967,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
       <a href="#relidesk?tab=schreibtisch" data-rdtab="schreibtisch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><path d="M3 15h18M3 19h18"/></svg><span>Schreibtisch</span></a>
       <a href="#" data-todo="Ablage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Ablage</span></a>
     </nav>
-    <a class="rd-user" href="#profil" title="Luca Beispiel – Profil im ReliHub">LB</a>
+    <a class="rd-user" href="#profil" title="Luca Beispiel – Profil bei rpi-virtuell">LB</a>
   </header>
   <p class="stand" aria-live="polite"></p>
 
@@ -1999,7 +2005,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   <section class="rd-tab" data-tab="schreibtisch">
     <div class="rd-band"><small>IHRE SAMMLUNG</small><b>Mein Schreibtisch: „Schöpfung erzählen“, Kl. 6</b></div>
     <div class="rd-desk">
-      <div class="rd-hubbox"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg><div><b>Angemeldet über den ReliHub als Luca Beispiel</b><span>Ihre Sammlung ist gesichert und auf allen angeschlossenen Seiten verfügbar. Vorschläge richten sich nach Ihren Interessen: Schöpfung, Friedenspädagogik, Sekundarstufe I.</span></div></div>
+      <div class="rd-hubbox"><svg class="mark" viewBox="-205 -205 410 410" aria-hidden="true"></svg><div><b>Angemeldet über rpi-virtuell als Luca Beispiel</b><span>Ihre Sammlung ist gesichert und auf allen angeschlossenen Seiten verfügbar. Vorschläge richten sich nach Ihren Interessen: Schöpfung, Friedenspädagogik, Sekundarstufe I.</span></div></div>
       <div class="rd-cols">
         <div class="rd-col"><header style="background:var(--rd)">▣ Auf dem Schreibtisch<em id="rdN1">0</em></header><div class="in">
           <p class="hint">Neu abgelegte Materialien landen hier. Tippen Sie auf „Verwenden“, um damit weiterzuplanen.</p>
@@ -2017,7 +2023,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
     </div>
   </section>
 
-  <footer class="rd-foot"><span>Materialdaten live aus dem offenen Datenraum</span><span>relidesk · Prototyp eines digitalen Schreibtischs · Teil des ReliHub</span></footer>
+  <footer class="rd-foot"><span>Materialdaten live aus dem offenen Datenraum</span><span>relidesk · Prototyp eines digitalen Schreibtischs · Teil von rpi-virtuell</span></footer>
   <relihub-steuerkonsole id="rdFlower" floating size="58" popover-size="210" context="relidesk"></relihub-steuerkonsole>
 </div>
 
@@ -2031,14 +2037,14 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   <main class="oc-main"><div class="oc-in" id="ocRoot"></div></main>
   <footer class="oc-foot"><div class="oc-in">
     <div>CC BY 2024–2026 FOERBICO – soweit nicht anders angegeben · <span id="ocFuss"></span></div>
-    <div class="hub"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> Teil des ReliHub</div>
+    <div class="hub"><svg class="mark" viewBox="-205 -205 410 410" width="22" height="22" aria-hidden="true"></svg> Teil von rpi-virtuell</div>
   </div></footer>
   <relihub-steuerkonsole id="ocFlower" floating size="58" popover-size="210" context="oer-community"></relihub-steuerkonsole>
 </div>
 
 <relihub-leiste id="leiste" label="Orte"></relihub-leiste>
 <!-- Blüten am linken Rand (ADR-0017): Start, die Dinge und die Orte, auf jeder Seite -->
-<nav class="sb" id="sb" aria-label="ReliHub-Navigation">
+<nav class="sb" id="sb" aria-label="rpi-virtuell-Navigation">
   <button type="button" class="sb-blume" id="sbGriff" aria-expanded="false" aria-controls="sbFeld" aria-label="Navigation öffnen">
     <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle cx="0" cy="-22" r="22" fill="#85992C" fill-opacity=".85"/><circle cx="21" cy="-7" r="22" fill="#DAB000" fill-opacity=".85"/><circle cx="13" cy="18" r="22" fill="#F1693E" fill-opacity=".85"/><circle cx="-13" cy="18" r="22" fill="#B549F0" fill-opacity=".85"/><circle cx="-21" cy="-7" r="22" fill="#AF4112" fill-opacity=".85"/><circle cx="0" cy="0" r="11" fill="#2A3B8E" stroke="#fff" stroke-width="2.5"/></svg>
   </button>
@@ -2049,7 +2055,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
 <div class="entw" id="entw"><p class="entw-band" role="status">In Entwicklung · Diese Ansicht ist ein Nachbau mit Beispieldaten</p><div class="entw-wort" aria-hidden="true">IN ENTWICKLUNG</div></div>
 <!-- Flowi: Chat-Blume unten rechts (Entwurf) -->
 <div class="fl" id="flowi">
-  <div class="fl-feld" id="flFeld" role="dialog" aria-label="Flowi, Hilfe im ReliHub" hidden>
+  <div class="fl-feld" id="flFeld" role="dialog" aria-label="Flowi, Hilfe bei rpi-virtuell" hidden>
     <div class="fl-kopf">Flowi <small>Entwurf · feste Antworten</small><button type="button" id="flZu" aria-label="Flowi schließen">✕</button></div>
     <div class="fl-log" id="flLog" aria-live="polite"></div>
     <div class="fl-chips" id="flChips"></div>
@@ -2095,9 +2101,13 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
   try { localStorage.removeItem('relihub:marke'); } catch (e) {}
   window.RH_MARKE = 'rpi';
   document.documentElement.classList.add('marke-rpi');
+  // Vergleich zweier Zeichen: ?zeichen=blau oder ?zeichen=bunt, gemerkt im Browser; ohne Wahl gilt die vielfarbige Blume
+  var z = null;
+  try { var q = new URLSearchParams(location.search).get('zeichen'); if (q === 'blau' || q === 'bunt') localStorage.setItem('relihub:zeichen', q); z = localStorage.getItem('relihub:zeichen'); } catch (e) { z = /[?&]zeichen=blau(&|$)/.test(location.search) ? 'blau' : null; }
+  window.RH_ZEICHEN = z === 'blau' ? 'blau' : 'bunt';
 })();
 /*!
- * ReliHub-Steuerkonsole – Steuerelement (Prototyp)
+ * rpi-virtuell-Steuerkonsole – Steuerelement (Prototyp)
  * FOERBICO · nach dem Projektlogo (fünf überlagerte Kreise)
  *
  * EINBINDEN
@@ -2110,7 +2120,7 @@ html.marke-rpi .mk-eckig :is(a,button,input,select,article,section,li,div,form,s
  *   variant     "knospen" (Unteroptionen wachsen als kleine Kreise heraus) oder
  *               "scheibe" (die herausgesprungene Scheibe teilt sich in zwei Hälften)
  *   context     Name eines Kontextprofils (siehe unten). Ohne Angabe: "standard"
- *   base-url    Adresse des ReliHub (Standard: Platzhalter https://relihub.example)
+ *   base-url    Adresse von rpi-virtuell (Standard: Platzhalter https://relihub.example)
  *   target      "_self" (Standard) oder "_blank"
  *   config-src  URL einer JSON-Datei mit einem Kontextprofil (wird nachgeladen)
  *   demo        Nur Ereignis auslösen, nicht navigieren (für Tests und Vorführungen)
@@ -2470,7 +2480,7 @@ svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulat
         this.style.setProperty('--rh-pop', pz + 'px');
         const btn = document.createElement('button');
         btn.className = 'mini'; btn.type = 'button';
-        btn.setAttribute('aria-label', 'ReliHub-Steuerkonsole öffnen' + (ort ? ', Ort: ' + ort.label : '')); btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'rpi-virtuell-Steuerkonsole öffnen' + (ort ? ', Ort: ' + ort.label : '')); btn.setAttribute('aria-expanded', 'false');
         const mini = el('svg', { viewBox: `${-VB} ${-VB} ${2 * VB} ${2 * VB}`, 'aria-hidden': 'true' }, btn);
         this.funcs.forEach(f => el('circle', { cx: f.cx, cy: f.cy, r: R, fill: f.color }, mini));
         // Mitwanderndes Zeichen: die Blume des Hubs mit dem Ort in der Mitte (Farbe und Kürzel der Instanz)
@@ -2487,12 +2497,12 @@ svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulat
         const popEl = document.createElement('div');
         popEl.className = 'popover';
         popEl.setAttribute('data-align', this.getAttribute('popover-align') === 'left' ? 'left' : 'right');
-        const cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = this.belegung ? (ort ? ort.label : 'ReliHub') : this.sicht === 'formen' ? 'Ich möchte …' : ort ? ort.label + ' · vier plus ich' : 'Vier plus ich'; popEl.appendChild(cap);   // Konsole = vier Elemente plus ich, Leiste = Orte
+        const cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = this.belegung ? (ort ? ort.label : 'rpi-virtuell') : this.sicht === 'formen' ? 'Ich möchte …' : ort ? ort.label + ' · vier plus ich' : 'Vier plus ich'; popEl.appendChild(cap);   // Konsole = vier Elemente plus ich, Leiste = Orte
         const box = document.createElement('div'); box.className = 'fbox';
         popEl.appendChild(box); root.appendChild(popEl);
         holder = box;
       }
-      const svg = el('svg', { viewBox: `${-VB} ${-VB} ${2 * VB} ${2 * VB}`, role: 'img', 'aria-label': 'ReliHub-Steuerkonsole' }, holder);
+      const svg = el('svg', { viewBox: `${-VB} ${-VB} ${2 * VB} ${2 * VB}`, role: 'img', 'aria-label': 'rpi-virtuell-Steuerkonsole' }, holder);
       this.svg = svg;
       const base = el('g', { class: 'base' }, svg);
       this.baseEls = new Map();
@@ -2508,7 +2518,7 @@ svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulat
       if (ort) mitte.setAttribute('data-ort', ort.label);
       if (this.hasAttribute('ohne-mitte')) mitte.setAttribute('display', 'none');
       // Mit mitte-unter wird die Mitte zum Knopf für „ich“: Unter dem Ort steht klein, wohin der Klick führt (anmelden oder mein Profil)
-      const rpi = window.RH_MARKE === 'rpi', marke = rpi && !attrMitte && !!ort && ort.label === 'ReliHub';   // Fassung rpi-virtuell (ADR-0022): Blau der Marke, weiße Schrift; steht in der Mitte nur der Name, steht dort das Zeichen selbst
+      const rpi = window.RH_MARKE === 'rpi', marke = rpi && !attrMitte && !!ort && ort.label === 'rpi-virtuell';   // Fassung rpi-virtuell (ADR-0022): Blau der Marke, weiße Schrift; steht in der Mitte nur der Name, steht dort das Zeichen selbst
       const unter = this.getAttribute('mitte-unter'), mFarbe = (ort && ort.color) || rpi ? '#FFFFFF' : '#1B2440';
       if (marke && unter) {   // Startseite ohne Anmeldung: nur das Wort, weiß auf dem Blau der Marke
         el('rect', { x: -66, y: -24, width: 132, height: 48, rx: 8, fill: '#0073AA' }, mitte);
@@ -2518,14 +2528,14 @@ svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulat
         this.text(mitte, mText, 0, unter ? -7 : 1, 23, mFarbe, 'lbl');
         if (unter) { const u = this.text(mitte, unter, 0, 15, 15, mFarbe, 'lbl'); u.setAttribute('text-decoration', 'underline'); }
       }
-      if (unter || this.hasAttribute('mitte-knopf')) {   // mitte-knopf: klickbar ohne Unterzeile, etwa „Mein ReliHub“ nach der Anmeldung
+      if (unter || this.hasAttribute('mitte-knopf')) {   // mitte-knopf: klickbar ohne Unterzeile, etwa „Mein rpi-virtuell“ nach der Anmeldung
         mitte.setAttribute('pointer-events', 'auto'); mitte.removeAttribute('aria-hidden'); mitte.style.cursor = 'pointer';
         mitte.addEventListener('click', e => { e.stopPropagation(); this.fire('ich'); });
       }
 
       // Zugängliche Links (für Tastatur und Screenreader) – steuern dieselbe Grafik
       const nav = document.createElement('nav');
-      nav.className = 'sr'; nav.setAttribute('aria-label', 'ReliHub');
+      nav.className = 'sr'; nav.setAttribute('aria-label', 'rpi-virtuell');
       this.funcs.forEach(f => {
         [f.aktion || f.id].concat((f.subs || []).map(s => s.id)).forEach(act => {
           const a = document.createElement('a');
@@ -2580,7 +2590,7 @@ svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulat
       if (mehr) stiel.style.setProperty('--pg', '30px');
       mk('div', 'st-rail', stiel);
       const sc = mk('nav', 'st-scroll', stiel);
-      sc.setAttribute('aria-label', 'Orte im ReliHub');
+      sc.setAttribute('aria-label', 'Orte bei rpi-virtuell');
       const track = mk('div', 'st-track', sc);
       mk('div', 'st-greif', track).setAttribute('aria-hidden', 'true');
       liste.forEach((o, i) => {
@@ -2862,10 +2872,10 @@ svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulat
 </script>
 <script>
 /*!
- * ReliHub-Leiste – Orte-Leiste unten links (Prototyp)
+ * rpi-virtuell-Leiste – Orte-Leiste unten links (Prototyp)
  *
  * ZWECK
- *   Klammer um die Instanzen und Communities des ReliHub: Du wechselst den Ort
+ *   Klammer um die Instanzen und Communities von rpi-virtuell: Du wechselst den Ort
  *   und bleibst doch im Ökosystem. Die Leiste zeigt Orte; die Steuerkonsole zeigt
  *   Tätigkeiten. Beide sind getrennte Elemente.
  *
@@ -2983,7 +2993,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
 </script>
 <script>
 (() => {
-  // ---------- Vergleich zweier Fassungen (ADR-0022): dieselbe Seite als „ReliHub“ oder als „rpi-virtuell“ ----------
+  // ---------- Auffangnetz für den früheren Namen „ReliHub“: Die Texte der Seite nennen rpi-virtuell; nur geladene Inhalte, die den alten Namen noch tragen, werden beim Anzeigen umgeschrieben ----------
   const RPI = window.RH_MARKE === 'rpi';
   /** Text der Fassung rpi-virtuell: Der Name wird samt Artikel ersetzt, alles andere bleibt */
   function mkText(s) {
@@ -3018,8 +3028,19 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const MK_CLAIM = 'Dein Netzwerk für religionsbezogene Bildung';
   const MK_FUEHR = 'Die Blume führt dich zu Material, Terminen, News, Communities und Personen aus vielen Instituten und Netzwerken.';   // zweite Zeile im Kopf: sagt, was die Blume ist; der Knopf dahinter führt zu den Erklärungen darunter
   /** Marke im Kopf jeder Ansicht tauschen und die Unterseiten kennzeichnen: eckig, mit der Farbe ihres Dings */
+  const ZK_DATEI = { bunt: 'rpi-virtuell-blume', blau: 'rpi-virtuell-zeichen-weiss' };   // auf der blauen Kopfleiste steht die sachliche Blüte in Weiß
+  /** Zeichen im Kopf wechseln, ohne neu zu laden: Bilder tauschen, Wahl merken, Knöpfe nachziehen */
+  function zkSetzen(z) {
+    window.RH_ZEICHEN = z;
+    try { localStorage.setItem('relihub:zeichen', z); } catch (e) {}
+    document.documentElement.classList.toggle('zeichen-blau', z === 'blau');
+    document.querySelectorAll('img.mk-logo').forEach(b => b.setAttribute('src', 'logo/' + ZK_DATEI[z] + '.svg'));
+    document.querySelectorAll('[data-zeichen]').forEach(k => k.setAttribute('aria-pressed', String(k.dataset.zeichen === z)));
+    const rahmen = document.querySelector('#anWeg iframe'), kasten = document.getElementById('anmelden');   // der Anmeldeweg lädt beim nächsten Öffnen neu und trägt dann das gewählte Zeichen
+    if (rahmen && !(kasten && kasten.open)) rahmen.remove();
+  }
   function mkMarke() {
-    const zeichen = f => `<img class="mk-logo" src="logo/${f}.svg" alt="" width="40" height="40">`, bild = zeichen('rpi-virtuell-blume'), portal = '<span class="mk-wort"><b class="mk-name">rpi-virtuell</b><span class="mk-portal">Netzwerk</span></span>';   // dieselbe vielfarbige Blume wie die Blume zum Einrollen; sie führt zur Startseite und hebt sich deshalb wie ein Knopf ab; der Name steht in Schrift daneben und wird vorgelesen; das Bild selbst bleibt deshalb stumm
+    const zeichen = f => `<img class="mk-logo" src="logo/${f}.svg" alt="" width="40" height="40">`, bild = zeichen(ZK_DATEI[window.RH_ZEICHEN]), portal = '<span class="mk-wort"><b class="mk-name">rpi-virtuell</b><span class="mk-portal">Netzwerk</span></span>';   // dieselbe vielfarbige Blume wie die Blume zum Einrollen; sie führt zur Startseite und hebt sich deshalb wie ein Knopf ab; der Name steht in Schrift daneben und wird vorgelesen; das Bild selbst bleibt deshalb stumm
     const leit = document.querySelector('.st-leit'); if (leit) leit.textContent = MK_CLAIM;
     if (leit && !document.querySelector('.st-fuehr')) {
       leit.insertAdjacentHTML('afterend', `<p class="st-fuehr">${MK_FUEHR} <button type="button" class="st-runter">Mehr dazu weiter unten</button></p>`);
@@ -3034,6 +3055,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     Object.keys(MK_UNTER).forEach(id => { const v = document.getElementById(id); if (!v) return; v.classList.add('mk-eckig'); v.style.setProperty('--mk', RelihubSteuerkonsole.farben[MK_UNTER[id][1]][0]); });
   }
   if (RPI) { mkMarke(); mkWurzel(document.documentElement); }
+  zkSetzen(window.RH_ZEICHEN);
+  document.querySelectorAll('[data-zeichen]').forEach(k => k.addEventListener('click', () => zkSetzen(k.dataset.zeichen)));
   // Alle Bereichsfarben kommen aus :root (Issue fd31ec90): ein Theme-Wechsel ist ein Austausch der Variablen.
   const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const C = { ich:cssVar('--c-hub'), menschen:cssVar('--c-koop'), communities:cssVar('--c-ver'), material:cssVar('--c-finden'), termine:cssVar('--c-erstellen'), news:cssVar('--c-ver'), hub:cssVar('--c-hub'), finden:cssVar('--c-finden'), erstellen:cssVar('--c-erstellen'), kooperieren:cssVar('--c-koop'), koop:cssVar('--c-koop'), veroeffentlichen:cssVar('--c-ver') };
@@ -3691,7 +3714,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // Vier plus ich (ADR-0010). go: [Text, Ziel] mit Ziel '#route', '@editor' oder 'https://…'; mehr: weitere Knöpfe; grau: 'spaeter' | 'offen'
   const EX = {
     'ich': { t:'Was zu mir gehört', p:'Dein Profil, deine Materialien und Termine, die Personen, denen du folgst, und deine Communities. Mit einem Profil nimmst du das überallhin mit.', subs:['ich.profil','ich.materialien','ich.termine','ich.menschen','ich.communities'], mehr:[['Themen eintragen','#start?zu=themen']] },
-    'ich.profil': { t:'Mein Profil', p:'Mit deinem Profil wird der ReliHub zu deinem persönlichen Ausgangspunkt. Ein Schlüssel öffnet alle angeschlossenen Seiten. Hier stellst du dich vor und änderst deine Angaben.', go:['Mit Nostr-Schlüssel anmelden','#profil'] },
+    'ich.profil': { t:'Mein Profil', p:'Mit deinem Profil wird rpi-virtuell zu deinem persönlichen Ausgangspunkt. Ein Schlüssel öffnet alle angeschlossenen Seiten. Hier stellst du dich vor und änderst deine Angaben.', go:['Mit Nostr-Schlüssel anmelden','#profil'] },
     'ich.communities': { t:'Meine Communities', p:'Die Communities, in denen du Mitglied bist oder denen du folgst, mit dem, was dort gerade läuft.', lock:true, go:['Meine Communities','#profil?zu=comm'], mehr:[['Alle Communities','#communities']] },
     'ich.menschen': { t:'Meine Personen', p:'Die Menschen, denen du folgst. Du siehst, was sie teilen und wo sie mitarbeiten.', lock:true, go:['Personen ansehen','#kooperieren/personen'], mehr:[['Liste im Profil','','offen']] },
     'ich.materialien': { t:'Meine Materialien', p:'Was du gemerkt, gesammelt oder selbst geteilt hast.', lock:true, go:['Zum Profil','#profil'], mehr:[['Meine Sammlung','#finden/sammlung']] },
@@ -3864,10 +3887,15 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   document.getElementById('stThemen').addEventListener('submit', e => {
     e.preventDefault();
-    clearTimeout(ozPopT); ozPopAuf(stFeld.value);   // das Feld öffnet das Ökosystem mit Treffern in allen Blättern (ADR-0017)
+    stSuchen(stFeld.value);
   });
-  let ozPopT = 0;
-  stFeld.addEventListener('input', () => { clearTimeout(ozPopT); ozPopT = setTimeout(() => ozPopAuf(stFeld.value), 220); });
+  /** Suche der Startseite: führt gleich auf die ganze Seite der vernetzten Suche, mit dem Wort im Feld dort; nichts geht mehr über der Startseite auf */
+  function stSuchen(text) {
+    const q = String(text || '').replace(/#/g, '').trim(); if (q.length < 2) return;
+    document.body.classList.remove('oz-pop'); stFeld.value = '';
+    const feld = document.getElementById('ozSuche'); feld.value = q; ozQ = q;
+    go('oekosystem'); feld.focus({ preventScroll: true });
+  }
   stFeld.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('oz-pop')) { e.preventDefault(); ozPopZu(true); } });
   stChips.addEventListener('click', e => { const b = e.target.closest('[data-thema-weg]'); if (b) themenSetzen(THEMEN.filter(t => t !== b.dataset.themaWeg)); });
   // themenRender() läuft einmal am Skriptende, vor der ersten Route (esc steht erst weiter unten)
@@ -3899,8 +3927,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     ['Friedensarbeit EKD', 'Evangelische Friedensarbeit', 'kooperieren', 'FA', null, 'Dachmarke der Friedensarbeit im Raum der EKD: Nachrichten, Termine, Projekte und Friedensbildung.'],
     ['Kirche mit Kindern', 'Plan für den Kindergottesdienst', 'kooperieren', 'KK', 'https://kirchemitkindern.de/', 'Der Plan für Kirche mit Kindern: Einheiten für den Kindergottesdienst zum Merken, Bearbeiten und Teilen im Team, mit Suche und anpassbarer Ansicht. Getragen vom Gesamtverband für Kirche mit Kindern in der EKD.', 'verlinkt'],   // Logo erst mit Erlaubnis des Trägers, bis dahin das Kürzel
     ['InkRV', 'Inklusive Religionspädagogik der Vielfalt', 'kooperieren', 'iV', null, 'Inklusive Religionspädagogik der Vielfalt. Die Plattform wird gerade überarbeitet und kommt bald wieder ins Ökosystem.', 'in Überarbeitung'],
-    ['Comenius-Institut', 'Evangelische Bildungsforschung', 'hub', 'CI', null, 'Evangelische Arbeitsstätte für Erziehungswissenschaft in Münster – Forschung, Netzwerke und Projekte wie FOERBICO, aus dem der ReliHub entsteht.'],
-    ['OER-Community', 'Schaufenster des Projekts FOERBICO', 'hub', 'OC', '#oercommunity', 'Community of Communities: Blog, Tagungen, Wissensgrundlagen zu OER und Qualität und das Team des Projekts, aus dem der ReliHub hervorgeht.']
+    ['Comenius-Institut', 'Evangelische Bildungsforschung', 'hub', 'CI', null, 'Evangelische Arbeitsstätte für Erziehungswissenschaft in Münster – Forschung, Netzwerke und Projekte wie FOERBICO, aus dem rpi-virtuell entsteht.'],
+    ['OER-Community', 'Schaufenster des Projekts FOERBICO', 'hub', 'OC', '#oercommunity', 'Community of Communities: Blog, Tagungen, Wissensgrundlagen zu OER und Qualität und das Team des Projekts, aus dem rpi-virtuell hervorgeht.']
   ];
   if (RPI) PARTNERS.splice(PARTNERS.findIndex(p => p[0] === 'rpi-virtuell'), 1);   // Fassung rpi-virtuell (ADR-0022): das Ganze ist kein Ort unter Orten
   const TINT = { finden:cssVar('--t-finden'), erstellen:cssVar('--t-erstellen'), kooperieren:cssVar('--t-koop'), hub:cssVar('--t-hub') };
@@ -4291,7 +4319,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const p = new URLSearchParams(qs || ''), pre = document.getElementById('mpPre'), d = p.get('d');
     const tags = p.getAll('thema').concat(p.getAll('stufe').map(s => PRE_NAMES[s] || s));
     pre.classList.toggle('on', tags.length > 0);
-    pre.innerHTML = tags.length ? `Vorauswahl über die ReliHub-Steuerkonsole: ${tags.map(t => `<span class="tg">${esc(t)}</span>`).join('')}<button type="button" id="preX">Vorauswahl entfernen</button>` : '';
+    pre.innerHTML = tags.length ? `Vorauswahl über die rpi-virtuell-Steuerkonsole: ${tags.map(t => `<span class="tg">${esc(t)}</span>`).join('')}<button type="button" id="preX">Vorauswahl entfernen</button>` : '';
     const x = document.getElementById('preX'); if (x) x.onclick = () => go('materialpool');
     mpVorauswahl = tags;
     const ladeEinmal = () => {
@@ -4500,7 +4528,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // ---------- Editoren (Nachbau der edufeed-Editoren): Termin und Lerninhalt ----------
   const EF = document.getElementById('efOverlay');
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const CTX_NAME = { hub: 'ReliHub', relilab: 'relilab', materialpool: 'rpi-virtuell Materialpool', relidesk: 'relidesk', 'rpi-virtuell': 'rpi-virtuell' };
+  const CTX_NAME = { hub: 'rpi-virtuell', relilab: 'relilab', materialpool: 'rpi-virtuell Materialpool', relidesk: 'relidesk', 'rpi-virtuell': 'rpi-virtuell' };
   function efOpen(html) { EF.innerHTML = html; EF.hidden = false; document.body.style.overflow = 'hidden'; const f = EF.querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 30); }
   function efClose() { EF.hidden = true; EF.innerHTML = ''; document.body.style.overflow = ''; }
 
@@ -4642,7 +4670,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       const a = b.dataset.area;
       if (AREA_OK.includes(a)) { openResource(ctx, a); return; }
       const n = document.getElementById('efNote'); n.classList.add('on');
-      n.innerHTML = `Für <b>${a}</b> ist im Prototyp noch kein Editor angebunden. Im fertigen ReliHub öffnet sich hier der passende Editor der Community, die diesen Bereich betreut.`;
+      n.innerHTML = `Für <b>${a}</b> ist im Prototyp noch kein Editor angebunden. Im fertigen rpi-virtuell öffnet sich hier der passende Editor der Community, die diesen Bereich betreut.`;
     });
   }
 
@@ -4841,17 +4869,17 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     ['fe198d898ead1506d6599f87193c5dd3c22ebbb8bea6423a0f796bf5895910e8', 'projekt'],       // HackathOERn 2026
     ['637426d8223224b4970fa40ec8f24529ab712ad88f13cbbbe4fd7b66bd397e33', 'projekt']        // MoTIf
   ]);
-  // Art als Label (NIP-32): Das ReliHub-Konto vergibt je Community ein Label-Event (kind 1985, Namensraum LABEL_NS, Ziel als p-Tag, ein Label je Art, mehrere möglich).
-  // Eine Community kann dieselben Label selbst an ihre Definition (kind 10222) hängen; dieses Eigenlabel hat Vorrang für die Art. Über die Aufnahme in den Hub entscheidet allein das ReliHub-Konto.
+  // Art als Label (NIP-32): Das rpi-virtuell-Konto vergibt je Community ein Label-Event (kind 1985, Namensraum LABEL_NS, Ziel als p-Tag, ein Label je Art, mehrere möglich).
+  // Eine Community kann dieselben Label selbst an ihre Definition (kind 10222) hängen; dieses Eigenlabel hat Vorrang für die Art. Über die Aufnahme in den Hub entscheidet allein das rpi-virtuell-Konto.
   // Solange das Konto fehlt oder noch kein Label veröffentlicht hat, gilt die Handliste (CY und CY_ART). Pflege: tools/community-label.ts.
   const LABEL_NS = 'net.rpi-virtuell.hub.community-art', CY_ARTEN = ['thema', 'institution', 'projekt'];   // Namensraum testweise auf der Domain des Prototyps
-  const RELIHUB_KONTO = 'f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4';   // Schlüssel (Hex) des ReliHub-Kontos; ohne veröffentlichte Label gilt weiter die Handliste
-  let cyLabel = new Map();   // Community (Hex) → Arten mit Leerzeichen, aus den Label-Events des ReliHub-Kontos
+  const RELIHUB_KONTO = 'f29dc7cca4af755ae51db158d36bc13153638feae0a56042a24fbe9eda6df4f4';   // Schlüssel (Hex) von rpi-virtuell-Kontos; ohne veröffentlichte Label gilt weiter die Handliste
+  let cyLabel = new Map();   // Community (Hex) → Arten mit Leerzeichen, aus den Label-Events von rpi-virtuell-Kontos
   /** Arten aus den Label-Tags eines Events in unserem Namensraum: nur bekannte Werte, jede einmal */
   function labelArten(ev) {
     return [...new Set(ev.tags.filter(t => t[0] === 'l' && t[2] === LABEL_NS && CY_ARTEN.includes(t[1])).map(t => t[1]))];
   }
-  /** Label des ReliHub-Kontos: je Community zählt das neueste Event, zurückgezogene (kind 5 desselben Kontos) zählen nicht, fremde Absender nie. Trägt das neueste Label „verborgen“, bleibt die Community ohne Art und damit draußen. */
+  /** Label von rpi-virtuell-Kontos: je Community zählt das neueste Event, zurückgezogene (kind 5 desselben Kontos) zählen nicht, fremde Absender nie. Trägt das neueste Label „verborgen“, bleibt die Community ohne Art und damit draußen. */
   function cyLabelLesen(events) {
     const je = new Map(), zeit = new Map(), weg = new Set();
     if (!istHex64(RELIHUB_KONTO)) return je;
@@ -4863,7 +4891,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     }
     return je;
   }
-  /** Art, die der Hub einer Community gibt: aus den Labeln des ReliHub-Kontos, ohne Label aus der Handliste; '' = nicht eingeordnet */
+  /** Art, die der Hub einer Community gibt: aus den Labeln von rpi-virtuell-Kontos, ohne Label aus der Handliste; '' = nicht eingeordnet */
   function cyHubArt(hex) {
     return cyLabel.size ? cyLabel.get(hex) || '' : CY_ART.get(hex) || (CY.find(x => x.id === CY_HEX.get(hex)) || {}).ty || '';
   }
@@ -4876,7 +4904,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function cyMitArt(hex) {
     return !!cyHubArt(hex) || hex === HUB_C;
   }
-  /** Schlüssel (Hex) einer Community-Kennung oder ''. Nur Communities mit Schlüssel zeigen Inhalte: Der ReliHub zeigt, was unter echten Schlüsseln im Netz steht. */
+  /** Schlüssel (Hex) einer Community-Kennung oder ''. Nur Communities mit Schlüssel zeigen Inhalte: rpi-virtuell zeigt, was unter echten Schlüsseln im Netz steht. */
   /** Name eines Kontos, schon maskiert: aus dem Profil, sonst der Name der Community oder der Kalenderquelle im Hub, sonst '' */
   function kontoName(pk) {
     if (!istHex64(pk)) return '';
@@ -4938,7 +4966,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const knopf = art ? '' : !live ? cyBtn(c) : istHex64(c.hex) ? akKnopf('beitreten', c.hex, 'Beitreten') : '';
     const nm = esc(c.n), eigen = c.live && !CY.some(x => x.id === c.id), ziel = eigen ? 'oekosystem?wahl=' + encodeURIComponent('c:' + c.hex) : '';
     const hinweis = art ? `<span class="cy-hinweis">${esc(art.hinweis)}</span>` : '', seite = art ? PARTNERS.find(x => x[0] === c.n && x[4]) : null;
-    const raum = art ? (seite ? `<a class="cy-katalog" href="${esc(seite[4])}">Zur Seite ›</a>` : '') : ziel ? `<a class="cy-follow open" href="#${esc(ziel)}">Im Ökosystem zeigen ›</a>` : `<button type="button" class="cy-follow open" data-cyopen="${esc(c.id)}">Community-Raum öffnen ›</button>`;
+    const raum = art ? (seite ? `<a class="cy-katalog" href="${esc(seite[4])}">Zur Seite ›</a>` : '') : ziel ? `<a class="cy-follow open" href="#${esc(ziel)}">In der vernetzten Suche zeigen ›</a>` : `<button type="button" class="cy-follow open" data-cyopen="${esc(c.id)}">Community-Raum öffnen ›</button>`;
     const katalog = !art && !eigen && CO_SCHLUESSEL.some(x => x.id === c.id) ? `<a class="cy-katalog" href="#community?c=${esc(c.id)}&zu=katalog">Katalog ›</a>` : '';   // oben neben der Überschrift, damit unten nur Knöpfe stehen
     const meta = art || !c.live ? '' : `<div class="meta">${c.m} ${c.m === 1 ? 'Mitglied' : 'Mitglieder'}</div>`;   // Zahlen nur aus dem Netz
     return `<div class="cy-card${art ? ' ' + art.klasse : ''}" ${ctxRel ? `id="cy-${esc(c.id)}"` : `data-rid="cy-${esc(c.id)}"`}${ziel ? ` data-ziel="${esc(ziel)}"` : ''} tabindex="0" aria-label="${nm}">
@@ -5318,7 +5346,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function ozKelch() {
     const g = ozGefuege, e = ozWahl ? g.ents.get(ozWahl) : null;
     ozKelchEl.dataset.typ = e ? ozBlattVon(e) : 'suche';
-    if (!e) { ozKelchEl.innerHTML = `<div class="bl-cc"><span class="big">${[...g.ents.values()].filter(ozSichtbar).length}</span><h2>Einträge im Ökosystem</h2><p>Noch nichts gewählt. Tippe einen Eintrag an oder suche im Feld darüber.</p></div>`; return; }
+    if (!e) { ozKelchEl.innerHTML = `<div class="bl-cc"><span class="big">${[...g.ents.values()].filter(ozSichtbar).length}</span><h2>Einträge im Netzwerk</h2><p>Noch nichts gewählt. Tippe einen Eintrag an oder suche im Feld darüber.</p></div>`; return; }
     const href = ozLink(e), extern = /^https?:/.test(href), adr = e.ev ? akMerken(e.ev) : '';
     const ak = e.typ === 'person' && istHex64(e.pk) ? akKnopf('folgen', e.pk, 'Folgen') : e.typ === 'community' && istHex64(e.pk) ? akKnopf('beitreten', e.pk, 'Beitreten')
       : e.typ === 'event' && adr ? akKnopf('zusagen', adr, 'Zusagen') + akKnopf('vielleicht', adr, 'Vielleicht') : e.typ === 'material' && adr ? akKnopf('gefaellt', adr, 'Gefällt mir') : '';
@@ -5940,14 +5968,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   function crMain(c, hx) {
     if (crTab === 'katalog') return `<div class="cr-cols one"><section class="kat" id="katRoot" aria-live="polite"></section></div>`;
     // Alle Inhalte kommen aus dem Netz (crFuellen); ohne Schlüssel gibt es nichts zu zeigen
-    if (!hx) return `<div class="cr-cols one"><section><div class="cr-lock"><b>Noch kein Schlüssel im Datenraum</b>Diese Community hat noch kein eigenes Konto im Netz. Der ReliHub zeigt deshalb hier keine Inhalte.</div></section></div>`;
+    if (!hx) return `<div class="cr-cols one"><section><div class="cr-lock"><b>Noch kein Schlüssel im Datenraum</b>Diese Community hat noch kein eigenes Konto im Netz. rpi-virtuell zeigt deshalb hier keine Inhalte.</div></section></div>`;
     const lade = '<p class="cr-leer">Wird geladen …</p>', sitz = crData(c).act;
     const mem = crMember[c.id], lock = (what) => `<div class="cr-lock"><b>${what} nur für Mitglieder</b>Tritt der Community bei, um die Einstellungen zu verwalten.<div style="margin-top:14px"><button type="button" class="cr-pill" data-cract="join">Beitritt anfragen</button></div></div>`;
     if (crTab === 'home') return `<section class="cr-mat"><h2 class="cr-h">Materialien</h2><div id="crMat"></div></section><div class="cr-cols"><section><h2 class="cr-h">Beiträge</h2>${sitz.map(i => crItem(i, c)).join('')}<div id="crBeitr">${lade}</div></section><aside><h2 class="cr-h"><span>Kommende Termine</span></h2><div id="crTerm">${lade}</div></aside></div>`;
     if (crTab === 'art') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Artikel</span><button type="button" class="cr-pill" data-cract="blog">+ Artikel schreiben</button></h2>${sitz.filter(i => i.type === 'Artikel').map(i => crItem(i, c)).join('')}<div id="crBeitr" data-alle>${lade}</div></section></div>`;
     if (crTab === 'lern') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Lernen</span><button type="button" class="cr-pill" data-cract="learn">+ Lerninhalt teilen</button></h2><div id="crMat" data-alle></div></section></div>`;
     if (crTab === 'kal') return `<div class="cr-cols one"><section><h2 class="cr-h"><span>Kalender</span>${mem ? '<button type="button" class="cr-pill" data-cract="event">+ Termin anlegen</button>' : ''}</h2><div id="crTerm" data-alle>${lade}</div></section></div>`;
-    if (crTab === 'chat') return `<div class="cr-cols one"><section><h2 class="cr-h"># Allgemein</h2><div class="cr-lock"><b>Das Gespräch läuft noch außerhalb des ReliHub</b>Der ReliHub zeigt die Unterhaltungen einer Community noch nicht.</div></section></div>`;
+    if (crTab === 'chat') return `<div class="cr-cols one"><section><h2 class="cr-h"># Allgemein</h2><div class="cr-lock"><b>Das Gespräch läuft noch außerhalb von rpi-virtuell</b>rpi-virtuell zeigt die Unterhaltungen einer Community noch nicht.</div></section></div>`;
     if (crTab === 'mem') return `<div class="cr-cols one"><section><h2 class="cr-h">Mitglieder</h2><div id="crPers">${lade}</div></section></div>`;
     return `<div class="cr-cols one"><section><h2 class="cr-h">Einstellungen</h2>${mem ? ['Benachrichtigungen bei neuen Terminen', 'Benachrichtigungen bei neuen Artikeln', 'Wöchentliche Zusammenfassung per E-Mail'].map((t, i) => `<div class="cr-set"><label>${t}<input type="checkbox" ${i < 2 ? 'checked' : ''}></label></div>`).join('') + '<button type="button" class="cr-pill ghost" data-cract="leave">Community verlassen</button>' : lock('Einstellungen')}</section></div>`;
   }
@@ -6111,7 +6139,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     inp.value = '';
   }
   ['crRoot'].forEach(id => { const r = document.getElementById(id); r.addEventListener('click', crClick); r.addEventListener('submit', crSubmit); });
-  // Ein Community-Raum kann im ReliHub oder eingebettet in einer Instanz (z. B. relilab) erscheinen
+  // Ein Community-Raum kann bei rpi-virtuell oder eingebettet in einer Instanz (z. B. relilab) erscheinen
   function crOpen(id, tab, rootId) {
     const wahl = id || HUB_C || 'relilab'; id = zuschnittCyId(wahl) || wahl;   // ohne Angabe gilt der Zuschnitt; npub und Hex werden zur Kennung
     katLauf++; crRootEl = document.getElementById(rootId || 'crRoot'); crId = id; crTab = tab || 'home'; crRender();
@@ -6468,7 +6496,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     anDialogAuf(); anMeldung('Dafür melde dich bitte an. Finden und Lesen geht ohne Anmeldung.'); return true;
   }
   /** Stand aller Blumen (ADR-0017): Belegung nach Sicht und Anmeldung. Ohne Anmeldung zeigt die Blume nur, was ohne geht;
-   *  die Mitte heißt „ReliHub · anmelden“. Angemeldet heißt sie „Mein ReliHub“, und die Blätter tragen auch Veröffentlichen, Erstellen, Sammeln, Folgen und Beitreten. */
+   *  die Mitte heißt „rpi-virtuell · anmelden“. Angemeldet heißt sie „Mein rpi-virtuell“, und die Blätter tragen auch Veröffentlichen, Erstellen, Sammeln, Folgen und Beitreten. */
   function mitteStand() {
     const setze = (n, a, w) => { if (w === null) n.removeAttribute(a); else if (n.getAttribute(a) !== w) n.setAttribute(a, w); };
     const beleg = 'eins-' + (SICHT === 'formen' && LOGGED ? 'tun' : 'dinge') + '-' + (LOGGED ? 'ich' : 'gast');
@@ -6478,7 +6506,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       setze(k, 'belegung', beleg);
       setze(k, 'beschriftet', schwebt ? null : '');
       if (schwebt) setze(k, 'stiel', 'off');
-      if (start) { setze(k, 'mitte', LOGGED ? 'Mein ReliHub' : null); setze(k, 'mitte-knopf', LOGGED ? '' : null); }
+      if (start) { setze(k, 'mitte', LOGGED ? 'Mein rpi-virtuell' : null); setze(k, 'mitte-knopf', LOGGED ? '' : null); }
       setze(k, 'mitte-unter', LOGGED ? (start ? null : 'mein Profil') : 'anmelden');
     });
     const h = document.getElementById('vHinweis'); if (h) h.textContent = startSatz();
@@ -6511,7 +6539,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   // bis der Zeiger die große Konsole verlässt oder die Route wechselt. Tastatur wirkt immer.
   let exPinned = false;
   RelihubSteuerkonsole.registerContext('hub-start', {
-    mitte: { label: 'ReliHub' },
+    mitte: { label: 'rpi-virtuell' },
     onActivate: () => {},   // direkt statt Erklärkarte: Den Satz zum Blatt zeigt die Zeile unter der Blume
     handler: d => {
       exPinned = true;
@@ -6520,7 +6548,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   });
   // Kleine Konsole der Startseite: erscheint, sobald die große aus dem Bild gescrollt ist
   RelihubSteuerkonsole.registerContext('hub-start-float', {
-    mitte: { label: 'ReliHub' },
+    mitte: { label: 'rpi-virtuell' },
     handler: d => d.action.includes('.') || d.action === 'ich' ? standardAktion(d, 'hub') : false
   });
   const startFloat = document.getElementById('startFloat');
@@ -6653,7 +6681,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     e.preventDefault();
     if (d.kind === 'ausblick') {   // Ort des Ökosystems ohne eigene Ansicht: zur Kachel auf der Startseite
       go('start'); setTimeout(() => { const g = document.getElementById('pgrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
-      toast('Dieser Ort hat im ReliHub noch keine eigene Ansicht. Hier steht, was er ist.'); return;
+      toast('Dieser Ort hat bei rpi-virtuell noch keine eigene Ansicht. Hier steht, was er ist.'); return;
     }
     go(d.href.slice(1));
   });
@@ -6904,7 +6932,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   const anWegEl = document.getElementById('anWeg');
   function anWegZeigen() {
     if (anWegEl.querySelector('iframe')) return;
-    const r = document.createElement('iframe'); r.title = 'Willkommen im ReliHub: Konto anlegen oder anmelden'; r.src = 'anmeldung.html?v=' + Date.now();   /* jedes Mal frisch: Ohne die Zahl zeigt der Browser nach einer Auslieferung noch den alten Weg aus dem Zwischenspeicher */ anWegEl.appendChild(r);
+    const r = document.createElement('iframe'); r.title = 'Willkommen bei rpi-virtuell: Konto anlegen oder anmelden'; r.src = 'anmeldung.html?v=' + Date.now() + (window.RH_ZEICHEN === 'blau' ? '&zeichen=blau' : '');   /* jedes Mal frisch: Ohne die Zahl zeigt der Browser nach einer Auslieferung noch den alten Weg aus dem Zwischenspeicher */ anWegEl.appendChild(r);
   }
   window.addEventListener('message', e => {
     const r = anWegEl.querySelector('iframe'), d = e.data;
@@ -7233,7 +7261,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
       + `<label for="pbInteresse">Interessen</label>${chips('interests')}<div class="pb-zeile"><input type="text" id="pbInteresse" maxlength="60" placeholder="z. B. Friedensbildung"><button type="button" class="an-btn zweit" data-pb-dazu="interests">Hinzufügen</button></div>`
       + `<label for="pbOrt">Orte, mit denen du dich verbunden fühlst</label>${chips('locations')}<div class="pb-zeile"><input type="text" id="pbOrt" maxlength="80" placeholder="z. B. Münster"><button type="button" class="an-btn zweit" data-pb-dazu="locations">Hinzufügen</button></div><p class="pb-klein">Hilft später, dich lokal zu vernetzen. Mehrere Orte sind möglich.</p>`
       + `<h3>Website</h3><label for="pbWeb">Adresse deiner Website</label><input type="url" id="pbWeb" inputmode="url" placeholder="https://…" maxlength="500" value="${esc(pb.website)}">`
-      + '<p class="pb-klein">Dein Profil ist öffentlich und liegt unter deinem Schlüssel im Datenraum. Angaben aus anderen Anwendungen, die der ReliHub nicht kennt, bleiben beim Speichern erhalten.</p>';
+      + '<p class="pb-klein">Dein Profil ist öffentlich und liegt unter deinem Schlüssel im Datenraum. Angaben aus anderen Anwendungen, die rpi-virtuell nicht kennt, bleiben beim Speichern erhalten.</p>';
     pbChips(); pbBildZeigen();
   }
   /** Gewählte Fächer, Interessen und Orte als Marken zum Entfernen; die Fächerwahl nur mit passendem Bildungsbereich */
@@ -7450,7 +7478,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const v = finden ? finden : (['start', 'profil', 'materialpool', 'relidesk', 'communities', 'community', 'oercommunity', 'person', 'oekosystem', 'mitmachen', 'news', 'material', 'eigene-instanz', 'ort'].includes(view) ? view : 'start');
     if (finden === null) toast('Diese Seite gibt es nicht.');
     document.querySelectorAll('.view').forEach(n => n.classList.toggle('on', n.id === 'v-' + v));
-    document.title = { start: 'ReliHub', profil: 'ReliHub · Mein Profil', materialpool: 'Materialpool Religion', sammlung: 'Sammlung', fortbildungen: 'ReliHub · Termine', material: 'ReliHub · Material', personen: 'Personen', person: 'Profil', relilab: 'relilab', relidesk: 'relidesk', communities: 'ReliHub · Communities', oekosystem: 'ReliHub · Ökosystem', mitmachen: 'ReliHub · Aktivitäten', news: 'ReliHub · News', 'eigene-instanz': 'ReliHub · Eigene Instanz', ort: 'ReliHub · Ort im Ökosystem', community: 'ReliHub · Community-Raum', oercommunity: 'OER-Community · FOERBICO', 'rpi-virtuell': 'rpi-virtuell · Teil des ReliHub' }[v];
+    document.title = { start: 'rpi-virtuell', profil: 'rpi-virtuell · Mein Profil', materialpool: 'Materialpool Religion', sammlung: 'Sammlung', fortbildungen: 'rpi-virtuell · Termine', material: 'rpi-virtuell · Material', personen: 'Personen', person: 'Profil', relilab: 'relilab', relidesk: 'relidesk', communities: 'rpi-virtuell · Communities', oekosystem: 'rpi-virtuell · Vernetzte Suche', mitmachen: 'rpi-virtuell · Aktivitäten', news: 'rpi-virtuell · News', 'eigene-instanz': 'rpi-virtuell · Eigene Instanz', ort: 'rpi-virtuell · Ort im Ökosystem', community: 'rpi-virtuell · Community-Raum', oercommunity: 'OER-Community · FOERBICO', 'rpi-virtuell': 'rpi-virtuell · Teil von rpi-virtuell' }[v];
     if (v === 'community') { const pp = new URLSearchParams(qs || ''); crOpen(pp.get('c') || '', pp.get('zu') === 'katalog' ? 'katalog' : pp.get('tab')); }
     leisteEl.setAttribute('current', v === 'community' ? 'c-' + crId : v === 'fortbildungen' ? 'rpi-virtuell' : v === 'eigene-instanz' ? 'zuschnitt' : v);
     RelihubSteuerkonsole.setOrt(leisteEl.getAttribute('current'));   // der Stiel markiert denselben Ort wie die Leiste
@@ -7813,7 +7841,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   if (RPI) OEKO_ORTE.splice(OEKO_ORTE.findIndex(o => o.id === 'rpi-virtuell'), 1);   // Fassung rpi-virtuell (ADR-0022)
   const ortVon = id => OEKO_ORTE.find(o => o.id === id) || null;
   /** Wo die Navigation gerade steht: { art: 'hub' | 'ort' | 'relilab' | 'raum', o: Ort oder null }. Im Rahmen und in der Hub-Ansicht eines Orts gelten seine Wege und seine Wörter. */
-  var sbIch = false;   // „Mein ReliHub“ im Blumenmenü: zeigt die eigene Konsole dort, wo man gerade ist, ohne die Seite zu wechseln
+  var sbIch = false;   // „Mein rpi-virtuell“ im Blumenmenü: zeigt die eigene Konsole dort, wo man gerade ist, ohne die Seite zu wechseln
   /** Eigene Konsole öffnen, ohne die Seite zu wechseln (nach der Anmeldung und auf Klick) */
   function sbMeineKonsole() {
     if (!LOGGED) return;
@@ -7824,7 +7852,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const [v, qs] = CUR.split('?');
     if ((v === 'profil' || sbIch) && LOGGED) return { art: 'ich', o: null };   // angemeldet auf der Profilseite oder mit geöffneter eigener Konsole: die rechte Spalte gehört mir
     if (v === 'ort') { const o = ortVon(new URLSearchParams(qs || '').get('o')); return o ? { art: 'ort', o } : { art: 'hub', o: null }; }
-    return { art: 'hub', o: null };   // Ansichten im Hub sind der ganze ReliHub: Die zweite Spalte gibt es nur auf der eigenen Seite einer Community
+    return { art: 'hub', o: null };   // Ansichten im Hub sind der ganze rpi-virtuell: Die zweite Spalte gibt es nur auf der eigenen Seite einer Community
   }
   const raumName = () => BLUMEN[crId] ? BLUMEN[crId].name : ((CY.find(c => c.id === crId) || {}).n || 'dieser Community').replace(/­/g, '');
   let sbBesuche = {};
@@ -7853,7 +7881,7 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     let bild = ''; if (ev) { try { bild = sichereUrl(String(JSON.parse(ev.content).picture || '').slice(0, 500)); } catch (e) {} }
     return `<span class="sb-logo" aria-hidden="true">${esc(String(n).slice(0, 2))}${bild ? `<img src="https://edufeed.org/api/image?url=${encodeURIComponent(bild)}&amp;w=64&amp;h=64&amp;fit=cover&amp;fmt=webp" alt="" onerror="this.remove()">` : ''}</span>`;
   }
-  // Rechte Spalte auf „Mein ReliHub“: je Ding zwei Wege zu dem, was mir gehört oder für mich zusammengestellt ist. `go:` ist eine Route, sonst eine Aktion.
+  // Rechte Spalte auf „Mein rpi-virtuell“: je Ding zwei Wege zu dem, was mir gehört oder für mich zusammengestellt ist. `go:` ist eine Route, sonst eine Aktion.
   const ICH_WEGE = {
     material: [['für mich', 'go:profil?zu=mats', 'Materialien für mich'], ['Sammlung', 'material.bearbeiten', 'Meine Sammlung']],
     termine: [['für mich', 'go:profil?zu=events', 'Termine für mich'], ['eintragen', 'termine.erstellen', 'Termin eintragen']],
@@ -7866,34 +7894,34 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     const v = CUR.split('?')[0].split('/').pop(), k = sbKontext(), bl = k.o && k.o.blume && BLUMEN[k.o.blume] ? BLUMEN[k.o.blume].blaetter : [];
     const eigen = akt => bl.find(x => x.aktion === akt);   // Wörter der Community, wo sie welche eingestellt hat
     let nr = 0; const vz = () => (0.22 + nr++ * 0.06).toFixed(2);
-    const knopf = (w) => {
+    const knopf = (w, ganz) => {   // `ganz`: Ohne gewählten Ort führt der erste Weg dorthin, wohin auch das Ding links führt; dann trägt er dasselbe Wort
       const e = eigen(w[1]), ziel = k.o && k.o.wege[w[1]];
       if (k.art === 'ort' && !/^https:\/\//.test(ziel || '')) return '<i class="sb-leer"></i>';   // Leerstelle: Was die Community auf ihrer Seite nicht hat, baut der Hub nicht nach
-      const grau = !LOGGED && !ziel && (NUR_ANGEMELDET.includes(w[1]) || !!w[3]), voll = (e ? e.wort : w[2]) + (grau ? ' · nach Anmeldung' : '');
+      const grau = !LOGGED && !ziel && (NUR_ANGEMELDET.includes(w[1]) || !!w[3]), voll = (ganz && !zwei ? ganz + ' im ganzen Netzwerk' : e ? e.wort : w[2]) + (grau ? ' · nach Anmeldung' : '');
       return `<button type="button"${grau ? ' class="grau"' : ''}${grau && w[3] ? ' data-sb-an="1"' : ''} data-sb="${w[1]}" data-wort="${esc(voll)}" title="${esc(voll)}" aria-label="${esc(voll)}">${esc(e && e.kurz ? e.kurz : w[0])}</button>`;
     };
-    const paar = st => { const leer = '<i class="sb-leer"></i>', a = knopf(st.raus), b = knopf(st.rein); return a === leer && b === leer ? leer : (a === leer ? '' : a) + (b === leer ? '' : b); };   // ganz leer bleibt als Leerstelle sichtbar, halb leer zeigt nur den vorhandenen Weg
+    const paar = st => { const leer = '<i class="sb-leer"></i>', a = knopf(st.raus, st.name), b = knopf(st.rein); return a === leer && b === leer ? leer : (a === leer ? '' : a) + (b === leer ? '' : b); };   // ganz leer bleibt als Leerstelle sichtbar, halb leer zeigt nur den vorhandenen Weg
     const ein = (inhalt, ding) => `<div class="sb-weg ein" style="--c:${D_FARBE[ding][0]};--t:${D_FARBE[ding][1]};--v:${vz()}">${inhalt}</div>`;
-    // Zwei Spalten, sobald ein Ort oder Raum gewählt ist: links der ganze ReliHub, rechts die Wege des Orts
+    // Zwei Spalten, sobald ein Ort oder Raum gewählt ist: links der ganze rpi-virtuell, rechts die Wege des Orts
     const ich = k.art === 'ich', zwei = !!k.o || k.art === 'raum' || ich, oc = ich ? D_FARBE.ich[0] : k.o ? k.o.c : '#AF4112', on = ich ? 'mir' : k.o ? k.o.n : zwei ? raumName() : '';
-    const ichP = ich && ichDaten && ichDaten.profil, ichName = ichP && ichP.name ? ichP.name : 'Mein ReliHub';   // Name kommt maskiert aus profilAus
+    const ichP = ich && ichDaten && ichDaten.profil, ichName = ichP && ichP.name ? ichP.name : 'Mein rpi-virtuell';   // Name kommt maskiert aus profilAus
     const oid = k.o ? k.o.id : crId, name = `${sbLogo(oid, on)}<span class="n">${esc(on)}</span>`;
-    const ichKopf = ich ? `<button type="button" class="sb-name" data-sb-ich="go:profil" data-wort="Mein ReliHub"><span class="sb-logo" aria-hidden="true">ich${ichP && ichP.bild ? `<img src="https://edufeed.org/api/image?url=${encodeURIComponent(ichP.bild)}&amp;w=64&amp;h=64&amp;fit=cover&amp;fmt=webp" alt="" onerror="this.remove()">` : ''}</span><span class="n">${ichName}</span></button>` : '';
+    const ichKopf = ich ? `<button type="button" class="sb-name" data-sb-ich="go:profil" data-wort="Mein rpi-virtuell"><span class="sb-logo" aria-hidden="true">ich${ichP && ichP.bild ? `<img src="https://edufeed.org/api/image?url=${encodeURIComponent(ichP.bild)}&amp;w=64&amp;h=64&amp;fit=cover&amp;fmt=webp" alt="" onerror="this.remove()">` : ''}</span><span class="n">${ichName}</span></button>` : '';
     const ichKnopf = w => `<button type="button" data-sb-ich="${w[1]}" data-wort="${esc(w[2])}" title="${esc(w[2])}" aria-label="${esc(w[2])}">${esc(w[0])}</button>`;
-    // Der Name führt auf die Startseite der Community, so wie „ReliHub“ links auf die des Hubs. Einen Weg in einen Ausschnitt des Hubs gibt es nicht mehr.
+    // Der Name führt auf die Startseite der Community, so wie „rpi-virtuell“ links auf die des Hubs. Einen Weg in einen Ausschnitt des Hubs gibt es nicht mehr.
     const ortName = ich ? ichKopf : `<a class="sb-name" href="#ort?o=${esc(oid)}" data-wort="Startseite von ${esc(on)}">${name}</a>`;
     const ortLinks = ich ? `<a href="#profil?zu=konsole">Konsole einstellen</a>` : '';
-    // „Mein ReliHub“ steht oben, gleich unter „ReliHub“: Die Blume führt auch zu mir
-    const ichWort = LOGGED ? 'Mein ReliHub' : 'Anmelden', streifen = STREIFEN.filter(s => !sbStreifenAus.includes(s.ding));
+    // „Mein rpi-virtuell“ steht oben, gleich unter „rpi-virtuell“: Die Blume führt auch zu mir
+    const ichWort = LOGGED ? 'Mein rpi-virtuell' : 'Anmelden', streifen = STREIFEN.filter(s => !sbStreifenAus.includes(s.ding));
     let zeile = 1;
     const kz = () => `--c:${D_FARBE.ich[0]};--t:${D_FARBE.ich[1]};--o:${oc};--r:${zeile++};--v:${vz()}`;
     const kopf = zwei ? `<i class="sb-feld" style="--o:${oc};grid-row:1/span ${streifen.length + 2}" aria-hidden="true"></i>`
-        + `<div class="sb-weg ein zwei" style="${kz()}"><a class="sb-ding" href="#start" data-wort="Der ganze ReliHub">${SB_MINI}ReliHub</a><span class="sb-teil">${ortName}</span></div>`
+        + `<div class="sb-weg ein zwei" style="${kz()}"><a class="sb-ding" href="#start" data-wort="Das ganze Netzwerk">${SB_MINI}rpi-virtuell</a><span class="sb-teil">${ortName}</span></div>`
         + `<div class="sb-weg ein zwei" style="${kz()}"><button type="button" class="sb-ding ich" data-sb="ich"${LOGGED ? ` aria-pressed="${ich}"` : ''}>${ichWort}</button><span class="sb-teil">${ortLinks}</span></div>`
-      : (v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>ReliHub</a>`, 'ich')) + ein(`<button type="button" data-sb="ich"${LOGGED ? ' aria-pressed="false"' : ''}>${ichWort}</button>`, 'ich');
+      : (v === 'start' ? '' : ein(`<a href="#start"><span aria-hidden="true">‹ </span>rpi-virtuell</a>`, 'ich')) + ein(`<button type="button" data-sb="ich"${LOGGED ? ' aria-pressed="false"' : ''}>${ichWort}</button>`, 'ich');
     sbWege.classList.toggle('zw', zwei);
     sbWege.innerHTML = kopf
-      + streifen.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" data-streifen="${s.ding}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen ReliHub"${zwei ? ` aria-label="${esc(s.name)} im ganzen ReliHub"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : paar(s)}</span></div>`).join('');
+      + streifen.map(s => `<div class="sb-weg${zwei ? ' zwei' : ''}" data-streifen="${s.ding}" style="--c:${D_FARBE[s.ding][0]};--t:${D_FARBE[s.ding][1]};--o:${oc};--r:${zeile++};--v:${vz()}"><button type="button" class="sb-ding" data-sb-hub="${s.raus[1]}" data-wort="${esc(s.name)} im ganzen Netzwerk"${zwei ? ` aria-label="${esc(s.name)} im ganzen Netzwerk"` : ''}>${esc(s.name)}</button><span class="sb-teil"${zwei ? ` role="group" aria-label="${esc(s.name)} bei ${esc(on)}"` : ''}>${ich ? ICH_WEGE[s.ding].map(ichKnopf).join('') : paar(s)}</span></div>`).join('');
     // Ranken: alle Orte; besuchte rücken nach oben. In Ruhe schauen nur Stummel aus dem Rand.
     const breiten = [18, 26, 20, 34, 40, 30, 36, 22, 28, 16, 38, 24, 32];
     const nb = k.o ? sbNachbarn(k.o) : {}, hier = x => k.o && k.o.id === x.o.id ? 1 : 0;
@@ -7989,11 +8017,11 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   sbWege.addEventListener('click', e => {
     const m = e.target.closest('[data-sb-ich]');
-    if (m) { const z = m.dataset.sbIch; if (z.startsWith('go:')) go(z.slice(3)); else standardAktion(aktionVon(z, m.dataset.wort || m.textContent), 'hub'); sbZu(); return; }   // rechte Spalte auf „Mein ReliHub“
+    if (m) { const z = m.dataset.sbIch; if (z.startsWith('go:')) go(z.slice(3)); else standardAktion(aktionVon(z, m.dataset.wort || m.textContent), 'hub'); sbZu(); return; }   // rechte Spalte auf „Mein rpi-virtuell“
     const h = e.target.closest('[data-sb-hub]');
-    if (h) { sbFest = true; standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze ReliHub
+    if (h) { sbFest = true; standardAktion(aktionVon(h.dataset.sbHub, h.textContent), 'hub'); sbZu(); return; }   // linke Spalte: immer der ganze rpi-virtuell
     const b = e.target.closest('[data-sb]');
-    if (b && b.dataset.sb === 'ich' && LOGGED) {   // „Mein ReliHub“ wechselt nicht die Seite: Es zeigt rechts die eigene Konsole, ein zweiter Klick wieder den Ort
+    if (b && b.dataset.sb === 'ich' && LOGGED) {   // „Mein rpi-virtuell“ wechselt nicht die Seite: Es zeigt rechts die eigene Konsole, ein zweiter Klick wieder den Ort
       sbIch = !sbIch; sbHalt = true; sbRender(); sbTab();
       const n = sbWege.querySelector('[data-sb="ich"]'); if (n) n.focus();
       return;
@@ -8055,8 +8083,8 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
     [/communit|gruppe|relilab|religlobal|mitmachen/i, 'Communities arbeiten an gemeinsamen Themen. <a href="#communities">Alle Communities ›</a> · <a href="#relilab">relilab ›</a> · <a href="#community?c=religlobal">reliGLOBAL ›</a>'],
     [/gespräch|chat|kommentar|nachricht|aktivit|feed/i, 'Was gerade geteilt und besprochen wird, steht unter Aktivitäten. Der Chat aus den Räumen kommt später dazu. <a href="#mitmachen">Zu den Aktivitäten ›</a>'],
     [/news|artikel|beitrag|bericht|blog/i, 'Längere Beiträge mit Bild und Auszug stehen unter News. <a href="#news">Zu den News ›</a>'],
-    [/offen|oer|lizenz|kosten|gratis/i, 'Offenes Material darfst du an deine Lerngruppe anpassen und weitergeben. Der ReliHub ist kostenlos.'],
-    [/relihub|was ist|wer seid|hilfe|wie geht/i, 'Der ReliHub verbindet Material, Termine, News und Menschen aus den religionspädagogischen Instituten und Communities. Die Blume ist dein Wegweiser: von den Dingen her oder vom Tun her.']
+    [/offen|oer|lizenz|kosten|gratis/i, 'Offenes Material darfst du an deine Lerngruppe anpassen und weitergeben. rpi-virtuell ist kostenlos.'],
+    [/relihub|was ist|wer seid|hilfe|wie geht/i, 'rpi-virtuell verbindet Material, Termine, News und Menschen aus den religionspädagogischen Instituten und Communities. Die Blume ist dein Wegweiser: von den Dingen her oder vom Tun her.']
   ];
   const flFeld = document.getElementById('flFeld'), flLog = document.getElementById('flLog'), flKnopf = document.getElementById('flKnopf'), flEin = document.getElementById('flEin');
   const flSagt = (wer, html) => { const p = document.createElement('p'); p.className = wer; p.innerHTML = html; flLog.appendChild(p); flLog.scrollTop = flLog.scrollHeight; };
@@ -8068,14 +8096,14 @@ button.x:focus-visible{outline:3px solid currentColor;outline-offset:1px}
   }
   function flAuf(auf) {
     flFeld.hidden = !auf; flKnopf.setAttribute('aria-expanded', String(auf));
-    if (auf && !flLog.firstChild) { flSagt('f', 'Hallo, ich bin Flowi. Ich helfe dir, dich im ReliHub zurechtzufinden. Was suchst du?'); document.getElementById('flChips').innerHTML = ['Material finden', 'Termine', 'Warum anmelden?', 'Was ist der ReliHub?'].map(c => `<button type="button">${c}</button>`).join(''); }
+    if (auf && !flLog.firstChild) { flSagt('f', 'Hallo, ich bin Flowi. Ich helfe dir, dich bei rpi-virtuell zurechtzufinden. Was suchst du?'); document.getElementById('flChips').innerHTML = ['Material finden', 'Termine', 'Warum anmelden?', 'Was ist rpi-virtuell?'].map(c => `<button type="button">${c}</button>`).join(''); }
     if (auf) flEin.focus();
   }
   flKnopf.addEventListener('click', () => flAuf(flFeld.hidden));
   document.getElementById('flZu').addEventListener('click', () => { flAuf(false); flKnopf.focus(); });
   document.getElementById('flChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) flAntwort(b.textContent); });
   document.getElementById('flForm').addEventListener('submit', e => { e.preventDefault(); flAntwort(flEin.value); flEin.value = ''; });
-  flLog.addEventListener('click', e => { const a = e.target.closest('[data-fl-suche]'); if (a) { e.preventDefault(); e.stopPropagation(); flAuf(false); if (CUR.split('?')[0] !== 'start') go('start'); stFeld.value = a.dataset.flSuche; ozPopAuf(stFeld.value); } else if (e.target.closest('a')) flAuf(false); });
+  flLog.addEventListener('click', e => { const a = e.target.closest('[data-fl-suche]'); if (a) { e.preventDefault(); e.stopPropagation(); flAuf(false); stSuchen(a.dataset.flSuche); } else if (e.target.closest('a')) flAuf(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !flFeld.hidden) { flAuf(false); flKnopf.focus(); } });
   // Einstellbare Blume am Beispiel relilab
   sichtSetzen(speicher('relihub-sicht-2'));

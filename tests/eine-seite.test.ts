@@ -14,7 +14,7 @@ Deno.test('Eine Seite: kein Entwurfsvergleich mehr, kein sichtbarer Claim', () =
 
 Deno.test('Suchschlitz: Beispiele als Platzhalter, beim Tippen geht das Ökosystem auf', () => {
   assert(/<input id="stThemenFeld" type="search"[^>]*placeholder="Advent, Frieden, relilab"/.test(html), 'Platzhalter fehlt');
-  assert(/stFeld\.addEventListener\('input', \(\) => \{ clearTimeout\(ozPopT\); ozPopT = setTimeout\(\(\) => ozPopAuf\(stFeld\.value\), 220\); \}\)/.test(s), 'Tippen öffnet das Ökosystem nicht');
+  assert(!/stFeld\.addEventListener\('input'/.test(s) && /function stSuchen\(text\) \{[\s\S]*?document\.body\.classList\.remove\('oz-pop'\);[\s\S]*?feld\.value = q; ozQ = q;\s*go\('oekosystem'\);/.test(s) && /addEventListener\('submit', e => \{\s*e\.preventDefault\(\);\s*stSuchen\(stFeld\.value\);/.test(s), 'Die Suche der Startseite führt nicht gleich auf die ganze Seite');
   assert(/if \(q\.length < 2\) \{ ozPopZu\(false\); return; \}/.test(s) && /document\.body\.classList\.add\('oz-pop'\);/.test(s), 'ohne Eingabe bleibt das Ökosystem nicht zu');
   assert(/body\.oz-pop #v-start\{display:block\}/.test(html) && /body\.oz-pop #v-oekosystem\{position:fixed;[^}]*top:var\(--oz-top,150px\)/.test(html), 'Ökosystem liegt nicht unter dem Suchschlitz');
   assert(/art: q\.length < 2 \? 'start' : 'treffer'/.test(s) && /Treffer zu „\$\{esc\(ozQ\)\}“/.test(s), 'Treffer erscheinen nicht in jedem Blatt');
@@ -73,12 +73,12 @@ Deno.test('Erläuterung neben der Blume: ein kurzer Satz je Blatt, keine Beispie
 });
 
 Deno.test('Blüten am linken Rand ersetzen Leiste und kleine Blume', () => {
-  assert(/<nav class="sb" id="sb" aria-label="ReliHub-Navigation">/.test(html) && /#leiste,relihub-steuerkonsole\[floating\]\{display:none!important\}/.test(html), 'Blüten fehlen oder Leiste und kleine Blume stehen noch');
+  assert(/<nav class="sb" id="sb" aria-label="rpi-virtuell-Navigation">/.test(html) && /#leiste,relihub-steuerkonsole\[floating\]\{display:none!important\}/.test(html), 'Blüten fehlen oder Leiste und kleine Blume stehen noch');
   assertEquals((html.match(/<button type="button" class="sb-blume" id="sbGriff"[\s\S]*?<\/button>/) || [''])[0].match(/<circle /g)!.length, 6);
   assert(/const ORT_ART = \{ materialpool: 'Ort', 'rpi-virtuell': 'Ort', relilab: 'Community · Labor', relidesk: 'Werkzeug', oercommunity: 'Projekt' \};/.test(s), 'Ort, Community, Werkzeug und Projekt sind nicht unterschieden');
   const weg = (s.match(/function sbWeg\(akt, label\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/if \(k\.art === 'ort'\)/.test(weg) && !/rlAktion|rgAktion/.test(weg) && /standardAktion\(d, 'hub'\)/.test(weg), 'bei einer Community führen die Wege nicht auf ihre eigene Seite oder noch in einen Ausschnitt des Hubs');
-  assert(/<a href="#start"><span aria-hidden="true">‹ <\/span>ReliHub<\/a>/.test(s) && /e\.key === 'Escape' && \(sbEl\.classList\.contains\('auf'\)/.test(s), 'Weg zum Start oder Schließen fehlt');
+  assert(/<a href="#start"><span aria-hidden="true">‹ <\/span>rpi-virtuell<\/a>/.test(s) && /e\.key === 'Escape' && \(sbEl\.classList\.contains\('auf'\)/.test(s), 'Weg zum Start oder Schließen fehlt');
 });
 
 Deno.test('Orte tragen keine Inhaltsfarbe: Art in Worten, Beiträge als Punkte; Wendekarten ohne durchscheinendes Logo', () => {
@@ -122,7 +122,7 @@ Deno.test('Beispielprofil: ohne Anmeldung ein echtes Profil mit Einwilligung, im
   assert(/else if \(d\.was === 'beispiel'\) \{ anDialogZu\(\); go\('profil'\); \}/.test(html), 'Anmeldekasten führt nicht zum Beispielprofil');
 });
 
-Deno.test('Personenseite: Über mit Bereich, Fächern, Interessen und Orten, alle Communities; Kopf mit ReliHub links', () => {
+Deno.test('Personenseite: Über mit Bereich, Fächern, Interessen und Orten, alle Communities; Kopf mit rpi-virtuell links', () => {
   assert(/kinds: \[0, 10015\], authors: \[hex\]/.test(s) && /c0\.edufeed/.test(s) && /ef\.educationalLevels/.test(s) && /ef\.subjects/.test(s) && /ef\.locations/.test(s), 'Angaben aus dem Profil werden nicht gelesen');
   assert(/zeile\('Bildungsbereich', m\.bereiche/.test(s) && /zeile\('Fächer', m\.faecher/.test(s) && /zeile\('Interessen', m\.interessen/.test(s) && /zeile\('Orte', m\.orte/.test(s), 'Über zeigt die Angaben nicht');
   assert(/<h2>Communities<\/h2>/.test(s) && /hubFetch\('person:communities:' \+ hex/.test(s), 'Communities der Person fehlen oder bleiben ohne Namen');
@@ -144,10 +144,10 @@ Deno.test('Material und Termine: Hub-Seiten mit allem aus dem Ökosystem, Kopf d
   assert(/#v-fortbildungen\{--c-finden:var\(--n-termine\)/.test(html), 'Terminseite trägt noch Grün');
   for (const v of ['v-material', 'v-fortbildungen', 'v-personen', 'v-person', 'v-news']) {
     const kopf = (html.match(new RegExp('<div class="view" id="' + v + '"[\\s\\S]*?</header>')) || [''])[0];
-    assert(/class="hub-top"/.test(kopf) && /<a class="brand" href="#start">/.test(kopf), v + ': Kopf ohne ReliHub links');
+    assert(/class="hub-top"/.test(kopf) && /<a class="brand" href="#start">/.test(kopf), v + ': Kopf ohne rpi-virtuell links');
   }
   const termine = (html.match(/<div class="view" id="v-fortbildungen"[\s\S]*?<\/main>/) || [''])[0];
-  assert(/<h1>Termine<\/h1>/.test(termine) && !/Fortbildungskalender|<h1>Fortbildungen<\/h1>/.test(termine) && /fortbildungen: 'ReliHub · Termine'/.test(s), 'Terminseite heißt noch Fortbildungen');
+  assert(/<h1>Termine<\/h1>/.test(termine) && !/Fortbildungskalender|<h1>Fortbildungen<\/h1>/.test(termine) && /fortbildungen: 'rpi-virtuell · Termine'/.test(s), 'Terminseite heißt noch Fortbildungen');
 });
 
 Deno.test('OER-Ampel an den Lizenzpillen; Termine ohne „nostr:“', () => {
@@ -243,10 +243,10 @@ Deno.test('In Entwicklung liegt über Ansichten ohne eigene Entwicklung; Flowi s
   assert(/@media \(max-width:640px\)\{\.fl\{right:4px;bottom:8px\}\.fl-knopf\{width:44px;height:44px\}/.test(html), 'Flowi verdeckt am Handy den Text');
 });
 
-Deno.test('Mitte: ReliHub mit „anmelden“, angemeldet „Mein ReliHub“', () => {
+Deno.test('Mitte: rpi-virtuell mit „anmelden“, angemeldet „Mein rpi-virtuell“', () => {
   assert(/'ohne-mitte', 'mitte-unter', 'mitte-knopf', 'sicht', 'mitte', 'stiel'\]/.test(c), 'Attribut mitte-knopf wird nicht beobachtet');
   assert(/if \(unter \|\| this\.hasAttribute\('mitte-knopf'\)\) \{/.test(c) && /mitte\.addEventListener\('click', e => \{ e\.stopPropagation\(\); this\.fire\('ich'\); \}\)/.test(c), 'Mitte ist kein Knopf');
-  assert(/setze\(k, 'mitte', LOGGED \? 'Mein ReliHub' : null\)/.test(s) && /setze\(k, 'mitte-unter', LOGGED \? \(start \? null : 'mein Profil'\) : 'anmelden'\)/.test(s), 'Mitte zeigt den Stand der Anmeldung nicht');
+  assert(/setze\(k, 'mitte', LOGGED \? 'Mein rpi-virtuell' : null\)/.test(s) && /setze\(k, 'mitte-unter', LOGGED \? \(start \? null : 'mein Profil'\) : 'anmelden'\)/.test(s), 'Mitte zeigt den Stand der Anmeldung nicht');
   assert(/if \(d\.action === 'ich'\) \{ if \(!LOGGED\) anDialogAuf\(\); else go\('profil'\); return false; \}/.test(s) && /kopfzeilen\(\); mitteStand\(\);/.test(s), 'Mitte führt nicht zur Anmeldung oder zum Profil');
   assert(/if \(LOGGED \|\| !NUR_ANGEMELDET\.includes\(d\.action\)\) return false;/.test(s), 'Teilen und Eintragen gehen ohne Anmeldung');
 });
@@ -346,32 +346,32 @@ Deno.test('Ranken haben einen einzigen Griff: in Ruhe ist nur der oberste Stumme
   assert(/e\.key === 'Escape' && sbRanken\.classList\.contains\('auf'\)/.test(html), 'Escape schließt und gibt den Fokus an den Griff zurück');
 });
 
-Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der ganze ReliHub, rechts die Wege des Orts', () => {
+Deno.test('Blumenmenü hat zwei Spalten, sobald ein Ort gewählt ist: links der ganze rpi-virtuell, rechts die Wege des Orts', () => {
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
-  assert(/zwei = !!k\.o \|\| k\.art === 'raum' \|\| ich/.test(r), 'zwei Spalten nur mit Ort, Raum oder auf Mein ReliHub');
-  assert(/class="sb-ding" data-sb-hub="\$\{s\.raus\[1\]\}"/.test(r) && /aria-label="\$\{esc\(s\.name\)\} im ganzen ReliHub"/.test(r), 'links ist jedes Ding ein Knopf in den ganzen ReliHub');
+  assert(/zwei = !!k\.o \|\| k\.art === 'raum' \|\| ich/.test(r), 'zwei Spalten nur mit Ort, Raum oder auf Mein rpi-virtuell');
+  assert(/class="sb-ding" data-sb-hub="\$\{s\.raus\[1\]\}"/.test(r) && /aria-label="\$\{esc\(s\.name\)\} im ganzen Netzwerk"/.test(r) && /ganz && !zwei \? ganz \+ ' im ganzen Netzwerk'/.test(r), 'links ist jedes Ding ein Knopf ins ganze Netzwerk, ohne Ort trägt der erste Weg dasselbe Wort');
   assert(/role="group" aria-label="\$\{esc\(s\.name\)\} bei \$\{esc\(on\)\}"/.test(r), 'rechts ist die Gruppe nach dem Ort benannt');
   assert(/h\.dataset\.sbHub, h\.textContent\), 'hub'\)/.test(html), 'die linke Spalte führt immer in den Hub, nie auf die Seite des Orts');
   assert(/\.sb-weg\.zwei \.sb-teil\{[^}]*background:var\(--c\)/.test(html) && /\.sb-weg\.zwei:not\(\.ein\) \.sb-teil\{box-shadow:0 0 0 1\.5px color-mix\(in srgb,var\(--c\) 55%,#1B2440\)\}/.test(html) && /\.sb-feld\{grid-column:2;[^}]*border:2px solid var\(--o\)/.test(html) && /grid-row:1\/span \$\{streifen\.length \+ 2\}/.test(r), 'die rechte Spalte ist ein Feld in der Farbe des Orts');
-  assert(/\$\{SB_MINI\}ReliHub/.test(r) && /sbLogo\(oid, on\)/.test(r), 'links die kleine Blume, rechts das Zeichen des Orts');
+  assert(/\$\{SB_MINI\}rpi-virtuell/.test(r) && /sbLogo\(oid, on\)/.test(r), 'links die kleine Blume, rechts das Zeichen des Orts');
   assert(/bzDaten\.profile\.find\(e => e\.pubkey === hx\)/.test(html) && /JSON\.parse\(ev\.content\)\.picture/.test(html), 'das Zeichen ist das Profilbild aus dem Datenraum, nichts Erfundenes');
   for (const o of ['#6D3BE0', '#AF4112', '#0072AA', '#B02A5B', '#AD5F00']) assert(contrast('#FFFFFF', o) >= 4.5, 'weiße Schrift auf der Ortsfarbe ' + o);
 });
 
-Deno.test('Mein ReliHub ist angemeldet ein eigener Ort: rechts stehen die Wege zu meinen Dingen', () => {
+Deno.test('Mein rpi-virtuell ist angemeldet ein eigener Ort: rechts stehen die Wege zu meinen Dingen', () => {
   const k = html.slice(html.indexOf('function sbKontext()'), html.indexOf('const SB_MINI'));
   assert(/if \(\(v === 'profil' \|\| sbIch\) && LOGGED\) return \{ art: 'ich', o: null \}/.test(k), 'nur angemeldet: auf der Profilseite oder mit geöffneter eigener Konsole');
   const w = (html.match(/const ICH_WEGE = \{[\s\S]*?\n  \};/) || [''])[0];
   for (const d of ['material', 'termine', 'news', 'menschen', 'communities']) assert(new RegExp('\\n    ' + d + ': \\[').test(w), 'Wege bei mir fehlen: ' + d);
   for (const z of [...w.matchAll(/'go:profil\?zu=([a-z]+)'/g)].map((m) => m[1])) assert(html.includes('id="' + z + '"'), 'Sprungziel fehlt auf der Profilseite: ' + z);
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
-  assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : paar\(s\)/.test(r) && /const paar = st => \{ const leer = '<i class="sb-leer"><\/i>', a = knopf\(st\.raus\), b = knopf\(st\.rein\);/.test(r), 'rechte Spalte wechselt auf meine Wege');
+  assert(/ich \? ICH_WEGE\[s\.ding\]\.map\(ichKnopf\)\.join\(''\) : paar\(s\)/.test(r) && /const paar = st => \{ const leer = '<i class="sb-leer"><\/i>', a = knopf\(st\.raus, st\.name\), b = knopf\(st\.rein\);/.test(r), 'rechte Spalte wechselt auf meine Wege');
   assert(/ichP && ichP\.bild/.test(r) && /oc = ich \? D_FARBE\.ich\[0\]/.test(r), 'Kopf mit eigenem Profilbild, Feld in der Farbe der Mitte');
   assert(/z\.startsWith\('go:'\)\) go\(z\.slice\(3\)\); else standardAktion\(/.test(html), 'Route oder Aktion');
 });
 
-Deno.test('Mein ReliHub zeigt sich sofort: Das Menü bleibt offen, und die offene Profilseite wechselt mit der Anmeldung', () => {
-  assert(/b\.dataset\.sb === 'ich' && LOGGED\) \{[^\n]*\n\s*sbIch = !sbIch; sbHalt = true; sbRender\(\); sbTab\(\);/.test(html), 'Klick auf Mein ReliHub wechselt nicht die Seite und schließt das Menü nicht');
+Deno.test('Mein rpi-virtuell zeigt sich sofort: Das Menü bleibt offen, und die offene Profilseite wechselt mit der Anmeldung', () => {
+  assert(/b\.dataset\.sb === 'ich' && LOGGED\) \{[^\n]*\n\s*sbIch = !sbIch; sbHalt = true; sbRender\(\); sbTab\(\);/.test(html), 'Klick auf Mein rpi-virtuell wechselt nicht die Seite und schließt das Menü nicht');
   assert(/route\(\); sbMeineKonsole\(\);/.test(html) && !/=== 'start'\) go\('profil'\); else route\(\)/.test(html), 'nach der Anmeldung bleibt man, wo man ist, die eigene Konsole öffnet sich');
   assert(/\(v === 'profil' \|\| sbIch\) && LOGGED/.test(html) && /function route\(\) \{\n[^\n]*\n    sbIch = false;/.test(html), 'eigene Konsole gilt bis zum nächsten Seitenwechsel');
   assert(/if \(sbHalt\) \{ sbHalt = false; return; \}/.test(html), 'der Klick daneben gilt erst beim nächsten Mal');
@@ -383,18 +383,18 @@ Deno.test('Skizze der Wuchsformen hat den einen Griff und die zwei Spalten', () 
   assert(/\.ranken:not\(\.auf\) \.ort:not\(\.griff\)\{pointer-events:none;opacity:\.4/.test(sk) && /id="orteGriff" aria-expanded=/.test(sk), 'Griff als einziger bedienbarer Stummel');
   assert(!/ranken\.addEventListener\('mouseenter'/.test(sk) && !/ranken\.addEventListener\('focusin'/.test(sk), 'kein Öffnen durch Überfahren oder Fokus');
   assert(/wege\.classList\.toggle\('zw', zw\)/.test(sk) && /\.feld-ort\{grid-column:2;grid-row:1\/span 6;/.test(sk), 'zwei Spalten mit Feld des Orts');
-  assert(/ausgeben\(d, 'ganz'\)/.test(sk) && /' bei ' \+ ho\.n/.test(sk), 'links der ganze ReliHub, rechts die Gruppe des Orts');
+  assert(/ausgeben\(d, 'ganz'\)/.test(sk) && /' bei ' \+ ho\.n/.test(sk), 'links der ganze rpi-virtuell, rechts die Gruppe des Orts');
 });
 
-Deno.test('Mein ReliHub steht oben im Blumenmenü, die Steuerkonsole ist auf der Profilseite einstellbar', () => {
+Deno.test('Mein rpi-virtuell steht oben im Blumenmenü, die Steuerkonsole ist auf der Profilseite einstellbar', () => {
   const r = html.slice(html.indexOf('function sbRender()'), html.indexOf('function sbWahlZeig('));
-  assert(/class="sb-ding ich" data-sb="ich"/.test(r) && r.indexOf('data-sb="ich"') < r.indexOf('streifen.map('), 'Mein ReliHub steht vor den Streifen');
+  assert(/class="sb-ding ich" data-sb="ich"/.test(r) && r.indexOf('data-sb="ich"') < r.indexOf('streifen.map('), 'Mein rpi-virtuell steht vor den Streifen');
   assert(/<a href="#profil\?zu=konsole">Konsole einstellen<\/a>/.test(r) && /<section class="panel" id="konsole">/.test(html), 'Weg zur Einstellung auf der Profilseite');
   const dash = (html.match(/<main class="dash">[\s\S]*?<\/main>/) || [''])[0];
   assert(!dash.includes('id="konsole"') && /<div class="an-ich an-konsole" id="konsoleRahmen" hidden>\s*<section class="panel" id="konsole">/.test(html) && /getElementById\('konsoleRahmen'\)\.hidden = false;/.test(s) && /if \(kr\) kr\.hidden = !LOGGED;/.test(s), 'Einstellung liegt in der Beispielansicht, die angemeldet verborgen ist');
   assert(/data-art="streifen" value="\$\{s\.ding\}"/.test(html) && /data-art="ort" value="\$\{o\.id\}"/.test(html), 'Bereiche und Orte wählbar');
   assert(/localStorage\.setItem\('relihub:streifen-aus'/.test(html), 'Auswahl der Bereiche bleibt im Browser');
-  assert(/<h1>ReliHub<\/h1>\s*<p class="st-leit">Keine weitere Plattform: /.test(html), 'der Schlüsselsatz steht im Kopf der Startseite');
+  assert(/<h1>rpi-virtuell<\/h1>\s*<p class="st-leit">Keine weitere Plattform: /.test(html), 'der Schlüsselsatz steht im Kopf der Startseite');
   const sk = Deno.readTextFileSync(new URL('../wuchsformen.html', import.meta.url));
   assert(!/data-var="rad"/.test(sk), 'die verworfene Variante Rad mit Knospen ist in der Skizze nicht mehr wählbar');
 });
@@ -425,7 +425,7 @@ Deno.test('Startseite: Was gerade passiert als Band in fünf Farben; Blume und E
   const re = (s.match(/  function pulsRender\(\) \{[\s\S]*?\n  \}/) || [''])[0];
   assert(/<button type="button" class="puls-pfeil" data-puls="-1" aria-label="Zurück blättern"/.test(html) && /data-puls="1" aria-label="Weiter blättern"/.test(html) && /id="pulsRaster" tabindex="0"/.test(html) && /prefers-reduced-motion: reduce/.test(s) && !/setInterval\([^)]*puls/.test(s), 'Band ist nicht bedienbar oder läuft von selbst');
   assert(/reihen\.some\(r => r\[i\]\)/.test(re) && /pkListe\.find\(x => 'p:' \+ x\.ev\.pubkey === e\.id\)/.test(re) && /ozUntertitel\(e\)/.test(re) && !/in den letzten 30 Tagen aktiv/.test(s), 'Karten ohne Anriss oder Personen ohne Aktivität');
-  assert(/<div class="pgrid" id="pgrid"><\/div>\s*<p class="puls-mehr"><a href="#oekosystem">Zum Ökosystem ›<\/a><\/p>/.test(html), 'Unter dem Ökosystem fehlt der Link zur Ökosystem-Seite');
+  assert(/<div class="pgrid" id="pgrid"><\/div>\s*<p class="puls-mehr"><a href="#oekosystem">Zur vernetzten Suche ›<\/a><\/p>/.test(html), 'Unter den Partnern fehlt der Link zur vernetzten Suche');
   assert(/window\.innerWidth < 640 \? '280' : window\.innerWidth < 1000 \? '340' : '400'/.test(s) && /\.v-drei li\{[^}]*font-size:19px/.test(html) && /\.v-hinweis\{[^}]*font-size:19px/.test(html), 'Blume oder Erklärtexte sind noch klein');
 });
 

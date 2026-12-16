@@ -21,14 +21,14 @@ Deno.test('Beziehungsgefüge: Signaturen, Abfrage, Doku', async () => {
     new Map([['a', 'thema']]), [{ id: 'x', ty: 'projekt' }, { id: 'y', ty: '' }], new Map([['b', 'x'], ['c', 'y']]), 'z', NS, ['thema', 'institution', 'projekt'], konto, (x: string) => /^[0-9a-f]{64}$/.test(x || ''), new Map(label));
   // ohne Label gilt die Handliste
   assertEquals(['a', 'b', 'c', 'd', 'z'].map(artApi('', []).cyMitArt), [true, true, false, false, true]);
-  // mit Labeln des ReliHub-Kontos gelten nur sie: Aufnahme und Art
+  // mit Labeln von rpi-virtuell-Kontos gelten nur sie: Aufnahme und Art
   const mit = artApi(KONTO, [[A, 'thema institution']]);
   assertEquals(['a', 'b', A, 'z'].map(mit.cyMitArt), [false, false, true, true], 'Label ersetzen die Handliste');
   assertEquals(mit.cyHubArt(A), 'thema institution');
   // Eigenlabel an der Definition hat Vorrang für die Art, nimmt aber niemanden auf; fremde Namensräume und unbekannte Werte zählen nicht
   const eigen = { tags: [['L', NS], ['l', 'projekt', NS], ['l', 'projekt', NS], ['l', 'unsinn', NS], ['l', 'thema', 'ugc']] };
   assertEquals([mit.cyArtVon(A, eigen), mit.cyArtVon(A, { tags: [] }), mit.cyArtVon(B, eigen), mit.cyMitArt(B)], ['projekt', 'thema institution', 'projekt', false]);
-  // Lesen der Label: nur vom ReliHub-Konto, je Community das neueste, zurückgezogene zählen nicht, mehrere Arten möglich
+  // Lesen der Label: nur von rpi-virtuell-Konto, je Community das neueste, zurückgezogene zählen nicht, mehrere Arten möglich
   const lab = (id: string, pk: string, zeit: number, arten: string[], ziele: string[]) => ({ id, kind: 1985, pubkey: pk, created_at: zeit, tags: [['L', NS], ...arten.map((a) => ['l', a, NS]), ...ziele.map((z) => ['p', z, 'wss://relay.edufeed.org'])] });
   const evs = [lab('1', KONTO, 10, ['thema'], [A, B]), lab('2', KONTO, 20, ['institution', 'thema'], [A]), lab('3', 'e0'.repeat(32), 30, ['projekt'], [A]), lab('4', KONTO, 40, ['projekt'], [D]), { id: '5', kind: 5, pubkey: KONTO, created_at: 50, tags: [['e', '4'], ['k', '1985']] }, { id: '6', kind: 5, pubkey: 'e0'.repeat(32), created_at: 50, tags: [['e', '2']] }];
   assertEquals([...mit.cyLabelLesen(evs)], [[A, 'institution thema'], [B, 'thema']]);
@@ -37,7 +37,7 @@ Deno.test('Beziehungsgefüge: Signaturen, Abfrage, Doku', async () => {
   assertEquals([aus.get(A), aus.get(B)], ['', 'thema']);
   assertEquals(mit.cyLabelLesen([...evs, lab('7', KONTO, 60, ['thema', 'verborgen'], [A]), lab('8', KONTO, 70, ['projekt'], [A])]).get(A), 'projekt');
   assertEquals(artApi('', []).cyLabelLesen(evs).size, 0, 'ohne Konto wird nichts gelesen');
-  assert(/\.\.\.\(istHex64\(RELIHUB_KONTO\) \? \[\{ kinds: \[1985\], authors: \[RELIHUB_KONTO\], '#L': \[LABEL_NS\], limit: 300 \}, \{ kinds: \[5\], authors: \[RELIHUB_KONTO\], '#k': \['1985'\], limit: 300 \}\] : \[\]\)/.test(l) && /cyLabel = cyLabelLesen\(events\);/.test(l), 'bzLaden holt Label und Rücknahmen nur vom ReliHub-Konto');
+  assert(/\.\.\.\(istHex64\(RELIHUB_KONTO\) \? \[\{ kinds: \[1985\], authors: \[RELIHUB_KONTO\], '#L': \[LABEL_NS\], limit: 300 \}, \{ kinds: \[5\], authors: \[RELIHUB_KONTO\], '#k': \['1985'\], limit: 300 \}\] : \[\]\)/.test(l) && /cyLabel = cyLabelLesen\(events\);/.test(l), 'bzLaden holt Label und Rücknahmen nur von rpi-virtuell-Konto');
   assert(/hubFetch\('beziehungen', \[/.test(l) && /kinds: \[30000\], '#d': \['communities'\], limit: 300/.test(l) && /kinds: \[10222\], limit: 60/.test(l) && /kinds: \[31925\], limit: 200/.test(l) && /kinds: \[7\], '#k': \['30142', '30023', '31922', '31923'\]/.test(l), 'fünf Filter in einem Aufruf');
   assert(/relay-rpi\.edufeed\.org/.test(l) && !/amb-relay/.test(l) && !/purplepag/.test(html) && !/groups\.edufeed\.org|GRUPPEN_RELAY/.test(l), 'Relays');
   const aufrufe = l.match(/hubFetch\(/g) || [];
@@ -88,7 +88,7 @@ Deno.test('Ökosystem: Ansicht, Route, drei Zustände, Zeilen maskiert', () => {
   assert(/esc\(e\.id\)/.test(k) && /sichereUrl\(/.test(k) && /kurzHash\(/.test(k) && /esc\(ozPille\(e\)\)/.test(k) && /Das bist du/.test(k), 'Zeile');
   assert(/function ozSichtbar\(ent\)/.test(s) && /HUB_C/.test(fn('ozSichtbar')), 'Sichtbarkeit kennt den Zuschnitt');
   assert(/'menschen\.personen': \{[^\n]*\['Im Überblick ansehen','#oekosystem'\]/.test(s), 'Konsole: ein Weg führt ins Ökosystem');
-  assert(!/href="#partner">Ökosystem/.test(html) && (html.match(/href="#oekosystem">Ökosystem/g) || []).length >= 3, 'Menüpunkt Ökosystem führt in die Ansicht');
+  assert(!/href="#partner">Ökosystem/.test(html) && (html.match(/href="#oekosystem">Vernetzte Suche/g) || []).length >= 3 && /<h1>Vernetzte Suche<\/h1>/.test(html), 'Menüpunkt und Überschrift heißen nicht „Vernetzte Suche“');
 });
 
 Deno.test('Communities live: cyAus, Partnerkacheln, RpiCommunity ausgeblendet', () => {
