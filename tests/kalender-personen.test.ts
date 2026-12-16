@@ -92,3 +92,8 @@ Deno.test('Voransicht „kontaktieren“: links die Personen, rechts das Schreib
   assert(!/hubSenden|signEvent|localStorage|sessionStorage|new WebSocket|fetch\(/.test(f), 'Das Schreibfenster sendet oder speichert');
   assert(/data-pe-an="\$\{esc\(p\.pk\)\}" aria-pressed="\$\{p\.pk === peAn\}">Anschreiben/.test(s) && /peKontakt = pp\.has\('kontakt'\)/.test(s) && /npubToHex\(an\)/.test(s), 'Eine Person lässt sich nicht einsetzen');
 });
+
+Deno.test('Personenseite: „Nachricht schreiben“ führt in die Voransicht mit eingesetzter Person', () => {
+  const r = appScript(); const f = r.slice(r.indexOf('function prRender('), r.indexOf('function prRender(') + 4000);
+  assert(/d\.hex === ICH\.hex \? '<p class="an-du">Das bist du<\/p>' : akKnopf\('folgen', d\.hex, 'Folgen'\) \+ \(p\.bot \? '' : `<a class="pe-btn" href="#kooperieren\/personen\?kontakt=1&amp;an=\$\{esc\(bech32\('npub'/.test(f) && />Nachricht schreiben ›<\/a>/.test(f), 'Der Knopf fehlt, steht am eigenen Profil oder an einem automatischen Konto');
+});
