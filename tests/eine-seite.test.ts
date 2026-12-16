@@ -14,7 +14,7 @@ Deno.test('Eine Seite: kein Entwurfsvergleich mehr, kein sichtbarer Claim', () =
 
 Deno.test('Suchschlitz: Beispiele als Platzhalter, die Suche führt auf die ganze Seite, nichts geht über der Startseite auf', () => {
   assert(/<input id="stThemenFeld" type="search"[^>]*placeholder="Advent, Frieden, relilab"/.test(html), 'Platzhalter fehlt');
-  assert(!/stFeld\.addEventListener\('input'/.test(s) && /function stSuchen\(text\) \{[\s\S]*?if \(q\.length < 2\) return;[\s\S]*?feld\.value = q; ozQ = q;\s*go\('oekosystem'\);/.test(s) && /addEventListener\('submit', e => \{\s*e\.preventDefault\(\);\s*stSuchen\(stFeld\.value\);/.test(s), 'Die Suche der Startseite führt nicht gleich auf die ganze Seite');
+  assert(!/stFeld\.addEventListener\('input'/.test(s) && /function stSuchen\(text\) \{[\s\S]*?if \(q\.length < 2\) return;[\s\S]*?feld\.value = q; ozQ = q;\s*go\('oekosystem\?q=' \+ encodeURIComponent\(q\)\);/.test(s) && /addEventListener\('submit', e => \{\s*e\.preventDefault\(\);\s*stSuchen\(stFeld\.value\);/.test(s), 'Die Suche der Startseite führt nicht gleich auf die ganze Seite');
   assert(!/oz-pop|ozPop|oz-zu|data-oz-ganz|data-oz-zu|--oz-top/.test(html), 'Reste des Suchfensters über der Startseite stehen noch in der Seite');
   assert(/art: q\.length < 2 \? 'start' : 'treffer'/.test(s) && /Treffer zu „\$\{esc\(ozQ\)\}“/.test(s), 'Treffer erscheinen nicht in jedem Blatt');
 });
@@ -497,4 +497,10 @@ Deno.test('Communities: Auswahl nach Art in drei Labeln, von Hand zugeordnet', (
   const art = (s.match(/  const CY_ART = new Map\(\[[\s\S]*?\n  \]\);/) || [''])[0], zeilen = [...art.matchAll(/\['([0-9a-f]{64})', '(\w+)'\]/g)];
   assert(/col: C\.kooperieren, ty: cyArtVon\(hex, ev\), bio: about \?/.test(s) && /emb, \{ hex: ev\.pubkey, ty: c\.ty, bild/.test(s) && !/Institute &amp; Netzwerke/.test(html), 'Unbekannte Communities werden einer Art zugeschlagen');
   assert(zeilen.length === 9 && new Set(zeilen.map(m => m[1])).size === 9 && zeilen.every(m => ['thema', 'institution', 'projekt'].includes(m[2])), 'Zuordnung nach Schlüssel');
+});
+
+Deno.test('Vernetzte Suche lässt sich verlinken: Suchwort in der Adresse', () => {
+  assert(/if \(pp\.has\('q'\)\) \{ const q = String\(pp\.get\('q'\) \|\| ''\)\.replace\(\/#\/g, ''\)\.trim\(\)\.slice\(0, 200\), feld = document\.getElementById\('ozSuche'\); if \(feld\) feld\.value = q; ozQ = q; \}/.test(s), 'Die Suche liest das Wort nicht aus der Adresse oder nicht als reinen Text');
+  assert(/function ozAdresse\(\) \{[^\n]*ozWahl \? '\?wahl=' \+ encodeURIComponent\(ozWahl\) : q\.length >= 2 \? '\?q=' \+ encodeURIComponent\(q\) : ''/.test(s), 'Die Adresse schreibt das Suchwort nicht mit');
+  assert(/CUR = ozAdresse\(\); try \{ history\.replaceState\(null, '', '#' \+ CUR\); \}/.test(s), 'Tippen füllt den Verlauf oder ändert die Adresse nicht');
 });
