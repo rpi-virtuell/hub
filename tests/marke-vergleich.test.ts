@@ -5,12 +5,12 @@ const fn = (name: string) => (s.match(new RegExp(`  function ${name}\\([^)]*\\) 
 
 Deno.test('Vergleich der Fassungen: Der Name wird samt Artikel ersetzt', () => {
   const mkText = new Function(fn('mkText') + '; return mkText;')();
-  assertEquals(mkText('Keine weitere Plattform: Der ReliHub verbindet, was es gibt.'), 'Keine weitere Plattform: rpi-virtuell verbindet, was es gibt.');
-  assertEquals(mkText('Suche im ReliHub'), 'Suche bei rpi-virtuell');
-  assertEquals(mkText('Zu den Communities des ReliHubs'), 'Zu den Communities von rpi-virtuell');
-  assertEquals(mkText('zum ReliHub und vom ReliHub'), 'zu rpi-virtuell und von rpi-virtuell');
-  assertEquals(mkText('Mein ReliHub'), 'Mein rpi-virtuell');
-  assertEquals(mkText('ReliHub · Termine'), 'rpi-virtuell · Termine');
+  assertEquals(mkText('Keine weitere Plattform: rpi-virtuell verbindet, was es gibt.'), 'Keine weitere Plattform: rpi-virtuell verbindet, was es gibt.');
+  assertEquals(mkText('Suche bei rpi-virtuell'), 'Suche bei rpi-virtuell');
+  assertEquals(mkText('Zu den Communities von rpi-virtuell'), 'Zu den Communities von rpi-virtuell');
+  assertEquals(mkText('zu rpi-virtuell und von rpi-virtuell'), 'zu rpi-virtuell und von rpi-virtuell');
+  assertEquals(mkText('Mein rpi-virtuell'), 'Mein rpi-virtuell');
+  assertEquals(mkText('rpi-virtuell · Termine'), 'rpi-virtuell · Termine');
   assertEquals(mkText('relihub-leiste und RelihubSteuerkonsole'), 'relihub-leiste und RelihubSteuerkonsole', 'Technische Kennungen werden umgeschrieben');
 });
 
@@ -40,7 +40,7 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
   const svg = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-bluete.svg', import.meta.url));
   assertEquals(svg.split('opacity=".66"').length - 1, 5, 'Die Blüte hat keine fünf Blätter');
   for (const f of ['#85992C', '#DAB000', '#F1693E', '#B549F0', '#AF4112']) assert(svg.includes(f), 'Farbe der Steuerung fehlt: ' + f);
-  assert(/zeichen\('rpi-virtuell-blume'\)/.test(s) && /html\.marke-rpi \.hub-top\{background:#0073AA;color:#fff\}/.test(html) && /<b class="mk-name">rpi-virtuell<\/b>/.test(s), 'Das Zeichen oder der Name daneben fehlt im Kopf');
+  assert(/bunt: 'rpi-virtuell-blume', blau: 'rpi-virtuell-zeichen-weiss'/.test(s) && /zeichen\(ZK_DATEI\[window\.RH_ZEICHEN\]\)/.test(s) && /html\.marke-rpi \.hub-top\{background:#0073AA;color:#fff\}/.test(html) && /<b class="mk-name">rpi-virtuell<\/b>/.test(s), 'Das Zeichen oder der Name daneben fehlt im Kopf');
   const blume = Deno.readTextFileSync(new URL('../logo/rpi-virtuell-blume.svg', import.meta.url));
   for (const f of ['#85992C', '#DAB000', '#F1693E', '#B549F0', '#AF4112']) assert(blume.includes(`r="100" fill="${f}" opacity=".66"`), 'Der Blume im Kopf fehlt ein Blatt: ' + f);
   assert(/<g fill="#fff">(<circle [^>]*r="100"\/>){5}<\/g>/.test(blume) && !blume.includes('stroke'), 'Die Blume im Kopf hat keinen deckenden Grund oder ist aus Ringen gezeichnet');
@@ -61,7 +61,7 @@ Deno.test('Vergleich der Fassungen: Marke liegt als Datei vor, Unterseiten trage
   assert(/@keyframes punkt\{[^@]*translate\(0,-78\.7px\) scale\(0\)/.test(bewegt) && /@keyframes steig\{0%,12%\{transform:translate\(0,131px\) rotate\(-72deg\)\}34%,64%\{transform:translate\(0,0\) rotate\(0deg\)\}/.test(bewegt), 'Der Punkt verwandelt sich nicht in die Blüte');
   assertEquals(bewegt.split('r="124"').length - 1, 5, 'Der weiße Rand der Blüte ist zu dünn');
   const c = consoleScript();
-  assert(/marke = rpi && !attrMitte && !!ort && ort\.label === 'ReliHub'/.test(c) && /if \(marke && unter\) \{[^\n]*\n\s+el\('rect', \{ x: -66, y: -24, width: 132, height: 48, rx: 8, fill: '#0073AA' \}, mitte\);\n\s+this\.text\(mitte, unter, 0, 1, 23, '#FFFFFF', 'lbl'\);/.test(c), 'In der Mitte der Startblume steht nicht nur das Wort, weiß auf Blau');
+  assert(/marke = rpi && !attrMitte && !!ort && ort\.label === 'rpi-virtuell'/.test(c) && /if \(marke && unter\) \{[^\n]*\n\s+el\('rect', \{ x: -66, y: -24, width: 132, height: 48, rx: 8, fill: '#0073AA' \}, mitte\);\n\s+this\.text\(mitte, unter, 0, 1, 23, '#FFFFFF', 'lbl'\);/.test(c), 'In der Mitte der Startblume steht nicht nur das Wort, weiß auf Blau');
   assert(/mFarbe = \(ort && ort\.color\) \|\| rpi \? '#FFFFFF' : '#1B2440'/.test(c) && /rpi \? '#0073AA' : '#FFFFFF'/.test(c), 'Die Mitte ist in der Fassung nicht weiß auf Blau');
   assert(/<span class="mk-portal">Netzwerk<\/span>/.test(s), 'Das Wort Netzwerk fehlt an der Marke');
   assert(/k\.nodeType === 3 \|\| k\.nodeName === 'SMALL'\) k\.remove\(\)/.test(s), 'Der Zusatz hinter dem Namen bleibt in der Fassung stehen');
@@ -73,21 +73,17 @@ Deno.test('Vergleich der Fassungen: Der Anmeldeweg folgt der Fassung, ohne Speic
   const weg = await Deno.readTextFile(new URL('../anmeldung.html', import.meta.url));
   const skript = (weg.match(/<script type="module">([\s\S]*?)<\/script>/) || ['', ''])[1];
   assert(/const RPI = true;/.test(skript) && !/RH_MARKE/.test(skript) && /<title>rpi-virtuell · Anmeldung/.test(weg), 'Der Weg trägt nicht immer die Gestalt von rpi-virtuell');
-  assert(!/localStorage/.test(skript) && /const MK_LOGO = '<svg /.test(skript) && /'data:image\/svg\+xml,' \+ encodeURIComponent\(MK_LOGO\)/.test(skript), 'Die Marke käme aus dem Speicher oder von außen');
-  const wort = JSON.parse((skript.match(/const MK_WORT = (\[\[.*?\]\]);/) || ['', '[]'])[1].replaceAll("'", '"'));
-  const mk = (t: string) => wort.reduce((x: string, [alt, neu]: string[]) => x.split(alt).join(neu), t);
-  assertEquals(mk('Der ReliHub verbindet Materialien'), 'Das Netzwerk verbindet Materialien');
-  assertEquals(mk('Der ReliHub versendet nichts. Er öffnet deine eigene App'), 'Das Netzwerk versendet nichts. Es öffnet deine eigene App');
-  assertEquals(mk('Jetzt im ReliHub durchstarten'), 'Jetzt im Netzwerk durchstarten');
-  assertEquals(mk('Mein ReliHub-Schlüssel'), 'Mein rpi-virtuell-Schlüssel');
-  assert(!/ReliHub/.test(weg.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/ReliHub/g, (m) => mk(m))), 'Ein Name bleibt stehen');
+  assert(!/localStorage/.test(skript) && /const MK_LOGO = '<svg /.test(skript) && /'data:image\/svg\+xml,' \+ encodeURIComponent\(ZEICHEN_BLAU \? MK_LOGO_BLAU : MK_LOGO\)/.test(skript), 'Die Marke käme aus dem Speicher oder von außen');
+  assert(!/ReliHub/.test(weg) && !/MK_WORT|\bmk\(|MutationObserver/.test(skript), 'Der alte Name steht noch im Weg, oder beim Anzeigen wird noch getauscht');
+  assert(/Das Netzwerk verbindet Materialien/.test(weg) && /Das Netzwerk versendet nichts\. Es öffnet deine eigene App/.test(weg) && /Jetzt im Netzwerk durchstarten/.test(weg) && /Mein rpi-virtuell-Schlüssel/.test(weg), 'Die Sätze des Wegs nennen das Netzwerk nicht');
+  assert(/>rpi-virtuell<\/text>/.test(weg) && />Fortbildungen<\/text>/.test(weg), 'Das Türenbild nennt die Türen nicht fest');
   assert(/<b>rpi-virtuell <span class="mk-netz">Netzwerk<\/span><\/b>/.test(skript) && /const MK_LOGO = '<svg [^']*fill="#85992C" opacity="\.66"/.test(skript) && /\.marke-rpi \.kopf\{[^}]*background:#0073aa/.test(weg), 'Kopf mit Netzwerk und Blau fehlt');
   assert(/html\.marke-rpi \.an-dialog\{border-top:8px solid #0073AA/.test(html), 'Der Anmeldekasten trägt die Farbe der Marke nicht');
 });
 
 Deno.test('Startseite: Der Satz neben der Blume beginnt bei der Mitte und nennt keinen Markennamen', () => {
   const satz = fn('startSatz');
-  assert((satz.match(/'Die Mitte bist du: /g) || []).length === 2 && !/ReliHub|rpi-virtuell/.test(satz), 'Der Satz beginnt nicht bei der Mitte oder hängt an einem Namen');
+  assert((satz.match(/'Die Mitte bist du: /g) || []).length === 2 && !/rpi-virtuell|rpi-virtuell/.test(satz), 'Der Satz beginnt nicht bei der Mitte oder hängt an einem Namen');
   assert(/'ich': 'Die Mitte bist du: Hier meldest du dich an und kommst zu deinem Profil\.'/.test(s), 'Der Satz beim Überfahren der Mitte fehlt');
 });
 
@@ -131,3 +127,25 @@ Deno.test('Das Quadrat mit Blume ist das Symbol jeder Seite', async () => {
   assert(/img-src data: blob:; connect-src 'none'/.test(weg), 'Die Sicherheitsregel des Anmeldewegs wurde für das Symbol gelockert');
 });
 
+
+Deno.test('Vergleich zweier Zeichen: Umschalter im Kopf, ohne Wahl gilt die vielfarbige Blume', () => {
+  assert(/<div class="zk-leiste" role="group" aria-label="Vergleich zweier Zeichen" data-mk-fest>/.test(html), 'Die Leiste fehlt oder wird umgeschrieben');
+  assert(/data-zeichen="bunt">Vielfarbige Blume<\/button><button type="button" data-zeichen="blau">Sachliche Blüte</.test(html), 'Die beiden Knöpfe fehlen');
+  assert(/window\.RH_ZEICHEN = z === 'blau' \? 'blau' : 'bunt';/.test(html), 'Ohne Wahl gilt nicht die vielfarbige Blume');
+  assert(/function zkSetzen\(z\) \{[\s\S]*?setAttribute\('aria-pressed'/.test(html), 'Die Knöpfe sagen nicht, welche Fassung gilt');
+  for (const f of ['rpi-virtuell-blume', 'rpi-virtuell-zeichen-weiss']) Deno.statSync(new URL(`../logo/${f}.svg`, import.meta.url));
+});
+
+Deno.test('Der frühere Name steht in keiner Seite mehr, nur noch im Auffangnetz für geladene Inhalte', () => {
+  for (const f of ['anmeldung.html', 'wuchsformen.html', 'community-label.html', 'redaktion.html']) assert(!Deno.readTextFileSync(new URL('../' + f, import.meta.url)).includes('ReliHub'), 'Der alte Name steht in ' + f);
+  const a = html.indexOf('// ---------- Auffangnetz für den früheren Namen'), b = html.indexOf('// Unterseiten der Fassung rpi-virtuell');
+  assert(a > 0 && b > a && !(html.slice(0, a) + html.slice(b)).includes('ReliHub'), 'Der alte Name steht außerhalb des Auffangnetzes in der Hauptseite');
+});
+
+Deno.test('Vergleich zweier Zeichen: Der Anmeldeweg folgt der Wahl über die Adresse, ohne Speicher', async () => {
+  const weg = await Deno.readTextFile(new URL('../anmeldung.html', import.meta.url));
+  const skript = (weg.match(/<script type="module">([\s\S]*?)<\/script>/) || ['', ''])[1];
+  assert(/r\.src = 'anmeldung\.html\?v=' \+ Date\.now\(\) \+ \(window\.RH_ZEICHEN === 'blau' \? '&zeichen=blau' : ''\);/.test(html), 'Die Seite gibt die Wahl nicht an den Weg weiter');
+  assert(/const ZEICHEN_BLAU = \/\[\?&\]zeichen=blau\(&\|\$\)\/\.test\(location\.search\);/.test(skript) && /encodeURIComponent\(ZEICHEN_BLAU \? MK_LOGO_BLAU : MK_LOGO\)/.test(skript) && !/localStorage/.test(skript), 'Der Weg liest die Wahl nicht aus der Adresse');
+  assert(/const MK_LOGO_BLAU = '<svg [^']*aria-label="rpi-virtuell: Blüte aus fünf Ringen"[^']*fill="#fff"/.test(skript), 'Die sachliche Blüte fehlt im Weg');
+});

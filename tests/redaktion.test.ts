@@ -1,4 +1,4 @@
-// Redaktionsseite (redaktion.html): pflegt die Community-Label nur über das ReliHub-Konto und behält keinen Schlüssel.
+// Redaktionsseite (redaktion.html): pflegt die Community-Label nur über das rpi-virtuell-Konto und behält keinen Schlüssel.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 
 const seite = Deno.readTextFileSync(new URL('../redaktion.html', import.meta.url));
@@ -13,7 +13,7 @@ Deno.test('Redaktion: Namensraum wie die Hauptseite, Konto nur aus der Hauptseit
   assert(!seite.includes('groups.'));
 });
 
-Deno.test('Redaktion: signiert nur für das ReliHub-Konto, sonst Abbruch', () => {
+Deno.test('Redaktion: signiert nur für das rpi-virtuell-Konto, sonst Abbruch', () => {
   const v = fn('verbinden'), e = fn('mitErweiterung'), s = fn('veroeffentlichen');
   assert(v.includes('pk !== konto') && v.indexOf('pk !== konto') < v.indexOf('signierer = '), 'Bunker: Kontoprüfung vor dem Setzen');
   assert(e.includes('pk !== konto') && e.indexOf('pk !== konto') < e.indexOf('signierer = '), 'Erweiterung: Kontoprüfung vor dem Setzen');

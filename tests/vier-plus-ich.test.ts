@@ -124,14 +124,14 @@ Deno.test('Mitte der Blume: der Ort, sonst „Ich möchte“ (ADR-0013)', () => 
 });
 
 Deno.test('Mitte plus vier am Beispiel relilab: Zeichen, Kontext, Abschnitt', () => {
-  assert(/registerContext\('hub-start', \{\n    mitte: \{ label: 'ReliHub' \}/.test(s) && /registerContext\('hub-start-float', \{\n    mitte: \{ label: 'ReliHub' \}/.test(s), 'Startseite: ReliHub in der Mitte');
+  assert(/registerContext\('hub-start', \{\n    mitte: \{ label: 'rpi-virtuell' \}/.test(s) && /registerContext\('hub-start-float', \{\n    mitte: \{ label: 'rpi-virtuell' \}/.test(s), 'Startseite: rpi-virtuell in der Mitte');
   assert(/registerContext\('relilab', \{\n    mitte: \{ label: 'relilab', kurz: 'rl', color: '#6D3BE0' \}/.test(s), 'relilab: Name, Kürzel, Farbe');
   assert(/class: 'ort', r: 94, fill: ort\.color/.test(c) && /\.mini svg circle\.ort\{opacity:1\}/.test(c) && /', Ort: ' \+ ort\.label/.test(c), 'Zeichen am schwebenden Knopf trägt den Ort, auch für Screenreader');
 });
 
 Deno.test('Stiel mit den Orten (ADR-0014): Aufbau, Schnittstelle, Weitergabe aus der Leiste', async () => {
   assert(/stielAn\(\) \{[\s\S]{0,200}if \(at === 'off'\) return false;\s*return this\.compact \|\| at !== null;/.test(c), 'an in der Kompaktform, groß nur mit Attribut, off blendet aus');
-  assert(/sc\.setAttribute\('aria-label', 'Orte im ReliHub'\)/.test(c) && /a\.setAttribute\('aria-current', 'page'\)/.test(c), 'Navigation benannt, aktueller Ort markiert');
+  assert(/sc\.setAttribute\('aria-label', 'Orte bei rpi-virtuell'\)/.test(c) && /a\.setAttribute\('aria-current', 'page'\)/.test(c), 'Navigation benannt, aktueller Ort markiert');
   assert(/new CustomEvent\('relihub-leiste-select', \{ detail: \{ id: o\.id, href: o\.href, kind: o\.kind \|\| 'instanz', quelle: 'stiel' \}/.test(c), 'Klick löst dasselbe Ereignis aus wie die Leiste');
   assert(/setOrte\(items\) \{/.test(c) && /setOrt\(id\) \{/.test(c) && /a\.textContent = o\.label/.test(c), 'Schnittstelle; Namen als Text, nicht als HTML');
   const l = (html.match(/function setItems\(items\) \{[\s\S]*?\n  \}/) || [''])[0];

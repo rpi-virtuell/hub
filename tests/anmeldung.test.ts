@@ -29,9 +29,9 @@ Deno.test('Anmeldung: Verschickt wird nur die geschützte Fassung', () => {
   }
 });
 
-Deno.test('Anmeldung: Schreibweise ReliHub, edufeed nur als eine Tür', () => {
+Deno.test('Anmeldung: Schreibweise rpi-virtuell, edufeed nur als eine Tür', () => {
   const text = seite.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
-  assert(!/\brelihub\b/.test(text), 'In der Oberfläche steht „relihub“ statt „ReliHub“');
+  assert(!/\brelihub\b/.test(text), 'In der Oberfläche steht „relihub“ statt „rpi-virtuell“');
   assert((seite.match(/edufeed/g) || []).length === 2, 'edufeed kommt außerhalb des Türenbilds vor');
 });
 
@@ -80,8 +80,8 @@ Deno.test('Anmeldung im Anmeldekasten: Ein Schlüssel geht nur mit zwei Knöpfen
   const rufe = skript.match(/sag\('[^\n]*?\)\)?;/g) || [];
   assert(rufe.length === 5 && rufe.filter((r) => /nsec|\.sk|anKey|anPw|geschuetzt/.test(r)).length === 2, 'Ein Schlüssel geht an mehr als zwei Stellen an den Kasten: ' + rufe.join(' '));
   assert(/if \(Z\.sk\) sag\('fertig', \{ eingabe: Z\.nsec, profil: profil\(\) \}\);/.test(kasten) && /sag\('schluessel', \{ eingabe: \$\('anKey'\)\.value, passwort: \$\('anPw'\)\.value \}\)/.test(kasten), 'Die zwei Übergaben sind nicht die erwarteten');
-  assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten) && /geh\('anmelden'\); return;/.test(kasten), 'Im Kasten würde der ReliHub im Rahmen geladen');
-  assert(/data-fertig>Jetzt im ReliHub durchstarten/.test(seite), 'Der letzte Knopf ist nicht als Abschluss markiert');
+  assert(/e\.preventDefault\(\);/.test(kasten) && /a\[href\^="index\.html"\]/.test(kasten) && /geh\('anmelden'\); return;/.test(kasten), 'Im Kasten würde der rpi-virtuell im Rahmen geladen');
+  assert(/data-fertig>Jetzt im Netzwerk durchstarten/.test(seite), 'Der letzte Knopf ist nicht als Abschluss markiert');
 });
 
 Deno.test('Anmeldung im Anmeldekasten: Anmelden ist ein Schritt des Wegs, Fachwörter stehen erst hinter dem Aufklappen', () => {
@@ -94,9 +94,9 @@ Deno.test('Anmeldung im Anmeldekasten: Anmelden ist ein Schritt des Wegs, Fachw�
   assert(/\[hidden\]\{display:none!important\}/.test(seite), 'Verborgenes kann durch eine Klasse sichtbar werden');
 });
 
-Deno.test('Anmeldung: Der Einstieg sagt, was der ReliHub ist, und kommt ohne Fachwort aus; Nutzen und Selbstbestimmung stehen in den Bildern', () => {
+Deno.test('Anmeldung: Der Einstieg sagt, was der rpi-virtuell ist, und kommt ohne Fachwort aus; Nutzen und Selbstbestimmung stehen in den Bildern', () => {
   const bild = (n: string) => (seite.match(new RegExp('data-schritt="' + n + '"[\\s\\S]*?</section>')) || [''])[0].replace(/<svg[\s\S]*?<\/svg>/g, '');
-  assert(/Der ReliHub verbindet Materialien, Termine, Menschen und Communities/.test(bild('start')) && !/nostr/i.test(bild('start')) && />Ich habe schon einen Schlüssel</.test(bild('start')), 'Der Einstieg erklärt den ReliHub nicht oder nennt ein Fachwort');
+  assert(/Das Netzwerk verbindet Materialien, Termine, Menschen und Communities/.test(bild('start')) && !/nostr/i.test(bild('start')) && />Ich habe schon einen Schlüssel</.test(bild('start')), 'Der Einstieg erklärt den rpi-virtuell nicht oder nennt ein Fachwort');
   assert(/nicht für jedes Angebot ein neues Konto/.test(bild('bild2')), 'Bild 2 nennt den Nutzen nicht');
   assert(/Du bestimmst selbst, wie viel du von dir zeigst/.test(bild('bild3')), 'Bild 3 sagt nicht, dass man selbst bestimmt, was sichtbar ist');
 });
@@ -109,7 +109,7 @@ Deno.test('Anmeldung: zehn freie Blüten als Profilbild, gezeichnet ohne Abruf; 
   assert(!/<img[^>]*src="(?!data:)|https:\/\/blossom/.test(seite), 'Die Seite würde ein Bild von außen laden');
   assert(/const profil = \(\) => Z\.anonym \|\| !\$\('pfName'\)\.value\.trim\(\) \? null : \{ name: [^}]*ueber: [^}]*bild: [^}]*adresse: [^}]*\};/.test(skript), 'Anonym oder ohne Namen würde ein Profil mitgegeben');
   const schluss = (skript.match(/function schlussZeigen\(\) \{[\s\S]*?\n\}/) || [''])[0];
-  assert(/'Profil veröffentlichen und loslegen' : 'Jetzt im ReliHub durchstarten'/.test(schluss) && /im offenen Datenraum sichtbar/.test(schluss) && /Es wird nichts veröffentlicht/.test(schluss), 'Der letzte Knopf sagt nicht, ob er veröffentlicht');
+  assert(/'Profil veröffentlichen und loslegen' : 'Jetzt im Netzwerk durchstarten'/.test(schluss) && /im offenen Datenraum sichtbar/.test(schluss) && /Es wird nichts veröffentlicht/.test(schluss), 'Der letzte Knopf sagt nicht, ob er veröffentlicht');
   assert(/Diese Angaben werden noch nicht gespeichert/.test(seite), 'Der pädagogische Kontext verspricht mehr, als geschieht');
 });
 
