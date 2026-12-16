@@ -71,3 +71,24 @@ Deno.test('ADR-0008 und README nennen die Etappe', async () => {
   const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
   assert(/0008-community-inhalte-und-listen/.test(r) && /Sammlung/.test(r) && /Personen/.test(r), 'README');
 });
+
+Deno.test('Personenseite: Band „Gerade im Gespräch“ zeigt Anrufe und Kanäle nur als Tatsache', () => {
+  const s = appScript();
+  assert(/<section id="peGespraech" aria-labelledby="pgTitel"><\/section>/.test(html), 'Das Band fehlt in der Ansicht');
+  assert(/hubFetch\('gespraech', \[\{ kinds: \[39000\], limit: 80 \}, \{ kinds: \[39004\], limit: 40 \}, \{ kinds: \[9, 11\], limit: 60 \}\], \{ relays: \[GRUPPEN_RELAY\], gruppen: true \}\)/.test(s), 'Das Gruppen-Relay wird nicht mit einer sparsamen Abfrage gelesen');
+  const l = s.slice(s.indexOf('function grLesen('), s.indexOf('function grLaden('));
+  assert(/t\[0\] === 'private' \|\| t\[0\] === 'hidden'/.test(l) && /n === '\[deleted\]'/.test(l), 'Private, versteckte oder gelöschte Kanäle werden gezeigt');
+  assert(/tagWerte\(ev, 'participant'\)/.test(l) && /jetzt - ev\.created_at < 43200/.test(l) && /filter\(a => a\.wer\.length\)/.test(l), 'Anrufe ohne Teilnehmende oder alte Anrufe werden gezeigt');
+  assert(!/content/.test(l), 'Der Wortlaut aus Kanälen wird gelesen');
+  const g = s.slice(s.indexOf('function peGespraech('), s.indexOf('function peSchreib('));
+  assert(/\[7, 1111, 1\]\.includes\(e\.ev\.kind\)/.test(g) && /hat im Kanal „\$\{esc\(c\.gruppe\)\}“/.test(g) && /bzProfil\(hex\) \? pkAutor\(hex\) : 'Jemand'/.test(g), 'Das Band zeigt Material oder Termine, oder Kanalnamen ungeschützt, oder Kennungen statt Namen');
+});
+
+Deno.test('Voransicht „kontaktieren“: links die Personen, rechts das Schreibfenster, es wird nichts gesendet', () => {
+  const s = appScript();
+  assert(/<aside id="peSchreib" aria-labelledby="psTitel" hidden><\/aside>/.test(html) && /\.pe-kontakt \.pe-zwei\{display:grid;grid-template-columns:minmax\(260px,360px\) minmax\(0,1fr\)/.test(html), 'Die zwei Spalten fehlen');
+  const f = s.slice(s.indexOf('function peSchreib('), s.indexOf('function peOpen('));
+  assert(/<button type="button" class="btn" disabled aria-disabled="true">Senden<\/button>/.test(f) && /Voransicht: Nachrichten lassen sich hier noch nicht senden/.test(f), 'Senden ist nicht aus oder der Hinweis fehlt');
+  assert(!/hubSenden|signEvent|localStorage|sessionStorage|new WebSocket|fetch\(/.test(f), 'Das Schreibfenster sendet oder speichert');
+  assert(/data-pe-an="\$\{esc\(p\.pk\)\}" aria-pressed="\$\{p\.pk === peAn\}">Anschreiben/.test(s) && /peKontakt = pp\.has\('kontakt'\)/.test(s) && /npubToHex\(an\)/.test(s), 'Eine Person lässt sich nicht einsetzen');
+});
