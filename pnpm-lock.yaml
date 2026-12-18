@@ -11,6 +11,12 @@ importers:
 
   .:
     dependencies:
+      applesauce-accounts:
+        specifier: ^7.0.2
+        version: 7.2.0(@capacitor/core@9.2.0)(nostr-wasm@0.1.0)(typescript@5.9.3)
+      applesauce-actions:
+        specifier: ^7.0.0
+        version: 7.1.1(nostr-wasm@0.1.0)(typescript@5.9.3)
       applesauce-common:
         specifier: ^7.0.0
         version: 7.1.3(nostr-wasm@0.1.0)(typescript@5.9.3)
@@ -23,6 +29,9 @@ importers:
       applesauce-relay:
         specifier: ^7.0.0
         version: 7.3.0(nostr-wasm@0.1.0)(typescript@5.9.3)
+      applesauce-signers:
+        specifier: ^7.0.1
+        version: 7.4.0(@capacitor/core@9.2.0)(nostr-wasm@0.1.0)(typescript@5.9.3)
       nostr-idb:
         specifier: 6.2.0
         version: 6.2.0(patch_hash=692d4a94ee9e54eaba7d2747196c3da0a9393e5f6a39c476fde834c1bc268410)
@@ -116,6 +125,9 @@ packages:
 
   '@asamuzakjp/nwsapi@2.3.9':
     resolution: {integrity: sha512-n8GuYSrI9bF7FFZ/SjhwevlHc8xaVlb/7HmHelnc/PZXBD2ZR49NnN9sMMuDdEGPeeRQ5d0hqlSlEpgCX3Wl0Q==}
+
+  '@capacitor/core@9.2.0':
+    resolution: {integrity: sha512-9vQsUqeDrHHhfZPcqbgcg2X/0QEy3rzIlt6UxL2ozgSnET3ELJBDxJedMl9bHyfeCrOnEmdYBLDyuGPgEVUiWA==}
 
   '@csstools/color-helpers@6.1.3':
     resolution: {integrity: sha512-c6CpX5G1pvuOKTXiRFJ54Lzc8zQrZ3qUjp44QC5DJNt1OmA1vmfUxOMCcKdDqsvffVDG0/MHnY63J+Mn0nmdUg==}
@@ -418,6 +430,10 @@ packages:
     resolution: {integrity: sha512-vs1Az2OOTBiP4q0pwjW5aF0xp9n4MxVrmkFBxc6EKZc6ddYx5gaZiAsZoq0uRRXWbi3AT/sBqn05eRPtn1JCPw==}
     engines: {node: '>= 20.19.0'}
 
+  '@noble/curves@2.5.0':
+    resolution: {integrity: sha512-5PmvPl+TYtKIANX9oGbLxmwjRI2LDwO4jtu5KdHZxm+jVKpRcs8BGlBj3kZjIPkYnVMyEzEzdSXHtsuhcMuidQ==}
+    engines: {node: '>= 20.19.0'}
+
   '@noble/hashes@2.0.1':
     resolution: {integrity: sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw==}
     engines: {node: '>= 20.19.0'}
@@ -425,6 +441,9 @@ packages:
   '@noble/hashes@2.5.0':
     resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
     engines: {node: '>= 20.19.0'}
+
+  '@noble/secp256k1@3.3.0':
+    resolution: {integrity: sha512-CK4x4wbZ69I1EoRMb4gtKlRXUwcRliCyuXfdwv93zcj8a9Ghn0JO+Ro8DB8GF+b4wh8wQE7rD6/BMqSxg15VWQ==}
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
@@ -584,8 +603,14 @@ packages:
   '@scure/bip32@2.0.1':
     resolution: {integrity: sha512-4Md1NI5BzoVP+bhyJaY3K6yMesEFzNS1sE/cP+9nuvE7p/b0kx9XbpDHHFl8dHtufcbdHRUUQdRqLIPHN/s7yA==}
 
+  '@scure/bip32@2.5.0':
+    resolution: {integrity: sha512-ZdQ3fO9XtSEu1iyJLMAmR3r0Io7UYqIXrOod+SJnlYqtTaWNXqcuVOFanSIGXQ5C6a8ZjkunHWu8be5X7eAElg==}
+
   '@scure/bip39@2.0.1':
     resolution: {integrity: sha512-PsxdFj/d2AcJcZDX1FXN3dDgitDDTmwf78rKZq1a6c1P1Nan1X/Sxc7667zU3U+AN60g7SxxP0YCVw2H/hBycg==}
+
+  '@scure/bip39@2.5.0':
+    resolution: {integrity: sha512-xkr8ksnPEvrofXL/xO/hPejbGKQgWY7+trEyCOdV7ZcY+mZFbTHCgZEcEaRg73gU8UXXl1NxAlNRKwalsksLnA==}
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -703,6 +728,12 @@ packages:
     resolution: {integrity: sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==}
     engines: {node: '>=8'}
 
+  applesauce-accounts@7.2.0:
+    resolution: {integrity: sha512-o0v0BM+vvH5RB5FTBDqFIQoyVMKF4OidmBA8Y53wnqNU3e1/oP3MX53EQl+FBmSL8/fuKkA0AnyAxxzc4oCwPA==}
+
+  applesauce-actions@7.1.1:
+    resolution: {integrity: sha512-RFotjfJP1lWWWpsGv62MANOykIdkQw/PF/GaaovD0naGO2+kvZuA4PwIKZuaQMAGFPvfj9pAZSJhdQBMUpP4ZQ==}
+
   applesauce-common@7.1.3:
     resolution: {integrity: sha512-ILKuCP/DAYPPxLfynoCnUGvvVlMSfvWe1dkwzAkTjWlu22sLznfgZCzWwyHsEqr+QXo/boaqfWkKxG/hKMoeMg==}
 
@@ -714,6 +745,9 @@ packages:
 
   applesauce-relay@7.3.0:
     resolution: {integrity: sha512-KIOvs4WasPC9Ep7Yx2FKZCu6i01785lmE+k4Hp9fQLA9repwDPLMSGeaAWspvBBbVLL0Qnz4enyNq+JSbI+mwA==}
+
+  applesauce-signers@7.4.0:
+    resolution: {integrity: sha512-wb54PolNkmntM2Y4VipBAAgQxYXt45IuEEokfNJWY8Evq5Zoz3qU+jfiSegjMbYyJAkx3mcuK8bV1N2cGZY79g==}
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
@@ -742,6 +776,11 @@ packages:
   callsites@3.1.0:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
     engines: {node: '>=6'}
+
+  capacitor-plugin-nostr-signer@0.2.0:
+    resolution: {integrity: sha512-zXOdpfiefHJ7AmGhcxCiZiyZ1AEPRbgig0d4/DREapKnkHwPAP7VFExlA9RvQw7BFiws5kMCAYFvBuX0EGF6Eg==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -1538,6 +1577,11 @@ snapshots:
 
   '@asamuzakjp/nwsapi@2.3.9': {}
 
+  '@capacitor/core@9.2.0':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
+
   '@csstools/color-helpers@6.1.3': {}
 
   '@csstools/css-calc@3.4.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)':
@@ -1743,9 +1787,15 @@ snapshots:
     dependencies:
       '@noble/hashes': 2.0.1
 
+  '@noble/curves@2.5.0':
+    dependencies:
+      '@noble/hashes': 2.5.0
+
   '@noble/hashes@2.0.1': {}
 
   '@noble/hashes@2.5.0': {}
+
+  '@noble/secp256k1@3.3.0': {}
 
   '@polka/url@1.0.0-next.29': {}
 
@@ -1839,10 +1889,20 @@ snapshots:
       '@noble/hashes': 2.0.1
       '@scure/base': 2.0.0
 
+  '@scure/bip32@2.5.0':
+    dependencies:
+      '@noble/curves': 2.5.0
+      '@noble/hashes': 2.5.0
+      '@scure/base': 2.5.1
+
   '@scure/bip39@2.0.1':
     dependencies:
       '@noble/hashes': 2.0.1
       '@scure/base': 2.0.0
+
+  '@scure/bip39@2.5.0':
+    dependencies:
+      '@noble/hashes': 2.5.0
 
   '@standard-schema/spec@1.1.0': {}
 
@@ -1970,6 +2030,26 @@ snapshots:
     dependencies:
       color-convert: 2.0.1
 
+  applesauce-accounts@7.2.0(@capacitor/core@9.2.0)(nostr-wasm@0.1.0)(typescript@5.9.3):
+    dependencies:
+      applesauce-core: 7.2.0(nostr-wasm@0.1.0)(typescript@5.9.3)
+      applesauce-signers: 7.4.0(@capacitor/core@9.2.0)(nostr-wasm@0.1.0)(typescript@5.9.3)
+      nanoid: 6.0.2
+      rxjs: 7.8.2
+    transitivePeerDependencies:
+      - '@capacitor/core'
+      - nostr-wasm
+      - typescript
+
+  applesauce-actions@7.1.1(nostr-wasm@0.1.0)(typescript@5.9.3):
+    dependencies:
+      applesauce-common: 7.1.3(nostr-wasm@0.1.0)(typescript@5.9.3)
+      applesauce-core: 7.2.0(nostr-wasm@0.1.0)(typescript@5.9.3)
+      rxjs: 7.8.2
+    transitivePeerDependencies:
+      - nostr-wasm
+      - typescript
+
   applesauce-common@7.1.3(nostr-wasm@0.1.0)(typescript@5.9.3):
     dependencies:
       '@noble/hashes': 2.5.0
@@ -2016,6 +2096,22 @@ snapshots:
       - nostr-wasm
       - typescript
 
+  applesauce-signers@7.4.0(@capacitor/core@9.2.0)(nostr-wasm@0.1.0)(typescript@5.9.3):
+    dependencies:
+      '@noble/secp256k1': 3.3.0
+      '@scure/base': 2.5.1
+      '@scure/bip32': 2.5.0
+      '@scure/bip39': 2.5.0
+      applesauce-core: 7.2.0(nostr-wasm@0.1.0)(typescript@5.9.3)
+      nanoid: 6.0.2
+      rxjs: 7.8.2
+    optionalDependencies:
+      capacitor-plugin-nostr-signer: 0.2.0(@capacitor/core@9.2.0)
+    transitivePeerDependencies:
+      - '@capacitor/core'
+      - nostr-wasm
+      - typescript
+
   argparse@2.0.1: {}
 
   aria-query@5.3.1: {}
@@ -2036,6 +2132,11 @@ snapshots:
       concat-map: 0.0.1
 
   callsites@3.1.0: {}
+
+  capacitor-plugin-nostr-signer@0.2.0(@capacitor/core@9.2.0):
+    dependencies:
+      '@capacitor/core': 9.2.0
+    optional: true
 
   chai@6.3.0: {}
 

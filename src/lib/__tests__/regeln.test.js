@@ -25,9 +25,10 @@ describe('Regeln der Übergabe', () => {
     for (const { f, text } of quellen) expect(text, f).not.toMatch(/SimplePool/);
   });
 
-  it('Browserspeicher nur für den Datenstand', () => {
+  // ich.svelte.js hält in sessionStorage nur den öffentlichen Schlüssel und die Art der Anmeldung (ADR-0021).
+  it('Browserspeicher nur für den Datenstand und den öffentlichen Schlüssel', () => {
     for (const { f, text } of quellen)
-      if (!f.endsWith('datenstand.svelte.js'))
+      if (!f.endsWith('datenstand.svelte.js') && !f.endsWith('ich.svelte.js'))
         expect(text, f).not.toMatch(/localStorage|sessionStorage/);
   });
 

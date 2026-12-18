@@ -38,10 +38,13 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "applesauce-accounts": "^7.0.2",
+    "applesauce-actions": "^7.0.0",
     "applesauce-common": "^7.0.0",
     "applesauce-core": "^7.0.3",
     "applesauce-loaders": "^7.0.2",
     "applesauce-relay": "^7.0.0",
+    "applesauce-signers": "^7.0.1",
     "nostr-idb": "6.2.0",
     "nostr-tools": "^2.24.1",
     "nostr-wasm": "0.1.0",
