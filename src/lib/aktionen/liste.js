@@ -33,7 +33,19 @@ export function zielAdresse(ev) {
  * }} a
  * @returns {Promise<string>} Meldung; '' wenn die Rückfrage verneint wurde
  */
-export async function listeSchreiben(a) {
+export function listeSchreiben(a) {
+  // Nacheinander: zwei Klicks kurz hintereinander läsen sonst dieselbe alte Liste, und der
+  // zweite Schreibvorgang überschriebe den Eintrag des ersten.
+  const lauf = reihe.then(() => listeSchreibenJetzt(a));
+  reihe = lauf.catch(() => {});
+  return lauf;
+}
+
+/** @type {Promise<unknown>} */
+let reihe = Promise.resolve();
+
+/** @param {Parameters<typeof listeSchreiben>[0]} a */
+async function listeSchreibenJetzt(a) {
   const alt = await listeFrischHolen(a.kind, a.d);
   const start = alt ?? a.basis;
   let neu = start;
