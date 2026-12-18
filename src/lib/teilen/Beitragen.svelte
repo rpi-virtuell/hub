@@ -6,8 +6,9 @@
   import { ich } from '$lib/stores/ich.svelte.js';
 
   // `zeile`: Knopf in der Leiste unter dem Kopf (index.html tunZeile) mit diesem Wort; ohne Schlüssel grau, führt zur Anmeldung.
-  /** @type {{ was: 'termin'|'material'|'beitrag', raum?: string, raumName?: string, variante?: 'voll'|'rand', zeile?: string }} */
-  let { was, raum, raumName, variante = 'rand', zeile = '' } = $props();
+  // `knopf`: Randknopf in Blau mit diesem Wort (Startseite, „Worum es hier geht“); ohne Schlüssel öffnet er die Anmeldung.
+  /** @type {{ was: 'termin'|'material'|'beitrag', raum?: string, raumName?: string, variante?: 'voll'|'rand', zeile?: string, knopf?: string }} */
+  let { was, raum, raumName, variante = 'rand', zeile = '', knopf = '' } = $props();
 
   const ART = /** @type {const} */ ({
     termin: { label: 'Termin anlegen', ding: 'termine' },
@@ -24,7 +25,13 @@
   let offen = $state(false);
 </script>
 
-{#if zeile}
+{#if knopf}
+  <Knopf
+    variante="rand"
+    onclick={() => (ich()?.kannSignieren ? (offen = true) : (anmeldeDialog.offen = true))}
+    >{knopf}</Knopf
+  >
+{:else if zeile}
   {#if ich()?.kannSignieren}
     <button
       type="button"

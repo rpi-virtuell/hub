@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { CO_SCHLUESSEL, PERSONEN_LISTE } from '$lib/config/quellen.js';
+import { KAL_QUELLEN } from '$lib/config/quellen.js';
+import { HUB_KONTO, LABEL_NS } from '$lib/communities/art.js';
 import {
   aehnlich,
   appPfad,
   blattListe,
   blattVon,
   bzBauen,
+  communityWahl,
   name,
   nachbarn,
   passt,
+  personenAus,
   profilFehlend,
   punkte,
   quellenAus,
@@ -16,7 +20,8 @@ import {
   sichtbar,
   sucheFilter,
   sucheLeseFilter,
-  treffer
+  treffer,
+  matFiltern
 } from '../gefuege.js';
 
 const hx = (/** @type {string} */ c) => c.repeat(64);
@@ -189,10 +194,17 @@ describe('Quellen und Abfrage', () => {
       { created_at: 5000 }
     );
     const k = ev(10222, B);
-    const q = quellenAus([fremd, alt, neu, k]);
+    const ohneLabel = ev(10222, hx('4')); // Einzelkonto mit Definition, vom Hub nicht eingeordnet
+    const label = ev(1985, HUB_KONTO, [
+      ['L', LABEL_NS],
+      ['l', 'thema', LABEL_NS],
+      ['p', B]
+    ]);
+    const q = quellenAus([fremd, alt, neu, k, ohneLabel, label]);
     expect(q.personenListe).toEqual([hx('3')]);
     expect(q.communities).toContain(B);
     expect(q.communities).toContain(C);
+    expect(q.communities).not.toContain(hx('4'));
   });
 
   it('profilFehlend: ohne vorhandene, höchstens 150', () => {
@@ -324,5 +336,90 @@ describe('Sichtbarkeit, Rangfolge, Blätter', () => {
     expect(appPfad(ent(`m:30142:${A}:m1`))).toMatch(/^\/material\/naddr1/);
     expect(appPfad(ent(`m:30023:${hx('9')}:b`))).toMatch(/^\/news\/naddr1/);
     expect(appPfad(ent(`e:31923:${A}:bald`))).toMatch(/^\/termine\/naddr1/);
+  });
+});
+
+describe('Personen aus dem Gefüge', () => {
+  const R = hx('7');
+  const mitglied = (/** @type {string} */ pk, /** @type {string[]} */ cs) =>
+    ev(30000, pk, [['d', 'communities'], ...cs.map((c) => ['p', c])]);
+  const g = bzBauen({
+    materialien: [
+      ev(30142, A, [
+        ['d', 'm'],
+        ['name', 'M']
+      ])
+    ],
+    communities: [C, C2],
+    mitgliedschaften: [mitglied(B, [C, C2]), mitglied(R, [C]), mitglied(hx('6'), [C])]
+  });
+  const k = {
+    g,
+    profile: new Map([
+      [A, profil(A, 'Anna')],
+      [B, profil(B, 'Bert')],
+      [R, { ...profil(R, 'Robo'), bot: true }]
+    ]),
+    personenListe: new Set(),
+    jetzt: 0
+  };
+
+  it('nur sichtbare Menschen ohne automatische Konten, nach Punkten; Communities aus den Kanten', () => {
+    const l = personenAus(k);
+    expect(l.map((x) => x.p.name)).toEqual(['Bert', 'Anna']);
+    expect(l[0].comms.map((c) => c.pk).toSorted()).toEqual([C, C2].toSorted());
+    expect(l[1].comms).toEqual([]);
+  });
+
+  it('Community-Auswahl zählt die Personen je Community', () => {
+    expect(communityWahl(k, personenAus(k)).map((x) => x[2])).toEqual([1, 1]);
+  });
+});
+
+describe('Abfrage wie im Prototyp', () => {
+  it('bildung-kirchen.de nur mit eigener Grenze 50, nicht in der großen Kalendergruppe', () => {
+    const bk = KAL_QUELLEN.find((q) => q.name === 'bildung-kirchen.de')?.hex;
+    const mit = sucheFilter(0).filter(
+      (f) => f.kinds?.includes(31923) && f.authors?.includes(/** @type {string} */ (bk))
+    );
+    expect(mit).toEqual([expect.objectContaining({ authors: [bk], limit: 50 })]);
+  });
+});
+
+describe('matFiltern', () => {
+  const mat = (
+    /** @type {string} */ d,
+    /** @type {string} */ stufe,
+    /** @type {string} */ art
+  ) => ({
+    e: /** @type {any} */ ({
+      id: d,
+      typ: 'material',
+      pk: A,
+      ev: ev(30142, A, [
+        ['d', d],
+        ['educationalLevel:id', 'https://x/' + stufe],
+        ['educationalLevel:prefLabel:de', stufe],
+        ['learningResourceType:id', 'https://x/' + art],
+        ['learningResourceType:prefLabel:de', art]
+      ])
+    })
+  });
+  const z = [mat('1', 'Primar', 'Bild'), mat('2', 'Primar', 'Text'), mat('3', 'Sek I', 'Text')];
+
+  it('zählt Werte, filtert nach Stufe und Art', () => {
+    const r = matFiltern(z, { stufen: 'Primar', arten: 'Text' });
+    expect(r.wahl.stufen).toEqual([
+      ['Primar', 2],
+      ['Sek I', 1]
+    ]);
+    expect(r.zeilen.map((x) => x.e.id)).toEqual(['2']);
+    expect(r.alle).toBe(3);
+  });
+
+  it('ein unbekannter Wert gilt nicht', () => {
+    const r = matFiltern(z, { stufen: 'Hochschule', arten: '' });
+    expect(r.gilt.stufen).toBe('');
+    expect(r.zeilen).toHaveLength(3);
   });
 });

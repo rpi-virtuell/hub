@@ -5,7 +5,8 @@ import { FO_HEX } from '$lib/config/quellen.js';
 import { profilAus } from '$lib/helpers/profil.js';
 import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
 import { useTimeline } from '$lib/stores/timeline.svelte.js';
-import { mitgliedschaften, personFilter, ueberAus, weitereCommunities } from './logik.js';
+import { communitiesAus, communitySchluessel, personFilter, ueberAus } from './logik.js';
+import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
 
 /**
  * @param {() => string | null | undefined} getHex gültiger Hex-Schlüssel oder null
@@ -50,8 +51,30 @@ export function usePerson(getHex, { name = 'person', mehr = () => [] } = {}) {
   const kListe = $derived(eigene().find((e) => e.kind === 30000));
   const profil = $derived(k0 ? profilAus(k0) : null);
   const ueber = $derived(ueberAus(k0, k10015));
-  const comms = $derived(mitgliedschaften(kListe).filter((c) => c.hex !== getHex()));
-  const weitere = $derived(weitereCommunities(kListe));
+  // Communities außerhalb der Schlüsselliste: Namen aus ihren Profilen, fehlende in einer Abfrage nachladen.
+  const fremde = $derived(
+    communitySchluessel(kListe).filter((h) => !CO_SCHLUESSEL.some((c) => c.hex === h))
+  );
+  const fremdK0 = useTimeline(() => (fremde.length ? [{ kinds: [0], authors: fremde }] : null));
+  $effect(() => {
+    const hs = fremde;
+    const hex = getHex();
+    if (hs.length && hex)
+      untrack(() =>
+        ladeAnsicht('person:communities:' + hex, [
+          { kinds: [0], authors: hs, limit: hs.length * 2 }
+        ]).start()
+      );
+  });
+  const namen = $derived(
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- neu je Ableitung, nie verändert
+    new Map(
+      fremdK0()
+        .map((e) => /** @type {const} */ ([e.pubkey, profilAus(e)?.name || '']))
+        .filter((x) => x[1])
+    )
+  );
+  const cs = $derived(communitiesAus(kListe, namen));
 
   return {
     get stand() {
@@ -70,10 +93,10 @@ export function usePerson(getHex, { name = 'person', mehr = () => [] } = {}) {
       return ueber;
     },
     get comms() {
-      return comms;
+      return cs.comms;
     },
     get weitere() {
-      return weitere;
+      return cs.weitere;
     },
     /** Relays haben geantwortet (Gesundheitsblick oder irgendein Event der Person). */
     get antwort() {

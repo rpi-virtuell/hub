@@ -67,12 +67,15 @@ const npub = (id) => CO_SCHLUESSEL.find((c) => c.id === id)?.npub || '';
  * `wege`: Navigationspunkte der eigenen Seite je Weg (`<ding>.<weg>`), nur https. `npub`: Raum der Community in
  * dieser App. `ohne`: noch kein Schlüssel im Datenraum. `tab`: die Seite verbietet das Einbetten.
  * Die Nachbauten des Prototyps (Materialpool, relidesk, OER-Community) entfallen; der Materialpool ist `/material`.
- * @type {{ id: string, name: string, art: string[], bringt: Ding[], app?: import('$app/types').Pathname, web?: string, npub?: string,
+ * `kurz` und `unter`: Kürzel und Unterzeile der Kachel auf der Startseite.
+ * @type {{ id: string, name: string, kurz: string, unter?: string, art: string[], bringt: Ding[], app?: import('$app/types').Pathname, web?: string, npub?: string,
  *   wege?: Record<string, string>, ohne?: boolean, tab?: boolean }[]}
  */
 export const ORTE = [
   {
     id: 'materialpool',
+    kurz: 'MP',
+    unter: 'Material finden',
     name: 'Materialpool',
     art: ['Ort'],
     bringt: ['material'],
@@ -80,6 +83,8 @@ export const ORTE = [
   },
   {
     id: 'relilab',
+    kurz: 'rl',
+    unter: 'gemeinsam Material entwickeln',
     name: 'relilab',
     art: ['Community', 'Labor'],
     bringt: ['termine', 'material', 'personen'],
@@ -93,6 +98,8 @@ export const ORTE = [
   },
   {
     id: 'religlobal',
+    kurz: 'rG',
+    unter: 'Globales Lernen im RU',
     name: 'reliGlobal',
     art: ['Community'],
     bringt: ['material', 'termine'],
@@ -106,10 +113,13 @@ export const ORTE = [
   },
   {
     id: 'konfi',
+    kurz: 'KA',
+    unter: 'konfi-arbeit.de',
     name: 'Konfiarbeit EKD',
     art: ['Community'],
     bringt: ['termine', 'material'],
     web: 'https://konfi-arbeit.de/',
+    npub: 'npub1jt62efpmw02uuj58fqzgss2nxe2wvsjx48x6etvdrpa4prtp8l2s0zld3w',
     wege: {
       'material.finden': 'https://konfi-arbeit.de/category/praxismaterial/',
       'termine.finden': 'https://konfi-arbeit.de/category/veranstaltungen/',
@@ -118,6 +128,7 @@ export const ORTE = [
   },
   {
     id: 'alpika-gs',
+    kurz: 'AG',
     name: 'ALPIKA Grundschule',
     art: ['Community'],
     bringt: [],
@@ -126,6 +137,8 @@ export const ORTE = [
   },
   {
     id: 'oer-community',
+    kurz: 'OC',
+    unter: 'Schaufenster des Projekts FOERBICO',
     name: 'OER-Community',
     art: ['Projekt'],
     bringt: ['news', 'termine', 'personen'],
@@ -133,6 +146,8 @@ export const ORTE = [
   },
   {
     id: 'narrt',
+    kurz: 'na',
+    unter: 'antisemitismus- und rassismuskritisch',
     name: 'narrt',
     art: ['Community'],
     bringt: ['termine', 'material', 'personen'],
@@ -142,6 +157,8 @@ export const ORTE = [
   },
   {
     id: 'relimentar',
+    kurz: 're',
+    unter: 'Elementarpädagogik',
     name: 'relimentar',
     art: ['Community'],
     bringt: ['material', 'termine'],

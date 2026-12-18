@@ -2,11 +2,11 @@
 // index.html: bzLaden, bzBauen, bzPunkte, ozSichtbar, ozListeTyp, ozAehnlich, ozPasst, ozSatz). Alles rein, ohne Netz.
 import { CO_SCHLUESSEL, FO_HEX, KAL_QUELLEN, PERSONEN_LISTE } from '$lib/config/quellen.js';
 import { aTagLesen, naddrFuer, npubFuer, repostZiel } from '$lib/helpers/adresse.js';
-import { labelFilter, labelLesen } from '$lib/communities/art.js';
 import { materialAus } from '$lib/helpers/amb.js';
 import { kalenderFilter } from '$lib/termine/kalender.js';
 import { istHex64, tagWert, tagWerte, zeitWert } from '$lib/helpers/tags.js';
 import { unique } from '$lib/helpers/unique.js';
+import { labelFilter, labelLesen } from '$lib/communities/art.js';
 
 /**
  * @typedef {import('nostr-tools').Event} NostrEvent
@@ -98,8 +98,8 @@ function neueste(liste) {
 }
 
 /**
- * Events der Ansicht als Quellen für bzBauen. Personen-Liste: die neueste von einem der beiden erlaubten Autoren;
- * Communities: die festen und die vom Hub-Konto eingeordneten Autoren einer Definition (kind 10222).
+ * Events der Ansicht als Quellen für bzBauen. Personen-Liste: die neueste von einem der beiden erlaubten Autoren.
+ * Communities (cyMitArt): die Hub-Schlüssel und Autoren einer Definition (10222), die das Hub-Konto eingeordnet hat.
  * @param {NostrEvent[]} events
  * @returns {Quellen}
  */
@@ -123,12 +123,11 @@ export function quellenAus(events) {
     zusagen: art([31925]),
     reaktionen: art([7]),
     personenListe: liste ? unique(tagWerte(liste, 'p').filter(istHex64)) : [],
-    // Nur Communities, die das Hub-Konto eingeordnet hat (cyMitArt), dazu die festen.
     communities: unique([
       ...HUB,
       ...art([10222])
         .map((e) => e.pubkey)
-        .filter((pk) => label.get(pk)?.length)
+        .filter((h) => label.get(h)?.length)
     ]).filter(istHex64)
   };
 }
@@ -545,4 +544,46 @@ export function matFiltern(zeilen, f) {
     gilt,
     alle: zeilen.length
   };
+}
+
+/** Konten, die das Team aus der Personen-Ansicht nimmt, weil sie nicht zu religionsbezogener Bildung gehören (Hex; ADR-0017). */
+export const PERSONEN_AUS = /** @type {string[]} */ ([]);
+
+/**
+ * Alle Personen des Gefüges (peRender, ADR-0017): sichtbar (Profilname und mindestens eine Kante), nicht
+ * ausgenommen, kein automatisches Konto; nach Punkten, dann Name. Je Person ihre Communities aus den Kanten.
+ * @param {Kontext} k
+ * @returns {{ e: Ent, p: Profil, comms: Ent[] }[]}
+ */
+export function personenAus(k) {
+  const alle = [...k.g.ents.values()].filter(
+    (e) => e.typ === 'person' && sichtbar(k, e) && !PERSONEN_AUS.includes(e.pk)
+  );
+  return sortiert(k, alle, 'person')
+    .map((e) => ({ e, p: k.profile.get(e.pk), comms: nachbarn(k.g, e.id, 'community') }))
+    .filter((x) => !!x.p && !x.p.bot)
+    .map((x) => ({ ...x, p: /** @type {Profil} */ (x.p) }));
+}
+
+/**
+ * Auswahl „Community“ über den Personen (cFilterListe): [Kennung, Name, Zahl], die meisten zuerst.
+ * @param {Kontext} k @param {{ comms: Ent[] }[]} personen
+ * @returns {[string, string, number][]}
+ */
+export function communityWahl(k, personen) {
+  /** @type {Map<string, number>} */
+  const zahl = new Map();
+  personen.forEach((x) =>
+    unique(x.comms.map((c) => c.id)).forEach((id) => zahl.set(id, (zahl.get(id) || 0) + 1))
+  );
+  return [...zahl]
+    .map(
+      ([id, z]) =>
+        /** @type {[string, string, number]} */ ([
+          id,
+          name(k, /** @type {Ent} */ (k.g.ents.get(id))),
+          z
+        ])
+    )
+    .sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1], 'de'));
 }

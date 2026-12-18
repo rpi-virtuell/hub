@@ -103,3 +103,21 @@ export function kurzHash(adressen) {
   }
   return h.toString(36);
 }
+
+/**
+ * Feed einer Community (index.html: crLaden): was mit ihr geteilt wurde und was ihr Schlüssel selbst
+ * veröffentlicht hat, je Adresse einmal (das geteilte Event behält seinen Teiler), neueste zuerst.
+ * @param {Eintrag[]} geteilt
+ * @param {Eintrag[]} eigene
+ * @returns {Eintrag[]}
+ */
+export function feedEintraege(geteilt, eigene) {
+  /** @type {Map<string, Eintrag>} */
+  const je = new Map();
+  for (const e of [...geteilt, ...eigene]) {
+    const alt = je.get(e.adr);
+    if (!alt) je.set(e.adr, e);
+    else if (!alt.ev && e.ev) je.set(e.adr, { ...alt, ev: e.ev });
+  }
+  return [...je.values()].sort((a, b) => b.zeit - a.zeit);
+}

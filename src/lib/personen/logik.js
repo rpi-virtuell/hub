@@ -1,79 +1,31 @@
-// Personen, Person und „Gerade im Gespräch“ (index.html: peLaden, prOpen, grLesen). Rein, ohne Netz.
-import { CO_SCHLUESSEL, FO_HEX, PERSONEN_LISTE } from '$lib/config/quellen.js';
+// Person und „Gerade im Gespräch“ (index.html: peLaden, prOpen, grLesen). Rein, ohne Netz.
+import { CO_SCHLUESSEL, FO_HEX } from '$lib/config/quellen.js';
+import { npubFuer } from '$lib/helpers/adresse.js';
 import { istHex64, tagWert, tagWerte } from '$lib/helpers/tags.js';
 import { unique } from '$lib/helpers/unique.js';
 
 /** @typedef {{ pubkey: string, kind: number, created_at: number, content: string, tags: string[][] }} Ev */
 
-/** Abfrage 1 der Personen: die Liste und ein Gesundheitsblick (Profile der Community-Schlüssel). */
-export const LISTE_FILTER = [
-  { kinds: [30000], authors: PERSONEN_LISTE.autoren, '#d': [PERSONEN_LISTE.d], limit: 2 },
-  { kinds: [0], authors: CO_SCHLUESSEL.map((c) => c.hex), limit: 5 }
-];
+/** Schlüssel der Communities einer Mitgliedsliste (`d=communities`), ohne den eigenen. @param {Ev | null | undefined} ev */
+export const communitySchluessel = (ev) =>
+  ev ? unique(tagWerte(ev, 'p').filter(istHex64)).filter((h) => h !== ev.pubkey) : [];
 
 /**
- * Die gültige Personen-Liste: nur von den festen Autoren, bei beiden die neuere; sonst null.
- * @param {Ev[]} events
- */
-export function listeWaehlen(events) {
-  return (
-    events
-      .filter(
-        (e) =>
-          e.kind === 30000 &&
-          PERSONEN_LISTE.autoren.includes(e.pubkey) &&
-          tagWert(e, 'd') === PERSONEN_LISTE.d
-      )
-      .toSorted((a, b) => b.created_at - a.created_at)[0] || null
-  );
-}
-
-/** Gültige Hex-Schlüssel der Liste, ohne Doppelte, höchstens 150. @param {Ev} liste */
-export const listeSchluessel = (liste) =>
-  unique(tagWerte(liste, 'p').filter(istHex64)).slice(0, 150);
-
-/** Abfrage 2 der Personen: Profile und Mitgliedschaften der Genannten. @param {string[]} pks */
-export const profilFilter = (pks) => [
-  { kinds: [0], authors: pks },
-  { kinds: [30000], authors: pks, '#d': ['communities'] }
-];
-
-/** Kurzer, fester Name für eine Menge von Schlüsseln (für den Namen der Ansicht). @param {string[]} pks */
-export function kurzHash(pks) {
-  let h = 5381;
-  for (const c of pks.toSorted().join('')) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
-  return (h >>> 0).toString(36);
-}
-
-/**
- * Hub-Communities einer Mitgliedsliste (`d=communities`); unbekannte zählen nicht.
+ * Communities einer Mitgliedsliste mit Namen (prOpen, coName): Hub-Communities aus der Schlüsselliste, andere aus
+ * ihrem Profil; ohne Namen zählen sie nur mit.
  * @param {Ev | null | undefined} ev
- * @returns {typeof CO_SCHLUESSEL}
+ * @param {Map<string, string>} namen Hex → Profilname
  */
-export function mitgliedschaften(ev) {
-  if (!ev) return [];
-  return unique(tagWerte(ev, 'p'))
-    .map((h) => CO_SCHLUESSEL.find((c) => c.hex === h))
-    .filter((c) => c !== undefined);
-}
-
-/** Wie viele Communities der Liste die Seite nicht kennt (ohne den eigenen Schlüssel). @param {Ev | null | undefined} ev */
-export const weitereCommunities = (ev) =>
-  ev
-    ? unique(tagWerte(ev, 'p').filter(istHex64)).filter(
-        (h) => h !== ev.pubkey && !CO_SCHLUESSEL.some((c) => c.hex === h)
-      ).length
-    : 0;
-
-/** Neuestes Event je Autor. @param {Ev[]} events @returns {Map<string, Ev>} */
-export function neuesteJeAutor(events) {
-  /** @type {Map<string, Ev>} */
-  const m = new Map();
-  for (const e of events) {
-    const alt = m.get(e.pubkey);
-    if (!alt || e.created_at > alt.created_at) m.set(e.pubkey, e);
+export function communitiesAus(ev, namen) {
+  /** @type {{ hex: string, npub: string, name: string }[]} */
+  const comms = [];
+  let weitere = 0;
+  for (const h of communitySchluessel(ev)) {
+    const name = CO_SCHLUESSEL.find((c) => c.hex === h)?.name || namen.get(h);
+    if (name) comms.push({ hex: h, npub: npubFuer(h), name });
+    else weitere++;
   }
-  return m;
+  return { comms, weitere };
 }
 
 /** Die eine Abfrage der Profilseite (auch für die Kontakt-Voransicht). @param {string} hex */

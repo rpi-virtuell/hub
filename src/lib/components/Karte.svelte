@@ -54,9 +54,10 @@
     background: var(--line);
   }
   .innen {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     padding: 16px 18px;
   }
   .innen :global(b) {

@@ -6,15 +6,14 @@
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
   import { useProfile, useTimeline } from '$lib/stores/timeline.svelte.js';
   import { naddrLesen } from '$lib/material/naddr.js';
-  import { absenderName, communitiesVon, newsZeit } from '$lib/news/news.js';
+  import { absenderName, newsZeit } from '$lib/news/news.js';
   import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
   import { npubFuer } from '$lib/helpers/adresse.js';
-  import { datumKurz } from '$lib/helpers/datum.js';
+  import { datumLang } from '$lib/helpers/datum.js';
   import { mdSeite } from '$lib/helpers/markdown.js';
   import { sichereUrl } from '$lib/helpers/sichere-url.js';
   import { tagWert } from '$lib/helpers/tags.js';
   import Seite from '$lib/components/Seite.svelte';
-  import Knopf from '$lib/components/Knopf.svelte';
 
   const adr = $derived(naddrLesen(page.params.naddr, 30023));
   const filter = $derived(adr ? [{ kinds: [30023], authors: [adr.pk], '#d': [adr.d] }] : null);
@@ -49,10 +48,12 @@
       ? 'Beitrag'
       : 'Beitrag nicht gefunden'}
   ding="news"
+  tun
+  zahl={ev ? 'Beitrag' : ''}
   stand={ansicht?.stand}
   erneut={ansicht?.start}
 >
-  <p class="zurueck"><Knopf variante="leise" ding="news" href="/news">‹ Alle News</Knopf></p>
+  <p class="zurueck"><a href={resolve('/news')}>‹ Alle News</a></p>
   {#if ev}
     <article>
       <p class="meta">
@@ -61,10 +62,7 @@
             ? resolve('/communities/[npub]', { npub: absenderNpub })
             : resolve('/personen/[npub]', { npub: absenderNpub })}>{name || 'Zur Person'}</a
         >
-        · {datumKurz(newsZeit(ev))}
-        {#each communitiesVon(ev) as c (c.id)}
-          · <a href={resolve('/communities/[npub]', { npub: c.npub })}>{c.name}</a>
-        {/each}
+        · {datumLang(newsZeit(ev))}
       </p>
       {#if bild}<img class="kopfbild" src={bild} alt="" />{/if}
       <!-- mdSeite maskiert zuerst und lässt nur http(s)-Adressen durch -->
@@ -85,6 +83,14 @@
 <style>
   .zurueck {
     margin: 0 0 12px;
+  }
+  .zurueck a {
+    color: var(--nx-news);
+    font-weight: 600;
+  }
+  .zurueck a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
   }
   article {
     max-width: 760px;

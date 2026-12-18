@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aufloesen, eigeneEintraege, katalogListen, kurzHash } from '../katalog.js';
+import { aufloesen, eigeneEintraege, feedEintraege, katalogListen, kurzHash } from '../katalog.js';
 
 const co = 'cc'.repeat(32);
 const pk = 'aa'.repeat(32);
@@ -82,5 +82,18 @@ describe('eigeneEintraege und kurzHash', () => {
   it('Hash hängt nicht an der Reihenfolge', () => {
     expect(kurzHash(['a', 'b'])).toBe(kurzHash(['b', 'a']));
     expect(kurzHash(['a', 'b'])).not.toBe(kurzHash(['a', 'c']));
+  });
+});
+
+describe('feedEintraege', () => {
+  it('geteilt und eigen je Adresse einmal, Teiler bleibt, Event ergänzt, neueste zuerst', () => {
+    const eigen = ev({ kind: 30023, pubkey: co, created_at: 5, tags: [['d', 'x']] });
+    const neu = ev({ kind: 30142, pubkey: co, created_at: 8, tags: [['d', 'm']] });
+    const geteilt = [
+      { adr: `30023:${co}:x`, kind: 30023, pk: co, d: 'x', ev: null, geteilt: pk, zeit: 7 }
+    ];
+    const f = feedEintraege(geteilt, eigeneEintraege([eigen, neu], co));
+    expect(f.map((e) => e.adr)).toEqual([`30142:${co}:m`, `30023:${co}:x`]);
+    expect(f[1]).toMatchObject({ geteilt: pk, ev: eigen, zeit: 7 });
   });
 });

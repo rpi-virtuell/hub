@@ -503,6 +503,19 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Knöpfe im Kelch kleiner, wie .bl-cc .an-knopf im Prototyp */
+  .cc :global(.aktion button:not(.an)) {
+    min-height: 34px;
+    padding: 4px 14px;
+    font-size: 13.5px;
+  }
+  .cc :global(.aktion small) {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+  .cc :global(.aktion + .aktion small) {
+    display: none;
+  }
   .gross {
     font: 600 44px/1 var(--font-schmal);
     color: var(--x-hub);
