@@ -18,9 +18,9 @@
     sammlungQuery,
     shortcodeAus
   } from '$lib/material/sammlung.js';
-  import { ANMELDUNG } from '$lib/material/aktionen.js';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import MaterialKarte from '$lib/components/MaterialKarte.svelte';
 
   /** @typedef {import('$lib/material/sammlung.js').Filter} Filter */
@@ -218,8 +218,11 @@
       >Filter kopieren</Knopf
     >
     <p>
-      <Knopf ding="material" disabled>Als Nostr-Liste speichern</Knopf>
-      {ANMELDUNG}.
+      <AktionKnopf
+        was="sammlung"
+        ziel={{ f, adressen: treffer.map((x) => materialAdresse(x.ev)) }}
+        ding="material"
+      />
     </p>
     <p>Ein Feed zu einem beliebigen Filter braucht einen Server; hier gibt es keinen.</p>
   </details>

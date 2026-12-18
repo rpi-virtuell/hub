@@ -7,6 +7,8 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import Seite from '$lib/components/Seite.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
+  import { istHex64 } from '$lib/helpers/tags.js';
   import { profilAus } from '$lib/helpers/profil.js';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
   import { useTimeline } from '$lib/stores/timeline.svelte.js';
@@ -254,7 +256,25 @@
     {/if}
   </div>
 
-  <SucheBlume {blaetter} {kelch} onwaehle={waehle} />
+  <SucheBlume {blaetter} {kelch} onwaehle={waehle}>
+    {#snippet aktion()}
+      {#if wahl}
+        {#key wahl.id}
+          {@const ding = gf.BLATT_DING[gf.blattVon(wahl)]}
+          {#if wahl.typ === 'person' && istHex64(wahl.pk)}
+            <AktionKnopf was="folgen" ziel={wahl.pk} name={gf.name(k, wahl)} {ding} />
+          {:else if wahl.typ === 'community' && istHex64(wahl.pk)}
+            <AktionKnopf was="beitreten" ziel={wahl.pk} name={gf.name(k, wahl)} {ding} />
+          {:else if wahl.typ === 'event' && wahl.ev}
+            <AktionKnopf was="zusagen" ziel={wahl.ev} {ding} />
+            <AktionKnopf was="vielleicht" ziel={wahl.ev} {ding} />
+          {:else if wahl.typ === 'material' && wahl.ev}
+            <AktionKnopf was="gefaellt" ziel={wahl.ev} {ding} />
+          {/if}
+        {/key}
+      {/if}
+    {/snippet}
+  </SucheBlume>
 </Seite>
 
 <style>

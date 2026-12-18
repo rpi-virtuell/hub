@@ -13,9 +13,10 @@
    */
 
   /**
-   * @type {{ blaetter: BlattDaten[], kelch: Kelch, onwaehle: (id: string) => void }}
+   * `aktion`: was man mit dem Gewählten tun kann; kommt von der Seite, damit die Blume ohne Store bleibt.
+   * @type {{ blaetter: BlattDaten[], kelch: Kelch, onwaehle: (id: string) => void, aktion?: import('svelte').Snippet }}
    */
-  let { blaetter, kelch, onwaehle } = $props();
+  let { blaetter, kelch, onwaehle, aktion } = $props();
 
   const MAX = 60;
   const formen = Object.fromEntries(Object.entries(WINKEL).map(([k, w]) => [k, blattForm(w)]));
@@ -74,6 +75,7 @@
         <h2>{kelch.name}</h2>
         {#if kelch.satz}<span class="stat">{kelch.satz}</span>{/if}
         {#if kelch.href}<a class="mehr" href={kelch.href}>Ansehen ›</a>{/if}
+        {@render aktion?.()}
       {:else}
         <span class="gross">{kelch.anzahl ?? 0}</span>
         <h2>Einträge im Netzwerk</h2>
