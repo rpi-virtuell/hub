@@ -65,4 +65,9 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* Die Leiste ist dunkel; unter dem Abdunkeln eines Dialogs fiele das kaum auf, darum blasst sie dann aus. */
+  :global(body:has(dialog[open])) .ort-zeile {
+    opacity: 0.35;
+    transition: opacity 0.15s;
+  }
 </style>
