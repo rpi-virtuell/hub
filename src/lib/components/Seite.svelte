@@ -19,12 +19,15 @@
    */
   let { titel, ding = '', stand, erneut, zahl = '', tun = false, leit = '', children } = $props();
 
-  // index.html TUN: was man auf der Seite des Dings tun kann
+  // index.html TUN: was man auf der Seite des Dings tun kann; „communities“ trägt nur die Aktivitäten (mitmachen)
   const TUN = /** @type {const} */ ({
     termine: ['Termine', 'termin', 'veröffentlichen'],
-    news: ['News', 'beitrag', 'Beitrag schreiben']
+    news: ['News', 'beitrag', 'Beitrag schreiben'],
+    communities: ['Aktivitäten', 'beitrag', 'Beitrag schreiben']
   });
-  const t = $derived(tun && (ding === 'termine' || ding === 'news') ? TUN[ding] : null);
+  const t = $derived(
+    tun && (ding === 'termine' || ding === 'news' || ding === 'communities') ? TUN[ding] : null
+  );
 </script>
 
 <section
