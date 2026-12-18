@@ -115,6 +115,7 @@
     const d = e.typ === 'event' && e.start ? new Date(e.start * 1000) : null;
     return {
       id: e.id,
+      typ: e.typ,
       name: gf.name(k, e),
       note: note || gf.kurzangabe(k, e),
       bild: bild(e),
@@ -123,9 +124,15 @@
     };
   }
 
+  // Filter im Materialblatt: gilt für die Sitzung der Seite, nicht in der Adresse (wie im Prototyp).
+  let matF = $state({ stufen: '', arten: '' });
+
   const blaetter = $derived(
     gf.BLAETTER.map((blatt) => {
-      const l = gf.blattListe(k, blatt, { wahl, q });
+      const roh = gf.blattListe(k, blatt, { wahl, q });
+      const mf = blatt === 'material' ? gf.matFiltern(roh.zeilen, matF) : null;
+      const l = mf ? { ...roh, zeilen: mf.zeilen } : roh;
+      const aktiv = !!(mf && (mf.gilt.stufen || mf.gilt.arten));
       const titel = gf.BLATT_NAME[blatt];
       const nm = wahl ? gf.name(k, wahl) : '';
       return {
@@ -144,8 +151,9 @@
               : l.art === 'aehnlich'
                 ? `Direkt oder über Gemeinsames verbunden mit „${nm}“`
                 : `Verbunden mit „${nm}“`,
-        leer:
-          l.art === 'treffer'
+        leer: aktiv
+          ? 'Kein Material mit diesem Filter.'
+          : l.art === 'treffer'
             ? 'Hier kein Treffer.'
             : !wahl
               ? ansicht.stand.art === 'laedt'
@@ -154,7 +162,22 @@
               : l.art === 'aehnlich'
                 ? `Keine ähnlich Verbundenen in ${titel}.`
                 : `Keine Verbindung zu „${nm}“.`,
-        zeilen: l.zeilen.map((z) => zeile(z.e, z.note))
+        zeilen: l.zeilen.map((z) => zeile(z.e, z.note)),
+        filter:
+          mf && (mf.alle > 8 || aktiv)
+            ? {
+                aktiv,
+                alle: mf.alle,
+                felder: /** @type {const} */ ([
+                  ['stufen', 'Stufe'],
+                  ['arten', 'Art']
+                ])
+                  .filter(([f]) => mf.wahl[f].length >= 2 || mf.gilt[f])
+                  .map(([f, wort]) => ({ k: f, wort, wert: mf.gilt[f], werte: mf.wahl[f] })),
+                /** @param {string} f @param {string} wert */
+                setze: (f, wert) => (matF = { ...matF, [f]: wert })
+              }
+            : undefined
       };
     })
   );
@@ -167,6 +190,7 @@
       ding: gf.BLATT_DING[gf.blattVon(wahl)],
       art: `${gf.BLATT_NAME[gf.blattVon(wahl)]} · ${gf.kurzangabe(k, wahl)}`,
       name: gf.name(k, wahl),
+      marke: wahl.typ === 'event' ? undefined : zeile(wahl),
       satz: gf.satz(k, wahl) || gf.zahlen(k, wahl).join(' · ') || 'Noch keine Verbindungen',
       href: pfad ? resolve(pfad) : ''
     };
@@ -190,102 +214,126 @@
   }}
 />
 
-<Seite titel="Vernetzte Suche" stand={ansicht.stand} erneut={ansicht.start}>
-  <p class="sub">
-    Im Kelch liegt, was du gewählt hast. Die Blätter ringsum zeigen, womit es verbunden ist. Tippe
-    einen Eintrag an, um ihn in den Kelch zu holen, oder suche im Feld über der Blume.
-  </p>
-  {#if ansicht.stand.art !== 'laedt' && g.ents.size}
-    <p class="zahlen">{sichtbare} Einträge · {kanten} Kanten · ohne Rollenprüfung</p>
-  {/if}
+<div class="oz">
+  <Seite
+    titel="Vernetzte Suche"
+    stand={ansicht.stand}
+    erneut={ansicht.start}
+    zahl={g.ents.size ? `${sichtbare} Einträge · ${kanten} Kanten · ohne Rollenprüfung` : ''}
+  >
+    <p class="sub">
+      Im Kelch liegt, was du gewählt hast. Die Blätter ringsum zeigen, womit es verbunden ist. Tippe
+      einen Eintrag an, um ihn in den Kelch zu holen, oder suche im Feld über der Blume.
+    </p>
 
-  {#if weg.length}
-    <nav class="weg" aria-label="Bisheriger Weg">
-      <span class="lbl">Weg:</span>
-      {#each weg as id, i (i)}
-        {@const e = g.ents.get(id)}
-        {#if e}
-          {#if i}<span aria-hidden="true">›</span>{/if}
-          <button
-            type="button"
-            class="chip"
-            style:--c="var(--n-{gf.BLATT_DING[gf.blattVon(e)]})"
-            aria-current={i === weg.length - 1 && id === adresse.wahl ? 'true' : undefined}
-            onclick={() => {
-              if (i === weg.length - 1 && id === adresse.wahl) return;
-              weg = weg.slice(0, i);
-              geheZu({ q: eingabe, wahl: id }, false);
-            }}><i></i>{gf.name(k, e)}</button
-          >
-        {/if}
-      {/each}
-    </nav>
-  {/if}
-  <p class="sr" role="status">{meldung}</p>
-
-  <div class="such">
-    <label class="sr" for="suche-feld">Im ganzen Netzwerk suchen</label>
-    <input
-      id="suche-feld"
-      type="search"
-      autocomplete="off"
-      maxlength="200"
-      placeholder="Name, Titel oder Thema …"
-      bind:value={eingabe}
-      oninput={tippen}
-      onkeydown={(e) => {
-        if (e.key === 'Enter' && q.length >= 2 && trefferListe.length) {
-          e.preventDefault();
-          const id = trefferListe[0].id;
-          eingabe = '';
-          geheZu({ wahl: id }, false);
-        }
-      }}
-    />
-    <span class="treffer" role="status">
-      {#if !wahl && q.length >= 2}
-        {trefferListe.length
-          ? `${trefferListe.length} Treffer in den Blättern. Die Eingabetaste wählt den ersten.`
-          : 'Kein Treffer. Versuch ein anderes Wort.'}
-      {/if}
-    </span>
-    {#if wahl}
-      <button type="button" class="aufheben" onclick={() => waehle(adresse.wahl)}
-        >Auswahl aufheben ✕</button
-      >
-    {/if}
-  </div>
-
-  <SucheBlume {blaetter} {kelch} onwaehle={waehle}>
-    {#snippet aktion()}
-      {#if wahl}
-        {#key wahl.id}
-          {@const ding = gf.BLATT_DING[gf.blattVon(wahl)]}
-          {#if wahl.typ === 'person' && istHex64(wahl.pk)}
-            <AktionKnopf was="folgen" ziel={wahl.pk} name={gf.name(k, wahl)} {ding} />
-          {:else if wahl.typ === 'community' && istHex64(wahl.pk)}
-            <AktionKnopf was="beitreten" ziel={wahl.pk} name={gf.name(k, wahl)} {ding} />
-          {:else if wahl.typ === 'event' && wahl.ev}
-            <AktionKnopf was="zusagen" ziel={wahl.ev} {ding} />
-            <AktionKnopf was="vielleicht" ziel={wahl.ev} {ding} />
-          {:else if wahl.typ === 'material' && wahl.ev}
-            <AktionKnopf was="gefaellt" ziel={wahl.ev} {ding} />
+    {#if weg.length}
+      <nav class="weg" aria-label="Bisheriger Weg">
+        <span class="lbl">Weg:</span>
+        {#each weg as id, i (i)}
+          {@const e = g.ents.get(id)}
+          {#if e}
+            {#if i}<span class="sep" aria-hidden="true">›</span>{/if}
+            <button
+              type="button"
+              class="chip"
+              title={gf.name(k, e)}
+              style:--c="var(--n-{gf.BLATT_DING[gf.blattVon(e)]})"
+              style:--x="var(--nx-{gf.BLATT_DING[gf.blattVon(e)]})"
+              style:--t="var(--nt-{gf.BLATT_DING[gf.blattVon(e)]})"
+              aria-current={i === weg.length - 1 && id === adresse.wahl ? 'true' : undefined}
+              onclick={() => {
+                if (i === weg.length - 1 && id === adresse.wahl) return;
+                weg = weg.slice(0, i);
+                geheZu({ q: eingabe, wahl: id }, false);
+              }}><i></i><span>{gf.name(k, e)}</span></button
+            >
           {/if}
-        {/key}
+        {/each}
+      </nav>
+    {/if}
+    <p class="sr" role="status">{meldung}</p>
+
+    <div class="such">
+      <div class="feld">
+        <label class="sr" for="suche-feld">Im ganzen Netzwerk suchen</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg
+        >
+        <input
+          id="suche-feld"
+          type="search"
+          autocomplete="off"
+          maxlength="200"
+          placeholder="Name, Titel oder Thema …"
+          bind:value={eingabe}
+          oninput={tippen}
+          onkeydown={(e) => {
+            if (e.key === 'Enter' && q.length >= 2 && trefferListe.length) {
+              e.preventDefault();
+              const id = trefferListe[0].id;
+              eingabe = '';
+              geheZu({ wahl: id }, false);
+            }
+          }}
+        />
+      </div>
+      <span class="treffer" role="status">
+        {#if !wahl && q.length >= 2}
+          {trefferListe.length
+            ? `${trefferListe.length} Treffer in den Blättern. Die Eingabetaste wählt den ersten.`
+            : 'Kein Treffer. Versuch ein anderes Wort.'}
+        {/if}
+      </span>
+      {#if wahl}
+        <button type="button" class="aufheben" onclick={() => waehle(adresse.wahl)}
+          >Auswahl aufheben ✕</button
+        >
       {/if}
-    {/snippet}
-  </SucheBlume>
-</Seite>
+    </div>
+
+    <SucheBlume {blaetter} {kelch} onwaehle={waehle}>
+      {#snippet aktion()}
+        {#if wahl}
+          {#key wahl.id}
+            {@const ding = gf.BLATT_DING[gf.blattVon(wahl)]}
+            {#if wahl.typ === 'person' && istHex64(wahl.pk)}
+              <AktionKnopf was="folgen" ziel={wahl.pk} name={gf.name(k, wahl)} {ding} />
+            {:else if wahl.typ === 'community' && istHex64(wahl.pk)}
+              <AktionKnopf was="beitreten" ziel={wahl.pk} name={gf.name(k, wahl)} {ding} />
+            {:else if wahl.typ === 'event' && wahl.ev}
+              <AktionKnopf was="zusagen" ziel={wahl.ev} {ding} />
+              <AktionKnopf was="vielleicht" ziel={wahl.ev} {ding} />
+            {:else if wahl.typ === 'material' && wahl.ev}
+              <AktionKnopf was="gefaellt" ziel={wahl.ev} {ding} />
+            {/if}
+          {/key}
+        {/if}
+      {/snippet}
+    </SucheBlume>
+  </Seite>
+</div>
 
 <style>
-  .sub {
-    max-width: 72ch;
-    margin: 0 0 8px;
-    color: var(--muted);
+  /* Wie .oz-wrap im Prototyp: breitere Spalte, Titel schmal und dunkel (nur diese Ansicht) */
+  .oz :global(.spalte) {
+    max-width: 1180px;
   }
-  .zahlen {
-    margin: 0 0 12px;
-    font: 500 14px var(--font-schmal);
+  .oz :global(.spalte > header h1) {
+    margin: 10px 0 8px;
+    font: 600 46px/1 var(--font-schmal);
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .oz :global(.spalte > header h1) {
+      font-size: 38px;
+    }
+  }
+  .oz :global(.spalte > header) {
+    margin-bottom: 0;
+  }
+  .sub {
+    max-width: 62ch;
+    margin: 0 0 14px;
     color: var(--muted);
   }
   .sr {
@@ -301,68 +349,111 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin: 0 0 12px;
-    font-size: 14px;
+    min-height: 34px;
+    margin: 0 0 4px;
+  }
+  .lbl {
+    margin-right: 2px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .sep {
+    font-weight: 700;
     color: var(--muted);
   }
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    max-width: 220px;
-    padding: 3px 10px;
-    border: 1.5px solid var(--line);
+    max-width: 230px;
+    padding: 3px 11px 3px 9px;
+    border: 1.5px solid transparent;
     border-radius: 999px;
-    background: var(--card);
-    color: var(--ink);
+    background: var(--t);
+    color: var(--x);
     font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    cursor: pointer;
   }
   .chip i {
-    flex: none;
-    width: 9px;
+    flex: 0 0 9px;
     height: 9px;
     border-radius: 50%;
     background: var(--c);
   }
   .chip[aria-current] {
     border-color: var(--c);
-    font-weight: 600;
+    cursor: default;
+  }
+  .chip:focus-visible,
+  .aufheben:focus-visible {
+    outline: 3px solid var(--c-hub);
+    outline-offset: -2px;
   }
   .such {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 14px;
-    margin: 0 0 18px;
+    gap: 8px 12px;
+    margin: 0 0 12px;
   }
-  .such input {
-    flex: 1 1 320px;
-    max-width: 560px;
-    padding: 12px 18px;
-    border: 1.5px solid var(--line);
+  .feld {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 420px;
+  }
+  .feld svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--x-hub);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .feld input {
+    width: 100%;
+    padding: 8px 14px 8px 38px;
+    border: 2px solid color-mix(in srgb, var(--x-hub) 35%, transparent);
     border-radius: 999px;
     background: var(--card);
     color: var(--ink);
     font: inherit;
-    font-size: 17px;
+    font-size: 15.5px;
   }
-  .such input:focus-visible {
-    outline: 3px solid var(--c-hub);
-    outline-offset: 2px;
+  .feld input:focus {
+    border-color: var(--c-hub);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-hub) 18%, transparent);
   }
   .treffer {
     font-size: 14px;
     color: var(--muted);
   }
   .aufheben {
-    border: 0;
-    background: none;
-    font: 600 15px var(--font-text);
-    color: var(--x-hub);
+    margin-left: auto;
+    padding: 2px 11px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
+  }
+  .aufheben:hover {
+    border-color: var(--c-hub);
   }
 </style>
