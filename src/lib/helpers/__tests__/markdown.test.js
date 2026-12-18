@@ -19,7 +19,9 @@ describe('mdSeite', () => {
     expect(out).toMatch(/<blockquote>Zitat<\/blockquote>/);
   });
   it('sicherer Link, unsicherer wird Text', () => {
-    expect(out).toMatch(/<a href="https:\/\/oer\.community\/x"[^>]*rel="noopener noreferrer nofollow"/);
+    expect(out).toMatch(
+      /<a href="https:\/\/oer\.community\/x"[^>]*rel="noopener noreferrer nofollow"/
+    );
     expect(out).not.toMatch(/javascript:/);
     expect(out).toMatch(/böse/);
   });

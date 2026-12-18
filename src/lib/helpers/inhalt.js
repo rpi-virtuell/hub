@@ -19,11 +19,12 @@ import { tagWert } from './tags.js';
  */
 
 // Steuerzeichen, Richtungswechsel (U+202A–202E, U+2066–2069), Nullbreiten und BOM: täuschen Adressen vor
-// eslint-disable-next-line no-control-regex -- genau diese Zeichen sollen heraus
-const UNSICHTBAR = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩﻿]/g;
-// bech32-Zeichen ohne 1, b, i, o.  ist der Platzhalter von mdSeite und gehört nie zur Adresse.
+const UNSICHTBAR =
+  // eslint-disable-next-line no-control-regex -- genau diese Zeichen sollen heraus
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+// bech32-Zeichen ohne 1, b, i, o. U+E000 ist der Platzhalter von mdSeite und gehört nie zur Adresse.
 const MUSTER =
-  /https?:\/\/[^\s<>"'`]{1,2000}|(?<![\w/])(?:nostr:)?(?:npub|nprofile|nevent|note|naddr)1[02-9ac-hj-np-z]{6,1500}/gi;
+  /https?:\/\/[^\s<>"'`\uE000]{1,2000}|(?<![\w/])(?:nostr:)?(?:npub|nprofile|nevent|note|naddr)1[02-9ac-hj-np-z]{6,1500}/gi;
 const BILD = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 
 /** Name der Art eines Verweises, wie die Oberfläche sie nennt. */

@@ -71,13 +71,14 @@ describe('zerlege', () => {
   });
 
   it('Richtungs- und Steuerzeichen fallen weg', () => {
-    const t = zerlege('https://evil.com/‮gpj.exe\u0007 und ⁦x⁩');
-    expect(JSON.stringify(t)).not.toMatch(/[‮⁦⁩\u0007]/);
+    const t = zerlege('https://evil.com/\u202Egpj.exe\u0007 und \u2066x\u2069');
+    // eslint-disable-next-line no-control-regex -- genau diese Zeichen
+    expect(JSON.stringify(t)).not.toMatch(/[\u202E\u2066\u2069\u0007]/);
     expect(t[0]).toMatchObject({ url: 'https://evil.com/gpj.exe' });
   });
 
   it('Host als Punycode', () =>
-    expect(zerlege('https://pаypal.com/')[0]).toMatchObject({ text: 'xn--pypal-4ve.com' }));
+    expect(zerlege('https://p\u0430ypal.com/')[0]).toMatchObject({ text: 'xn--pypal-4ve.com' }));
 
   it('10 000 Zeichen und lange Wiederholungen sind schnell', () => {
     const t0 = performance.now();
