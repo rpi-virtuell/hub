@@ -1,6 +1,7 @@
 <script>
   // Mein Profil (docs/daten.md „Anmeldung und Schreiben“; index.html: ichOpen, ichRender).
   // Eine Abfrage: die der Profilseite einer Person, dazu die eigenen Sammlungen (kind 30004).
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import { resolve } from '$app/paths';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
@@ -80,7 +81,7 @@
         <div>
           <p class="du">Das bist du{ich()?.kannSignieren ? '' : ' · nur ansehen'}</p>
           <h2 class="name">{p ? p.name : ich()?.npub.slice(0, 14) + '…'}</h2>
-          {#if u.about}<p class="about">{u.about}</p>{/if}
+          {#if u.about}<p class="about"><Inhalt text={u.about} /></p>{/if}
           {#if kontext.length}
             <p class="kontext">
               {#each kontext as [titel, l] (titel)}<span><b>{titel}:</b> {l.join(', ')}</span

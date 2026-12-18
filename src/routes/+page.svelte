@@ -2,6 +2,7 @@
   // Startseite (ADR-0017, ADR-0020; index.html #v-start in der Fassung rpi-virtuell: MK_CLAIM, MK_FUEHR, startSatz):
   // Suchschlitz oben, große Blume mit einem Satz je Blatt, vier Antworten, „Worum es hier geht“, „Was gerade passiert“
   // und das Ökosystem. Die Mitte der Blume ist „ich“: ohne Anmeldung öffnet sie die Anmeldung, danach das Profil.
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import Knopf from '$lib/components/Knopf.svelte';
@@ -301,7 +302,7 @@
                 <time datetime={new Date(k.akt.zeit * 1000).toISOString()}
                   >{zeitRelativ(k.akt.zeit)}</time
                 >
-              {:else if k.kurz}<span class="pc-kurz">{k.kurz}</span>{/if}
+              {:else if k.kurz}<span class="pc-kurz"><Inhalt text={k.kurz} ohneLinks /></span>{/if}
             </span>
           </div>
         {/if}

@@ -83,7 +83,8 @@ export const GESPRAECH_FILTER = [
 ];
 
 /** @param {string} t */
-const kuerzen = (t) => (t.length > 160 ? t.slice(0, 160).trimEnd() + '…' : t);
+// lang genug, dass Adressen und Nostr-Codes ganz bleiben; sichtbar sind zwei Zeilen (Gespraech.svelte)
+const kuerzen = (t) => (t.length > 1000 ? t.slice(0, 1000).trimEnd() + '…' : t);
 
 /**
  * Events des Gruppen-Relays ordnen: Kanäle (39000, ohne private, versteckte und gelöschte),
@@ -158,24 +159,4 @@ export function zeitRelativ(sek, jetzt = Date.now() / 1000) {
   if (d < 86400) return `vor ${Math.floor(d / 3600)} Std.`;
   if (d < 30 * 86400) return `vor ${Math.floor(d / 86400)} Tg.`;
   return new Date(sek * 1000).toLocaleDateString('de-DE');
-}
-
-/**
- * Kurztext einer Kanalnachricht zum Lesen: Nostr-Verweise als „(Verweis)“, Bildadressen als „(Bild)“,
- * andere Adressen nur mit ihrem Hostnamen (Links nach außen gibt es hier nicht), Leerraum zusammengezogen.
- * @param {string} text
- */
-export function gespraechText(text) {
-  return String(text || '')
-    .replace(/nostr:\S+/g, '(Verweis)')
-    .replace(/https?:\/\/\S+/g, (u) => {
-      if (/\.(png|jpe?g|gif|webp|avif|svg)(\?\S*)?$/i.test(u)) return '(Bild)';
-      try {
-        return new URL(u).hostname.replace(/^www\./, '');
-      } catch {
-        return '(Link)';
-      }
-    })
-    .replace(/\s+/g, ' ')
-    .trim();
 }

@@ -4,13 +4,14 @@
   import { resolve } from '$app/paths';
   import { eventStore } from '$lib/stores/nostr-infrastructure.svelte.js';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
-  import { useProfile, useTimeline } from '$lib/stores/timeline.svelte.js';
+  import { useProfile, useTimeline, useVerweise } from '$lib/stores/timeline.svelte.js';
   import { naddrLesen } from '$lib/material/naddr.js';
   import { absenderName, newsZeit } from '$lib/news/news.js';
   import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
   import { npubFuer } from '$lib/helpers/adresse.js';
   import { datumLang } from '$lib/helpers/datum.js';
   import { mdSeite } from '$lib/helpers/markdown.js';
+  import { verweiseAus, zerlege } from '$lib/helpers/inhalt.js';
   import { sichereUrl } from '$lib/helpers/sichere-url.js';
   import { tagWert } from '$lib/helpers/tags.js';
   import Seite from '$lib/components/Seite.svelte';
@@ -19,6 +20,7 @@
   const filter = $derived(adr ? [{ kinds: [30023], authors: [adr.pk], '#d': [adr.d] }] : null);
   const treffer = useTimeline(() => filter);
   const ev = $derived(treffer()[0]);
+  const finde = useVerweise(() => verweiseAus(zerlege(ev?.content)));
 
   let ansicht = $state.raw(/** @type {ReturnType<typeof ladeAnsicht> | null} */ (null));
   $effect(() => {
@@ -73,7 +75,7 @@
         {#if bild}<img class="kopfbild" src={bild} alt="" />{/if}
         <!-- mdSeite maskiert zuerst und lässt nur http(s)-Adressen durch -->
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        {@html mdSeite(ev.content)}
+        {@html mdSeite(ev.content, finde)}
       </article>
     {:else if laedt}
       <p class="leer">Der Beitrag wird geladen …</p>

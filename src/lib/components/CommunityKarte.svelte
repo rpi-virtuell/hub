@@ -1,4 +1,5 @@
 <script>
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
   import { npubFuer } from '$lib/helpers/adresse.js';
   import Karte from './Karte.svelte';
@@ -16,5 +17,5 @@
 
 <Karte href="/communities/{npub}" ding="communities" bild={profil?.bild}>
   <b>{name}</b>
-  {#if profil?.about}<p class="text">{profil.about}</p>{/if}
+  {#if profil?.about}<p class="text"><Inhalt text={profil.about} ohneLinks /></p>{/if}
 </Karte>

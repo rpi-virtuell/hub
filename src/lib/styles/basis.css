@@ -25,3 +25,54 @@ h3 {
   ) {
   border-radius: 0 !important;
 }
+/* Adressen und Nostr-Verweise in freiem Text (Inhalt.svelte, mdSeite): kurze Marke statt roher Zeichenkette */
+.verweis {
+  --v-c: var(--line);
+  --v-x: var(--muted);
+  display: inline;
+  padding: 0 0.35em;
+  border: 1px solid var(--v-c);
+  border-radius: 6px;
+  color: var(--v-x);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+a.verweis {
+  text-decoration: none;
+  font-weight: 600;
+}
+a.verweis:hover {
+  text-decoration: underline;
+}
+a.verweis[target='_blank']::after {
+  content: ' ↗';
+}
+a.verweis:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.verweis.v-material {
+  --v-c: var(--n-material);
+  --v-x: var(--nx-material);
+}
+.verweis.v-termine {
+  --v-c: var(--n-termine);
+  --v-x: var(--nx-termine);
+}
+.verweis.v-news {
+  --v-c: var(--n-news);
+  --v-x: var(--nx-news);
+}
+.verweis.v-communities {
+  --v-c: var(--n-communities);
+  --v-x: var(--nx-communities);
+}
+.verweis.v-personen {
+  --v-c: var(--n-personen);
+  --v-x: var(--nx-personen);
+}
+a.verweis[target='_blank'] {
+  --v-x: var(--x-hub);
+}

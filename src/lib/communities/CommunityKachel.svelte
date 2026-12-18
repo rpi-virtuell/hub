@@ -2,6 +2,7 @@
   // Kachel der Übersicht wie im Prototyp (index.html: cyCards, cyAv): vorn Zeichen, Name, Kurztext, Art und
   // Bezug zum Ort; die Rückseite dreht sich bei Maus und Fokus herein (Antippen auf Touch) und trägt Text,
   // Mitgliederzahl, den Weg in den Raum und „Beitreten“. Die Kachel selbst führt nirgends hin.
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import { resolve } from '$app/paths';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import { npubFuer } from '$lib/helpers/adresse.js';
@@ -54,7 +55,9 @@
         {/if}
       </div>
       <h3>{name}</h3>
-      <p class="bio">{kurz || 'Keine Beschreibung'}</p>
+      <p class="bio">
+        {#if kurz}<Inhalt text={kurz} ohneLinks />{:else}Keine Beschreibung{/if}
+      </p>
       {#if arten.length}
         <p class="arten">
           {#each arten as a (a)}<span>{ART_NAME[a]}</span>{/each}
@@ -71,7 +74,9 @@
         {/if}
       </div>
       <h3>{name}</h3>
-      <p class="text">{about || 'Keine Beschreibung'}</p>
+      <p class="text">
+        {#if about}<Inhalt text={about} ohneLinks />{:else}Keine Beschreibung{/if}
+      </p>
       {#if mitglieder}<p class="meta">
           {mitglieder}
           {mitglieder === 1 ? 'Mitglied' : 'Mitglieder'}

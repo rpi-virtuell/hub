@@ -7,6 +7,7 @@ import { RELAYS } from '$lib/config/relays.js';
 import { profilAus } from '$lib/helpers/profil.js';
 import { istHex64 } from '$lib/helpers/tags.js';
 import { unique } from '$lib/helpers/unique.js';
+import { filterFuer, passt } from '$lib/helpers/inhalt.js';
 
 /**
  * @typedef {import('nostr-tools').Filter} Filter
@@ -93,4 +94,39 @@ export function useProfile(getHex) {
     const h = getHex();
     return h ? profile().get(h) : undefined;
   };
+}
+
+/** Filter der Verweise, die in dieser Sitzung schon nachgefragt wurden. */
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Merkliste, nichts zeigt sie an
+const verweisGefragt = new Set();
+/** @type {Filter[]} gesammelt aus allen Texten der Ansicht, dann eine Abfrage */
+let verweisOffen = [];
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let verweisZeit;
+
+/**
+ * Events zu den Nostr-Verweisen in Texten (helpers/inhalt.js). Fragt wie `useProfileMap` nach kurzer
+ * Wartezeit nach, was der eventStore nicht hat: alle Texte einer Ansicht zusammen in einer Abfrage,
+ * nur bei den eigenen Relays (Hinweise auf fremde Relays im Code bleiben unbenutzt), je Filter einmal.
+ * @param {() => import('$lib/helpers/inhalt.js').NostrTeil[]} getVerweise
+ * @returns {(v: import('$lib/helpers/inhalt.js').NostrTeil) => NostrEvent | undefined}
+ */
+export function useVerweise(getVerweise) {
+  const filters = $derived(filterFuer(getVerweise()));
+  const events = useTimeline(() => (filters.length ? filters : null));
+
+  $effect(() => {
+    const neu = filters.filter((f) => !verweisGefragt.has(JSON.stringify(f)));
+    if (!neu.length) return;
+    for (const f of neu) verweisGefragt.add(JSON.stringify(f));
+    verweisOffen.push(...neu);
+    clearTimeout(verweisZeit);
+    verweisZeit = setTimeout(() => {
+      const fehlt = verweisOffen.filter((f) => !eventStore.getByFilters(f).length);
+      verweisOffen = [];
+      if (fehlt.length) fetchEvents(RELAYS, fehlt, { cache: true }).subscribe();
+    }, 500);
+  });
+
+  return (v) => events().find((ev) => passt(v, ev));
 }

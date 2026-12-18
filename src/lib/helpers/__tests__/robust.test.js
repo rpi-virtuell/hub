@@ -66,6 +66,6 @@ describe('mdSeite mit feindlichen Eingaben', () => {
     expect(mdSeite('a 0 b')).not.toContain('undefined');
   });
   it('Links geben die Seite nicht weiter', () => {
-    expect(mdSeite('[y](https://e.com)')).toContain('rel="noopener noreferrer"');
+    expect(mdSeite('[y](https://e.com)')).toContain('rel="noopener noreferrer nofollow"');
   });
 });
