@@ -6,7 +6,11 @@
   import { nip19 } from 'nostr-tools';
   import { eventStore } from '$lib/stores/nostr-infrastructure.svelte.js';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
-  import { useTimeline } from '$lib/stores/timeline.svelte.js';
+  import { untrack } from 'svelte';
+  import { useProfileMap, useTimeline } from '$lib/stores/timeline.svelte.js';
+  import { naddrFuer, npubFuer } from '$lib/helpers/adresse.js';
+  import { sammlungenMitFilter, sammlungKurz } from '$lib/sammlungen/logik.js';
+  import ZurSammlung from '$lib/sammlungen/ZurSammlung.svelte';
   import { FO_HEX } from '$lib/config/quellen.js';
   import { naddrLesen } from '$lib/material/naddr.js';
   import { lizenzAktionen, lizenzSatz } from '$lib/material/aktionen.js';
@@ -26,20 +30,35 @@
   const treffer = useTimeline(() => filter);
   const ev = $derived(treffer()[0]);
 
+  const adresse = $derived(adr ? `30142:${adr.pk}:${adr.d}` : '');
+
+  // Die eine Abfrage: das Material (falls der Store es nicht hat) und die Sammlungen, in denen es steht
   let ansicht = $state.raw(/** @type {ReturnType<typeof ladeAnsicht> | null} */ (null));
   $effect(() => {
     ansicht = null;
-    if (!adr || eventStore.hasReplaceable(30142, adr.pk, adr.d)) return;
+    if (!adr) return;
     const a = ladeAnsicht(`material:${adr.pk}:${adr.d}`, [
-      { kinds: [30142], '#d': [adr.d], authors: [adr.pk], limit: 2 }
+      ...(untrack(() => eventStore.hasReplaceable(30142, adr.pk, adr.d))
+        ? []
+        : [{ kinds: [30142], '#d': [adr.d], authors: [adr.pk], limit: 2 }]),
+      sammlungenMitFilter(adresse)
     ]);
     ansicht = a;
     a.start();
   });
+  const inSammlungen = useTimeline(() => (adresse ? [sammlungenMitFilter(adresse)] : null));
+  // nur Listen, die das Material wirklich nennen; je Besitzer und d einmal
+  const sammlungen = $derived(
+    inSammlungen()
+      .filter((ev) => tagWerte(ev, 'a').includes(adresse))
+      .map((ev) => ({ ...sammlungKurz(ev), naddr: naddrFuer(ev) }))
+      .filter((s, i, alle) => s.naddr && alle.findIndex((x) => x.naddr === s.naddr) === i)
+  );
+  const besitzer = useProfileMap(() => sammlungen.map((s) => s.ev.pubkey));
   const laedt = $derived(!ev && !!adr && (!ansicht || ansicht.stand.art === 'laedt'));
 
   const m = $derived(ev ? materialAus(ev) : null);
-  // Fach und Stufe führen in die Sammlung mit diesem Filter, die übrigen Felder sind nur Text
+  // Fach und Stufe führen zu „Material nach Fach und Stufe“ mit diesem Filter, die übrigen Felder sind nur Text
   const felder = $derived(
     ev
       ? /** @type {const} */ ([
@@ -137,9 +156,7 @@
               ></span
             >
           {:else if a.id === 'sammlung'}
-            <Knopf variante="rand" ding="material" href={sammlungHref('q', m.titel)}
-              >{a.label}</Knopf
-            >
+            <ZurSammlung adr={adresse} label={a.label} />
           {:else if a.id === 'kopieren'}
             <Knopf
               variante="rand"
@@ -150,6 +167,25 @@
         {/each}
       </div>
       <p class="meldung" role="status">{meldung}</p>
+      {#if sammlungen.length}
+        <section class="sammlungen" aria-labelledby="in-sammlungen">
+          <h2 id="in-sammlungen">In diesen Sammlungen</h2>
+          <ul>
+            {#each sammlungen as s (s.naddr)}
+              {@const name = besitzer().get(s.ev.pubkey)?.name}
+              <li>
+                <a href={resolve('/sammlungen/[naddr]', { naddr: s.naddr })}>{s.titel}</a>
+                <small
+                  >von {#if name}<a
+                      href={resolve('/personen/[npub]', { npub: npubFuer(s.ev.pubkey) })}>{name}</a
+                    >{:else}{npubFuer(s.ev.pubkey).slice(0, 12)}…{/if} · {s.zahl}
+                  {s.zahl === 1 ? 'Eintrag' : 'Einträge'}</small
+                >
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
       <p><AktionKnopf was="gefaellt" ziel={ev} ding="material" /></p>
       <p class="pruef">
         {#if tagWerte(ev, 'l').includes('geprueft')}
@@ -293,6 +329,29 @@
     margin: 8px 0;
     color: var(--nx-material);
     font-weight: 600;
+  }
+  .sammlungen h2 {
+    margin: 4px 0 8px;
+    font-size: 19px;
+    color: var(--nx-material);
+  }
+  .sammlungen ul {
+    margin: 0 0 18px;
+    padding-left: 20px;
+  }
+  .sammlungen li {
+    margin: 0 0 4px;
+  }
+  .sammlungen a {
+    color: var(--nx-material);
+    font-weight: 600;
+  }
+  .sammlungen small {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .sammlungen small a {
+    font-weight: 500;
   }
   .pruef {
     margin: 0 0 20px;

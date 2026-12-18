@@ -7,6 +7,8 @@
   import Datenstand from './Datenstand.svelte';
   import Beitragen from '$lib/teilen/Beitragen.svelte';
   import { streifenStehen } from '$lib/navigation/dinge.js';
+  import { ich } from '$lib/stores/ich.svelte.js';
+  import { anmeldeDialog } from '$lib/anmeldung/dialog.svelte.js';
 
   /**
    * @type {{
@@ -63,7 +65,20 @@
     <div class="tun" role="group" aria-label="Was du hier tun kannst">
       <b>{t[0]}:</b>
       {#each t[2] as zeile (zeile)}<Beitragen was={t[1]} {zeile} />{/each}
-      {#if ding === 'material'}<a class="sammeln" href={resolve('/ich/sammlung')}>sammeln</a>{/if}
+      {#if ding === 'material'}
+        {#if ich()}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus Sprungmarke -->
+          <a class="sammeln" href={resolve('/ich') + '#sammlungen'}>Meine Sammlungen</a>
+        {:else}
+          <span class="erst"
+            >Sammeln geht nach der <button
+              type="button"
+              class="an"
+              onclick={() => (anmeldeDialog.offen = true)}>Anmeldung</button
+            ></span
+          >
+        {/if}
+      {/if}
     </div>
   {/if}
   {#if stand}<div class="stand"><Datenstand {stand} {erneut} {zahl} /></div>{/if}
@@ -120,6 +135,19 @@
     color: #fff;
     font-weight: 600;
     text-decoration: none;
+  }
+  .erst {
+    color: var(--muted);
+  }
+  .an {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--s-x);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .sammeln:focus-visible {
     outline: 3px solid var(--ink);

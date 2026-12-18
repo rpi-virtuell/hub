@@ -17,6 +17,16 @@ Die App liest und schreibt nur über applesauce. Die Bausteine stehen in `src/li
 - **Anmelden** ([ADR-0025](adr/0025-signieren-mit-applesauce-signers.md)): Erweiterung (NIP-07), Schlüssel im Arbeitsspeicher (`nsec` oder `ncryptsec`), Bunker (NIP-46) oder „nur ansehen“, über applesauce-accounts und -signers ohne Speichern. In `sessionStorage` (`relihub-ich`) steht nur `{ hex, art }`. Konto anlegen läuft im Rahmen `static/anmeldung.html`.
 - **Schreiben** über `senden` (`src/lib/stores/senden.js`) an die drei `RELAYS`; Inhalte mit `h`-Tag und Teilungen (kind 16) gehen zusätzlich an die Relays der Community. Die Listen-Regel unten gilt unverändert.
 
+### Verbraucher: Sammlungen
+
+Eine Sammlung ist eine eigene Auswahl von Materialien als NIP-51-Liste `kind:30004`, im selben Format wie edufeed-app: `d`, `title`, optional `description`, ein `a`-Tag `30142:<pubkey>:<d>` je Material (`src/lib/sammlungen/`).
+
+- **Zur Sammlung hinzufügen** (Material-Detail, nur offen lizenziert): Der Dialog liest beim Öffnen die eigenen `kind:30004` frisch (`frischHolen`, `authors: [ich]`) und zeigt sie als Häkchen (gesetzt, wenn das Material schon drinsteht), dazu „Neue Sammlung …“. Gesendet wird erst auf „Speichern“, je geänderte Liste einmal nach der Listen-Regel (`listeSchreiben`, nacheinander): Anhängen über `listeErgaenzen` (kein doppelter `a`-Tag), Herausnehmen über `listeOhne`. Eine neue Sammlung bekommt `d` = Titel als Wortkette plus sechs Zufallszeichen (`neueKennung`); das trifft nie die Listen aus dem Filter (`sammlung-<8 Hex>`) oder `d=sammlung`. Ohne Schlüssel bleibt der Knopf gesperrt mit „geht nach der Anmeldung“.
+- **In diesen Sammlungen** (Material-Detail): Die eine Abfrage der Seite (`material:<pk>:<d>`) trägt `{ kinds: [30004], '#a': [<Adresse>], limit: 50 }`; der Filter für das Material selbst fällt weg, wenn der `eventStore` es schon hat. Gezeigt werden Titel, Besitzer (Profil über `useProfileMap`) und Zahl der Einträge; ohne Treffer entfällt der Abschnitt.
+- **Seite einer Sammlung** (`/sammlungen/<naddr>`): eine Abfrage `sammlung-liste:<pk>:<d>` (die Liste und `kind:0` des Besitzers), danach alle Einträge in einer gebündelten Abfrage `sammlung-eintraege:<pk>:<d>:<Hash>` (`zielFilter`). Nicht Auffindbares steht als Karte „nicht gefunden“. Wer die Sammlung besitzt, sieht je Eintrag „Entfernen“.
+- **Meine Sammlungen** (`/ich`) und **Sammlungen** (`/personen/<npub>`): alle `kind:30004` der Person, aus der Abfrage der Profilseite (`personFilter`, `limit: 30`), dazu die aus dem Filter gespeicherten Listen.
+- „Material nach Fach und Stufe“ (`/ich/sammlung`) ist die frühere Sammlung: ein Filter über den Materialpool, ohne eigene Liste, bis man ihn als Nostr-Liste speichert.
+
 Die Abschnitte ab hier beschreiben die Datenschicht des Prototyps (`prototyp/index.html`). Sie bleiben die Vorlage für Filter und Verbraucher der App.
 
 ## Der Prototyp
@@ -369,7 +379,7 @@ Reaktionen (`kind:7`) und Zusagen (`kind:31925`) gehen nur an Einträge mit 64-s
 | Zusagen, Vielleicht | Fortbildungskalender, Auswahl im Ökosystem | `kind:31925`, `d` = `rsvp-<Adresse>`, `a`, `e`, `p`, `status` `accepted` oder `tentative` | „Zugesagt“, „Vielleicht zugesagt“ (eigene Zusagen aus Gefüge-Abfrage und Sitzung) |
 | Gefällt mir | Material-Detail, Auswahl im Ökosystem | `kind:7`, `content: '+'`, `e`, `p`, `a`, `k` | „Gefällt dir“ |
 | Als Nostr-Liste speichern | Sammlung, Kasten „Abonnieren“ | `kind:30004` aus `sammlungListe(f, treffer)`: `d` = `sammlung-<Hash des Filters>`, `title`, `description`, `a`-Tags der ersten 100 Treffer; eine schon gespeicherte Liste wird ergänzt | „Diese Sammlung ist schon gespeichert.“ (Toast) |
-| Zur eigenen Sammlung (öffentliche Liste) | Material-Detail (dritte Aktion, nur offen lizenziert) | `kind:30004 d=sammlung` ergänzt um `a` des Materials | „Das Material ist schon in deiner Sammlung.“ (Toast) |
+| Zur eigenen Sammlung (öffentliche Liste) | Material-Detail (dritte Aktion, nur offen lizenziert) | `kind:30004 d=sammlung` ergänzt um `a` des Materials | „Das Material ist schon in deiner Sammlung.“ (Toast); die App wählt stattdessen im Dialog „Zur Sammlung hinzufügen“ unter allen eigenen Sammlungen (oben, „Verbraucher: Sammlungen“) |
 
 Ohne Anmeldung und bei „nur ansehen“ bleiben alle Knöpfe sichtbar, deaktiviert und mit dem Hinweis „braucht Anmeldung mit Schlüssel“; „Zur eigenen Sammlung“ zeigt dann den Hinweis und öffnet die Sammlung mit dem Material. Der Hub setzt keinen eigenen `client`-Tag; Tags einer bisherigen Liste bleiben, wie sie sind.
 

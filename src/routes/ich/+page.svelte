@@ -1,6 +1,6 @@
 <script>
   // Mein Profil (docs/daten.md „Anmeldung und Schreiben“; index.html: ichOpen, ichRender).
-  // Eine Abfrage: die der Profilseite einer Person, dazu die eigenen Sammlungen (kind 30004).
+  // Eine Abfrage: die der Profilseite einer Person, mit den eigenen Sammlungen (kind 30004).
   import Inhalt from '$lib/components/Inhalt.svelte';
   import { resolve } from '$app/paths';
   import Seite from '$lib/components/Seite.svelte';
@@ -15,16 +15,9 @@
   import ProfilBearbeiten from '$lib/ich/ProfilBearbeiten.svelte';
   import { anmeldeDialog } from '$lib/anmeldung/dialog.svelte.js';
   import { abmelden, ich } from '$lib/stores/ich.svelte.js';
-  import { useTimeline } from '$lib/stores/timeline.svelte.js';
-  import { tagWert, tagWerte } from '$lib/helpers/tags.js';
 
   const hex = $derived(ich()?.hex);
-  const person = usePerson(() => hex, {
-    name: 'ich',
-    mehr: (h) => [{ kinds: [30004], authors: [h], limit: 30 }]
-  });
-  const listen = useTimeline(() => (hex ? [{ kinds: [30004], authors: [hex] }] : null));
-  const sammlungen = $derived(listen().filter((e) => tagWert(e, 'd').startsWith('sammlung')));
+  const person = usePerson(() => hex, { name: 'ich' });
   const p = $derived(person.profil);
   const u = $derived(person.ueber);
   const pubs = $derived(
@@ -148,21 +141,28 @@
         {/if}
       </section>
 
-      <section>
+      <section id="sammlungen">
         <h2>Meine Sammlungen</h2>
-        {#if sammlungen.length}
+        {#if person.sammlungen.length}
           <ul class="liste">
-            {#each sammlungen as s (s.id)}
+            {#each person.sammlungen as s (s.d)}
               <li>
-                <b>{tagWert(s, 'title') || tagWert(s, 'd')}</b>
-                <small>{tagWerte(s, 'a').length} Einträge</small>
+                <a href={resolve('/sammlungen/[naddr]', { naddr: s.naddr })}>{s.titel}</a>
+                <small>{s.zahl} {s.zahl === 1 ? 'Eintrag' : 'Einträge'}</small>
               </li>
             {/each}
           </ul>
         {:else}
-          <p class="leer">noch keine Sammlung gespeichert</p>
+          <p class="leer">
+            Noch keine Sammlung. Auf der Seite eines Materials legst du mit „Zur Sammlung
+            hinzufügen“ eine an.
+          </p>
         {/if}
-        <p><Knopf href="/ich/sammlung" ding="material" variante="rand">Zur Sammlung ›</Knopf></p>
+        <p>
+          <Knopf href="/ich/sammlung" ding="material" variante="rand"
+            >Material nach Fach und Stufe ›</Knopf
+          >
+        </p>
       </section>
 
       {#if hex && ich()?.kannSignieren}<ProfilBearbeiten bind:offen={bearbeiten} {hex} />{/if}
@@ -273,6 +273,10 @@
   .liste {
     margin: 0 0 10px;
     padding-left: 20px;
+  }
+  .liste a {
+    color: var(--nx-material);
+    font-weight: 600;
   }
   .leer {
     margin: 0 0 10px;

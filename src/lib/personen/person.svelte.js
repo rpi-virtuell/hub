@@ -7,18 +7,19 @@ import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
 import { useTimeline } from '$lib/stores/timeline.svelte.js';
 import { communitiesAus, communitySchluessel, personFilter, ueberAus } from './logik.js';
 import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
+import { naddrFuer } from '$lib/helpers/adresse.js';
+import { sammlungKurz } from '$lib/sammlungen/logik.js';
 
 /**
  * @param {() => string | null | undefined} getHex gültiger Hex-Schlüssel oder null
- * @param {{ name?: string, mehr?: (hex: string) => import('nostr-tools').Filter[] }} [opts]
- *   eigene Ansicht mit weiteren Filtern in derselben Abfrage (das eigene Profil)
+ * @param {{ name?: string }} [opts] eigener Name der Ansicht (das eigene Profil)
  */
-export function usePerson(getHex, { name = 'person', mehr = () => [] } = {}) {
+export function usePerson(getHex, { name = 'person' } = {}) {
   let ansicht = $state.raw(/** @type {ReturnType<typeof ladeAnsicht> | null} */ (null));
   $effect(() => {
     const hex = getHex();
     untrack(() => {
-      ansicht = hex ? ladeAnsicht(name + ':' + hex, [...personFilter(hex), ...mehr(hex)]) : null;
+      ansicht = hex ? ladeAnsicht(name + ':' + hex, personFilter(hex)) : null;
       ansicht?.start();
     });
   });
@@ -44,6 +45,13 @@ export function usePerson(getHex, { name = 'person', mehr = () => [] } = {}) {
   const materialien = pubs(30142);
   const beitraege = pubs(30023);
   const termine = pubs(31923);
+  const listen = pubs(30004);
+  // je d einmal (d ist fremde Eingabe und Schlüssel im each)
+  const sammlungen = $derived(
+    listen()
+      .map((ev) => ({ ...sammlungKurz(ev), naddr: naddrFuer(ev) }))
+      .filter((s, i, alle) => s.d && s.naddr && alle.findIndex((x) => x.d === s.d) === i)
+  );
 
   // Die Timeline liefert neueste zuerst: das erste je Art ist das gültige.
   const k0 = $derived(eigene().find((e) => e.kind === 0));
@@ -110,6 +118,9 @@ export function usePerson(getHex, { name = 'person', mehr = () => [] } = {}) {
     },
     get termine() {
       return termine();
+    },
+    get sammlungen() {
+      return sammlungen;
     }
   };
 }

@@ -14,6 +14,7 @@
   import Ungueltig from '$lib/personen/Ungueltig.svelte';
   import { usePerson } from '$lib/personen/person.svelte.js';
   import { PUBS_MAX } from '$lib/personen/logik.js';
+  import { sammlungKurz } from '$lib/sammlungen/logik.js';
 
   /** @type {{ npub: string }} */
   let { npub } = $props();
@@ -29,7 +30,11 @@
   const abschnitte = $derived([
     { titel: 'Materialien', evs: person.materialien },
     { titel: 'Beiträge', evs: person.beitraege },
-    { titel: 'Termine', evs: person.termine }
+    { titel: 'Termine', evs: person.termine },
+    // Sammlungen nur, wenn es welche gibt
+    ...(person.sammlungen.length
+      ? [{ titel: 'Sammlungen', evs: person.sammlungen.map((s) => s.ev) }]
+      : [])
   ]);
   const ERSTE = 10;
   /** @param {unknown[]} evs */
@@ -55,6 +60,15 @@
         titel: m.titel,
         zeile: zeile.filter(Boolean).join(' · '),
         lizenz: m.lizenz ?? ''
+      };
+    }
+    if (ev.kind === 30004) {
+      const s = sammlungKurz(ev);
+      return {
+        href: resolve('/sammlungen/[naddr]', { naddr }),
+        titel: s.titel,
+        zeile: `${s.zahl} ${s.zahl === 1 ? 'Eintrag' : 'Einträge'}`,
+        lizenz: null
       };
     }
     const termin = ev.kind === 31923;
