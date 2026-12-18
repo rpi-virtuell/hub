@@ -7,11 +7,20 @@
    * @type {{
    *   blaetter: { ding: 'material'|'termine'|'news'|'communities'|'personen', label: string, href: string }[],
    *   mitte?: string,
+   *   mitteHref?: string,
+   *   mitteUnter?: string,
    *   size?: number,
    *   onzeige?: (ding: string) => void
    * }}
    */
-  let { blaetter, mitte = 'rpi-virtuell', size = 400, onzeige } = $props();
+  let {
+    blaetter,
+    mitte = 'rpi-virtuell',
+    mitteHref = '',
+    mitteUnter = '',
+    size = 400,
+    onzeige
+  } = $props();
 
   const R = 100;
   const D = 98;
@@ -58,10 +67,18 @@
       </g>
     </a>
   {/each}
-  <g class="mitte" aria-hidden="true">
+  {#snippet mitteBild()}
     <rect x={-mBreit / 2} y="-24" width={mBreit} height="48" rx="8" />
     <text y="1">{mitte}</text>
-  </g>
+    {#if mitteUnter}<text class="unter" y="44">{mitteUnter}</text>{/if}
+  {/snippet}
+  {#if mitteHref}
+    <!-- Die Mitte ist „ich“: unter dem Namen steht klein, wohin der Klick führt -->
+    <a class="mitte link" href={mitteHref} aria-label={mitteUnter || mitte}>{@render mitteBild()}</a
+    >
+  {:else}
+    <g class="mitte" aria-hidden="true">{@render mitteBild()}</g>
+  {/if}
 </svg>
 
 <style>
@@ -107,8 +124,22 @@
   .blatt text {
     fill: var(--x);
   }
-  .mitte {
+  .mitte:not(.link) {
     pointer-events: none;
+  }
+  .mitte.link:focus-visible {
+    outline: none;
+  }
+  .mitte.link:focus-visible rect {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .mitte .unter {
+    fill: var(--x-hub);
+    font: 600 17px var(--font-text);
+    paint-order: stroke;
+    stroke: var(--card);
+    stroke-width: 5px;
   }
   .mitte rect {
     fill: var(--c-hub);

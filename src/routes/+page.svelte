@@ -1,6 +1,6 @@
 <script>
   // Startseite (ADR-0017, ADR-0020): Suchschlitz oben, große Blume mit einem Satz je Blatt, darunter vier Antworten.
-  // Die Mitte führt in Phase 2 nirgendwohin; die Anmeldung kommt mit Phase 3.
+  // Die Mitte ist „ich“: sie führt zum eigenen Profil, ohne Anmeldung zur Einladung dort.
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import Knopf from '$lib/components/Knopf.svelte';
@@ -8,6 +8,7 @@
   import { DINGE } from '$lib/navigation/dinge.js';
   import { sucheSuchteil } from '$lib/suche/adresse.js';
   import { mitZuschnitt, zuschnittHex } from '$lib/zuschnitt/zuschnitt.svelte.js';
+  import { ich } from '$lib/stores/ich.svelte.js';
 
   const blaetter = $derived(
     DINGE.map((d) => ({
@@ -48,7 +49,12 @@
   </form>
 
   <div class="blume">
-    <Blume {blaetter} onzeige={(d) => (gezeigt = d)} />
+    <Blume
+      {blaetter}
+      mitteHref={mitZuschnitt(resolve('/ich'), zuschnittHex())}
+      mitteUnter={ich() ? 'mein Profil' : 'anmelden'}
+      onzeige={(d) => (gezeigt = d)}
+    />
     <p
       class="satz"
       aria-live="polite"
