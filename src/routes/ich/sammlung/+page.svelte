@@ -1,5 +1,5 @@
 <script>
-  // Sammlung: Filter über die Materialien, drei Ausgänge (docs/daten.md „Verbraucher: Sammlung“;
+  // Material nach Fach und Stufe (früher „Sammlung“): Filter über die Materialien, drei Ausgänge (docs/daten.md „Verbraucher: Sammlung“;
   // index.html: saOpen, saRender). Nur lesen; speichern kommt mit der Anmeldung.
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
@@ -136,7 +136,7 @@
 </script>
 
 <Seite
-  titel="Sammlung"
+  titel="Material nach Fach und Stufe"
   ding="material"
   titelart="farbig"
   stand={ansicht?.stand}
