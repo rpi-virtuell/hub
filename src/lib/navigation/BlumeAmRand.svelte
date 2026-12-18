@@ -2,7 +2,7 @@
   // Blume am Rand (ADR-0018, ADR-0020): eine kleine Blume schaut halb herein, ihr Klick rollt je Ding einen Streifen
   // mit zwei Wegen heraus; darunter die Orte als Ranken (Leiste). Wege ohne Ziel brauchen die Anmeldung und sind grau.
   // Auf der Seite eines Dings stehen die Streifen auf breiten Schirmen mit Maus offen da (Prototyp sbLugSetz „steht“),
-  // der eigene ragt weiter heraus, die Blume dreht ihr Blatt zu ihm. Darüber „‹ rpi-virtuell“ und `ich` (Anmelden).
+  // der eigene ragt weiter heraus, die Blume dreht ihr Blatt zu ihm; `stehen` (false) hält sie eingerollt. Darüber „‹ rpi-virtuell“ und `ich` (Anmelden).
   // An einem Ort (`ort`) kommt rechts je Streifen ein Feld mit den Wegen dieses Orts dazu.
   // Daten nur über Props, Wünsche über Ereignisse: kein Router, kein Store (später als Web Component).
   import { MediaQuery } from 'svelte/reactivity';
@@ -20,6 +20,7 @@
    *   orte?: { id: string, label: string, href: string, hinweis?: string }[],
    *   ortAktuell?: string,
    *   aktuell?: Ding | '',
+   *   stehen?: boolean,
    *   ort?: { name: string, href: string, wege: Partial<Record<Ding, Weg[]>> } | null,
    *   ich?: { label: string, href?: string } | null,
    *   onanmelden?: (weg: Weg) => void
@@ -31,6 +32,7 @@
     orte = [],
     ortAktuell = '',
     aktuell = '',
+    stehen = true,
     ort = null,
     ich = null,
     onanmelden
@@ -39,7 +41,7 @@
   let auf = $state(false);
   let wort = $state('');
   const breit = new MediaQuery('(hover: hover) and (min-width: 1200px)');
-  const steht = $derived(!auf && !!aktuell && breit.current);
+  const steht = $derived(!auf && !!aktuell && stehen && breit.current);
   // Platz des Blatts in der Blume (Material oben, im Uhrzeigersinn): das Blatt zeigt nach rechts zu seinem Streifen
   const PLATZ = { material: 0, termine: 1, news: 2, communities: 3, personen: 4 };
   const dreh = $derived(aktuell ? 90 - 72 * PLATZ[aktuell] : 0);

@@ -58,6 +58,17 @@ export const STREIFEN = ['material', 'personen', 'termine', 'communities', 'news
 export const dingVonPfad = (pfad) =>
   DINGE.find((d) => pfad === d.pfad || pfad.startsWith(d.pfad + '/'))?.ding || '';
 
+/**
+ * Stehen die Streifen am Rand offen da und rückt der Inhalt daneben? Nur auf den Seiten der Dinge (index.html SB_SEITE):
+ * Listen von Terminen, News, Communities, Personen (samt Kontakt), Einzelseiten von Material, Terminen und News.
+ * Nicht über dem Materialpool im Rahmen, in Räumen, Profilen, Sammlung und Aktivitäten: dort schaut nur die Blume herein.
+ * @param {string} pfad
+ */
+export const streifenStehen = (pfad) =>
+  /^\/(material\/[^/]+|termine(\/[^/]+)?|news(\/[^/]+)?|communities|personen(\/[^/]+\/kontakt)?)\/?$/.test(
+    pfad
+  );
+
 /** @param {string} id */
 const npub = (id) => CO_SCHLUESSEL.find((c) => c.id === id)?.npub || '';
 

@@ -4,6 +4,7 @@ import {
   ORTE,
   STREIFEN,
   dingVonPfad,
+  streifenStehen,
   ortPfad,
   ortVon,
   ortZiel,
@@ -27,6 +28,29 @@ describe('Dinge', () => {
     expect(dingVonPfad('/termine/naddr1x')).toBe('termine');
     expect(dingVonPfad('/newsletter')).toBe('');
     expect(dingVonPfad('/')).toBe('');
+  });
+
+  it('Streifen stehen nur auf den Seiten der Dinge', () => {
+    for (const p of [
+      '/termine',
+      '/termine/naddr1x',
+      '/news/naddr1x',
+      '/communities',
+      '/personen',
+      '/personen/npub1x/kontakt',
+      '/material/naddr1x'
+    ])
+      expect(streifenStehen(p), p).toBe(true);
+    for (const p of [
+      '/',
+      '/material',
+      '/communities/npub1x',
+      '/personen/npub1x',
+      '/ich/sammlung',
+      '/aktivitaeten',
+      '/orte/relilab'
+    ])
+      expect(streifenStehen(p), p).toBe(false);
   });
 
   it('Wörter der Wege', () => {
