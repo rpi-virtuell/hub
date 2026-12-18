@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { aktivitaeten, bekannteInhalte, brauchbar, zeitRelativ } from '../aktivitaeten.js';
+import {
+  aktivitaeten,
+  bekannteCommunities,
+  bekannteInhalte,
+  brauchbar,
+  zeitRelativ
+} from '../aktivitaeten.js';
+import { HUB_KONTO, LABEL_NS } from '../art.js';
 
 const co = 'cc'.repeat(32);
 const pk = 'aa'.repeat(32);
@@ -120,6 +127,39 @@ describe('brauchbar', () => {
     expect(
       brauchbar(ev({ kind: 1, pubkey: 'x', content: 'x', tags: [['h', co]] }), bekannt, coms)
     ).toBe(false);
+  });
+});
+
+describe('bekannteCommunities', () => {
+  const test = 'dd'.repeat(32);
+  const defs = [ev({ kind: 10222, pubkey: co }), ev({ kind: 10222, pubkey: test })];
+  const label = [
+    ev({
+      kind: 1985,
+      pubkey: HUB_KONTO,
+      tags: [
+        ['L', LABEL_NS],
+        ['l', 'thema', LABEL_NS],
+        ['p', co]
+      ]
+    })
+  ];
+  const hub = 'ee'.repeat(32);
+  const coms = bekannteCommunities([hub], defs, label);
+  it('Hub-Schlüssel und eingeordnete Communities, keine bloßen Definitionen', () => {
+    expect(coms.has(co) && coms.has(hub)).toBe(true);
+    expect(coms.has(test)).toBe(false);
+  });
+  it('Beitritt zu einer nicht eingeordneten Community ergibt nichts', () => {
+    const beitritt = ev({
+      kind: 30000,
+      pubkey: pk,
+      tags: [
+        ['d', 'communities'],
+        ['p', test]
+      ]
+    });
+    expect(aktivitaeten([beitritt], coms, name, 1000)).toEqual([]);
   });
 });
 

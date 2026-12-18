@@ -2,11 +2,14 @@
 // Statt des Beziehungsgefüges gilt als bekannt, was als Inhalt im eventStore liegt.
 import { aTagLesen, naddrFuer, npubFuer, repostZiel } from '$lib/helpers/adresse.js';
 import { istHex64, tagWert, tagWerte } from '$lib/helpers/tags.js';
+import { kalenderFilter } from '$lib/termine/kalender.js';
+import { communityListe, labelFilter, labelLesen } from './art.js';
 
 /** @typedef {import('nostr-tools').Event} NostrEvent */
 /** @typedef {{ t: string, href?: import('$app/types').Pathname }} Teil */
 /**
- * @typedef {{ id: string, zeit: number, kind: number, pk: string, teile: Teil[], zitat: string, communities: string[] }} Aktivitaet
+ * @typedef {{ id: string, zeit: number, kind: number, pk: string, teile: Teil[], zitat: string, communities: string[], bezug?: Teil }} Aktivitaet
+ * `bezug`: bei Kommentaren das Ziel, bei kurzen Beiträgen die Community (für die Karten über der Liste)
  */
 
 export const PK_KINDS = [30142, 30023, 31922, 31923, 31925, 7, 16, 30000, 1111, 1];
@@ -15,12 +18,16 @@ const INHALT = [30142, 30023, 31922, 31923];
 const K = INHALT.map(String);
 
 /**
- * Die eine Abfrage der Ansicht: was die Hub-Communities teilen, Beitritte, Kommentare, kurze Beiträge,
- * Zusagen, Reaktionen, die Definitionen der Communities und die Profile der Hub-Schlüssel.
+ * Die eine Abfrage der Ansicht: was die Hub-Communities teilen, die Termine des Kalenders (wie pkAnstossen über
+ * kalLaden), Beitritte, Kommentare, kurze Beiträge, Zusagen, Reaktionen, die Definitionen der Communities, ihre
+ * Label und die Profile der Hub-Schlüssel.
  * @param {string[]} hubHexe
+ * @param {number} [jetzt] Sekunden
  */
-export const aktivitaetFilter = (hubHexe) => [
-  { kinds: [30142, 30023, 31923], '#h': hubHexe, limit: 150 },
+export const aktivitaetFilter = (hubHexe, jetzt = Math.floor(Date.now() / 1000)) => [
+  { kinds: [30142, 30023], '#h': hubHexe, limit: 150 },
+  ...kalenderFilter(jetzt),
+  ...labelFilter(),
   { kinds: [6, 16], '#h': hubHexe, limit: 150 },
   { kinds: [30000], '#d': ['communities'], limit: 300 },
   { kinds: [1111], '#K': K, limit: 100 },
@@ -30,6 +37,17 @@ export const aktivitaetFilter = (hubHexe) => [
   { kinds: [10222], limit: 100 },
   { kinds: [0], authors: hubHexe }
 ];
+
+/**
+ * Bekannte Communities wie im Gefüge des Prototyps (bzQuellen, cyMitArt): die Hub-Schlüssel und Autoren einer
+ * Definition (kind 10222), die das Hub-Konto eingeordnet hat. Nicht eingeordnete Konten (Testkonten,
+ * Einzelkonten) ergeben keine Beitritte.
+ * @param {string[]} hubHexe
+ * @param {NostrEvent[]} defs kind 10222
+ * @param {NostrEvent[]} label kind 1985 des Hub-Kontos
+ */
+export const bekannteCommunities = (hubHexe, defs, label) =>
+  new Set([...hubHexe, ...communityListe(defs, labelLesen(label)).map((c) => c.hex)]);
 
 /** @param {NostrEvent} ev */
 const adresse = (ev) => `${ev.kind}:${ev.pubkey}:${tagWert(ev, 'd')}`;
@@ -134,8 +152,9 @@ export function aktivitaet(ev, bekannt, communities, name) {
     ? comm(ev.pubkey)
     : { t: name(ev.pubkey), href: `/personen/${npubFuer(ev.pubkey)}` };
   const hs = [...new Set(tagWerte(ev, 'h').filter((h) => communities.has(h)))];
-  /** @param {Teil[]} teile @param {string[]} coms @param {string} [zitat] @returns {Aktivitaet} */
-  const fertig = (teile, coms, zitat = '') => ({
+  /** @param {Teil[]} teile @param {string[]} coms @param {string} [zitat] @param {Teil} [bezug] @returns {Aktivitaet} */
+  const fertig = (teile, coms, zitat = '', bezug = undefined) => ({
+    bezug,
     id: ev.id,
     zeit: ev.created_at || 0,
     kind: k,
@@ -207,12 +226,12 @@ export function aktivitaet(ev, bekannt, communities, name) {
     const z = ziel(ev, bekannt);
     const t = kurz(ev.content, 160);
     if (!z || !t) return null;
-    return fertig([{ t: 'hat zu ' }, titel(z), { t: ' geschrieben:' }], zielComs(z), t);
+    return fertig([{ t: 'hat zu ' }, titel(z), { t: ' geschrieben:' }], zielComs(z), t, titel(z));
   }
   if (k === 1) {
     const t = kurz(ev.content, 160);
     if (!hs.length || !t) return null;
-    return fertig([{ t: 'schreibt in ' }, comm(hs[0]), { t: ':' }], hs, t);
+    return fertig([{ t: 'schreibt in ' }, comm(hs[0]), { t: ':' }], hs, t, comm(hs[0]));
   }
   return null;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CO_SCHLUESSEL, RV_NEWS_HEX } from '$lib/config/quellen.js';
-import { NEWS_RELAYS, absenderName, communitiesVon, istNews, newsZeit } from '../news.js';
+import { CO_SCHLUESSEL, FO_HEX, RV_NEWS_HEX } from '$lib/config/quellen.js';
+import { NEWS_RELAYS, absenderName, auszug, communitiesVon, istNews, newsZeit } from '../news.js';
 
 const PK = 'b'.repeat(64);
 /** @param {string[][]} tags @param {string} [pubkey] */
@@ -59,6 +59,14 @@ describe('News', () => {
     expect(absenderName(PK, { name: 'Ana' })).toBe('Ana');
     expect(absenderName(RV_NEWS_HEX, undefined)).toBe('rpi-virtuell');
     expect(absenderName(PK, undefined)).toBe('');
+    expect(absenderName(FO_HEX, { name: 'FOERBICO' })).toBe('OER-Community');
+  });
+  it('Auszug: summary, sonst Text ohne Markdown, gekürzt', () => {
+    expect(auszug(ev([['summary', 'Kurz']]))).toBe('Kurz');
+    expect(auszug({ ...ev([]), content: '# Titel\n\n**fett** [Link](x)' })).toBe(
+      'Titel fett Link x'
+    );
+    expect(auszug({ ...ev([]), content: 'a'.repeat(300) })).toBe('a'.repeat(240) + ' …');
   });
   it('nicht vom AMB-Relay', () => {
     expect(NEWS_RELAYS).toEqual(['wss://relay.edufeed.org', 'wss://relay-rpi.edufeed.org']);
