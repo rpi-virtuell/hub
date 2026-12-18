@@ -13,6 +13,8 @@
   import { sucheLesen, sucheSuchteil, suchwort } from '$lib/suche/adresse.js';
   import * as gf from '$lib/suche/gefuege.js';
   import { useGefuege } from '$lib/suche/gefuege.svelte.js';
+  import { restKnopf, restSatz, suchWort } from '$lib/suche/wortsuche.js';
+  import { useWortsuche } from '$lib/suche/wortsuche.svelte.js';
 
   /** @typedef {import('$lib/suche/gefuege.js').Ent} Ent */
 
@@ -29,8 +31,13 @@
     const q = adresse.q;
     if (page.url.searchParams.has('q') && untrack(() => suchwort(eingabe)) !== q) eingabe = q;
   });
-  const q = $derived(suchwort(eingabe).toLowerCase());
+  const q = $derived(suchWort(eingabe));
   const wahl = $derived(adresse.wahl ? g.ents.get(adresse.wahl) || null : null);
+
+  // Wortsuche beim Material-Relay: ihre Treffer passen immer (gf.passt), der Knopf holt die weniger passenden.
+  const wortsuche = useWortsuche(() => q);
+  const kq = $derived({ ...k, fund: wortsuche.fund });
+  const knopf = $derived(restKnopf(q, wortsuche.fund, !!wahl));
 
   /** @param {{ q?: string, wahl?: string }} s @param {boolean} ersetzen */
   const geheZu = (s, ersetzen) =>
@@ -59,7 +66,7 @@
     });
   });
 
-  const trefferListe = $derived(wahl ? [] : gf.treffer(k, q));
+  const trefferListe = $derived(wahl ? [] : gf.treffer(kq, q));
 
   const MONATE = [
     'JAN',
@@ -100,7 +107,7 @@
 
   const blaetter = $derived(
     gf.BLAETTER.map((blatt) => {
-      const roh = gf.blattListe(k, blatt, { wahl, q });
+      const roh = gf.blattListe(kq, blatt, { wahl, q });
       const mf = blatt === 'material' ? gf.matFiltern(roh.zeilen, matF) : null;
       const l = mf ? { ...roh, zeilen: mf.zeilen } : roh;
       const aktiv = !!(mf && (mf.gilt.stufen || mf.gilt.arten));
@@ -253,9 +260,14 @@
         {#if !wahl && q.length >= 2}
           {trefferListe.length
             ? `${trefferListe.length} Treffer in den Blättern. Die Eingabetaste wählt den ersten.`
-            : 'Kein Treffer. Versuch ein anderes Wort.'}
+            : 'Kein Treffer. Versuch ein anderes Wort.'}{restSatz(q, wortsuche.fund)}
         {/if}
       </span>
+      {#if knopf.zeigen}
+        <button type="button" class="rest" disabled={knopf.laeuft} onclick={wortsuche.rest}
+          >{knopf.text}</button
+        >
+      {/if}
       {#if wahl}
         <button type="button" class="aufheben" onclick={() => waehle(adresse.wahl)}
           >Auswahl aufheben ✕</button
@@ -419,6 +431,26 @@
   .treffer {
     font-size: 14px;
     color: var(--muted);
+  }
+  .rest {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .rest:disabled {
+    color: var(--muted);
+    text-decoration: none;
+    cursor: default;
+  }
+  .rest:focus-visible {
+    outline: 3px solid var(--c-hub);
+    outline-offset: 2px;
   }
   .aufheben {
     margin-left: auto;

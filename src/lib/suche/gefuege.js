@@ -21,7 +21,8 @@ import { labelFilter, labelLesen } from '$lib/communities/art.js';
  *   mitgliedschaften?: NostrEvent[], zusagen?: NostrEvent[], reaktionen?: NostrEvent[],
  *   personenListe?: string[], communities?: string[]
  * }} Quellen
- * @typedef {{ g: Gefuege, profile: Map<string, Profil>, personenListe: Set<string>, jetzt: number }} Kontext
+ * @typedef {{ g: Gefuege, profile: Map<string, Profil>, personenListe: Set<string>, jetzt: number,
+ *   fund?: import('./wortsuche.js').Fund | null }} Kontext
  */
 
 const INHALT = [30142, 30023, 31922, 31923];
@@ -389,9 +390,14 @@ export function suchtext(k, e) {
   return t;
 }
 
-/** Ab zwei Zeichen muss jedes Wort im Suchtext stehen. @param {Kontext} k @param {Ent} e @param {string} q klein und getrimmt */
+/**
+ * Ab zwei Zeichen muss jedes Wort im Suchtext stehen; was das Relay zu genau diesem Wort gefunden hat, passt immer.
+ * @param {Kontext} k @param {Ent} e @param {string} q klein und getrimmt
+ */
 export const passt = (k, e, q) =>
-  q.length < 2 || q.split(/\s+/).every((w) => suchtext(k, e).includes(w));
+  q.length < 2 ||
+  (k.fund?.q === q && k.fund.ids.has(e.id)) ||
+  q.split(/\s+/).every((w) => suchtext(k, e).includes(w));
 
 /**
  * Inhalt eines Blatts (ozListeTyp): ohne Auswahl alle sichtbaren Einträge (mit Suchwort nur Treffer), bei fremdem
@@ -431,8 +437,10 @@ export function blattListe(k, blatt, { wahl = null, q = '' }) {
  */
 export function treffer(k, q) {
   if (q.length < 2) return [];
+  const rest = k.fund?.q === q ? k.fund.rest : null; // weniger passende Materialien stehen hinten
   /** @param {Ent} e */
   const rang = (e) => {
+    if (rest?.has(e.id)) return 3;
     const i = name(k, e).toLowerCase().indexOf(q);
     return i === 0 ? 0 : i > 0 ? 1 : 2;
   };

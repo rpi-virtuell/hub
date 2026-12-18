@@ -313,6 +313,17 @@ describe('Sichtbarkeit, Rangfolge, Blätter', () => {
     expect(treffer(k, 'advent')[0].id).toBe(`m:30142:${A}:m1`);
   });
 
+  it('Wortsuche: Fund des Relays passt immer, weniger passende stehen hinten', () => {
+    const m3 = `m:30142:${hx('8')}:m3`;
+    const fund = { q: 'ostern', ids: new Set([m3]), voll: false, rest: null, restLauf: false };
+    expect(passt(k, ent(m3), 'ostern')).toBe(false);
+    expect(passt({ ...k, fund }, ent(m3), 'ostern')).toBe(true);
+    expect(passt({ ...k, fund }, ent(m3), 'pfingsten')).toBe(false);
+    const ids = new Set([m3, `m:30142:${A}:m1`]);
+    const kr = { ...k, fund: { ...fund, q: 'advent', ids, rest: new Set([m3]) } };
+    expect(treffer(kr, 'advent').at(-1)?.id).toBe(m3);
+  });
+
   it('Auswahl: fremde Blätter zeigen Nachbarn, das eigene direkt und ähnlich Verbundene', () => {
     const wahl = ent(`c:${C}`);
     expect(blattListe(k, 'person', { wahl }).zeilen.map((z) => z.e.id)).toEqual([`p:${B}`]);
