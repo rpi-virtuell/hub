@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Eine lauffähige, leere SvelteKit-App neben dem Prototyp: Werkzeuge, Gestaltungsvariablen, die aus edufeed-app kopierte Nostr-Schicht mit Datenstand je Ansicht, Kopfzeile, alle neuen Adressen als Gerüst und ein Release-Archiv.
+**Goal:** Eine lauffähige, leere SvelteKit-App neben dem Prototyp: Werkzeuge, Lizenz, Gestaltungsvariablen, die aus edufeed-app kopierte Nostr-Schicht mit Datenstand je Ansicht, Kopfzeile und ein Release-Archiv. Die Ansichten selbst kommen in Phase 2.
 
 **Architecture:** SvelteKit 2 mit `adapter-static` und Rückfall auf `index.html` (Routing im Browser, `ssr = false`). Ein gemeinsamer applesauce-EventStore mit IDB-Zwischenspeicher; Ansichten laden über genau einen Helfer `ladeAnsicht`, der den Datenstand („live“ / „Stand vom …“ / „leer“) mitliefert. Der Prototyp bleibt in Phase 1 unverändert an der Wurzel liegen, damit die heutige Auslieferung weiterläuft.
 
@@ -26,7 +26,12 @@
 - Schriftfarbe nur in den dunklen Fassungen (`--x-hub`, `--nx-*`, `--ink`, `--muted`), Kontrast mindestens 4,5:1 auf `--paper`, `--card` und der eigenen hellen Fläche.
 - Oberfläche deutsch, Umlaute im Text, kein i18n-Gerüst.
 - Jede aus edufeed-app kopierte Datei beginnt mit `// Aus edufeed-app <Pfad> (Stand <Commit>), gekürzt für rpi-virtuell.`
+- Lizenz: Code unter AGPL-3.0-only (wie edufeed-app, aus der er zum Teil kopiert ist), Inhalte (Texte, Zeichen, Dokumente) unter CC BY 4.0.
 - Keine Attribution-Trailer in Commits.
+
+## Vor dem Merge nach `main` klären
+
+- Was das geheime `deploy_script` der Woodpecker-Abläufe tut (Frage an die Betreiber von hub.rpi-virtuell.net). Liefert es die Repo-Wurzel aus, werden ab Phase 1 auch `src/`, `package.json` und `CLAUDE.md` öffentlich abrufbar; das ist harmlos, soll aber bekannt sein. Antwort hier eintragen.
 
 ## Review Focus
 
@@ -34,25 +39,25 @@
 2. **Alle Relays tot oder gesperrt:** Die Ansicht endet nicht im Dauer-Laden, sondern zeigt Zwischenspeicher mit „Stand vom …“ oder „leer“. Test in Task 3 (`ohne Antwort und ohne Zwischenspeicher: leer`).
 3. **Adressen mit kaputten Kennungen** (`/personen/kein-npub`, `/material/kein-naddr`): keine Ausnahme, sondern eine Seite „Nicht gefunden“. Test kommt mit der jeweiligen Ansicht in Phase 2.
 4. **Privates Fenster / IndexedDB gesperrt:** Die App läuft ohne Zwischenspeicher weiter. Test in Task 3 (`cacheRequest ohne IndexedDB liefert []`).
-5. **Vitest greift die Deno-Tests des Prototyps** (`tests/*.test.ts` importieren `jsr:`): `pnpm test` muss nur `src/**` sammeln. Prüfung in Task 1, Schritt „Tests laufen“.
+5. **Vitest greift die Deno-Tests des Prototyps** (`tests/*.test.ts` importieren `jsr:`): `pnpm test` darf nur `src/**` sammeln. Prüfung in Task 3, Schritt 5 (Ausgabe nennt nur Dateien unter `src/`).
 
 ---
 
 ### Task 1: Werkzeuge und leere App
 
 **Files:**
-- Create: `package.json`, `pnpm-lock.yaml`, `.npmrc`, `.nvmrc` (`v22.16.0`), `svelte.config.js`, `vite.config.js`, `jsconfig.json`, `.prettierrc`, `.prettierignore`, `eslint.config.js`, `src/app.html`, `src/routes/+layout.js`, `src/routes/+layout.svelte`, `src/routes/+page.svelte`, `src/lib/__tests__/gerüst.test.js`
+- Create: `package.json`, `pnpm-lock.yaml`, `.npmrc`, `.nvmrc` (`v22.16.0`), `svelte.config.js`, `vite.config.js`, `jsconfig.json`, `.prettierrc`, `.prettierignore`, `eslint.config.js`, `src/app.html`, `src/routes/+layout.js`, `src/routes/+layout.svelte`, `src/routes/+page.svelte`, `LICENSE` (AGPL-3.0, Text aus edufeed-app)
+- Modify: `README.md` (Absatz **Lizenz**: Code AGPL-3.0-only, Inhalte CC BY 4.0, Urheber wie bisher)
 - Create: `.gitignore` ( `node_modules`, `.svelte-kit`, `build`, `dist-release`)
 
 **Interfaces:**
 - Produces: `pnpm dev`, `pnpm build` (→ `build/`), `pnpm check`, `pnpm test`, `pnpm lint`.
 
-- [ ] **Step 1: `package.json`** mit `"name": "reli-hub"`, `"version": "0.1.0"`, `"type": "module"`, `"license": "CC-BY-4.0"`, `"packageManager": "pnpm@10.28.0"`, Skripten `dev`, `build`, `preview`, `check` (`svelte-kit sync && svelte-check --tsconfig ./jsconfig.json`), `test` (`vitest run`), `lint` (`prettier --check . && eslint .`), `format`. Abhängigkeiten in den Versionen aus `/home/laoc/coding/edufeed/edufeed-app/package.json`: `@sveltejs/kit`, `@sveltejs/adapter-static`, `@sveltejs/vite-plugin-svelte`, `svelte`, `svelte-check`, `vite`, `vitest`, `jsdom`, `@testing-library/svelte`, `fake-indexeddb`, `prettier`, `prettier-plugin-svelte`, `eslint`, `eslint-plugin-svelte`, `@eslint/js`, `eslint-config-prettier`, `globals`, `typescript`, `applesauce-core`, `applesauce-relay`, `applesauce-loaders`, `applesauce-common`, `nostr-tools`, `nostr-idb`, `nostr-wasm`, `rxjs`. `pnpm.patchedDependencies` übernimmt `nostr-idb@6.2.0` mit `patches/nostr-idb@6.2.0.patch` (Datei aus edufeed-app kopieren).
+- [ ] **Step 1: `package.json`** mit `"name": "reli-hub"`, `"version": "0.1.0"`, `"type": "module"`, `"license": "AGPL-3.0-only"`, `"packageManager": "pnpm@10.28.0"`, Skripten `dev`, `build`, `preview`, `check` (`svelte-kit sync && svelte-check --tsconfig ./jsconfig.json`), `test` (`vitest run`), `lint` (`prettier --check . && eslint .`), `format`. Abhängigkeiten in den Versionen aus `/home/laoc/coding/edufeed/edufeed-app/package.json`: `@sveltejs/kit`, `@sveltejs/adapter-static`, `@sveltejs/vite-plugin-svelte`, `svelte`, `svelte-check`, `vite`, `vitest`, `jsdom`, `fake-indexeddb`, `prettier`, `prettier-plugin-svelte`, `eslint`, `eslint-plugin-svelte`, `@eslint/js`, `eslint-config-prettier`, `globals`, `typescript`, `applesauce-core`, `applesauce-relay`, `applesauce-loaders`, `applesauce-common`, `nostr-tools`, `nostr-idb`, `nostr-wasm`, `rxjs`. `pnpm.patchedDependencies` übernimmt `nostr-idb@6.2.0` mit `patches/nostr-idb@6.2.0.patch` (Datei aus edufeed-app kopieren).
 - [ ] **Step 2: `svelte.config.js`**: `adapter-static` mit `fallback: 'index.html'`; `src/routes/+layout.js` exportiert `ssr = false`, `prerender = false`.
 - [ ] **Step 3: `vite.config.js`**: Vitest `include: ['src/**/*.test.{js,svelte.js}']`, `environment: 'jsdom'`.
-- [ ] **Step 4: Rauchtest** `src/lib/__tests__/gerüst.test.js`: importiert `svelte.config.js` und prüft, dass `config.kit.adapter` gesetzt ist. Run: `pnpm install && pnpm test` → Expected: 1 Datei, PASS; **keine** Datei aus `tests/` gesammelt.
-- [ ] **Step 5: Bauen und prüfen.** Run: `pnpm check && pnpm build && ls build/index.html` → Expected: 0 Fehler, Datei vorhanden. `deno task test` (Prototyp) läuft weiter grün.
-- [ ] **Step 6: Commit** `git add -A && git commit -m "Gerüst der SvelteKit-App neben dem Prototyp"`
+- [ ] **Step 4: Bauen und prüfen.** Run: `pnpm install && pnpm check && pnpm build && ls build/index.html` → Expected: 0 Fehler, Datei vorhanden. `deno task test` (Prototyp) läuft weiter grün.
+- [ ] **Step 5: Commit** `git add -A && git commit -m "Gerüst der SvelteKit-App neben dem Prototyp, Code unter AGPL"`
 
 ### Task 2: Gestaltungsvariablen und Schriften
 
@@ -77,7 +82,7 @@
 ### Task 3: Nostr-Schicht und Datenstand
 
 **Files:**
-- Create (kopiert, gekürzt): `src/lib/stores/nostr-infrastructure.svelte.js`, `src/lib/helpers/latest-delete-manager.js`, `src/lib/stores/event-cache.svelte.js`, `src/lib/loaders/base.js`, `src/lib/helpers/unique.js`
+- Create (kopiert, gekürzt): `src/lib/stores/nostr-infrastructure.svelte.js`, `src/lib/helpers/latest-delete-manager.js`, `src/lib/stores/event-cache.svelte.js`, `src/lib/loaders/base.js`
 - Create (neu): `CLAUDE.md` (Regeln aus edufeed-apps `CLAUDE.md`, Abschnitte 1–4 und „Svelte 5 Critical Patterns“, gekürzt auf das hier Kopierte, dazu Verweis auf `docs/uebergabe-umbau.md` Abschnitt 2), `src/lib/config/relays.js`, `src/lib/stores/datenstand.svelte.js`, `src/lib/loaders/__tests__/base.test.js`, `src/lib/stores/__tests__/datenstand.test.js`, `src/lib/stores/__tests__/event-cache.test.js`
 
 **Interfaces:**
@@ -86,35 +91,34 @@
   - `config/relays.js`: `export const RELAYS: string[]` (die drei Lese-Relays), `export const GRUPPEN_RELAY = 'wss://groups.edufeed.org'`, `export const RETRY_MS = 60_000`.
   - `nostr-infrastructure.svelte.js`: `eventStore`, `pool` (wie edufeed, **ohne** `relayLiveness`).
   - `event-cache.svelte.js`: `cacheRequest(filters): Promise<Event[]>`, `dbReady: Promise<void>`; zwischengespeicherte Arten `0, 3, 5, 10222, 30000, 30004, 30023, 30142, 31922, 31923, 31925, 1985`. **Ohne** `withoutChannelMeetings`/`isChannelMeeting` (Termine werden nicht ausgefiltert, Regel 4).
-  - `loaders/base.js`: `timedPool(relays, filters, { onError })`, `fetchEvents(relays, filters, { cache })`, `addressLoader`, `eventLoader`, `fetchDeletionsOf(targets)`. Entfernt: `relay-liveness`, `answerAuthRequired`, `createRevalidatingCacheRequest`, Hintergrund-Logik (`background`, `whenForegroundIdle`), `fetchOutbox`, `syncEvents`, `countEvents`. `addressLoader`/`eventLoader` nutzen `RELAYS` als Lookup.
-  - `datenstand.svelte.js`: `ladeAnsicht(name: string, filters: Filter[], { relays = RELAYS } = {}): { stand: { art: 'laedt'|'live'|'zwischenspeicher'|'leer', seit?: number }, start(): () => void }`. `start()` stellt die Abfrage über `fetchEvents(relays, filters, { cache: true })` und gibt die Abmeldung zurück. Regeln: Bei Abschluss ohne Fehler → `live`, Zeitpunkt in `localStorage` unter `relihub:stand:<name>`. Bei Fehler/Zeitgrenze und Events aus dem Zwischenspeicher → `zwischenspeicher` mit `seit` aus `relihub:stand:<name>`. Sonst `leer`. Ein zweites `start()` desselben `name` binnen `RETRY_MS` nach dem letzten Abschluss stellt **keine** Abfrage. Die Events liest die Ansicht wie in edufeed über ein Modell aus dem `eventStore`, nicht aus `ladeAnsicht`.
+  - `loaders/base.js`: nur `timedPool(relays, filters, { onError })` und `fetchEvents(relays, filters, { cache })`. Alles Weitere (`addressLoader`, `eventLoader`, `fetchDeletionsOf`, `unique.js`, …) kommt mit der ersten Ansicht, die es braucht (Phase 2).
+  - `datenstand.svelte.js`: `ladeAnsicht(name: string, filters: Filter[], { relays = RELAYS } = {}): { stand: { art: 'laedt'|'live'|'zwischenspeicher'|'leer', seit?: number, wiederAb?: number }, start(): () => void }`. `start()` stellt die Abfrage über `fetchEvents(relays, filters, { cache: true })` und gibt die Abmeldung zurück. Regeln: Bei Abschluss ohne Fehler → `live`, Zeitpunkt in `localStorage` unter `relihub:stand:<name>`. Bei Fehler/Zeitgrenze und Events aus dem Zwischenspeicher → `zwischenspeicher` mit `seit` aus `relihub:stand:<name>`. Sonst `leer`. Ein zweites `start()` desselben `name` binnen `RETRY_MS` nach dem letzten Abschluss stellt **keine** Abfrage. Endete die letzte Abfrage ohne Antwort, setzt `stand.wiederAb` den Zeitpunkt, ab dem neu gefragt wird; die Ansicht zeigt damit in Phase 2 „Erneut versuchen in <n> s“. Die Events liest die Ansicht wie in edufeed über ein Modell aus dem `eventStore`, nicht aus `ladeAnsicht`.
 
 - [ ] **Step 1: Dateien kopieren** aus `/home/laoc/coding/edufeed/edufeed-app/src/lib/` (Pfade wie oben), Kopfvermerk mit `git -C /home/laoc/coding/edufeed/edufeed-app rev-parse --short HEAD`, dann auf die Exporte oben kürzen. Run: `pnpm check` → 0 Fehler.
 - [ ] **Step 2: Tests schreiben.**
   - `base.test.js` mit gemocktem `pool.request`: `fetchEvents sendet alle Filter in einem Aufruf an RELAYS` (ein Aufruf, `filters.length === 2`); `fetchEvents endet sauber, wenn alle Relays scheitern` (Observable `complete`, kein `error`).
   - `event-cache.test.js`: `cacheRequest ohne IndexedDB liefert []` (Modul mit `indexedDB` undefiniert importieren); `Termine werden nicht ausgefiltert` (31923 mit `h`-Tag landet im Zwischenspeicher und kommt zurück; mit `fake-indexeddb`).
-  - `datenstand.test.js` mit gemocktem `fetchEvents`: `antworten die Relays: live und Zeitpunkt gemerkt`; `ohne Antwort, mit Zwischenspeicher: zwischenspeicher mit seit`; `ohne Antwort und ohne Zwischenspeicher: leer`; `ladeAnsicht fragt binnen RETRY_MS nicht erneut` (zwei `start()` mit Fake-Timern 30 s auseinander → ein `fetchEvents`-Aufruf; nach 61 s → zwei).
+  - `datenstand.test.js` mit gemocktem `fetchEvents`: `antworten die Relays: live und Zeitpunkt gemerkt`; `ohne Antwort, mit Zwischenspeicher: zwischenspeicher mit seit`; `ohne Antwort und ohne Zwischenspeicher: leer`; `ladeAnsicht fragt binnen RETRY_MS nicht erneut` (zwei `start()` mit Fake-Timern 30 s auseinander → ein `fetchEvents`-Aufruf; nach 61 s → zwei); `nach Fehlschlag nennt wiederAb den nächsten Versuch` (`wiederAb === Abschluss + 60_000`).
 - [ ] **Step 3: Run** `pnpm test` → die neuen Tests FAIL, solange `datenstand.svelte.js` fehlt.
 - [ ] **Step 4: `datenstand.svelte.js` und `config/relays.js` schreiben.** `timedPool` bekommt `onError`, das `ladeAnsicht` nutzt, um „Zeitgrenze/Fehler“ von „Antwort“ zu unterscheiden.
-- [ ] **Step 5: Run** `pnpm test && pnpm check` → PASS, 0 Fehler.
+- [ ] **Step 5: Run** `pnpm test && pnpm check` → PASS, 0 Fehler; die Testausgabe nennt nur Dateien unter `src/`.
 - [ ] **Step 6: Commit** `"Nostr-Schicht aus edufeed-app, Datenstand je Ansicht"`
 
-### Task 4: Kopf und Adressen
+### Task 4: Kopf und Regeltest
 
 **Files:**
-- Create: `src/lib/components/Kopf.svelte`, `src/lib/components/Datenstand.svelte`, Routen-Gerüst: `src/routes/suche/+page.svelte`, `material/+page.svelte`, `material/[naddr]/+page.svelte`, `termine/+page.svelte`, `termine/[naddr]/+page.svelte`, `news/+page.svelte`, `news/[naddr]/+page.svelte`, `communities/+page.svelte`, `communities/[npub]/+page.svelte`, `personen/+page.svelte`, `personen/[npub]/+page.svelte`, `personen/[npub]/kontakt/+page.svelte`, `aktivitaeten/+page.svelte`, `ich/+page.svelte`, `ich/sammlung/+page.svelte`, `orte/[kennung]/+page.svelte`, `eigene-instanz/+page.svelte`, `src/lib/__tests__/regeln.test.js`
-- Modify: `src/routes/+layout.svelte`
+- Create: `src/lib/components/Kopf.svelte`, `src/lib/__tests__/regeln.test.js`
+- Modify: `src/routes/+layout.svelte`, `src/routes/+page.svelte`
 
 **Interfaces:**
-- Consumes: `ladeAnsicht` (Task 3) für `Datenstand.svelte`.
-- Produces:
-  - `Kopf.svelte`: Marke „rpi-virtuell“ mit Unterzeile „offen · vernetzt · digital“ (Link `/`), rechts „Mein Profil“ (`/ich`) und Knopf „Anmelden“ (in Phase 1 Link auf `/ich`). Zeichen: `logo/` ist noch offen (Übergabe 11), in Phase 1 die Blume aus `logo/` wie im Prototyp.
-  - `Datenstand.svelte`: Prop `stand` aus `ladeAnsicht`; zeigt „live“, „Stand vom <TT.MM.JJJJ>“ oder „Keine Daten erreichbar“.
+- Produces: `Kopf.svelte`: Marke „rpi-virtuell“ mit Unterzeile „offen · vernetzt · digital“ (Link `/`), rechts „Mein Profil“ (`/ich`) und Knopf „Anmelden“ (in Phase 1 Link auf `/ich`). Zeichen: die Blume aus `logo/` wie im Prototyp (Wahl des Zeichens ist noch offen, Übergabe 11).
 
-- [ ] **Step 1: Layout und Routen.** `+layout.svelte` rendert `Kopf` und `<main>`. Jede Route zeigt nur Überschrift und den Satz „Diese Ansicht entsteht gerade.“ – keine Beispielinhalte (Regel 1).
+Die einzelnen Ansichten (`/suche`, `/termine`, …, Liste in Spec 6.4) werden erst in Phase 2 angelegt, jeweils mit Inhalt. Keine Platzhalterseiten (Übergabe, Abschnitt 10: kein Streifen „In Entwicklung“).
+
+- [ ] **Step 1: Layout.** `+layout.svelte` rendert `Kopf` und `<main>`. `+page.svelte` zeigt die Überschrift „rpi-virtuell“ (Startseite folgt in Phase 2).
 - [ ] **Step 2: Regeltest** `regeln.test.js` liest alle Dateien unter `src/` als Text und prüft: kein `ReliHub`; kein `SimplePool`; kein `localStorage`/`sessionStorage`-Zugriff außer in `datenstand.svelte.js`; keine `href="http` außer in Elementen mit dem Text „Zur Quelle“.
 - [ ] **Step 3: Run** `pnpm test && pnpm check && pnpm build` → PASS.
-- [ ] **Step 4: Commit** `"Kopf und neue Adressen"`
+- [ ] **Step 4: Commit** `"Kopf und Regeltest"`
 
 ### Task 5: Release-Archiv
 
@@ -133,7 +137,7 @@
 
 ## Phasen 2–5 (Umriss, je eigener Plan)
 
-- **Phase 2 – Lesen:** Startseite mit Suche und Blume, Blume am Rand, Leiste/Stiel der Orte, `/suche`, `/material` (Rahmen) und `/material/<naddr>`, `/termine` (+ Detail), `/news` (+ Detail), `/communities` (+ Raum), `/personen` (+ Profil, Band „Gerade im Gespräch“ mit einer Abfrage an das Gruppen-Relay), `/aktivitaeten` (die eine dauerhafte Subscription), `/orte`, Zuschnitt `?c=`. Karten, `Knopf`, `Dialog`. Vorlage: Verbraucher in `docs/daten.md`. Domänen-Loader aus edufeed-app (Kalender, AMB, Beiträge, Communities, Labels), `useProfileMap`, `useContentDeletions`.
+- **Phase 2 – Lesen:** alle Routen aus Spec 6.4 mit Inhalt, `Datenstand.svelte` (zeigt „live“, „Stand vom <TT.MM.JJJJ>“, „Keine Daten erreichbar · Erneut versuchen in <n> s“), Startseite mit Suche und Blume, Blume am Rand, Leiste/Stiel der Orte, `/suche`, `/material` (Rahmen) und `/material/<naddr>`, `/termine` (+ Detail), `/news` (+ Detail), `/communities` (+ Raum), `/personen` (+ Profil, Band „Gerade im Gespräch“ mit einer Abfrage an das Gruppen-Relay), `/aktivitaeten` (die eine dauerhafte Subscription), `/orte`, Zuschnitt `?c=`. Karten, `Knopf`, `Dialog`. Vorlage: Verbraucher in `docs/daten.md`. Domänen-Loader aus edufeed-app (Kalender, AMB, Beiträge, Communities, Labels), `useProfileMap`, `useContentDeletions`.
 - **Phase 3 – Anmelden und einfache Aktionen:** applesauce-accounts ohne Persistenz, Anmeldedialog (Erweiterung, Schlüssel im Speicher, Bunker, nur ansehen), `anmeldung.html` nach `static/` **kopieren** (Original bleibt bis Phase 5 für den Prototyp), `/ich`, Sammlung, Folgen (mit Rückfrage), Beitreten, Zusagen, Gefällt mir, Profil bearbeiten; Listen-Regel.
 - **Phase 4 – Formulare:** Termin, Material, Beitrag; `CommunityShare`; Schreiben auch an Community-Relays.
 - **Phase 5 – Umschalten:** Prototyp nach `prototyp/` (mit Deno-Tests), Woodpecker und `app.yaml` durch die ngit-Pipeline ersetzen, ADRs (Zwischenspeicher, Signer-Bibliothek), `daten.md`, `betrieb.md`, README nachziehen, `tools/schnappschuss.ts` entfernen.
