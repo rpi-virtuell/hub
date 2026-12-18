@@ -101,7 +101,9 @@
     naddr: nip19.naddrEncode({
       kind: 30023,
       pubkey: FO_HEX,
-      identifier: 'spielregeln-qualitaetskriterien'
+      // der Beitrag mit den religionspädagogischen Qualitätskriterien; der im Prototyp geplante
+      // „spielregeln-qualitaetskriterien“ ist nie erschienen. `d` steht so (prozentkodiert) im Event.
+      identifier: 'offenheit-ist-kein-gegensatz-zu-qualit%C3%A4t'
     })
   });
 
