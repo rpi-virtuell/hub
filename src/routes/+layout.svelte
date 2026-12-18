@@ -10,8 +10,12 @@
   import '@fontsource/space-grotesk/700.css';
   import '$lib/styles/tokens.css';
   import '$lib/styles/basis.css';
+  import Kopf from '$lib/components/Kopf.svelte';
 
   let { children } = $props();
 </script>
 
-{@render children()}
+<Kopf />
+<main>
+  {@render children()}
+</main>
