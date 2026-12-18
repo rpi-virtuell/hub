@@ -28,6 +28,8 @@
   --line: #e7e4dc;
   --paper: #fbfaf7;
   --card: #ffffff;
+  /* Ranken der Orte am Rand (Prototyp .sb-ort), weiße Schrift 5,3:1 */
+  --ranke: #2e7b4f;
 
   /* Lizenzpillen: Fläche plus Schrift */
   --lic-offen: #ddf1e3;

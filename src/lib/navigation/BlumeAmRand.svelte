@@ -1,7 +1,8 @@
 <script>
   // Blume am Rand (ADR-0018, ADR-0020): eine kleine Blume schaut halb herein, ihr Klick rollt je Ding einen Streifen
   // mit zwei Wegen heraus; darunter die Orte als Ranken (Leiste). Wege ohne Ziel brauchen die Anmeldung und sind grau.
-  // Auf der Seite eines Dings stehen die Streifen ab 1400 px schmal als Standort da, der eigene farbig.
+  // Auf der Seite eines Dings stehen die Streifen auf breiten Schirmen mit Maus offen da (Prototyp sbLugSetz „steht“),
+  // der eigene ragt weiter heraus, die Blume dreht ihr Blatt zu ihm. Darüber „‹ rpi-virtuell“ und `ich` (Anmelden).
   // An einem Ort (`ort`) kommt rechts je Streifen ein Feld mit den Wegen dieses Orts dazu.
   // Daten nur über Props, Wünsche über Ereignisse: kein Router, kein Store (später als Web Component).
   import { MediaQuery } from 'svelte/reactivity';
@@ -20,6 +21,7 @@
    *   ortAktuell?: string,
    *   aktuell?: Ding | '',
    *   ort?: { name: string, href: string, wege: Partial<Record<Ding, Weg[]>> } | null,
+   *   ich?: { label: string, href?: string } | null,
    *   onanmelden?: (weg: Weg) => void
    * }}
    */
@@ -30,13 +32,17 @@
     ortAktuell = '',
     aktuell = '',
     ort = null,
+    ich = null,
     onanmelden
   } = $props();
 
   let auf = $state(false);
   let wort = $state('');
-  const breit = new MediaQuery('min-width: 1400px');
+  const breit = new MediaQuery('(hover: hover) and (min-width: 1200px)');
   const steht = $derived(!auf && !!aktuell && breit.current);
+  // Platz des Blatts in der Blume (Material oben, im Uhrzeigersinn): das Blatt zeigt nach rechts zu seinem Streifen
+  const PLATZ = { material: 0, termine: 1, news: 2, communities: 3, personen: 4 };
+  const dreh = $derived(aktuell ? 90 - 72 * PLATZ[aktuell] : 0);
   const id = $props.id();
   /** @type {HTMLElement} */
   let el;
@@ -65,7 +71,14 @@
   }}
 />
 
-<nav class="rand" class:auf class:steht bind:this={el} aria-label="Navigation">
+<nav
+  class="rand"
+  class:auf
+  class:steht
+  bind:this={el}
+  aria-label="Navigation"
+  style:--dreh="{dreh}deg"
+>
   <button
     type="button"
     class="griff"
@@ -98,49 +111,59 @@
         if (/** @type {HTMLElement} */ (e.target).closest('a')) zu();
       }}
     >
-      {#if start || ort}
-        <div
-          class="weg ein"
-          style:--c="var(--c-hub)"
-          style:--x="var(--x-hub)"
-          style:--t="var(--t-hub)"
-        >
-          {#if start}
-            <a class="ding" href={start.href} data-wort="Das ganze Netzwerk"
-              ><span aria-hidden="true">‹ </span>{start.label}</a
-            >
-          {/if}
-          {#if ort}
-            <a class="ort-name" href={ort.href} data-wort="Seite von {ort.name}">{ort.name}</a>
-          {/if}
-        </div>
-      {/if}
-      {#each streifen as s, i (s.ding)}
-        <div
-          class="weg"
-          class:hier={s.ding === aktuell}
-          style:--c="var(--n-{s.ding})"
-          style:--x="var(--nx-{s.ding})"
-          style:--t="var(--nt-{s.ding})"
-          style:--v={(0.22 + i * 0.06).toFixed(2)}
-        >
-          <a class="ding" href={s.href} data-wort="{s.name} im ganzen Netzwerk">{s.name}</a>
-          <span class="teil">
-            {#each s.wege as w (w.wort)}
-              {@render weg(w)}
-            {/each}
-          </span>
-          {#if ort}
-            <span class="teil ort" role="group" aria-label="{s.name} bei {ort.name}">
-              {#each ort.wege[s.ding] || [] as w (w.wort)}
+      <div class="innen">
+        {#if start || ort}
+          <div class="weg ein" style:--c="var(--c-hub)" style:--t="var(--t-hub)">
+            {#if start}
+              <a href={start.href} data-wort="Das ganze Netzwerk"
+                ><span aria-hidden="true">‹</span>{start.label}</a
+              >
+            {/if}
+            {#if ort}
+              <a class="ort-name" href={ort.href} data-wort="Seite von {ort.name}">{ort.name}</a>
+            {/if}
+          </div>
+        {/if}
+        {#if ich}
+          <div class="weg ein" style:--c="var(--c-hub)" style:--t="var(--t-hub)">
+            {#if ich.href}
+              <a href={ich.href}>{ich.label}</a>
+            {:else}
+              <button
+                type="button"
+                onclick={() => onanmelden?.({ wort: ich.label, label: ich.label })}
+                >{ich.label}</button
+              >
+            {/if}
+          </div>
+        {/if}
+        {#each streifen as s, i (s.ding)}
+          <div
+            class="weg"
+            class:hier={s.ding === aktuell}
+            style:--c="var(--n-{s.ding})"
+            style:--x="var(--nx-{s.ding})"
+            style:--t="var(--nt-{s.ding})"
+            style:--v={(0.22 + i * 0.06).toFixed(2)}
+          >
+            <a class="ding" href={s.href} data-wort="{s.name} im ganzen Netzwerk">{s.name}</a>
+            <span class="teil">
+              {#each s.wege as w (w.wort)}
                 {@render weg(w)}
-              {:else}
-                <i class="leer"></i>
               {/each}
             </span>
-          {/if}
-        </div>
-      {/each}
+            {#if ort}
+              <span class="teil ort" role="group" aria-label="{s.name} bei {ort.name}">
+                {#each ort.wege[s.ding] || [] as w (w.wort)}
+                  {@render weg(w)}
+                {:else}
+                  <i class="leer"></i>
+                {/each}
+              </span>
+            {/if}
+          </div>
+        {/each}
+      </div>
     </div>
     {#if orte.length}<Leiste {orte} aktuell={ortAktuell} />{/if}
   </div>
@@ -261,12 +284,19 @@
   .steht .wege {
     grid-template-rows: 1fr;
   }
-  .wege {
+  /* Eine Zeile im Raster, damit 0fr die ganze Spalte zuklappt und die Ranken gleich unter der Blume stehen */
+  .innen {
+    padding-right: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
     min-height: 0;
     overflow: hidden;
-    align-content: start;
-    justify-items: start;
-    gap: 7px;
+  }
+  .auf .innen,
+  .steht .innen {
+    padding-bottom: 7px;
   }
   .weg {
     display: flex;
@@ -303,24 +333,25 @@
     border: 0;
     border-left: 2px solid var(--c);
     background: var(--card);
-    color: var(--x);
+    color: var(--ink);
     font: inherit;
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
   }
+  /* Das Ding links führt in den ganzen rpi-virtuell: Fläche in der dunklen Fassung, damit die weiße Schrift trägt */
   .weg .ding {
     min-width: 128px;
     margin: 0;
+    padding: 0 12px 0 14px;
     border: 0;
-    border-left: 8px solid var(--c);
-    background: var(--t);
+    background: var(--x);
+    color: #fff;
     font-weight: 600;
     font-size: 17px;
   }
-  .weg.ein .ding {
-    min-width: 0;
-    font-size: 15px;
+  .weg.ein span {
+    margin-right: 6px;
   }
   .weg > :last-child,
   .teil > :last-child {
@@ -352,6 +383,11 @@
   .weg button:focus-visible {
     background: var(--t);
   }
+  .weg .ding:hover,
+  .weg .ding:focus-visible {
+    background: var(--x);
+    text-decoration: underline;
+  }
   .weg :focus-visible {
     outline: 3px solid var(--ink);
     outline-offset: -3px;
@@ -361,27 +397,16 @@
     background: var(--line);
     color: var(--muted);
   }
-  /* Standort auf der Seite eines Dings: nur die Namen, der eigene farbig; die Wege beim Überfahren */
+  /* Standort auf der Seite eines Dings: alle Streifen stehen da, der eigene ragt weiter heraus */
   .steht .weg {
     transform: none;
-    opacity: 1;
-    filter: grayscale(1);
-    opacity: 0.55;
-  }
-  .steht .weg.hier,
-  .steht .weg:hover,
-  .steht .weg:focus-within {
-    filter: none;
     opacity: 1;
   }
   .steht .weg.hier {
     padding-left: 14px;
   }
-  .steht .weg:not(:hover, :focus-within) .teil {
-    display: none;
-  }
-  .steht .weg.ein {
-    display: none;
+  .steht .griff svg {
+    transform: rotate(var(--dreh, 0deg));
   }
   @media (prefers-reduced-motion: reduce) {
     .griff,

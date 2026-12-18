@@ -37,7 +37,7 @@
     aria-controls="{id}-orte"
     onclick={() => (auf = !auf)}
   >
-    <i></i>{label}<span aria-hidden="true">›</span>
+    <i></i>{label}<span class="pfeil" aria-hidden="true">›</span>
   </button>
   <nav id="{id}-orte" aria-label={label} inert={!auf} aria-hidden={!auf}>
     {#each orte as o, i (o.id)}
@@ -73,7 +73,7 @@
     padding: 0 14px 0 12px;
     border: 0;
     border-radius: 0 999px 999px 0;
-    background: var(--ink);
+    background: var(--ranke);
     color: transparent;
     font: 600 15px var(--font-text);
     white-space: nowrap;
@@ -91,9 +91,30 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
+    background: var(--n-personen);
+    box-shadow: 0 0 0 2px var(--card);
+  }
+  /* In Ruhe treten die Stummel zurück; der Griff selbst ist ein Stummel, aus dem nur sein Pfeil schaut */
+  .leiste:not(.auf) nav .ranke {
+    opacity: 0.4;
+    box-shadow: none;
+  }
+  .griff {
+    --stummel: 40px;
+    padding-right: 15px;
+  }
+  .griff i {
     background: var(--card);
   }
-  .griff,
+  .griff .pfeil {
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .leiste:not(.auf) .griff:hover,
+  .leiste:not(.auf) .griff:focus-visible {
+    transform: translateX(calc(-100% + var(--stummel) + 10px));
+  }
   .auf .ranke {
     color: #fff;
     transform: none;
@@ -103,18 +124,18 @@
       height 0.25s,
       color 0.2s;
   }
-  .griff span {
+  .griff .pfeil {
     transition: transform 0.2s;
   }
-  .auf .griff span {
+  .auf .griff .pfeil {
     transform: rotate(90deg);
   }
   .ranke[aria-current] {
-    background: var(--x-hub);
+    background: var(--ink);
   }
-  .ranke:hover,
+  .auf .ranke:hover,
   .ranke:focus-visible {
-    background: var(--x-hub);
+    background: var(--ink);
   }
   .ranke:focus-visible {
     outline: 3px solid var(--ink);
