@@ -76,93 +76,111 @@
   {/if}
 {/snippet}
 
-<Seite {titel} ding="personen" stand={person.stand} erneut={person.erneut}>
-  {#if !hex}
-    <Ungueltig satz="Kein gültiges Profil in der Adresse." />
-  {:else if p}
-    <div class="kopf">
-      <Avatar profil={p} gross />
-      <div>
-        {#if p.bot}<p class="chips"><span>automatisches Konto</span></p>{/if}
-        {#if !u.about && p.about}<p class="about">{p.about}</p>{/if}
-        {#if p.nip05}<p><small>{p.nip05}</small></p>{/if}
-        {#if p.web}<p><small>{p.web.replace(/^https?:\/\//i, '')}</small></p>{/if}
-        {#if person.k0}<p><small>Profil vom {datumKurz(person.k0.created_at)}</small></p>{/if}
-        {#if hex}
-          <p class="aktion">
-            <AktionKnopf was="folgen" ziel={hex} name={p.name} ding="personen" />
-            {#if !p.bot}<Knopf href="/personen/{npub}/kontakt" ding="personen"
-                >Nachricht schreiben ›</Knopf
-              >{/if}
-          </p>
-        {/if}
+<!-- pe-kopf im Prototyp: mit Profil steht der Name neben dem Bild, nicht darüber -->
+<div class:mit-kopf={!!p}>
+  <Seite
+    {titel}
+    ding="personen"
+    stand={person.stand}
+    erneut={person.erneut}
+    zahl={person.k0 ? `Profil vom ${datumKurz(person.k0.created_at)}` : ''}
+  >
+    {#if !hex}
+      <Ungueltig satz="Kein gültiges Profil in der Adresse." />
+    {:else if p}
+      <div class="kopf">
+        <Avatar profil={p} gross />
+        <div>
+          <h1>{p.name}</h1>
+          {#if p.bot}<p class="chips"><span>automatisches Konto</span></p>{/if}
+          {#if !u.about && p.about}<p class="about">{p.about}</p>{/if}
+          {#if p.nip05}<p><small>{p.nip05}</small></p>{/if}
+          {#if p.web}<p><small>{p.web.replace(/^https?:\/\//i, '')}</small></p>{/if}
+          {#if hex}
+            <p class="aktion">
+              <AktionKnopf was="folgen" ziel={hex} name={p.name} ding="personen" />
+              {#if !p.bot}<Knopf href="/personen/{npub}/kontakt" ding="personen"
+                  >Nachricht schreiben ›</Knopf
+                >{/if}
+            </p>
+          {/if}
+        </div>
       </div>
-    </div>
 
-    {#if u.about || u.bereiche.length || u.faecher.length || u.interessen.length || u.orte.length}
-      <section>
-        <h2>Über</h2>
-        {#if u.about}<p class="about lang">{u.about}</p>{/if}
-        {@render zeile('Bildungsbereich', u.bereiche, 'material')}
-        {@render zeile('Fächer', u.faecher, 'personen')}
-        {@render zeile('Interessen', u.interessen, 'communities')}
-        {@render zeile('Orte', u.orte, 'termine')}
-      </section>
-    {/if}
+      {#if u.about || u.bereiche.length || u.faecher.length || u.interessen.length || u.orte.length}
+        <section>
+          <h2>Über</h2>
+          {#if u.about}<p class="about lang">{u.about}</p>{/if}
+          {@render zeile('Bildungsbereich', u.bereiche, 'material')}
+          {@render zeile('Fächer', u.faecher, 'personen')}
+          {@render zeile('Interessen', u.interessen, 'communities')}
+          {@render zeile('Orte', u.orte, 'termine')}
+        </section>
+      {/if}
 
-    {#if person.comms.length || person.weitere}
-      <section>
-        <h2>Communities</h2>
-        <p class="zeile" style:--c="var(--nt-personen)" style:--t="var(--nx-personen)">
-          {#each person.comms as c (c.hex)}
-            <a href={resolve('/communities/[npub]', { npub: c.npub })}>{c.name}</a>
-          {/each}
-          {#if person.weitere}<i>und {person.weitere} weitere</i>{/if}
-        </p>
-      </section>
-    {/if}
-
-    {#each abschnitte as a (a.titel)}
-      <section>
-        <h2>{a.titel}</h2>
-        {#if a.evs.length}
-          <div class="pubs">
-            {#each a.evs as ev (ev.id)}
-              {@const x = eintrag(ev)}
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href kommt schon aus resolve() -->
-              <a class="eintrag" href={x.href}>
-                <b>{x.titel}</b>
-                {#if x.zeile}<span>{x.zeile}</span>{/if}
-                {#if x.lizenz !== null}<span><Lizenzpille url={x.lizenz} /></span>{/if}
-              </a>
+      {#if person.comms.length || person.weitere}
+        <section>
+          <h2>Communities</h2>
+          <p class="zeile" style:--c="var(--nt-personen)" style:--t="var(--nx-personen)">
+            {#each person.comms as c (c.hex)}
+              <a href={resolve('/communities/[npub]', { npub: c.npub })}>{c.name}</a>
             {/each}
-          </div>
-        {:else}
-          <p class="leer">noch nichts veröffentlicht</p>
-        {/if}
-      </section>
-    {/each}
-    <p class="zurueck">
-      <Knopf href="/personen" ding="personen" variante="rand">Zu den Personen ›</Knopf>
-    </p>
-  {:else if !person.stand || person.stand.art === 'laedt'}
-    <p class="satz">Profil wird geladen …</p>
-  {:else if !person.antwort}
-    <Ungueltig satz="Die Relays antworten gerade nicht." />
-  {:else}
-    <Ungueltig satz="Zu diesem Schlüssel liegt kein Profil vor." />
-  {/if}
-</Seite>
+            {#if person.weitere}<i>und {person.weitere} weitere</i>{/if}
+          </p>
+        </section>
+      {/if}
+
+      {#each abschnitte as a (a.titel)}
+        <section>
+          <h2>{a.titel}</h2>
+          {#if a.evs.length}
+            <div class="pubs">
+              {#each a.evs as ev (ev.id)}
+                {@const x = eintrag(ev)}
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href kommt schon aus resolve() -->
+                <a class="eintrag" href={x.href}>
+                  <b>{x.titel}</b>
+                  {#if x.zeile}<span>{x.zeile}</span>{/if}
+                  {#if x.lizenz !== null}<span><Lizenzpille url={x.lizenz} /></span>{/if}
+                </a>
+              {/each}
+            </div>
+          {:else}
+            <p class="leer">noch nichts veröffentlicht</p>
+          {/if}
+        </section>
+      {/each}
+      <p class="zurueck">
+        <Knopf href="/personen" ding="personen">Zu den Personen ›</Knopf>
+      </p>
+    {:else if !person.stand || person.stand.art === 'laedt'}
+      <p class="satz">Profil wird geladen …</p>
+    {:else if !person.antwort}
+      <Ungueltig satz="Die Relays antworten gerade nicht." />
+    {:else}
+      <Ungueltig satz="Zu diesem Schlüssel liegt kein Profil vor." />
+    {/if}
+  </Seite>
+</div>
 
 <style>
+  .mit-kopf :global(.spalte > header) {
+    display: none;
+  }
   .kopf {
     display: flex;
     gap: 20px;
     align-items: flex-start;
-    margin: 0 0 8px;
+    margin: 18px 0 8px;
   }
   .kopf p {
     margin: 0 0 6px;
+  }
+  /* wie der farbige Titel in Seite (pe-in h1) */
+  h1 {
+    margin: 0 0 8px;
+    font: 600 clamp(30px, 4.5vw, 44px) / 1.1 var(--font-titel);
+    color: var(--nx-personen);
   }
   small {
     font-size: 14px;
