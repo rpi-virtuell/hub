@@ -64,6 +64,10 @@
     gap: 8px;
     padding: 16px 18px;
   }
+  /* das Letzte (Lizenz, Datum) steht unten, damit Karten einer Reihe gleich ausgerichtet sind */
+  .innen > :global(:last-child:not(:first-child)) {
+    margin-top: auto;
+  }
   .innen :global(b) {
     font: 600 18px/1.3 var(--font-titel);
     color: var(--k-x);

@@ -614,8 +614,9 @@
   .act {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 28px;
     background: var(--nt-communities);
   }
   .feed {
@@ -768,6 +769,10 @@
   .eintrag {
     display: flex;
     flex-direction: column;
+  }
+  /* jede Karte so hoch wie die höchste ihrer Reihe */
+  .eintrag > :global(.karte) {
+    flex: 1;
   }
   .unaufl {
     margin: 0;
