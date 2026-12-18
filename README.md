@@ -8,7 +8,7 @@ Prototyp des ReliHub: eine einzelne HTML-Datei ohne Build und ohne Framework (`i
 
 **Arbeitsweise:** Zuerst wird dieser HTML-Entwurf ausgefeilt, danach kommt der Svelte-Stack obendrauf. Änderungen kommen als Pull Requests über Nostr (`pr/`-Branches, gitworkshop.dev); Maintainer mergen nach `main`.
 
-**Lizenz:** Inhalte und Code unter CC BY 4.0, Urheber Jens Dechow und Comenius-Institut (FOERBICO/rpi-virtuell).
+**Lizenz:** Inhalte und der Prototyp unter CC BY 4.0, Urheber Jens Dechow und Comenius-Institut (FOERBICO/rpi-virtuell). Der Code der neuen App (`src/`, `scripts/`) steht unter AGPL-3.0-only (`LICENSE`), weil er Teile aus edufeed-app übernimmt.
 
 ## Dokumentation
 

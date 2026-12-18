@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+
+patchedDependencies:
+  nostr-idb@6.2.0: patches/nostr-idb@6.2.0.patch

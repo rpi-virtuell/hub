@@ -14,5 +14,37 @@
     "@std/internal@1.0.12": {
       "integrity": "972a634fd5bc34b242024402972cd5143eac68d8dffaca5eaa4dba30ce17b027"
     }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@eslint/compat@^1.2.5",
+        "npm:@eslint/js@^9.18.0",
+        "npm:@sveltejs/adapter-static@^3.0.10",
+        "npm:@sveltejs/kit@^2.70.4",
+        "npm:@sveltejs/vite-plugin-svelte@6",
+        "npm:applesauce-common@7",
+        "npm:applesauce-core@^7.0.3",
+        "npm:applesauce-loaders@^7.0.2",
+        "npm:applesauce-relay@7",
+        "npm:eslint-config-prettier@^10.0.1",
+        "npm:eslint-plugin-svelte@^3.24.1",
+        "npm:eslint@^9.39.5",
+        "npm:fake-indexeddb@^6.2.5",
+        "npm:globals@16",
+        "npm:jsdom@^27.4.0",
+        "npm:nostr-idb@6.2.0",
+        "npm:nostr-tools@^2.24.1",
+        "npm:nostr-wasm@0.1.0",
+        "npm:prettier-plugin-svelte@^3.5.1",
+        "npm:prettier@^3.3.3",
+        "npm:rxjs@^7.8.2",
+        "npm:svelte-check@^4.4.6",
+        "npm:svelte@^5.59.1",
+        "npm:typescript@5",
+        "npm:vite@^7.3.8",
+        "npm:vitest@^4.1.12"
+      ]
+    }
   }
 }
