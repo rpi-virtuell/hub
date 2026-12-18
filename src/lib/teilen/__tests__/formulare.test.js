@@ -21,12 +21,12 @@ vi.mock('$lib/stores/ich.svelte.js', () => ({
   signer: () => ({})
 }));
 
-const { teilenVorlage, zielRelays, veroeffentlichen, mitgliedIn, engagiert, suchform } =
+const { teilenVorlage, zielRelays, veroeffentlichen, empfehlen, mitgliedIn, engagiert, suchform } =
   await import('../teilen.js');
 const { terminPruefen, terminVorlage, leererTermin } = await import('$lib/termine/vorlage.js');
 const { beitragVorlage, eindeutigerSlug, slugAus, beitragPruefen, leererBeitrag } =
   await import('$lib/news/vorlage.js');
-const { materialVorlage, materialAmb, materialPruefen, leeresMaterial } =
+const { materialVorlage, materialAmb, materialPruefen, leeresMaterial, materialFelderAus } =
   await import('$lib/material/vorlage.js');
 
 /** @param {any} v @param {string} n */
@@ -65,6 +65,27 @@ describe('teilenVorlage', () => {
     const v = teilenVorlage({ ...ev, kind: 1, tags: [] }, [CO1]);
     expect(werte(v, 'a')).toEqual([]);
     expect(JSON.parse(/** @type {string} */ (v.content)).id).toBe(ev.id);
+  });
+});
+
+describe('empfehlen', () => {
+  it('genau ein kind 16 mit einem h je Community (entdoppelt), an RELAYS', async () => {
+    const ev = /** @type {any} */ ({
+      id: 'f'.repeat(64),
+      kind: 30142,
+      pubkey: CO2,
+      created_at: 1,
+      content: '',
+      sig: '',
+      tags: [['d', 'musik-oer']]
+    });
+    await empfehlen(ev, [CO1, CO2, CO1, 'kein-hex']);
+    expect(senden).toHaveBeenCalledTimes(1);
+    const [v, relays] = senden.mock.calls[0];
+    expect(v.kind).toBe(16);
+    expect(werte(v, 'h')).toEqual([CO1, CO2]);
+    expect(werte(v, 'a')).toEqual([`30142:${CO2}:musik-oer`]);
+    expect(relays).toEqual(expect.arrayContaining(RELAYS.map((u) => u.replace(/\/+$/, ''))));
   });
 });
 
@@ -314,6 +335,65 @@ describe('Material', () => {
     expect(materialPruefen({ ...f, lizenz: '' }, 5)).toBeTruthy();
     expect(materialPruefen(f, 7)).toBe('');
     expect(() => materialVorlage({ ...f, url: '' }, { pubkey: ICH })).toThrow();
+  });
+});
+
+describe('Material weiterbearbeiten', () => {
+  const KIM = 'https://w3id.org/kim/';
+  const orig = /** @type {any} */ ({
+    id: 'f'.repeat(64),
+    kind: 30142,
+    pubkey: CO2,
+    created_at: 1,
+    content: '',
+    sig: '',
+    tags: [
+      ['d', 'musik-oer'],
+      ['name', 'Weihnachtslieder'],
+      ['description', 'Lieder für den Advent'],
+      ['r', 'https://example.org/lieder'],
+      ['image', 'https://example.org/bild.png'],
+      ['license:id', 'https://creativecommons.org/licenses/by/4.0/'],
+      ['about:id', 'https://w3id.org/kim/schulfaecher/s1024'],
+      ['educationalLevel:id', KIM + 'educationalLevel/level_1'],
+      ['learningResourceType:id', KIM + 'hcrt/audio'],
+      ['keywords', 'advent'],
+      ['keywords', 'advent']
+    ]
+  });
+  it('Felder aus dem Original: Titel, Text, Einordnung, Lizenz, Adresse, Bild, Schlagworte', () => {
+    expect(materialFelderAus(orig)).toEqual({
+      bereich: 'Schule',
+      url: 'https://example.org/lieder',
+      titel: 'Weihnachtslieder',
+      beschreibung: 'Lieder für den Advent',
+      stufe: KIM + 'educationalLevel/level_1',
+      fach: 'http://w3id.org/kim/schulfaecher/s1024',
+      art: KIM + 'hcrt/audio',
+      lizenz: 'https://creativecommons.org/licenses/by/4.0/',
+      tags: ['advent'],
+      bild: 'https://example.org/bild.png'
+    });
+  });
+  it('Unbekanntes fällt auf die Vorgabe; Konfi am Schlagwort', () => {
+    const f = materialFelderAus({ ...orig, tags: [['d', 'x'], ['keywords', 'konfi']] });
+    expect(f.bereich).toBe('Konfi-Arbeit');
+    expect(f.lizenz).toBe(leeresMaterial().lizenz);
+    expect(f.fach).toBe(leeresMaterial().fach);
+    expect(f.titel).toBe('');
+  });
+  it('neues d unter eigenem Schlüssel, isBasedOn auf das Original', () => {
+    const v = materialVorlage(materialFelderAus(orig), {
+      pubkey: ICH,
+      d: 'neu-123',
+      basis: orig
+    });
+    expect(werte(v, 'd')).toEqual(['neu-123']);
+    expect(werte(v, 'isBasedOn:name')).toEqual(['Weihnachtslieder']);
+    expect(werte(v, 'isBasedOn:id')[0]).toMatch(/^nostr:naddr1/);
+    expect(v.tags).toContainEqual(['a', `30142:${CO2}:musik-oer`, '', 'isBasedOn']);
+    expect(werte(v, 'image')).toEqual(['https://example.org/bild.png']);
+    expect(werte(v, 'r')).toEqual(['https://example.org/lieder']);
   });
 });
 

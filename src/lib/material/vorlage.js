@@ -2,8 +2,11 @@
 // wie edufeed-app src/lib/helpers/educational/buildTemplateResourceSubmission.js (Stand 07fac479e),
 // gekürzt für rpi-virtuell: feste Auswahl statt Wertelisten-Suche. Rein.
 import { ambToNostr } from 'amb-nostr-converter';
+import { nip19 } from 'nostr-tools';
+import { ambWerte, materialAus } from '$lib/helpers/amb.js';
 import { lizenzLabel } from '$lib/helpers/lizenz.js';
 import { sichereUrl } from '$lib/helpers/sichere-url.js';
+import { tagWert, tagWerte } from '$lib/helpers/tags.js';
 
 export const SCHRITTE = [
   'Bildungsbereich',
@@ -68,7 +71,7 @@ export const LIZENZEN = [
 /**
  * @typedef {{
  *   bereich: string, url: string, titel: string, beschreibung: string,
- *   stufe: string, fach: string, art: string, lizenz: string, tags: string[]
+ *   stufe: string, fach: string, art: string, lizenz: string, tags: string[], bild: string
  * }} MaterialFelder
  */
 
@@ -82,8 +85,43 @@ export const leeresMaterial = () => ({
   fach: FAECHER[0][0],
   art: ARTEN[0][0],
   lizenz: LIZENZEN[2].id,
-  tags: []
+  tags: [],
+  bild: ''
 });
+
+/** @param {string} id */
+const norm = (id) => id.replace(/^http:/, 'https:').replace(/\/+$/, '');
+/** Erster Eintrag der Liste, dessen Kennung unter den Werten ist. @param {string[][]} liste @param {{ id: string }[]} werte */
+const treffer = (liste, werte) =>
+  liste.find(([id]) => werte.some((w) => norm(w.id) === norm(id)))?.[0];
+
+/**
+ * Felder aus einem vorhandenen Material (30142), als Ausgangspunkt fürs Weiterbearbeiten. Was die feste
+ * Auswahl nicht kennt, fällt auf die Vorgabe zurück.
+ * @param {import('nostr-tools').Event} ev
+ * @returns {MaterialFelder}
+ */
+export function materialFelderAus(ev) {
+  const m = materialAus(ev);
+  const leer = leeresMaterial();
+  const schlag = [...new Set(tagWerte(ev, 'keywords').concat(tagWerte(ev, 't')))];
+  const konfi = schlag.includes('konfi');
+  const stufe = konfi
+    ? (ARBEITSFELDER.find((a) => schlag.includes(a)) ?? ARBEITSFELDER[0])
+    : (treffer(STUFEN, ambWerte(ev, 'educationalLevel')) ?? STUFEN[1][0]);
+  return {
+    bereich: konfi ? 'Konfi-Arbeit' : 'Schule',
+    url: m.url,
+    titel: m.titel === 'ohne Titel' ? '' : m.titel,
+    beschreibung: tagWert(ev, 'description') || m.beschreibung,
+    stufe,
+    fach: treffer(FAECHER, m.faecher) ?? leer.fach,
+    art: treffer(ARTEN, m.arten) ?? leer.art,
+    lizenz: LIZENZEN.find((l) => norm(l.id) === norm(m.lizenz))?.id ?? leer.lizenz,
+    tags: schlag.filter((t) => t !== stufe),
+    bild: m.bild
+  };
+}
 
 /**
  * Fehler des Schritts (1–7); im letzten Schritt alle Pflichtfelder (AMB: id, name, Lizenz).
@@ -134,21 +172,38 @@ export function materialAmb(f) {
   if (stufe.length) amb.educationalLevel = stufe;
   const art = begriff(ARTEN, f.art);
   if (art.length) amb.learningResourceType = art;
+  const bild = sichereUrl(f.bild.trim());
+  if (bild) amb.image = bild;
   return amb;
 }
 
 /**
  * Vorlage für `senden`: Tags aus dem Umwandler, dazu `r` (die Adresse) und das eigene `h` aus dem Raum.
+ * Mit `basis` (Weiterbearbeiten) ein neues Material: eigenes `d` statt der Adresse und `isBasedOn` auf das
+ * Original (wie edufeed-app: `isBasedOn:id` als nostr:naddr, `isBasedOn:name`, `a` mit Marker).
  * @param {MaterialFelder} f
- * @param {{ pubkey: string, raum?: string }} o
+ * @param {{ pubkey: string, raum?: string, d?: string, basis?: import('nostr-tools').Event }} o
  * @returns {import('$lib/stores/senden.js').Vorlage}
  */
-export function materialVorlage(f, { pubkey, raum }) {
+export function materialVorlage(f, { pubkey, raum, d, basis }) {
   const fehler = materialPruefen(f, 7);
   if (fehler) throw new Error(fehler);
-  const r = ambToNostr(/** @type {any} */ (materialAmb(f)), { pubkey });
+  const amb = materialAmb(f);
+  /** @type {Record<string, any>} */
+  const relatedEvents = {};
+  if (basis) {
+    const dTag = tagWert(basis, 'd');
+    const id =
+      'nostr:' + nip19.naddrEncode({ kind: 30142, pubkey: basis.pubkey, identifier: dTag });
+    amb.isBasedOn = [{ id, name: materialAus(basis).titel }];
+    relatedEvents[id] = { pubkey: basis.pubkey, dTag };
+  }
+  const r = ambToNostr(/** @type {any} */ (amb), { pubkey, relatedEvents });
   if (!r.success || !r.data) throw new Error('Die Angaben ließen sich nicht umwandeln.');
-  const tags = [...r.data.tags, ['r', f.url.trim()]];
+  const tags = [
+    ...r.data.tags.map((t) => (d && t[0] === 'd' ? ['d', d] : t)),
+    ['r', f.url.trim()]
+  ];
   if (raum) tags.push(['h', raum]);
   return { kind: 30142, tags, content: r.data.content ?? '' };
 }

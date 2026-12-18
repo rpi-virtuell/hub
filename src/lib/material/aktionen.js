@@ -4,38 +4,32 @@ export const ANMELDUNG = 'geht nach der Anmeldung';
 export const NUR_OFFEN = 'nur mit offener Lizenz';
 
 /**
- * Die sechs Aktionen in fester Reihenfolge. Ohne offene Lizenz gehen die ersten drei nicht; sie bleiben
- * sichtbar und nennen den Grund. Was Anmeldung braucht, ist bis dahin ebenfalls ausgegraut.
+ * Die Aktionen in fester Reihenfolge, alle in einer Reihe. Weiterbearbeiten und Sammeln gehen nur mit
+ * offener Lizenz; sie bleiben sichtbar und nennen den Grund. Empfehlen ist keine Nachnutzung und geht bei
+ * jeder Lizenz. Was signiert, ist ohne Anmeldung ausgegraut.
  * @param {'offen'|'geschuetzt'|'unbekannt'} stand
- * @returns {{ id: 'schreibtisch'|'weiter'|'sammlung'|'ansehen'|'kopieren'|'empfehlen', label: string, grund: string }[]}
+ * @param {boolean} [angemeldet] mit Schlüssel, der signieren kann
+ * @returns {{ id: 'empfehlen'|'weiter'|'sammlung'|'gefaellt'|'kopieren', label: string, grund: string }[]}
  *   `grund` leer heißt: geht.
  */
-export function lizenzAktionen(stand) {
+export function lizenzAktionen(stand, angemeldet = false) {
   const offen = stand === 'offen';
+  const an = angemeldet ? '' : ANMELDUNG;
   return [
-    {
-      id: 'schreibtisch',
-      label: 'Auf den Schreibtisch holen',
-      grund: offen ? ANMELDUNG : NUR_OFFEN
-    },
-    {
-      id: 'weiter',
-      label: 'In der Community weiterbearbeiten',
-      grund: offen ? ANMELDUNG : NUR_OFFEN
-    },
-    { id: 'sammlung', label: 'Zur Sammlung hinzufügen', grund: offen ? '' : NUR_OFFEN },
-    { id: 'ansehen', label: 'Ansehen', grund: '' },
-    { id: 'kopieren', label: 'Link kopieren', grund: '' },
-    { id: 'empfehlen', label: 'Empfehlen', grund: ANMELDUNG }
+    { id: 'empfehlen', label: 'In Communities empfehlen', grund: an },
+    { id: 'weiter', label: 'Weiterbearbeiten', grund: offen ? an : NUR_OFFEN },
+    { id: 'sammlung', label: 'Zur Sammlung hinzufügen', grund: offen ? an : NUR_OFFEN },
+    { id: 'gefaellt', label: 'Gefällt mir', grund: an },
+    { id: 'kopieren', label: 'Link kopieren', grund: '' }
   ];
 }
 
 /** Satz zum Lizenzstand. @param {'offen'|'geschuetzt'|'unbekannt'} stand @param {string} lizenz */
 export function lizenzSatz(stand, lizenz) {
   if (stand === 'offen')
-    return 'Offen lizenziert: Du kannst es auf den Schreibtisch holen, in der Community weiterbearbeiten und in Sammlungen aufnehmen.';
+    return 'Offen lizenziert: Du kannst es weiterbearbeiten, in Sammlungen aufnehmen und in Communities empfehlen.';
   if (stand === 'geschuetzt')
-    return 'Geschützt: Du kannst es ansehen, verlinken und empfehlen; Weiterbearbeiten und Sammeln gehen nur mit offener Lizenz.';
+    return 'Geschützt: Du kannst es ansehen, verlinken und in Communities empfehlen; Weiterbearbeiten und Sammeln gehen nur mit offener Lizenz.';
   return lizenz
     ? 'Lizenz nicht erkannt: Bis das geklärt ist, gilt es als geschützt.'
     : 'Lizenz nicht angegeben: Bis das geklärt ist, gilt es als geschützt.';

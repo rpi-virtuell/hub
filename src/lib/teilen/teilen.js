@@ -30,6 +30,17 @@ export function teilenVorlage(ev, communityHexe) {
   return { kind: 16, tags, content: adressierbar ? '' : JSON.stringify(ev) };
 }
 
+/**
+ * Fremdes Event in Communities empfehlen: ein Repost mit einem `h` je Community, an RELAYS und deren
+ * Relays. Wirft wie `senden`.
+ * @param {NostrEvent} ev
+ * @param {string[]} communityHexe
+ */
+export function empfehlen(ev, communityHexe) {
+  const vorlage = teilenVorlage(ev, communityHexe);
+  return senden(vorlage, zielRelays(tagWerte(vorlage, 'h')));
+}
+
 /** Hosts im eigenen Rechner oder Netz: dahin schickt eine fremde Definition den Browser nicht. */
 const INTERN = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[|.*\.local$)/;
 
