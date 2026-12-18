@@ -6,10 +6,11 @@
   /**
    * @type {{
    *   stand: import('$lib/stores/datenstand.svelte.js').Stand,
-   *   erneut?: () => void
+   *   erneut?: () => void,
+   *   zahl?: string
    * }}
    */
-  let { stand, erneut } = $props();
+  let { stand, erneut, zahl = '' } = $props();
 
   let jetzt = $state(Date.now());
   $effect(() => {
@@ -36,6 +37,7 @@
   {:else}
     Keine Daten erreichbar
   {/if}
+  {#if zahl && stand.art !== 'laedt' && stand.art !== 'leer'}· {zahl}{/if}
   {#if stand.art === 'leer' || stand.art === 'zwischenspeicher'}
     {#if rest > 0}
       · Erneut versuchen in {rest} s
@@ -48,8 +50,7 @@
 <style>
   .stand {
     margin: 0;
-    font: 500 14px/1.4 var(--font-schmal);
-    letter-spacing: 0.3px;
+    font: 13px/1.5 var(--font-text);
     color: var(--muted);
   }
 </style>

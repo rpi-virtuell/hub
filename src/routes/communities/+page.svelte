@@ -61,6 +61,7 @@
 <Seite
   titel="Communities"
   ding="communities"
+  zahl="{roh.length} Communities"
   stand={ansicht.stand}
   erneut={ansicht.start}
   leit="Verschaffe dir einen Überblick über religionspädagogische Communities. Suche Verbündete und arbeite mit."

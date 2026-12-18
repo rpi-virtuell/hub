@@ -9,7 +9,6 @@
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
-  import Beitragen from '$lib/teilen/Beitragen.svelte';
   import {
     KAL_RELAYS,
     MERKMALE,
@@ -73,6 +72,8 @@
 <Seite
   titel="Termine"
   ding="termine"
+  tun
+  zahl="{alle.length} Termine · {quellen} {quellen === 1 ? 'Quelle' : 'Quellen'}"
   stand={ansicht.stand}
   erneut={ansicht.start}
   leit="Alle Termine aus dem Netzwerk nebeneinander: die Angebote der Institute mit Anmeldung und Bescheinigung und die offenen Formate der Communities, kostenfrei und online."
@@ -115,7 +116,6 @@
     </label>
   </form>
   <div class="werkzeug">
-    <Beitragen was="termin" />
     <Knopf
       ding="termine"
       disabled={!liste.length}

@@ -5,8 +5,9 @@
   import { anmeldeDialog } from '$lib/anmeldung/dialog.svelte.js';
   import { ich } from '$lib/stores/ich.svelte.js';
 
-  /** @type {{ was: 'termin'|'material'|'beitrag', raum?: string, raumName?: string, variante?: 'voll'|'rand' }} */
-  let { was, raum, raumName, variante = 'rand' } = $props();
+  // `zeile`: Knopf in der Leiste unter dem Kopf (index.html tunZeile) mit diesem Wort; ohne Schlüssel grau, führt zur Anmeldung.
+  /** @type {{ was: 'termin'|'material'|'beitrag', raum?: string, raumName?: string, variante?: 'voll'|'rand', zeile?: string }} */
+  let { was, raum, raumName, variante = 'rand', zeile = '' } = $props();
 
   const ART = /** @type {const} */ ({
     termin: { label: 'Termin anlegen', ding: 'termine' },
@@ -23,18 +24,31 @@
   let offen = $state(false);
 </script>
 
-<span class="beitragen">
+{#if zeile}
   {#if ich()?.kannSignieren}
-    <Knopf {variante} ding={ART[was].ding} onclick={() => (offen = true)}>{ART[was].label}</Knopf>
+    <button
+      type="button"
+      class="zeile"
+      style:--z="var(--nx-{ART[was].ding})"
+      onclick={() => (offen = true)}>{zeile}</button
+    >
   {:else}
-    <Knopf {variante} ding={ART[was].ding} disabled>{ART[was].label}</Knopf>
-    <small
-      >geht nach der <button type="button" class="an" onclick={() => (anmeldeDialog.offen = true)}
-        >Anmeldung</button
-      ></small
+    <button type="button" class="zeile grau" onclick={() => (anmeldeDialog.offen = true)}
+      >{zeile} <small>· anmelden</small></button
     >
   {/if}
-</span>
+{:else}<span class="beitragen">
+    {#if ich()?.kannSignieren}
+      <Knopf {variante} ding={ART[was].ding} onclick={() => (offen = true)}>{ART[was].label}</Knopf>
+    {:else}
+      <Knopf {variante} ding={ART[was].ding} disabled>{ART[was].label}</Knopf>
+      <small
+        >geht nach der <button type="button" class="an" onclick={() => (anmeldeDialog.offen = true)}
+          >Anmeldung</button
+        ></small
+      >
+    {/if}
+  </span>{/if}
 
 {#if offen}
   {#await FORM[was]() then m}
@@ -51,6 +65,30 @@
   }
   small {
     color: var(--muted);
+  }
+  .zeile {
+    min-height: 38px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--z);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zeile.grau {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .zeile small {
+    font-size: inherit;
+    font-weight: 500;
+    color: inherit;
+  }
+  .zeile:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
   }
   .an {
     padding: 0;

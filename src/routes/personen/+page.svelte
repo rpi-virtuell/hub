@@ -64,6 +64,7 @@
 <Seite
   titel="Personen"
   ding="personen"
+  zahl={liste ? `${personen.length} Personen` : ''}
   {stand}
   {erneut}
   leit="Menschen, die im Netzwerk sichtbar sein möchten: Lehrkräfte, Fortbildende, Forschende, Teams der Institute."
