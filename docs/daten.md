@@ -1,12 +1,33 @@
-# Datenschicht: Live von den Relays, Schnappschuss als Rückfall
+# Datenschicht: Live von den Relays, Zwischenspeicher als Rückfall
 
-Umsetzung von [ADR-0006](adr/0006-live-daten-mit-rueckfall.md). Die Datenschicht steht im Anwendungsskript von `index.html` (letzter `<script>`-Block), direkt nach den Farbkonstanten.
+## Die App
+
+Die App liest und schreibt nur über applesauce. Die Bausteine stehen in `src/lib/`; die Regeln für Agenten in `CLAUDE.md`.
+
+| Konstante (`src/lib/config/relays.js`) | Wert | Bedeutung |
+|---|---|---|
+| `RELAYS` | `wss://relay.edufeed.org`, `wss://relay-rpi.edufeed.org`, `wss://amb-relay.edufeed.org` | die Relays zum Lesen und Schreiben |
+| `GRUPPEN_RELAY` | `wss://groups.edufeed.org` | wird nur gelesen, je Ansicht mit einer Abfrage: das Band „Gerade im Gespräch“ (39000, 39004, 9, 11) und die Mitglieder einer moderierten Community (39001, 39002). Private und versteckte Gruppen bleiben draußen. Geschrieben wird dorthin nie. |
+| `RETRY_MS` | 60000 | binnen einer Minute fragt dieselbe Ansicht nicht erneut |
+
+- **Eine Ansicht, eine Abfrage** ([ADR-0024](adr/0024-zwischenspeicher-statt-schnappschuss.md)): `ladeAnsicht(name, filters)` aus `src/lib/stores/datenstand.svelte.js` stellt alle Filter einer Ansicht in einem `REQ` (`fetchEvents` aus `src/lib/loaders/base.js`, höchstens 10 s) und liefert den Datenstand: „live“, „Stand vom …“ oder leer. Nach einem Versuch, auch einem gescheiterten und auch nach dem Neuladen, fragt dieselbe Ansicht 60 s lang nicht erneut. Dafür stehen im Speicher des Browsers nur die Zeitpunkte des letzten Versuchs und der letzten Antwort je Ansicht.
+- **Zwischenspeicher:** Der `eventStore` hält die Events über den Wechsel der Ansicht. IndexedDB (`nostr-idb`, `src/lib/stores/event-cache.svelte.js`) hält Profile, Listen, Labels, Communities, Beiträge, Materialien, Termine, Zusagen und Löschungen über das Neuladen, höchstens 20.000 Events. Ohne IndexedDB läuft die App ohne ihn. Der eingebettete Schnappschuss des Prototyps entfällt.
+- **Gelöschtes:** Listen lesen über `TimelineModel`; Events mit einer Löschung (kind 5) ihres Autors fallen heraus.
+- **Die eine Subscription** bleibt die des Aktivitätsprotokolls (`/aktivitaeten`).
+- **Anmelden** ([ADR-0025](adr/0025-signieren-mit-applesauce-signers.md)): Erweiterung (NIP-07), Schlüssel im Arbeitsspeicher (`nsec` oder `ncryptsec`), Bunker (NIP-46) oder „nur ansehen“, über applesauce-accounts und -signers ohne Speichern. In `sessionStorage` (`relihub-ich`) steht nur `{ hex, art }`. Konto anlegen läuft im Rahmen `static/anmeldung.html`.
+- **Schreiben** über `senden` (`src/lib/stores/senden.js`) an die drei `RELAYS`; Inhalte mit `h`-Tag und Teilungen (kind 16) gehen zusätzlich an die Relays der Community. Die Listen-Regel unten gilt unverändert.
+
+Die Abschnitte ab hier beschreiben die Datenschicht des Prototyps (`prototyp/index.html`). Sie bleiben die Vorlage für Filter und Verbraucher der App.
+
+## Der Prototyp
+
+Umsetzung von [ADR-0006](adr/0006-live-daten-mit-rueckfall.md). Die Datenschicht steht im Anwendungsskript von `prototyp/index.html` (letzter `<script>`-Block), direkt nach den Farbkonstanten.
 
 ## Relays und Grenzen
 
 | Konstante | Wert | Bedeutung |
 |---|---|---|
-| `RELAYS` | `wss://relay.edufeed.org`, `wss://relay-rpi.edufeed.org`, `wss://amb-relay.edufeed.org` | die einzigen Relays, von denen der Hub liest; das Gruppen-Relay wird nie gelesen |
+| `RELAYS` | `wss://relay.edufeed.org`, `wss://relay-rpi.edufeed.org`, `wss://amb-relay.edufeed.org` | die Relays, von denen der Hub liest; das Gruppen-Relay (`GRUPPEN_RELAY`) liest er nur mit `gruppen: true`, für Mitgliederlisten und das Band „Gerade im Gespräch“ |
 | `TIMEOUT_MS` | 8000 | eine Abfrage schließt spätestens nach 8 s, auch ohne `EOSE` |
 | `MAX_CONN` | 3 | höchstens drei WebSockets gleichzeitig; weitere warten in einer Warteschlange |
 | `RETRY_MS` | 60000 | innerhalb einer Minute liefert eine erneute Abfrage derselben Ansicht den Zwischenspeicher, ohne Netz |
@@ -327,11 +348,11 @@ Die Seite `#eigene-instanz?c=<npub>` zeigt die Vorschau (zweite Steuerkonsole un
 
 ## Anmeldung und Schreiben
 
-Angemeldet wird nur über eine Browser-Erweiterung nach NIP-07 (`window.nostr`, zum Beispiel nos2x oder Alby) oder mit „nur ansehen“ über einen npub. Der Hub fragt nie nach einem `nsec`, hält keinen privaten Schlüssel und merkt sich in der Sitzung nur den öffentlichen (`sessionStorage`, Schlüssel `relihub-ich`: Hex und ob signiert werden kann). Der Anmeldedialog (ein `<dialog>` mit der Kennung `anmelden`, keine Route) öffnet sich über „Anmelden“ in den Kopfzeilen; angemeldet heißt der Knopf „Mein Profil“ und führt nach `#profil`.
+Angemeldet wird über eine Browser-Erweiterung nach NIP-07 (`window.nostr`, zum Beispiel nos2x oder Alby), ohne Erweiterung mit dem eigenen Schlüssel im Arbeitsspeicher (ADR-0021) oder mit „nur ansehen“ über einen npub. Der Hub speichert keinen privaten Schlüssel und merkt sich in der Sitzung nur den öffentlichen (`sessionStorage`, Schlüssel `relihub-ich`: Hex und ob signiert werden kann). Der Anmeldedialog (ein `<dialog>` mit der Kennung `anmelden`, keine Route) öffnet sich über „Anmelden“ in den Kopfzeilen; angemeldet heißt der Knopf „Mein Profil“ und führt nach `#profil`.
 
 - `anmelden()`: ohne Erweiterung die Meldung, dass sie fehlt und man sich direkt mit dem Schlüssel anmeldet; sonst `getPublicKey()`, Schlüssel prüfen (`istHex64`), `ICH = { hex, kann: true }`, Profil laden, Dialog schließen, Ansicht neu.
 - `nurAnsehen(npub)`: gültiger npub (Prüfsumme über die Rückwandlung), `ICH.kann = false`; alle Knöpfe zum Mitmachen bleiben aus.
-- Der Dialog trägt keine eigene Ansicht mehr, nur den Anmeldeweg `anmeldung.html` als Rahmen (`anWegZeigen()`, kein Link nach außen). Der Weg ist Konto anlegen und Anmelden in einem: Die erste Seite unterscheidet „Ich möchte mitmachen“ und „Ich habe schon einen Schlüssel“; der zweite Knopf führt im Rahmen zum Schritt `anmelden` mit dem Feld für den Schlüssel, „nur ansehen“, dem Beispielprofil und, wenn eine Erweiterung da ist, einem Knopf dafür. Die Seite im Rahmen behält ihre Richtlinie ohne Verbindung nach außen und meldet per `postMessage` nur an dieselbe Herkunft (`{ relihub: 'anmeldung', was, … }`, geprüft auf Rahmen und Herkunft): `schluessel` (Eingabe und Passwort) und `fertig` (der eben erzeugte Schlüssel) rufen `anmeldenMitSchluessel`, `erweiterung` ruft `anmelden()`, `ansehen` ruft `nurAnsehen(npub)`, `beispiel` schließt den Dialog und zeigt das Beispielprofil. Nach `fertig` öffnet sich das eigene Profil. Der Schlüssel liegt danach nur in `ichSk` im Arbeitsspeicher. Der Rahmen überlebt das Schließen des Dialogs, damit ein noch nicht gesicherter Schlüssel nicht verloren geht; `anFertig` entfernt ihn. Fehlermeldungen stehen über dem Rahmen (`anFehler`). Beim neuen Konto gibt `fertig` auch das Profil mit (`{ name, ueber, bild }`, bei „Anonym bleiben“ `null`): `profilAusWeg` veröffentlicht daraus über `signierenUndSenden` ein kind 0 mit `name`, `display_name`, `about` und `picture`. Der letzte Knopf im Weg heißt dann „Profil veröffentlichen und loslegen“. Als Bild gibt es zehn Blüten: freie Bilder (CC0) im Datenraum, Dateien, Adressen und Lizenznachweise (kind 1063 des ReliHub-Kontos) stehen in `avatare/` und `avatare/liste.json`. Der Weg zeichnet sie aus der Seite selbst und gibt nur den Fingerabdruck des gewählten Bilds weiter. Statt einer Blüte kann die Person eine eigene https-Adresse angeben (`adresse`, ohne Vorschau, weil der Weg nichts von außen lädt); hochgeladen wird im Hub nichts, der Knopf dafür ist gesperrt mit dem Hinweis auf die Verifizierung des Kontos. Der pädagogische Kontext wird noch nicht gespeichert. Im Kasten bleibt die Leiste mit Zurück und Weiter am unteren Rand stehen.
+- Der Dialog trägt keine eigene Ansicht mehr, nur den Anmeldeweg `anmeldung.html` als Rahmen (`anWegZeigen()`, kein Link nach außen). Der Weg ist Konto anlegen und Anmelden in einem: Die erste Seite unterscheidet „Ich möchte mitmachen“ und „Ich habe schon einen Schlüssel“; der zweite Knopf führt im Rahmen zum Schritt `anmelden` mit dem Feld für den Schlüssel, „nur ansehen“, dem Beispielprofil und, wenn eine Erweiterung da ist, einem Knopf dafür. Die Seite im Rahmen behält ihre Richtlinie ohne Verbindung nach außen und meldet per `postMessage` nur an dieselbe Herkunft (`{ relihub: 'anmeldung', was, … }`, geprüft auf Rahmen und Herkunft): `schluessel` (Eingabe und Passwort) und `fertig` (der eben erzeugte Schlüssel) rufen `anmeldenMitSchluessel`, `erweiterung` ruft `anmelden()`, `ansehen` ruft `nurAnsehen(npub)`, `beispiel` schließt den Dialog und zeigt das Beispielprofil. Nach `fertig` öffnet sich das eigene Profil. Der Schlüssel liegt danach nur in `ichSk` im Arbeitsspeicher. Der Rahmen überlebt das Schließen des Dialogs, damit ein noch nicht gesicherter Schlüssel nicht verloren geht; `anFertig` entfernt ihn. Fehlermeldungen stehen über dem Rahmen (`anFehler`). Beim neuen Konto gibt `fertig` auch das Profil mit (`{ name, ueber, bild }`, bei „Anonym bleiben“ `null`): `profilAusWeg` veröffentlicht daraus über `signierenUndSenden` ein kind 0 mit `name`, `display_name`, `about` und `picture`. Der letzte Knopf im Weg heißt dann „Profil veröffentlichen und loslegen“. Als Bild gibt es zehn Blüten: freie Bilder (CC0) im Datenraum, Dateien, Adressen und Lizenznachweise (kind 1063 des ReliHub-Kontos) stehen in `prototyp/avatare/` und `prototyp/avatare/liste.json`. Der Weg zeichnet sie aus der Seite selbst und gibt nur den Fingerabdruck des gewählten Bilds weiter. Statt einer Blüte kann die Person eine eigene https-Adresse angeben (`adresse`, ohne Vorschau, weil der Weg nichts von außen lädt); hochgeladen wird im Hub nichts, der Knopf dafür ist gesperrt mit dem Hinweis auf die Verifizierung des Kontos. Der pädagogische Kontext wird noch nicht gespeichert. Im Kasten bleibt die Leiste mit Zurück und Weiter am unteren Rand stehen.
 - Neu laden: die Sitzung (`relihub-ich`) stellt den Schlüssel wieder her; signieren kann sie nur, wenn `window.nostr.signEvent` da ist, sonst gilt `ICH.kann = false` und die Knöpfe bleiben aus und zeigen den Hinweis. Hängt sich die Erweiterung erst nach dem Laden ein, wird `kann` dann gesetzt.
 - `abmelden()`: `ICH` leeren, Sitzung löschen, Ansicht neu. `LOGGED` folgt `ICH.hex`.
 - Profil: eine Abfrage `ich:<hex>` mit `kind:0`, `kind:30000 d=communities`, `kind:3` und `kind:10015` (Interessen), je `authors: [hex]`, `limit: 1`. Die Profilseite holt dazu einmal `ich:inhalte:<hex>` (eigene `30142`, `30023`, `31923`, eigene `30004`, dazu ein Gesundheitsblick auf das Schaufenster-Profil). „Meine Communities“ sind die Kanten der Person im Beziehungsgefüge, ergänzt um die eigene Mitgliedsliste; „Meine Sammlungen“ sind eigene `kind:30004` mit `d`, das mit `sammlung` beginnt. Stand-Zeile `live · angemeldet` oder `live · nur ansehen`; ohne Antwort `Nachbau · Relays nicht erreichbar · …`. Nicht angemeldet bleibt die Persona (`Nachbau · Persona Luca Beispiel`).
@@ -356,21 +377,15 @@ Reaktionen (`kind:7`) und Zusagen (`kind:31925`) gehen nur an Einträge mit 64-s
 
 Ohne Anmeldung und bei „nur ansehen“ bleiben alle Knöpfe sichtbar, deaktiviert und mit dem Hinweis „braucht Anmeldung mit Schlüssel“; „Zur eigenen Sammlung“ zeigt dann den Hinweis und öffnet die Sammlung mit dem Material. Der Hub setzt keinen eigenen `client`-Tag; Tags einer bisherigen Liste bleiben, wie sie sind.
 
-## Schnappschuss erneuern
+## Schnappschuss
 
-```bash
-deno task schnappschuss
-```
-
-`tools/schnappschuss.ts` sendet die Termin-Abfrage in drei `REQ` nacheinander (3 s Pause) an `relay.edufeed.org`: (a) die drei relilab-Schlüssel, (b) die übrigen Quellen außer bildung-kirchen.de, (c) bildung-kirchen.de mit `limit: 50`, je `{"kinds":[31923],"authors":[…Hex-Schlüssel…]}` (die Konstante `ABSENDER` mit den 14 Quellen spiegelt `KAL_QUELLEN` in `index.html`; beide gemeinsam ändern); je Gruppe wartet es bis `EOSE` (höchstens 25 s) und gibt Zahl und bei 500 Events „Grenze erreicht“ aus, führt alles zusammen, behält Termine, die noch laufen oder höchstens 30 Tage vorbei sind, kürzt die Events auf `id, pubkey, created_at, kind, tags, content` (`content` leer, wenn ein `summary`-Tag da ist), maskiert `<` als `\u003c` (damit kein `</script>` aus Relay-Inhalten das Skript beendet), sortiert nach `created_at`, dedupliziert nach `id` und schreibt den Block zwischen `/* schnappschuss:termine */` und `/* /schnappschuss:termine */` in `index.html` neu (`RT_RAW` und `RT_STAND` mit dem heutigen Datum). Ausgabe: `<n> Termine, Stand <Datum>`. Liefert das Relay nichts, bleibt die Datei unverändert und das Skript endet mit Code 1.
-
-Vor jeder Vorführung erneuern, damit der Rückfall nicht veraltet. Der Schnappschuss ist spätestens alle 120 Tage zu erneuern, sonst fehlen Labortermine, die älter als das Live-Fenster sind. Nicht in schneller Folge wiederholen (Adresssperre der Relays).
+Der Prototyp trägt seinen Stand zwischen `/* schnappschuss:termine */` und `/* /schnappschuss:beitraege */` eingebettet. Das Skript, das ihn erneuerte (`tools/schnappschuss.ts`), ist entfallen ([ADR-0024](adr/0024-zwischenspeicher-statt-schnappschuss.md)); der Stand bleibt, wie er ist.
 
 ## Grenzen
 
-- Das Relay liefert je `REQ` höchstens etwa 500 Events (neueste zuerst). Das Skript meldet je Gruppe „Grenze erreicht“; früher angelegte Termine können dann fehlen.
+- Das Relay liefert je `REQ` höchstens etwa 500 Events (neueste zuerst); früher angelegte Termine können dann fehlen.
 - Die Live-Abfrage der relilab-Termine holt nur in den letzten 30 Tagen angelegte Termine; ältere kommen aus dem Schnappschuss. Der Fortbildungskalender fragt für die Institute 365 Tage zurück, für die Labor-Quellen 120 Tage (ältere bevorstehende Labortermine kommen aus dem Schnappschuss), in zwei Gruppen mit je höchstens 500 Events; der stillstehende Import bildung-kirchen.de hat einen eigenen Filter mit höchstens 50. Erreicht eine Gruppe die 500 in der Antwort, hängt die Stand-Zeile „· Relay-Grenze erreicht, ältere Termine können fehlen“ an.
-- Löschungen (kind 5) werden nicht ausgewertet; ein gelöschter Termin bleibt bis zum nächsten Schnappschuss sichtbar.
+- Löschungen (kind 5) werden nicht ausgewertet; ein gelöschter Termin bleibt im Prototyp sichtbar.
 - Live sind bisher die relilab-Termine, der Fortbildungskalender und die Ansicht rpi-virtuell (Fortbildungen, News). Die übrigen Ansichten zeigen ihren eingebetteten Stand oder sind als Nachbau gekennzeichnet.
 
 ## Startblume und Streifen am Rand (ADR-0020)
