@@ -55,18 +55,11 @@ export async function senden(vorlage) {
 }
 
 /**
- * Die aktuelle Liste der angemeldeten Person, frisch von jedem der drei RELAYS (am Zwischenspeicher
- * vorbei), oder die neuere Kopie, die die Sitzung schon kennt. Wirft, wenn nicht jedes Relay mit EOSE
- * geantwortet hat: Gerade das schweigende Relay könnte die neueste Fassung halten.
- * @param {number} kind 3, 30000 oder 30004
- * @param {string} [d]
- * @returns {Promise<NostrEvent | null>} null: Es gibt die Liste noch nicht.
+ * Holt frisch von jedem der drei RELAYS (am Zwischenspeicher vorbei) in den eventStore. Wirft, wenn nicht
+ * jedes Relay mit EOSE geantwortet hat: Gerade das schweigende Relay könnte die neueste Fassung halten.
+ * @param {import('nostr-tools').Filter} filter
  */
-export async function listeFrischHolen(kind, d) {
-  const hex = ich()?.hex;
-  if (!hex) throw new Error('Zum Mitmachen bitte mit Schlüssel anmelden.');
-  /** @type {import('nostr-tools').Filter} */
-  const filter = { kinds: [kind], authors: [hex], ...(d === undefined ? {} : { '#d': [d] }) };
+export async function frischHolen(filter) {
   let antworten;
   try {
     antworten = await Promise.all(
@@ -79,9 +72,21 @@ export async function listeFrischHolen(kind, d) {
   } catch {
     throw new Error('Nicht alle Relays haben geantwortet; nichts gesendet.');
   }
-  // Durch den eventStore: Er prüft die Signatur und hält je Adresse die neueste Fassung,
-  // auch die in dieser Sitzung gesendete.
+  // Der eventStore prüft die Signatur und hält je Adresse die neueste Fassung, auch die gesendete.
   for (const e of antworten.flat()) eventStore.add(e);
+}
+
+/**
+ * Die aktuelle Liste der angemeldeten Person (Listen-Regel): frisch geholt, oder die neuere Kopie, die
+ * die Sitzung schon kennt. Wirft wie `frischHolen`.
+ * @param {number} kind 3, 30000 oder 30004
+ * @param {string} [d]
+ * @returns {Promise<NostrEvent | null>} null: Es gibt die Liste noch nicht.
+ */
+export async function listeFrischHolen(kind, d) {
+  const hex = ich()?.hex;
+  if (!hex) throw new Error('Zum Mitmachen bitte mit Schlüssel anmelden.');
+  await frischHolen({ kinds: [kind], authors: [hex], ...(d === undefined ? {} : { '#d': [d] }) });
   return eventStore.getReplaceable(kind, hex, d) ?? null;
 }
 

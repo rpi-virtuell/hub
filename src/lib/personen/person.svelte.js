@@ -8,14 +8,16 @@ import { useTimeline } from '$lib/stores/timeline.svelte.js';
 import { mitgliedschaften, personFilter, ueberAus, weitereCommunities } from './logik.js';
 
 /**
- * @param {() => string | null} getHex gültiger Hex-Schlüssel oder null
+ * @param {() => string | null | undefined} getHex gültiger Hex-Schlüssel oder null
+ * @param {{ name?: string, mehr?: (hex: string) => import('nostr-tools').Filter[] }} [opts]
+ *   eigene Ansicht mit weiteren Filtern in derselben Abfrage (das eigene Profil)
  */
-export function usePerson(getHex) {
+export function usePerson(getHex, { name = 'person', mehr = () => [] } = {}) {
   let ansicht = $state.raw(/** @type {ReturnType<typeof ladeAnsicht> | null} */ (null));
   $effect(() => {
     const hex = getHex();
     untrack(() => {
-      ansicht = hex ? ladeAnsicht('person:' + hex, personFilter(hex)) : null;
+      ansicht = hex ? ladeAnsicht(name + ':' + hex, [...personFilter(hex), ...mehr(hex)]) : null;
       ansicht?.start();
     });
   });
