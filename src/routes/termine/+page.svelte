@@ -1,6 +1,6 @@
 <script>
   // Termine über alle Quellen (Prototyp: v-fortbildungen, kaOpen, kaRender). Filter stehen in der Adresse.
-  import { goto } from '$app/navigation';
+  import { goto, pushState } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
@@ -9,6 +9,7 @@
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
+  import TerminAnsicht from '$lib/termine/TerminAnsicht.svelte';
   import {
     KAL_RELAYS,
     MERKMALE,
@@ -33,7 +34,8 @@
 
   const alle = $derived(bevorstehend(events(), jetzt));
   const liste = $derived(alle.filter((e) => passt(e, f)));
-  const quellen = $derived(new Set(alle.map((e) => e.ev.pubkey)).size);
+  // wie kalStand im Prototyp: Absender aller geladenen Termine, auch der vergangenen
+  const quellen = $derived(new Set(events().map((ev) => ev.pubkey)).size);
 
   const fMonat = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
   const fTag = new Intl.DateTimeFormat('de-DE', {
@@ -62,6 +64,24 @@
       noScroll: true
     });
   }
+  // Ein Termin öffnet sich wie im Prototyp (terminZeigen) als Kasten über der Liste; die Adresse zeigt
+  // auf seine eigene Seite, damit Neuladen und Teilen gehen.
+  const offenerTermin = $derived(/** @type {{ termin?: string }} */ (page.state).termin);
+  /** @param {MouseEvent} e @param {string} naddr */
+  function zeige(e, naddr) {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    pushState(resolve('/termine/[naddr]', { naddr }), { termin: naddr });
+  }
+
+  let meldung = $state('');
+  function teilen() {
+    navigator.clipboard.writeText(location.href).then(
+      () => (meldung = 'Link mit aktuellem Filter kopiert.'),
+      () => (meldung = 'Kopieren ging nicht.')
+    );
+  }
+
   /** @param {string} m */
   const umschalten = (m) =>
     setze({
@@ -116,22 +136,17 @@
     </label>
   </form>
   <div class="werkzeug">
-    <Knopf
-      ding="termine"
+    <button
+      type="button"
       disabled={!liste.length}
       onclick={() =>
         icsLaden(
           liste.map((e) => e.t),
           'termine.ics'
-        )}>Alle als .ics</Knopf
+        )}>Alle als .ics</button
     >
-    {#if alle.length}
-      <p class="zahl">
-        {liste.length === alle.length ? '' : `${liste.length} von `}{alle.length} bevorstehenden Terminen
-        · {quellen}
-        {quellen === 1 ? 'Quelle' : 'Quellen'}
-      </p>
-    {/if}
+    <button type="button" onclick={teilen}>Link teilen</button>
+    <span class="meldung" role="status">{meldung}</span>
   </div>
 
   {#each monate as { m, termine } (m)}
@@ -145,7 +160,10 @@
         >
         <div>
           <h3>
-            <a href={resolve('/termine/[naddr]', { naddr: t.naddr })}>{t.titel || 'ohne Titel'}</a>
+            <a
+              href={resolve('/termine/[naddr]', { naddr: t.naddr })}
+              onclick={(e) => zeige(e, t.naddr)}>{t.titel || 'ohne Titel'}</a
+            >
           </h3>
           <p class="meta">
             {t.absender}<span class="pille {logik}">{logik === 'labor' ? 'Labor' : 'Institut'}</span
@@ -173,13 +191,25 @@
   {/each}
 </Seite>
 
+{#if offenerTermin}
+  {#key offenerTermin}
+    <TerminAnsicht naddr={offenerTermin} imDialog onzu={() => history.back()} />
+  {/key}
+{/if}
+
 <style>
+  /* Wie .ka-act im Prototyp: Zusagen und Vielleicht breit mit dem Hinweis darunter, .ics so hoch wie beide */
   .akt {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    align-items: center;
     margin: 8px 0 0;
+  }
+  .akt :global(.aktion .an) {
+    color: inherit;
+  }
+  .akt :global(.knopf) {
+    font-size: 14px;
   }
   .chips {
     display: flex;
@@ -249,14 +279,34 @@
   .werkzeug {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: 8px;
     align-items: center;
     margin: 0 0 8px;
   }
-  .zahl {
-    margin: 0;
+  .werkzeug button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--n-termine);
+    font: inherit;
     font-size: 14px;
-    color: var(--muted);
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .werkzeug button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .werkzeug button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .meldung {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--nx-termine);
   }
   .monat {
     margin: 26px 0 6px;
@@ -279,6 +329,7 @@
   }
   h3 {
     margin: 0 0 4px;
+    font-family: var(--font-text);
     font-size: 17px;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -300,12 +351,12 @@
     font-weight: 600;
   }
   .labor {
-    background: var(--nt-termine);
-    color: var(--nx-termine);
+    background: var(--pille-labor);
+    color: var(--pille-labor-x);
   }
   .institut {
-    background: var(--t-hub);
-    color: var(--x-hub);
+    background: var(--pille-institut);
+    color: var(--pille-institut-x);
   }
   .merk {
     margin: 0 0 8px;

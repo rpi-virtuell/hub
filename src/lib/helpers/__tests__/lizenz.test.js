@@ -1,6 +1,6 @@
 // Fälle aus tests/inhalte.test.ts des Prototyps.
 import { describe, expect, it } from 'vitest';
-import { lizenzLabel, lizenzStand } from '../lizenz.js';
+import { lizenzAmpel, lizenzLabel, lizenzStand } from '../lizenz.js';
 
 describe('lizenzLabel', () => {
   it.each([
@@ -24,4 +24,15 @@ describe('lizenzStand', () => {
     ['', 'unbekannt'],
     ['https://example.org/eigene', 'unbekannt']
   ])('%s → %s', (url, stand) => expect(lizenzStand(url)).toBe(stand));
+});
+
+describe('lizenzAmpel', () => {
+  it.each([
+    ['https://creativecommons.org/publicdomain/zero/1.0/', 'gruen'],
+    ['https://creativecommons.org/licenses/by-sa/4.0/', 'gruen'],
+    ['https://creativecommons.org/licenses/by-nc/4.0/', 'orange'],
+    ['https://de.wikipedia.org/wiki/Urheberrecht', 'rot'],
+    ['https://example.org/lizenz', ''],
+    ['', '']
+  ])('%s → %s', (url, ampel) => expect(lizenzAmpel(url)).toBe(ampel));
 });

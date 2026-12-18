@@ -7,16 +7,18 @@
    *   href: string,
    *   ding: 'material'|'termine'|'news'|'communities'|'personen',
    *   bild?: string,
+   *   balken?: boolean,
    *   children: import('svelte').Snippet
    * }}
    */
-  let { href, ding, bild = '', children } = $props();
+  let { href, ding, bild = '', balken = true, children } = $props();
   let bildFehlt = $state(false);
 </script>
 
 <!-- href kommt als Prop: ein Pfad dieser App, der Typ '/' nur für resolve() -->
 <a
   class="karte"
+  class:balken
   href={resolve(/** @type {'/'} */ (href))}
   style:--k-c="var(--n-{ding})"
   style:--k-x="var(--nx-{ding})"
@@ -33,12 +35,14 @@
     flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-top: 5px solid var(--k-c);
     border-radius: 12px;
     background: var(--card);
     color: var(--ink);
     text-decoration: none;
     overflow-wrap: anywhere;
+  }
+  .balken {
+    border-top: 5px solid var(--k-c);
   }
   .karte:hover {
     border-color: var(--k-c);

@@ -94,7 +94,7 @@
   stand={ansicht?.stand}
   erneut={ansicht?.start}
 >
-  <p class="zurueck"><Knopf variante="leise" ding="material" href="/material">‹ Material</Knopf></p>
+  <p class="zurueck"><a href={resolve('/material')}>‹ Alles Material</a></p>
   {#if ev && m}
     <div class="detail">
       {#if m.bild}<img class="bild" src={m.bild} alt="" loading="lazy" />{/if}
@@ -118,8 +118,9 @@
         <dt>Datum</dt>
         <dd>{datumKurz(m.datum)}</dd>
       </dl>
+      {#if m.url}<p class="links"><ZurQuelle href={m.url} /></p>{/if}
       <p>
-        <Lizenzpille url={m.lizenz} />{#if nennung}<span class="urh"> · {nennung}</span>{/if}
+        <Lizenzpille url={m.lizenz} gross />{#if nennung}<span class="urh"> · {nennung}</span>{/if}
       </p>
       {#if bildnachweis}<p class="klein">Bildnachweis: {bildnachweis}</p>{/if}
       <p class="satz">{lizenzSatz(m.lizenzStand, m.lizenz)}</p>
@@ -135,13 +136,6 @@
             <Knopf variante="rand" ding="material" href={sammlungHref('q', m.titel)}
               >{a.label}</Knopf
             >
-          {:else if a.id === 'ansehen'}
-            {#if m.url}<span class="ansehen"><ZurQuelle href={m.url} /></span>
-            {:else}<span class="aus"
-                ><Knopf variante="rand" ding="material" disabled>{a.label}</Knopf><small
-                  >Keine Adresse hinterlegt</small
-                ></span
-              >{/if}
           {:else if a.id === 'kopieren'}
             <Knopf
               variante="rand"
@@ -183,7 +177,15 @@
 
 <style>
   .zurueck {
-    margin: 0 0 12px;
+    margin: 0 0 14px;
+  }
+  .zurueck a {
+    color: var(--nx-material);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .links {
+    margin: 0 0 22px;
   }
   .detail {
     max-width: 900px;
@@ -194,6 +196,7 @@
     max-width: 100%;
     max-height: 360px;
     margin: 0 0 16px;
+    border-top: 5px solid var(--n-material);
     border-radius: 12px;
     background: var(--nt-material);
   }
@@ -262,12 +265,6 @@
   .aus small {
     font-size: 12.5px;
     color: var(--muted);
-  }
-  .ansehen {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 8px;
   }
   .meldung {
     min-height: 1.5em;

@@ -1,20 +1,25 @@
 <script>
-  // Ein Termin, direkt aufrufbar (Prototyp: Dialog #termin?a=, terminZeigen). Store zuerst, sonst eine Abfrage.
+  // Ein Termin (Prototyp: Dialog #termin?a=, terminZeigen): aus der Liste als Kasten (`imDialog`),
+  // direkt aufgerufen als eigene Seite. Store zuerst, sonst eine Abfrage.
   import { resolve } from '$app/paths';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
   import { useProfile, useTimeline } from '$lib/stores/timeline.svelte.js';
-  import { KAL_HEX } from '$lib/config/quellen.js';
   import { npubFuer } from '$lib/helpers/adresse.js';
   import { mdSeite } from '$lib/helpers/markdown.js';
-  import { evToTermin, terminLogik, terminMerkmale } from '$lib/helpers/termin.js';
+  import { evToTermin } from '$lib/helpers/termin.js';
   import Seite from '$lib/components/Seite.svelte';
+  import Dialog from '$lib/components/Dialog.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import ZurQuelle from '$lib/components/ZurQuelle.svelte';
-  import { icsLaden, merkmalWoerter, terminAdresse } from './kalender.js';
+  import { icsLaden, terminAdresse } from './kalender.js';
 
-  /** @type {{ naddr: string }} */
-  let { naddr } = $props();
+  /** @type {{ naddr: string, imDialog?: boolean, onzu?: () => void }} */
+  let { naddr, imDialog = false, onzu } = $props();
+  let offen = $state(true);
+  $effect(() => {
+    if (!offen) onzu?.();
+  });
 
   // Die Komponente wird je naddr neu gebaut ({#key} in der Route), der Startwert genügt.
   // svelte-ignore state_referenced_locally
@@ -32,7 +37,8 @@
 
   const t = $derived(ev ? evToTermin(ev) : null);
   const profil = useProfile(() => ev?.pubkey);
-  const wer = $derived(ev ? profil()?.name || KAL_HEX.get(ev.pubkey)?.name || '' : '');
+  // nur mit Namen aus dem Profil, wie im Prototyp; den Absender nennt schon die Liste
+  const wer = $derived(ev ? profil()?.name || '' : '');
 
   const fTag = new Intl.DateTimeFormat('de-DE', {
     weekday: 'long',
@@ -67,8 +73,8 @@
   const nichtDa = $derived(!adr || (!ev && gefragt && ansicht?.stand.art !== 'laedt'));
 </script>
 
-{#if t && ev}
-  <Seite titel={t.titel || 'Termin'} ding="termine" stand={gefragt ? ansicht?.stand : undefined}>
+{#snippet inhalt()}
+  {#if t && ev}
     <div class="termin">
       {#if zeit}<p class="zeit">{zeit}</p>{/if}
       {#if t.ort}<p class="leise">{t.ort}</p>{/if}
@@ -78,11 +84,6 @@
           <a href={resolve('/personen/[npub]', { npub: npubFuer(ev.pubkey) })}>{wer}</a>
         </p>
       {/if}
-      <p class="leise">
-        {terminLogik(ev) === 'labor' ? 'Labor' : 'Institut'} · {merkmalWoerter(
-          terminMerkmale(ev)
-        ).join(' · ')}
-      </p>
       {#if t.bild}<img src={t.bild} alt="" loading="lazy" />{/if}
       {#if text}
         <!-- eslint-disable-next-line svelte/no-at-html-tags -- mdSeite maskiert fremden Text -->
@@ -96,35 +97,41 @@
           {#each t.schlagworte as s (s)}<span>{s}</span>{/each}
         </p>
       {/if}
-      <div class="aktion">
+      <div class="akt">
         <AktionKnopf was="zusagen" ziel={ev} ding="termine" />
         <AktionKnopf was="vielleicht" ziel={ev} ding="termine" />
-        <Knopf variante="rand" ding="termine" onclick={() => icsLaden([t], 'termin.ics')}
-          >Als Kalenderdatei (.ics)</Knopf
-        >
+        {#if !imDialog}
+          <Knopf variante="rand" ding="termine" onclick={() => icsLaden([t], 'termin.ics')}
+            >Als Kalenderdatei (.ics)</Knopf
+          >
+        {/if}
         <ZurQuelle href={t.quelle} />
       </div>
-      <p><Knopf variante="leise" ding="termine" href="/termine">‹ Alle Termine</Knopf></p>
+      {#if !imDialog}
+        <p><Knopf variante="leise" ding="termine" href="/termine">‹ Alle Termine</Knopf></p>
+      {/if}
     </div>
-  </Seite>
-{:else if nichtDa}
-  <Seite
-    titel="Termin nicht gefunden"
-    ding="termine"
-    stand={ansicht?.stand}
-    erneut={ansicht?.start}
-  >
+  {:else if nichtDa}
     <p>
       {adr
         ? 'Dieser Termin ist auf den Relays gerade nicht zu finden. Vielleicht wurde er gelöscht.'
         : 'Diese Adresse führt zu keinem Termin.'}
     </p>
-    <Knopf ding="termine" href="/termine">Zu allen Terminen</Knopf>
-  </Seite>
-{:else}
-  <Seite titel="Termin" ding="termine" stand={ansicht?.stand}>
+    {#if !imDialog}<Knopf ding="termine" href="/termine">Zu allen Terminen</Knopf>{/if}
+  {:else}
     <p class="leise">Termin wird geladen …</p>
-  </Seite>
+  {/if}
+{/snippet}
+
+{#if imDialog}
+  <Dialog bind:offen titel={t?.titel || 'Termin'}>{@render inhalt()}</Dialog>
+{:else}
+  <Seite
+    titel={t?.titel || (nichtDa ? 'Termin nicht gefunden' : 'Termin')}
+    ding="termine"
+    stand={ev && !gefragt ? undefined : ansicht?.stand}
+    erneut={ansicht?.start}>{@render inhalt()}</Seite
+  >
 {/if}
 
 <style>
@@ -172,14 +179,17 @@
   .tags span {
     padding: 2px 9px;
     border-radius: 999px;
-    background: var(--nt-termine);
+    background: var(--paper);
     font-size: 13px;
   }
-  .aktion {
+  .akt {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     margin: 14px 0;
+  }
+  .akt :global(.aktion .an) {
+    color: inherit;
   }
 </style>

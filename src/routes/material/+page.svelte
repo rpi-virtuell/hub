@@ -1,34 +1,57 @@
 <script>
-  // Material: die Seite des Materialpools im Rahmen (index.html: mtOpen, #mtRahmen). Eine eigene
-  // Materialliste ist ein eigenes Vorhaben nach dem Umbau (Entwurf, Abschnitt 7).
+  // Material: die Seite des Materialpools im Rahmen über der ganzen Seite (index.html: mtOpen, #mtRahmen,
+  // .ort-zeile); Blume und Wege am Rand bleiben darüber. Eine eigene Materialliste ist ein eigenes
+  // Vorhaben nach dem Umbau (Entwurf, Abschnitt 7).
   import { MT_POOL } from '$lib/config/quellen.js';
-  import Beitragen from '$lib/teilen/Beitragen.svelte';
+  import ZurQuelle from '$lib/components/ZurQuelle.svelte';
 </script>
 
 <h1 class="unsichtbar">Material</h1>
-<p class="leiste"><Beitragen was="material" /></p>
 <iframe
   src={MT_POOL}
   title="Materialpool"
   sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
   referrerpolicy="no-referrer"
 ></iframe>
+<p class="ort-zeile" role="status">
+  <span>Du bist im <b>Materialpool</b></span><ZurQuelle href={MT_POOL} />
+</p>
 
 <style>
   iframe {
-    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
     width: 100%;
-    /* Höhe der Kopfleiste: 46px Blume plus 2 × 14px Abstand, dazu die Leiste mit 64px */
-    height: calc(100dvh - 138px);
+    height: 100%;
     border: 0;
     background: var(--card);
   }
-  .leiste {
+  .ort-zeile {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
     display: flex;
-    justify-content: flex-end;
-    min-height: 44px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 16px;
+    max-width: calc(100vw - 190px);
     margin: 0;
-    padding: 10px 16px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--card);
+    font-size: 15px;
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .ort-zeile :global(.quelle) {
+    color: var(--card);
+  }
+  .ort-zeile :global(.quelle:focus-visible) {
+    outline-color: var(--card);
   }
   .unsichtbar {
     position: absolute;
