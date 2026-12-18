@@ -64,6 +64,14 @@ describe('artVon und communityListe', () => {
     expect(hexe).toContain(CO_SCHLUESSEL.find((c) => c.id === 'relilab')?.hex);
     expect(hexe).not.toContain(CO_SCHLUESSEL.find((c) => c.id === 'rpi-virtuell')?.hex);
   });
+  it('rpi-virtuell bleibt draußen, auch mit Definition und Label', () => {
+    const rv = /** @type {string} */ (CO_SCHLUESSEL.find((c) => c.id === 'rpi-virtuell')?.hex);
+    const liste = communityListe(
+      [ev({ kind: 10222, pubkey: rv })],
+      new Map([[rv, ['institution']]])
+    );
+    expect(liste.map((c) => c.hex)).not.toContain(rv);
+  });
 });
 
 describe('mitgliederZahl', () => {

@@ -119,6 +119,7 @@ export const ORTE = [
     art: ['Community'],
     bringt: ['termine', 'material'],
     web: 'https://konfi-arbeit.de/',
+    npub: 'npub1jt62efpmw02uuj58fqzgss2nxe2wvsjx48x6etvdrpa4prtp8l2s0zld3w',
     wege: {
       'material.finden': 'https://konfi-arbeit.de/category/praxismaterial/',
       'termine.finden': 'https://konfi-arbeit.de/category/veranstaltungen/',

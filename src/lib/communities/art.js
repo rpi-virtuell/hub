@@ -85,8 +85,10 @@ export function communityListe(defs, label) {
       (def.get(ev.pubkey)?.created_at ?? -1) < ev.created_at
     )
       def.set(ev.pubkey, ev);
-  const fest = CO_SCHLUESSEL.filter((c) => c.id !== 'rpi-virtuell').map((c) => c.hex);
+  const rv = CO_SCHLUESSEL.find((c) => c.id === 'rpi-virtuell')?.hex;
+  const fest = CO_SCHLUESSEL.map((c) => c.hex);
   const hexe = new Set([...[...def.keys()].filter((h) => label.get(h)?.length), ...fest]);
+  hexe.delete(/** @type {string} */ (rv));
   return [...hexe].map((hex) => ({
     hex,
     arten: artVon(hex, def.get(hex), label),
