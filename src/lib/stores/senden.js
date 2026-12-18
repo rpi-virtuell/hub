@@ -16,12 +16,14 @@ export const RELAY_MS = 8000;
 const jetzt = () => Math.floor(Date.now() / 1000);
 
 /**
- * Signiert die Vorlage und sendet sie an die drei RELAYS. Gezählt wird nur `OK true`.
+ * Signiert die Vorlage und sendet sie an die drei RELAYS, oder an `relays` (Inhalte mit `h`-Tag und
+ * Teilungen gehen auch an die Relays der Communities, `zielRelays` in `$lib/teilen`). Gezählt wird nur `OK true`.
  * Wirft mit deutscher Meldung, wenn nicht signiert werden kann oder das Signieren abbricht.
  * @param {Vorlage} vorlage
- * @returns {Promise<{ ok: number, von: number }>}
+ * @param {string[]} [relays]
+ * @returns {Promise<{ ok: number, von: number, ev: NostrEvent }>}
  */
-export async function senden(vorlage) {
+export async function senden(vorlage, relays = RELAYS) {
   const s = signer();
   if (!s) throw new Error('Zum Mitmachen bitte mit Schlüssel anmelden.');
   const vorlageFertig = {
@@ -38,7 +40,7 @@ export async function senden(vorlage) {
     throw new Error('Signieren abgebrochen.');
   }
   const antworten = await Promise.all(
-    RELAYS.map((url) =>
+    relays.map((url) =>
       pool
         .relay(url)
         .publish(ev, { timeout: RELAY_MS, retries: 0, reconnect: 0 })
@@ -51,7 +53,7 @@ export async function senden(vorlage) {
   const ok = antworten.filter(Boolean).length;
   // Angenommenes zeigt die Seite sofort (und es gilt als Kopie, die die Sitzung kennt)
   if (ok > 0) eventStore.add(ev);
-  return { ok, von: RELAYS.length };
+  return { ok, von: relays.length, ev };
 }
 
 /**

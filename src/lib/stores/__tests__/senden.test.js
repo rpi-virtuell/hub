@@ -62,11 +62,18 @@ describe('senden', () => {
       [r3]: new Error('weg')
     };
     const erg = await senden({ kind: 1, content: 'hallo' });
-    expect(erg).toEqual({ ok: 1, von: 3 });
+    expect(erg).toMatchObject({ ok: 1, von: 3 });
     expect(gesendet).toHaveBeenCalledTimes(3);
     const ev = gesendet.mock.calls[0][1];
+    expect(erg.ev.id).toBe(ev.id);
     expect(ev.pubkey).toBe(hex);
     expect(ev.tags).toEqual([]);
+  });
+
+  it('an die übergebenen Relays, wenn welche da sind', async () => {
+    const erg = await senden({ kind: 1 }, [r1, 'wss://co.example']);
+    expect(erg.von).toBe(2);
+    expect(gesendet.mock.calls.map((c) => c[0])).toEqual([r1, 'wss://co.example']);
   });
 
   it('created_at: jetzt, oder später aus der Vorlage', async () => {
