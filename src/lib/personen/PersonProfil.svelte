@@ -194,11 +194,12 @@
     font-size: 17px;
     white-space: pre-line;
   }
+  /* oben ausgerichtet: der Hinweis unter „Folgen“ hängt darunter und schiebt nichts */
   .aktion {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    align-items: center;
+    align-items: flex-start;
     margin-top: 10px;
   }
   .chips {

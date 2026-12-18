@@ -19,7 +19,7 @@
 
 <article class="karte" class:kontakt class:gewaehlt>
   <Avatar {profil} />
-  <div>
+  <div class="koerper">
     <b>{profil.name}</b>
     {#if !kontakt}
       {#if profil.about}<p>{profil.about}</p>{/if}
@@ -51,12 +51,19 @@
   .karte {
     display: flex;
     gap: 14px;
-    align-items: flex-start;
+    align-items: stretch;
     border: 1px solid var(--line);
     border-radius: 12px;
     padding: 16px 18px;
     background: var(--card);
     overflow-wrap: anywhere;
+  }
+  /* Knöpfe unten in jeder Karte, damit sie in einer Reihe auf gleicher Höhe stehen */
+  .koerper {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
   }
   .kontakt {
     padding: 10px 12px;
@@ -94,12 +101,15 @@
     background: var(--nt-personen);
     color: var(--nx-personen);
   }
+  /* die Knöpfe untereinander, gleich breit; der Hinweis zu „Folgen“ steht darunter */
   .act {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin-top: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    max-width: 220px;
+    margin-top: auto;
+    padding-top: 10px;
   }
   @media (max-width: 560px) {
     .karte {
