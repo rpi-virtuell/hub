@@ -25,6 +25,10 @@
 
   --ink: #1d1d1b;
   --muted: #5f5e5a;
+  /* Schrift in Termine, Personen und Sammlung (Prototyp #v-fortbildungen u. a.) */
+  --ink-kuehl: #1b2b2a;
+  /* Leitsatz unter farbigen Titeln (Prototyp .ka-in .sub, .pe-in .sub, .sa-in .sub) */
+  --leise: #36504d;
   --line: #e7e4dc;
   --paper: #fbfaf7;
   --card: #ffffff;
@@ -53,4 +57,5 @@
   --font-titel: 'Space Grotesk', system-ui, sans-serif;
   --font-text: 'Barlow', system-ui, sans-serif;
   --font-schmal: 'Barlow Condensed', system-ui, sans-serif;
+  --font-kuehl: 'Inter', system-ui, sans-serif;
 }

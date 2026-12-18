@@ -8,6 +8,9 @@
   import '@fontsource/space-grotesk/500.css';
   import '@fontsource/space-grotesk/600.css';
   import '@fontsource/space-grotesk/700.css';
+  import '@fontsource/inter/400.css';
+  import '@fontsource/inter/500.css';
+  import '@fontsource/inter/600.css';
   import '$lib/styles/tokens.css';
   import '$lib/styles/basis.css';
   import { resolve } from '$app/paths';
@@ -20,6 +23,7 @@
     ORTE,
     STREIFEN,
     dingVonPfad,
+    streifenStehen,
     ortPfad,
     ortVon,
     wegLabel
@@ -65,6 +69,9 @@
     !!dingVonPfad(page.url.pathname) || page.url.pathname.startsWith(resolve('/ich/sammlung'))
   );
 
+  // Termine, Personen, Profil und Sammlung stehen im Prototyp in Inter auf Weiß (#v-fortbildungen, #v-personen, #v-person, #v-sammlung)
+  const kuehl = $derived(/^\/(termine|personen|ich)(\/|$)/.test(page.url.pathname));
+
   const ortId = $derived(page.route.id === '/orte/[kennung]' ? page.params.kennung || '' : '');
   const ort = $derived.by(() => {
     const o = ortVon(ortId);
@@ -91,12 +98,13 @@
     ? null
     : { label: 'rpi-virtuell', href: z(resolve('/')) }}
   aktuell={dingVonPfad(page.url.pathname)}
+  stehen={streifenStehen(page.url.pathname)}
   ortAktuell={ortId || (dingVonPfad(page.url.pathname) === 'material' ? 'materialpool' : '')}
   {ort}
   ich={ich() ? { label: 'Mein rpi-virtuell', href: z(resolve('/ich')) } : { label: 'Anmelden' }}
   onanmelden={() => (anmeldeDialog.offen = true)}
 />
-<main class:eckig>
+<main class:eckig class:kuehl>
   {@render children()}
 </main>
 <footer class="fuss">
@@ -108,6 +116,12 @@
 </footer>
 
 <style>
+  .kuehl {
+    background: var(--card);
+    color: var(--ink-kuehl);
+    font-family: var(--font-kuehl);
+    font-size: 16px;
+  }
   .fuss {
     display: flex;
     flex-wrap: wrap;
