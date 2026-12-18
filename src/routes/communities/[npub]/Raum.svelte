@@ -247,13 +247,17 @@
 
 <svelte:head><title>{name} · rpi-virtuell</title></svelte:head>
 
-<Seite titel={name} ding="communities" stand={ansicht.stand} erneut={ansicht.start}>
-  <div class="top">
-    <div class="id">
-      <span class="av">
-        {#if profil?.bild}<img src={profil.bild} alt="" />{:else}{kuerzel}{/if}
-      </span>
-      <div>
+<div class="raum">
+  <Seite titel={name} ding="communities" stand={ansicht.stand} erneut={ansicht.start}>
+    <div class="top">
+      <div class="id">
+        <!-- cr-name im Prototyp: Zeichen und Titel nebeneinander in der Karte -->
+        <div class="name">
+          <span class="av">
+            {#if profil?.bild}<img src={profil.bild} alt="" />{:else}{kuerzel}{/if}
+          </span>
+          <h1>{name}</h1>
+        </div>
         {#if profil?.about}<p class="about">{profil.about}</p>{/if}
         <p class="zeile">
           {#if zahl}<span class="meta">{zahl} {zahl === 1 ? 'Mitglied' : 'Mitglieder'}</span>{/if}
@@ -265,179 +269,183 @@
           {/if}
         </p>
       </div>
+      <div class="act"><AktionKnopf was="beitreten" ziel={hex} {name} ding="communities" /></div>
     </div>
-    <div class="act"><AktionKnopf was="beitreten" ziel={hex} {name} ding="communities" /></div>
-  </div>
 
-  <p class="feed">
-    <b>Feed von {name}</b>
-    <span
-      >Hier läuft zusammen, was {name} im Netz teilt: Material, Beiträge und Termine, ungefiltert und
-      nach Zeit.{ort?.web
-        ? ` Redaktionell betreut, eingeordnet, im eigenen Design und mit Ansprechpersonen findest du ${name} auf der eigenen Webseite.`
-        : ''}</span
-    >
-    {#if ort?.web}
-      <Knopf href={resolve('/orte/[kennung]', { kennung: ort.id })} ding="communities"
-        >Zur Webseite ›</Knopf
+    <p class="feed">
+      <b>Feed von {name}</b>
+      <span
+        >Hier läuft zusammen, was {name} im Netz teilt: Material, Beiträge und Termine, ungefiltert und
+        nach Zeit.{ort?.web
+          ? ` Redaktionell betreut, eingeordnet, im eigenen Design und mit Ansprechpersonen findest du ${name} auf der eigenen Webseite.`
+          : ''}</span
       >
-    {/if}
-  </p>
-
-  <nav class="reiter" aria-label="Bereiche der Community">
-    {#each REITER as [r, label] (r)}
-      <a
-        href="{resolve('/communities/[npub]', { npub })}{frage(r)}"
-        aria-current={reiter === r ? 'page' : undefined}>{label}</a
-      >
-    {/each}
-    <a class="zurueck" href={resolve('/communities')}>‹ Alle Communities</a>
-  </nav>
-
-  {#if reiter === 'home'}
-    <section>
-      <h2>Materialien</h2>
-      {@render materialien(6)}
-    </section>
-    <div class="spalten">
-      <section>
-        <h2>Beiträge</h2>
-        {@render beitraege(4)}
-      </section>
-      <section>
-        <h2>Kommende Termine</h2>
-        {@render terminListe(5)}
-      </section>
-    </div>
-  {:else if reiter === 'lern'}
-    <section>
-      <h2 class="mit">Lernen <Beitragen was="material" raum={hex} raumName={name} /></h2>
-      {@render materialien(60)}
-    </section>
-  {:else if reiter === 'art'}
-    <section>
-      <h2 class="mit">Artikel <Beitragen was="beitrag" raum={hex} raumName={name} /></h2>
-      {@render beitraege(90)}
-    </section>
-  {:else if reiter === 'kal'}
-    <section>
-      <h2 class="mit">Kalender <Beitragen was="termin" raum={hex} raumName={name} /></h2>
-      {@render terminListe(200)}
-      {#if fTermine.length > fKommend.length}
-        <p class="leer">und {fTermine.length - fKommend.length} vergangene</p>
+      {#if ort?.web}
+        <Knopf href={resolve('/orte/[kennung]', { kennung: ort.id })} ding="communities"
+          >Zur Webseite ›</Knopf
+        >
       {/if}
-    </section>
-  {:else}
-    <section>
-      <h2>Katalog von {name}</h2>
-      <p class="sub">Was diese Community aus dem gemeinsamen Datenraum teilt und zusammenstellt.</p>
-      {#if !co}
-        <p class="leer">
-          Einen Katalog gibt es bisher für die Communities des Netzwerks:
-          {CO_SCHLUESSEL.map((c) => c.name).join(', ')}.
-          <a href={resolve('/communities')}>Zu den Communities ›</a>
-        </p>
-      {:else}
-        <div class="aktion">
-          <Knopf
-            variante="rand"
-            ding="communities"
-            onclick={() => kopiere(location.href, 'Link zum Katalog kopiert.')}>Teilen</Knopf
-          >
-          {#if !co.eigene}
-            <details>
-              <summary>Einbetten</summary>
-              <p>Der Shortcode zeigt dieselben geteilten Materialien auf einer WordPress-Seite.</p>
-              <code>{shortcode}</code>
-              <Knopf
-                variante="leise"
-                ding="communities"
-                onclick={() => kopiere(shortcode, 'Shortcode kopiert.')}>Shortcode kopieren</Knopf
-              >
-            </details>
-          {/if}
-          <span class="meldung" role="status">{meldung}</span>
-        </div>
+    </p>
 
-        <h3>In der Community geteilt</h3>
-        {#if eintraege.length}
-          <p class="meta">zuletzt geteilt am {datumKurz(eintraege[0].zeit)} · {pruefText}</p>
-          {#each gruppen as g (g.titel)}
-            {#if g.es.length || g.extra}
-              <h4>{g.titel}</h4>
-              <div class="raster">
-                {#each mehr[g.titel] ? g.es : g.es.slice(0, 12) as e (e.adr)}
-                  {@render karte(e)}
-                {/each}
-              </div>
-              {#if g.es.length > 12 && !mehr[g.titel]}
-                <Knopf variante="leise" ding="communities" onclick={() => (mehr[g.titel] = true)}
-                  >mehr ({g.es.length - 12})</Knopf
-                >
-              {/if}
-              {#if g.extra}<p class="meta">{g.extra}</p>{/if}
-            {/if}
-          {/each}
-        {:else if ansicht.stand.art !== 'laedt'}
+    <nav class="reiter" aria-label="Bereiche der Community">
+      {#each REITER as [r, label] (r)}
+        <a
+          href="{resolve('/communities/[npub]', { npub })}{frage(r)}"
+          aria-current={reiter === r ? 'page' : undefined}>{label}</a
+        >
+      {/each}
+      <a class="zurueck" href={resolve('/communities')}>‹ Alle Communities</a>
+    </nav>
+
+    {#if reiter === 'home'}
+      <section>
+        <h2>Materialien</h2>
+        {@render materialien(6)}
+      </section>
+      <div class="spalten">
+        <section>
+          <h2>Beiträge</h2>
+          {@render beitraege(4)}
+        </section>
+        <section>
+          <h2>Kommende Termine</h2>
+          {@render terminListe(5)}
+        </section>
+      </div>
+    {:else if reiter === 'lern'}
+      <section>
+        <h2 class="mit">Lernen <Beitragen was="material" raum={hex} raumName={name} /></h2>
+        {@render materialien(60)}
+      </section>
+    {:else if reiter === 'art'}
+      <section>
+        <h2 class="mit">Artikel <Beitragen was="beitrag" raum={hex} raumName={name} /></h2>
+        {@render beitraege(90)}
+      </section>
+    {:else if reiter === 'kal'}
+      <section>
+        <h2 class="mit">Kalender <Beitragen was="termin" raum={hex} raumName={name} /></h2>
+        {@render terminListe(200)}
+        {#if fTermine.length > fKommend.length}
+          <p class="leer">und {fTermine.length - fKommend.length} vergangene</p>
+        {/if}
+      </section>
+    {:else}
+      <section>
+        <h2>Katalog von {name}</h2>
+        <p class="sub">
+          Was diese Community aus dem gemeinsamen Datenraum teilt und zusammenstellt.
+        </p>
+        {#if !co}
           <p class="leer">
-            In dieser Community wurde noch nichts geteilt. Material, Beiträge oder Termine, die im
-            Datenraum mit ihr geteilt werden, erscheinen hier ohne Umweg.
+            Einen Katalog gibt es bisher für die Communities des Netzwerks:
+            {CO_SCHLUESSEL.map((c) => c.name).join(', ')}.
+            <a href={resolve('/communities')}>Zu den Communities ›</a>
+          </p>
+        {:else}
+          <div class="aktion">
+            <Knopf
+              variante="rand"
+              ding="communities"
+              onclick={() => kopiere(location.href, 'Link zum Katalog kopiert.')}>Teilen</Knopf
+            >
+            {#if !co.eigene}
+              <details>
+                <summary>Einbetten</summary>
+                <p>
+                  Der Shortcode zeigt dieselben geteilten Materialien auf einer WordPress-Seite.
+                </p>
+                <code>{shortcode}</code>
+                <Knopf
+                  variante="leise"
+                  ding="communities"
+                  onclick={() => kopiere(shortcode, 'Shortcode kopiert.')}>Shortcode kopieren</Knopf
+                >
+              </details>
+            {/if}
+            <span class="meldung" role="status">{meldung}</span>
+          </div>
+
+          <h3>In der Community geteilt</h3>
+          {#if eintraege.length}
+            <p class="meta">zuletzt geteilt am {datumKurz(eintraege[0].zeit)} · {pruefText}</p>
+            {#each gruppen as g (g.titel)}
+              {#if g.es.length || g.extra}
+                <h4>{g.titel}</h4>
+                <div class="raster">
+                  {#each mehr[g.titel] ? g.es : g.es.slice(0, 12) as e (e.adr)}
+                    {@render karte(e)}
+                  {/each}
+                </div>
+                {#if g.es.length > 12 && !mehr[g.titel]}
+                  <Knopf variante="leise" ding="communities" onclick={() => (mehr[g.titel] = true)}
+                    >mehr ({g.es.length - 12})</Knopf
+                  >
+                {/if}
+                {#if g.extra}<p class="meta">{g.extra}</p>{/if}
+              {/if}
+            {/each}
+          {:else if ansicht.stand.art !== 'laedt'}
+            <p class="leer">
+              In dieser Community wurde noch nichts geteilt. Material, Beiträge oder Termine, die im
+              Datenraum mit ihr geteilt werden, erscheinen hier ohne Umweg.
+            </p>
+          {/if}
+
+          {#if kuratiert.length}
+            <h3>Vom Redaktionskreis zusammengestellt</h3>
+            {#each kuratiert as l (l.d)}
+              {@const da = l.eintraege.filter((e) => e.ev).length}
+              {@const u = l.unaufloesbar + l.eintraege.length - da}
+              <section class="liste">
+                {#if l.bild}<img class="listbild" src={l.bild} alt="" loading="lazy" />{/if}
+                <h4>{l.titel}</h4>
+                {#if l.beschreibung}<p>{l.beschreibung}</p>{/if}
+                <p class="meta">
+                  Stand vom {datumKurz(l.stand)} · {da} Einträge{u > 0
+                    ? ` · ${u} nicht auflösbar`
+                    : ''}
+                </p>
+                <div class="raster">
+                  {#each l.eintraege as e (e.adr)}{@render karte(e)}{/each}
+                </div>
+                <Knopf
+                  variante="leise"
+                  ding="communities"
+                  onclick={() => kopiere('nostr:' + naddrFuer(l.ev), 'Adresse der Liste kopiert.')}
+                  >Liste teilen</Knopf
+                >
+              </section>
+            {/each}
+          {/if}
+
+          {#if co.pool}
+            <section class="pool">
+              <h3>Der Materialpool als Katalog</h3>
+              <p>Der Materialpool von rpi-virtuell ist der offene Katalog dieser Community.</p>
+              <Knopf href="/material" ding="material" variante="rand">Zum Material</Knopf>
+            </section>
+          {/if}
+
+          <p class="hinweis">
+            {#if pruefung === 'geprueft'}
+              Diese Community ist moderiert: Gezeigt wird, was ihre Mitglieder veröffentlicht oder
+              geteilt haben{geprueft.verborgen
+                ? `; ${geprueft.verborgen} ${geprueft.verborgen === 1 ? 'Eintrag von anderen bleibt' : 'Einträge von anderen bleiben'} verborgen`
+                : ''}. Weggelassen ist außerdem, was die Community selbst entfernt hat.
+            {:else if pruefung === 'offen'}
+              Diese Community ist offen: Gezeigt wird alles, was mit ihr geteilt wurde; weggelassen
+              ist nur, was die Community selbst entfernt hat.
+            {:else}
+              Gezeigt wird, was mit dieser Community geteilt wurde, ohne Prüfung der
+              Mitgliederrollen; weggelassen ist nur, was die Community selbst entfernt hat.
+            {/if}
           </p>
         {/if}
-
-        {#if kuratiert.length}
-          <h3>Vom Redaktionskreis zusammengestellt</h3>
-          {#each kuratiert as l (l.d)}
-            {@const da = l.eintraege.filter((e) => e.ev).length}
-            {@const u = l.unaufloesbar + l.eintraege.length - da}
-            <section class="liste">
-              {#if l.bild}<img class="listbild" src={l.bild} alt="" loading="lazy" />{/if}
-              <h4>{l.titel}</h4>
-              {#if l.beschreibung}<p>{l.beschreibung}</p>{/if}
-              <p class="meta">
-                Stand vom {datumKurz(l.stand)} · {da} Einträge{u > 0
-                  ? ` · ${u} nicht auflösbar`
-                  : ''}
-              </p>
-              <div class="raster">
-                {#each l.eintraege as e (e.adr)}{@render karte(e)}{/each}
-              </div>
-              <Knopf
-                variante="leise"
-                ding="communities"
-                onclick={() => kopiere('nostr:' + naddrFuer(l.ev), 'Adresse der Liste kopiert.')}
-                >Liste teilen</Knopf
-              >
-            </section>
-          {/each}
-        {/if}
-
-        {#if co.pool}
-          <section class="pool">
-            <h3>Der Materialpool als Katalog</h3>
-            <p>Der Materialpool von rpi-virtuell ist der offene Katalog dieser Community.</p>
-            <Knopf href="/material" ding="material" variante="rand">Zum Material</Knopf>
-          </section>
-        {/if}
-
-        <p class="hinweis">
-          {#if pruefung === 'geprueft'}
-            Diese Community ist moderiert: Gezeigt wird, was ihre Mitglieder veröffentlicht oder
-            geteilt haben{geprueft.verborgen
-              ? `; ${geprueft.verborgen} ${geprueft.verborgen === 1 ? 'Eintrag von anderen bleibt' : 'Einträge von anderen bleiben'} verborgen`
-              : ''}. Weggelassen ist außerdem, was die Community selbst entfernt hat.
-          {:else if pruefung === 'offen'}
-            Diese Community ist offen: Gezeigt wird alles, was mit ihr geteilt wurde; weggelassen
-            ist nur, was die Community selbst entfernt hat.
-          {:else}
-            Gezeigt wird, was mit dieser Community geteilt wurde, ohne Prüfung der Mitgliederrollen;
-            weggelassen ist nur, was die Community selbst entfernt hat.
-          {/if}
-        </p>
-      {/if}
-    </section>
-  {/if}
-</Seite>
+      </section>
+    {/if}
+  </Seite>
+</div>
 
 {#snippet leer(/** @type {string} */ text)}
   <p class="leer">{ansicht.stand.art === 'laedt' && !feed.length ? 'Wird geladen …' : text}</p>
@@ -527,16 +535,36 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 14px 24px;
-    margin-bottom: 22px;
+    margin: 18px 0 22px;
     border: 1px solid var(--line);
     background: var(--card);
+  }
+  /* Der Titel steht in der Karte (cr-top), nicht über ihr */
+  .raum :global(.spalte > header) {
+    display: none;
   }
   .id {
     display: flex;
     flex: 1 1 360px;
-    gap: 16px;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
     padding: 20px 24px;
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  h1 {
+    margin: 0;
+    font: 600 40px/1 var(--font-schmal);
+    color: var(--ink);
+  }
+  @media (max-width: 700px) {
+    h1 {
+      font-size: 30px;
+    }
   }
   .av {
     display: grid;
@@ -557,7 +585,7 @@
     background: var(--card);
   }
   .about {
-    margin: 0 0 10px;
+    margin: 0;
     max-width: 68ch;
   }
   .zeile {
