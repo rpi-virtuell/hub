@@ -5,23 +5,33 @@ import { RELAYS, RETRY_MS } from '$lib/config/relays.js';
 
 /**
  * @typedef {{ art: 'laedt'|'live'|'zwischenspeicher'|'leer', seit?: number, wiederAb?: number }} Stand
- * @typedef {{ stand: Stand, laeuft: boolean, ende?: number }} Eintrag
+ * @typedef {{ stand: Stand, laeuft: boolean, geladen: boolean, ende?: number }} Eintrag
  */
 
 /** @type {Map<string, Eintrag>} je Ansicht, über Wechsel der Ansicht hinweg */
 // eslint-disable-next-line svelte/prefer-svelte-reactivity -- reaktiv ist nur stand, nicht die Tabelle
 const eintraege = new Map();
 
-/** @param {string} name */
-const schluessel = (name) => `relihub:stand:${name}`;
+/** Letzter Versuch und letzte Antwort je Ansicht, über das Neuladen hinweg. */
+const VERSUCH = 'relihub:versuch:';
+const STAND = 'relihub:stand:';
 
-/** @param {string} name */
-function gemerkt(name) {
+/** @param {string} key */
+function lies(key) {
   try {
-    const t = Number(localStorage.getItem(schluessel(name)));
+    const t = Number(localStorage.getItem(key));
     return t > 0 ? t : undefined;
   } catch {
     return undefined; // Speicher gesperrt
+  }
+}
+
+/** @param {string} key @param {number} t */
+function merke(key, t) {
+  try {
+    localStorage.setItem(key, String(t));
+  } catch {
+    // Speicher gesperrt: gilt nur für diesen Besuch
   }
 }
 
@@ -39,41 +49,47 @@ export function ladeAnsicht(name, filters, { relays = RELAYS } = {}) {
   if (!eintrag) {
     /** @type {Stand} */
     const stand = $state({ art: 'laedt' });
-    eintrag = { stand, laeuft: false };
+    eintrag = { stand, laeuft: false, geladen: false, ende: lies(VERSUCH + name) };
     eintraege.set(name, eintrag);
   }
   const e = eintrag;
 
   function start() {
-    if (e.laeuft || (e.ende && Date.now() - e.ende < RETRY_MS)) return;
+    if (e.laeuft) return;
+    const gesperrt = e.ende !== undefined && Date.now() - e.ende < RETRY_MS;
+    if (gesperrt && e.geladen) return;
     e.laeuft = true;
     e.stand.art = 'laedt';
     let fehler = false;
     let events = 0;
+    // Nach dem Neuladen binnen RETRY_MS nur der Zwischenspeicher: eine leere Relay-Liste endet sofort.
     // shortcut: Events aus dem Zwischenspeicher und Teilantworten einzelner Relays sind hier
     // nicht getrennt; scheitert die Abfrage, gilt alles Empfangene als Zwischenspeicher.
     // Genauer erst, wenn eine Ansicht Teilantworten anders zeigen soll.
     // Kein Abbruch beim Verlassen der Ansicht: die Abfrage ist nach höchstens 10 s zu Ende
     // und füllt den eventStore für die Rückkehr.
-    fetchEvents(relays, filters, { cache: true, onError: () => (fehler = true) }).subscribe({
+    fetchEvents(gesperrt ? [] : relays, filters, {
+      cache: true,
+      onError: () => (fehler = true)
+    }).subscribe({
       next: () => events++,
       complete: () => {
         e.laeuft = false;
-        e.ende = Date.now();
-        if (!fehler) {
-          try {
-            localStorage.setItem(schluessel(name), String(e.ende));
-          } catch {
-            // Speicher gesperrt: der Stand gilt nur für diesen Besuch
-          }
-          Object.assign(e.stand, { art: 'live', seit: e.ende, wiederAb: undefined });
-        } else {
+        e.geladen = true;
+        if (!gesperrt) {
+          e.ende = Date.now();
+          merke(VERSUCH + name, e.ende);
+          if (!fehler) merke(STAND + name, e.ende);
+        }
+        const ende = /** @type {number} */ (e.ende);
+        const antwort = gesperrt ? lies(STAND + name) === ende : !fehler;
+        if (antwort) Object.assign(e.stand, { art: 'live', seit: ende, wiederAb: undefined });
+        else
           Object.assign(e.stand, {
             art: events > 0 ? 'zwischenspeicher' : 'leer',
-            seit: gemerkt(name),
-            wiederAb: e.ende + RETRY_MS
+            seit: lies(STAND + name),
+            wiederAb: ende + RETRY_MS
           });
-        }
       }
     });
   }

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Subject } from 'rxjs';
 
-/** @type {{ subject: Subject<any>, opts: any }[]} */
+/** @type {{ subject: Subject<any>, relays: string[], opts: any }[]} */
 let aufrufe = [];
 vi.mock('$lib/loaders/base.js', () => ({
-  fetchEvents: vi.fn((_relays, _filters, opts) => {
+  fetchEvents: vi.fn((relays, _filters, opts) => {
     const subject = new Subject();
-    aufrufe.push({ subject, opts });
+    aufrufe.push({ subject, relays, opts });
     return subject;
   })
 }));
@@ -78,5 +78,40 @@ describe('ladeAnsicht', () => {
     aufrufe[0].opts.onError(new Error('alle tot'));
     aufrufe[0].subject.complete();
     expect(a.stand.wiederAb).toBe(Date.now() + RETRY_MS);
+  });
+
+  it('nach Neuladen binnen RETRY_MS: kein Relay, nur Zwischenspeicher', async () => {
+    localStorage.setItem('relihub:versuch:t-neu', String(Date.now() - 20_000));
+    localStorage.setItem('relihub:stand:t-neu', String(Date.now() - 20_000));
+    vi.resetModules(); // wie ein Neuladen: die Tabelle im Speicher ist leer
+    const frisch = await import('$lib/stores/datenstand.svelte.js');
+    const a = frisch.ladeAnsicht('t-neu', [{ kinds: [31923] }]);
+    a.start();
+    expect(aufrufe).toHaveLength(1);
+    expect(aufrufe[0].relays).toEqual([]);
+    aufrufe[0].subject.next(EV);
+    aufrufe[0].subject.complete();
+    expect(a.stand.art).toBe('live');
+    expect(a.stand.seit).toBe(Date.now() - 20_000);
+  });
+
+  it('nach Neuladen während einer Sperre: kein Relay, wiederAb ab dem letzten Versuch', async () => {
+    localStorage.setItem('relihub:versuch:t-sperre', String(Date.now() - 10_000));
+    vi.resetModules();
+    const frisch = await import('$lib/stores/datenstand.svelte.js');
+    const a = frisch.ladeAnsicht('t-sperre', [{ kinds: [1] }]);
+    a.start();
+    expect(aufrufe[0].relays).toEqual([]);
+    aufrufe[0].subject.complete();
+    expect(a.stand.art).toBe('leer');
+    expect(a.stand.wiederAb).toBe(Date.now() - 10_000 + RETRY_MS);
+  });
+
+  it('jeder Versuch wird gemerkt, auch ein gescheiterter', () => {
+    const a = ladeAnsicht('t-merk', [{ kinds: [1] }]);
+    a.start();
+    aufrufe[0].opts.onError(new Error('alle tot'));
+    aufrufe[0].subject.complete();
+    expect(localStorage.getItem('relihub:versuch:t-merk')).toBe(String(Date.now()));
   });
 });
