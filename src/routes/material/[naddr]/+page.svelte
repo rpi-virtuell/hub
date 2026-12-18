@@ -1,0 +1,306 @@
+<script>
+  // Ein Material (docs/daten.md „Verbraucher: Material-Detail“; index.html: mpDetail). Store zuerst,
+  // sonst eine gezielte Abfrage; keine Subscription je Eintrag.
+  import { page } from '$app/state';
+  import { resolve } from '$app/paths';
+  import { nip19 } from 'nostr-tools';
+  import { eventStore } from '$lib/stores/nostr-infrastructure.svelte.js';
+  import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
+  import { useTimeline } from '$lib/stores/timeline.svelte.js';
+  import { FO_HEX } from '$lib/config/quellen.js';
+  import { naddrLesen } from '$lib/material/naddr.js';
+  import { lizenzAktionen, lizenzSatz } from '$lib/material/aktionen.js';
+  import { ambJsonLd, ambWerte, materialAus } from '$lib/helpers/amb.js';
+  import { lizenzLabel } from '$lib/helpers/lizenz.js';
+  import { datumKurz } from '$lib/helpers/datum.js';
+  import { tagWert, tagWerte } from '$lib/helpers/tags.js';
+  import Seite from '$lib/components/Seite.svelte';
+  import Knopf from '$lib/components/Knopf.svelte';
+  import Lizenzpille from '$lib/components/Lizenzpille.svelte';
+  import ZurQuelle from '$lib/components/ZurQuelle.svelte';
+
+  const adr = $derived(naddrLesen(page.params.naddr, 30142));
+  const filter = $derived(adr ? [{ kinds: [30142], authors: [adr.pk], '#d': [adr.d] }] : null);
+  const treffer = useTimeline(() => filter);
+  const ev = $derived(treffer()[0]);
+
+  let ansicht = $state.raw(/** @type {ReturnType<typeof ladeAnsicht> | null} */ (null));
+  $effect(() => {
+    ansicht = null;
+    if (!adr || eventStore.hasReplaceable(30142, adr.pk, adr.d)) return;
+    const a = ladeAnsicht(`material:${adr.pk}:${adr.d}`, [
+      { kinds: [30142], '#d': [adr.d], authors: [adr.pk], limit: 2 }
+    ]);
+    ansicht = a;
+    a.start();
+  });
+  const laedt = $derived(!ev && !!adr && (!ansicht || ansicht.stand.art === 'laedt'));
+
+  const m = $derived(ev ? materialAus(ev) : null);
+  // Fach und Stufe führen in die Sammlung mit diesem Filter, die übrigen Felder sind nur Text
+  const felder = $derived(
+    ev
+      ? /** @type {const} */ ([
+          ['Fach', 'about', 'fach'],
+          ['Bildungsstufe', 'educationalLevel', 'stufe'],
+          ['Art', 'learningResourceType', ''],
+          ['Zielgruppe', 'audience', '']
+        ])
+          .map(([titel, feld, param]) => ({ titel, param, werte: ambWerte(ev, feld) }))
+          .filter((f) => f.werte.length)
+      : []
+  );
+  const quelle = $derived(
+    ev ? [...tagWerte(ev, 'publisher:name'), ...tagWerte(ev, 'creator:name')].join(', ') : ''
+  );
+  const nennung = $derived(
+    m && m.lizenzLabel && !/^(CC0|Public Domain)/.test(m.lizenzLabel)
+      ? m.urheber.join(', ') || m.quelle
+      : ''
+  );
+  const bildnachweis = $derived(
+    ev
+      ? [tagWert(ev, 'image:creator:name'), lizenzLabel(tagWert(ev, 'image:license:id'))]
+          .filter(Boolean)
+          .join(' · ')
+      : ''
+  );
+  const roh = $derived(ev ? JSON.stringify(ambJsonLd(ev), null, 2) : '');
+  const kriterien = `/news/${nip19.naddrEncode({ kind: 30023, pubkey: FO_HEX, identifier: 'spielregeln-qualitaetskriterien' })}`;
+
+  let meldung = $state('');
+  /** @param {string} text @param {string} ok */
+  function kopiere(text, ok) {
+    navigator.clipboard.writeText(text).then(
+      () => (meldung = ok),
+      () => (meldung = 'Kopieren ging nicht.')
+    );
+  }
+  /** @param {string} param @param {string} wert */
+  const sammlungHref = (param, wert) =>
+    `/ich/sammlung?${new URLSearchParams([[param, wert]]).toString()}`;
+</script>
+
+<Seite
+  titel={m ? m.titel : laedt ? 'Material' : 'Material nicht gefunden'}
+  ding="material"
+  stand={ansicht?.stand}
+  erneut={ansicht?.start}
+>
+  <p class="zurueck"><Knopf variante="leise" ding="material" href="/material">‹ Material</Knopf></p>
+  {#if ev && m}
+    <div class="detail">
+      {#if m.bild}<img class="bild" src={m.bild} alt="" loading="lazy" />{/if}
+      {#if m.beschreibung}<p class="beschr">{m.beschreibung}</p>{/if}
+      <dl>
+        {#each felder as f (f.titel)}
+          <dt>{f.titel}</dt>
+          <dd>
+            {#each f.werte as w (w.id)}
+              {#if f.param}
+                <a class="chip" href={resolve(/** @type {'/'} */ (sammlungHref(f.param, w.label)))}
+                  >{w.label}</a
+                >
+              {:else}
+                <span class="chip">{w.label}</span>
+              {/if}
+            {/each}
+          </dd>
+        {/each}
+        {#if quelle}<dt>Quelle</dt>
+          <dd>{quelle}</dd>{/if}
+        <dt>Datum</dt>
+        <dd>{datumKurz(m.datum)}</dd>
+      </dl>
+      <p>
+        <Lizenzpille url={m.lizenz} />{#if nennung}<span class="urh"> · {nennung}</span>{/if}
+      </p>
+      {#if bildnachweis}<p class="klein">Bildnachweis: {bildnachweis}</p>{/if}
+      <p class="satz">{lizenzSatz(m.lizenzStand, m.lizenz)}</p>
+      <div class="aktionen">
+        {#each lizenzAktionen(m.lizenzStand) as a (a.id)}
+          {#if a.grund}
+            <span class="aus" title={a.grund}
+              ><Knopf variante="rand" ding="material" disabled>{a.label}</Knopf><small
+                >{a.grund}</small
+              ></span
+            >
+          {:else if a.id === 'sammlung'}
+            <Knopf variante="rand" ding="material" href={sammlungHref('q', m.titel)}
+              >{a.label}</Knopf
+            >
+          {:else if a.id === 'ansehen'}
+            {#if m.url}<span class="ansehen"><ZurQuelle href={m.url} /></span>
+            {:else}<span class="aus"
+                ><Knopf variante="rand" ding="material" disabled>{a.label}</Knopf><small
+                  >Keine Adresse hinterlegt</small
+                ></span
+              >{/if}
+          {:else if a.id === 'kopieren'}
+            <Knopf
+              variante="rand"
+              ding="material"
+              onclick={() => kopiere(location.href, 'Link kopiert.')}>{a.label}</Knopf
+            >
+          {/if}
+        {/each}
+      </div>
+      <p class="meldung" role="status">{meldung}</p>
+      <p class="pruef">
+        {#if tagWerte(ev, 'l').includes('geprueft')}
+          Nach den Qualitätskriterien geprüft.
+        {:else}
+          Noch nicht nach den Qualitätskriterien geprüft.
+          <a href={resolve(/** @type {'/'} */ (kriterien))}>Zu den Kriterien ›</a>
+        {/if}
+      </p>
+      <details class="roh">
+        <summary>Rohdaten (JSON-LD)</summary>
+        <p class="klein">aus dem Event gebildet (AMB-Kontext)</p>
+        <pre>{roh}</pre>
+        <Knopf ding="material" onclick={() => kopiere(roh, 'Rohdaten kopiert.')}>Kopieren</Knopf>
+      </details>
+    </div>
+  {:else if laedt}
+    <p class="leer">Lade Material …</p>
+  {:else}
+    <p class="leer">
+      {!adr
+        ? 'Diese Adresse führt zu keinem Material.'
+        : ansicht?.stand.art === 'live'
+          ? 'Dieses Material gibt es auf keinem Relay.'
+          : 'Gerade keine Verbindung zu den Relays oder Material nicht vorhanden.'}
+    </p>
+  {/if}
+</Seite>
+
+<style>
+  .zurueck {
+    margin: 0 0 12px;
+  }
+  .detail {
+    max-width: 900px;
+    overflow-wrap: anywhere;
+  }
+  .bild {
+    display: block;
+    max-width: 100%;
+    max-height: 360px;
+    margin: 0 0 16px;
+    border-radius: 12px;
+    background: var(--nt-material);
+  }
+  .beschr {
+    margin: 0 0 18px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+    gap: 10px 18px;
+    margin: 0 0 20px;
+  }
+  dt {
+    font-weight: 700;
+    color: var(--nx-material);
+  }
+  dd {
+    margin: 0;
+  }
+  .chip {
+    display: inline-block;
+    margin: 0 6px 6px 0;
+    padding: 3px 12px;
+    border: 1px solid var(--n-material);
+    border-radius: 999px;
+    background: var(--nt-material);
+    color: var(--nx-material);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  a.chip:hover {
+    background: var(--card);
+  }
+  a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .urh {
+    font-weight: 500;
+  }
+  .klein {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .satz {
+    margin: 14px 0 10px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .aktionen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .aus {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .aus small {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .ansehen {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .meldung {
+    min-height: 1.5em;
+    margin: 8px 0;
+    color: var(--nx-material);
+    font-weight: 600;
+  }
+  .pruef {
+    margin: 0 0 20px;
+    font-size: 15px;
+  }
+  .pruef a {
+    color: var(--nx-material);
+    font-weight: 600;
+  }
+  .roh {
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .roh summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--nx-material);
+  }
+  .roh summary:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .roh pre {
+    overflow: auto;
+    max-height: 340px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--paper);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .leer {
+    color: var(--muted);
+  }
+</style>
