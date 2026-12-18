@@ -1,13 +1,8 @@
 pnpm-lock.yaml
 /static/
-# Prototyp: bleibt bis Phase 5 unverändert
-/index.html
-/*.html
-/*-lib.js
-/tests/
-/tools/
+# Prototyp: Vorlage, bleibt unverändert
+/prototyp/
 /docs/
 /logo/
-/avatare/
 /README.md
 /CLAUDE.md

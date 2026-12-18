@@ -6,7 +6,7 @@ export default defineConfig({
   // Komponententests brauchen die Browser-Fassung von Svelte (mount), nicht die des Servers
   resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
   test: {
-    // tests/ gehört dem Prototyp (Deno), nicht Vitest
+    // prototyp/tests/ gehört dem Prototyp (Deno), nicht Vitest
     include: ['src/**/*.test.{js,svelte.js}'],
     environment: 'jsdom'
   }

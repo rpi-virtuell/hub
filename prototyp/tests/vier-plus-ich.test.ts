@@ -141,6 +141,6 @@ Deno.test('Stiel mit den Orten (ADR-0014): Aufbau, Schnittstelle, Weitergabe aus
   assert(/if \(d\.kind === 'ausblick'\) \{/.test(s) && /a\.rel = 'noopener'/.test(c), 'Ort ohne Ansicht führt zur Kachel, fremde Seite öffnet neu');
   assert(!/id="startFlower"[^>]* stiel/.test(html) && !/id="rlBlume"[^>]* stiel/.test(html), 'Startseite und Abschnitt bei relilab ohne Stiel (ADR-0017)');
   assert(contrast('#1F3A22', '#E4F0E1') >= 4.5 && contrast('#FFFFFF', '#2E7D4F') >= 4.5, 'Kontrast der Blätter am Stiel');
-  const adr = await Deno.readTextFile(new URL('../docs/adr/0014-stiel-mit-orten.md', import.meta.url));
+  const adr = await Deno.readTextFile(new URL('../../docs/adr/0014-stiel-mit-orten.md', import.meta.url));
   assert(/Entwurf/.test(adr) && /Stiel/.test(adr), 'ADR-0014 fehlt');
 });

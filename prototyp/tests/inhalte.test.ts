@@ -10,7 +10,7 @@ Deno.test('Inhalte aus Events: Schlüssel, Signaturen, Doku', async () => {
   assert(/const FO_NPUB = 'npub1tgftg8kptdrxxg0g3sm3hckuglv3j0uu3way4vylc5qyt0f44m0s3gun6e'/.test(s) && /const FO_HEX = npubToHex\(FO_NPUB\)/.test(s), 'Schaufenster-Schlüssel');
   for (const f of ['tagWert(ev, name)', 'tagWerte(ev, name)', 'mdSeite(src)', 'lizenzLabel(url)', 'lizenzStand(url)', 'ocLaden()', 'beitragUrl(ev)', 'beitragBild(ev)']) assert(s.includes('function ' + f), f);
   assert(/function md\(src\)/.test(s), 'md() für den Editor bleibt');
-  const d = await Deno.readTextFile(new URL('../docs/daten.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/daten.md', import.meta.url));
   assert(/ocLaden/.test(d) && /mdSeite/.test(d) && /lizenzStand/.test(d), 'docs/daten.md');
 });
 
@@ -98,7 +98,7 @@ Deno.test('Spielregeln: vier Seiten mit Vorbereitungs-Rückfall', async () => {
   for (const k of ['data-oc-tutorial', 'Lesen ›', 'in Vorbereitung']) assert(bereich.includes(k), 'Bereich: ' + k);
   assert(s.includes("setModus('tutorial')"), 'Klick-Handler schaltet den Tutorial-Modus');
   assert((s.match(/#oercommunity\/spielregeln/g) || []).length >= 2, 'Menü mit und ohne Relay-Liste führt zum Bereich');
-  const n = await Deno.readTextFile(new URL('../docs/navigation.md', import.meta.url));
+  const n = await Deno.readTextFile(new URL('../../docs/navigation.md', import.meta.url));
   assert(/Spielregeln/.test(n), 'docs/navigation.md');
 });
 
@@ -166,10 +166,10 @@ Deno.test('Material-Detail: Felder, Lizenzstand, Rohdaten, kein zweiter REQ bei 
 });
 
 Deno.test('ADR-0007 und README nennen die Etappe', async () => {
-  const adr = await Deno.readTextFile(new URL('../docs/adr/0007-inhalte-aus-events.md', import.meta.url));
+  const adr = await Deno.readTextFile(new URL('../../docs/adr/0007-inhalte-aus-events.md', import.meta.url));
   assert(/^# ADR-0007/.test(adr) && /## Status/.test(adr) && /## Entscheidung/.test(adr) && /4a3d1b54/.test(adr) && /516faa60/.test(adr));
   assert(!/Arbeitspaket|Meilenstein|Förderkennzeichen|Projektträger|Zwischenbericht/.test(adr), 'Projektsprache');
-  const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
+  const r = await Deno.readTextFile(new URL('../../README.md', import.meta.url));
   assert(/0007-inhalte-aus-events/.test(r) && /Spielregeln/.test(r), 'README');
 });
 

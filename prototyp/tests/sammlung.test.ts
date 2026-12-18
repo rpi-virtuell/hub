@@ -16,7 +16,7 @@ Deno.test('Community-Inhalte: Konstanten, Signaturen, Doku', async () => {
   assert(/pool: true/.test(k) && /eigene: true/.test(k) && (k.match(/npub1[0-9a-z]{58}/g) || []).length === 5, 'fünf npubs, Pool- und Schaufenster-Markierung');
   for (const f of ['aTagLesen(wert)', 'repostZiel(ev)', 'listeEintraege(ev)', 'entferntAus(labels, hex)', 'coLaden(hex)', 'coEintraege(daten)', 'eintraegeAufloesen(eintraege)', 'eintragKarte(e)']) assert(s.includes('function ' + f), f);
   assert(/id: 'alpika-gs'/.test(block(/const CY = \[[\s\S]*?\n  \];/)), 'ALPIKA Grundschule in CY');
-  const d = await Deno.readTextFile(new URL('../docs/daten.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/daten.md', import.meta.url));
   assert(/coLaden/.test(d) && /'#h'/.test(d) && /ohne Rollenprüfung/.test(d) && /katalog-/.test(d), 'docs/daten.md');
 });
 
@@ -98,7 +98,7 @@ Deno.test('Sammlung: Ansicht, Route, keine eigene Abfrage, drei Ausgänge', asyn
   assert(/id="saEinbetten"/.test(o) && /id="saAbo"/.test(o) && /Als Nostr-Liste speichern/.test(o) && /disabled aria-disabled="true"/.test(o) && /braucht einen Server/.test(o), 'Ausgänge ehrlich');
   assert(/Sammlung zusammenstellen/.test(html), 'Knopf im Materialpool');
   assert(/go\('finden\/sammlung\?q=/.test(block(/function lizenzAktionen\(stand, m\)[\s\S]*?\n  \}/)), 'In der Sammlung zeigen führt zur Sammlung');
-  assert(/Sammlung/.test(await Deno.readTextFile(new URL('../docs/navigation.md', import.meta.url))), 'docs/navigation.md');
+  assert(/Sammlung/.test(await Deno.readTextFile(new URL('../../docs/navigation.md', import.meta.url))), 'docs/navigation.md');
 });
 
 Deno.test('Katalog-Tab: Route, zwei Schichten, drei Zustände, Titel maskiert, Pool', () => {

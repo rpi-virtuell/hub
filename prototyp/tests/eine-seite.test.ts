@@ -281,9 +281,9 @@ Deno.test('Vier Antworten der Startseite stehen unter der Blume', () => {
 });
 
 Deno.test('ADR-0017 und README nennen die eine Seite', async () => {
-  const adr = await Deno.readTextFile(new URL('../docs/adr/0017-eine-seite-suche-umschalter-blume.md', import.meta.url));
-  const alt = await Deno.readTextFile(new URL('../docs/adr/0016-entwurfsvergleich-und-einstellbare-blume.md', import.meta.url));
-  const readme = await Deno.readTextFile(new URL('../docs/adr/README.md', import.meta.url));
+  const adr = await Deno.readTextFile(new URL('../../docs/adr/0017-eine-seite-suche-umschalter-blume.md', import.meta.url));
+  const alt = await Deno.readTextFile(new URL('../../docs/adr/0016-entwurfsvergleich-und-einstellbare-blume.md', import.meta.url));
+  const readme = await Deno.readTextFile(new URL('../../docs/adr/README.md', import.meta.url));
   assert(/## Status\nEntwurf/.test(adr) && /Suchschlitz/.test(adr) && /Mein ReliHub/.test(adr), 'ADR-0017 unvollständig');
   assert(/ADR-0017/.test(alt), 'ADR-0016 verweist nicht auf die Nachfolge');
   assert(/\[0017\]\(0017-eine-seite-suche-umschalter-blume\.md\)/.test(readme) && /\[0016\]\(0016-entwurfsvergleich-und-einstellbare-blume\.md\)/.test(readme), 'README nennt ADR-0016 oder ADR-0017 nicht');

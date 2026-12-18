@@ -44,7 +44,7 @@ Deno.test('Beziehungsgefüge: Signaturen, Abfrage, Doku', async () => {
   assert(aufrufe.length === 2, 'höchstens zwei Abfragen: die Beziehungsabfrage und eine abhängige Profilabfrage');
   const nach = l.slice(l.indexOf("hubFetch('beziehungen:profile'"));
   assert(/hubFetch\('beziehungen:profile', \[\{ kinds: \[0\], authors: fehlend, limit: 150 \}\]/.test(nach) && /slice\(0, 150\)/.test(l) && !/kinds: \[(?!0\])/.test(nach.split('\n')[0]), 'zweite Abfrage: nur kind 0 mit authors, höchstens 150');
-  const d = await Deno.readTextFile(new URL('../docs/daten.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/daten.md', import.meta.url));
   assert(/bzBauen/.test(d) && /31925/.test(d) && /ohne Rollenprüfung/.test(d), 'docs/daten.md');
 });
 

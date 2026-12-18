@@ -38,7 +38,7 @@ Deno.test('kalLaden: eine Abfrage für Kalender und rpi-virtuell, feste Quellen'
   assert(/id="v-fortbildungen"/.test(html) && /keine Angabe/.test(block(/function kaRender\(\)[\s\S]*?\n  \}/)), 'Ansicht und ehrliche Merkmale');
   const t = await Deno.readTextFile(new URL('../tools/schnappschuss.ts', import.meta.url));
   assert(new Set(t.match(/npub1[0-9a-z]{58}/g) || []).size >= 14, 'Schnappschuss kennt alle Quellen');
-  assert(/#finden\/fortbildungen/.test(await Deno.readTextFile(new URL('../docs/navigation.md', import.meta.url))));
+  assert(/#finden\/fortbildungen/.test(await Deno.readTextFile(new URL('../../docs/navigation.md', import.meta.url))));
 });
 
 Deno.test('profilAus: maskiert, sichere Adressen, Bots erkannt', () => {
@@ -65,10 +65,10 @@ Deno.test('peLaden: zwei Abfragen, feste Autoren; Personen und Person: Rückfall
 });
 
 Deno.test('ADR-0008 und README nennen die Etappe', async () => {
-  const adr = await Deno.readTextFile(new URL('../docs/adr/0008-community-inhalte-und-listen.md', import.meta.url));
+  const adr = await Deno.readTextFile(new URL('../../docs/adr/0008-community-inhalte-und-listen.md', import.meta.url));
   assert(/^# ADR-0008/.test(adr) && /## Status/.test(adr) && /## Entscheidung/.test(adr) && /b68eaaa5/.test(adr) && /693c69cc/.test(adr) && /d=personen/.test(adr) && /d=katalog/.test(adr) && /ohne Rollenprüfung|Mitgliederrollen/.test(adr));
   assert(!/Arbeitspaket|Meilenstein|Förderkennzeichen|Projektträger|Zwischenbericht/.test(adr), 'Projektsprache');
-  const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
+  const r = await Deno.readTextFile(new URL('../../README.md', import.meta.url));
   assert(/0008-community-inhalte-und-listen/.test(r) && /Sammlung/.test(r) && /Personen/.test(r), 'README');
 });
 

@@ -26,7 +26,7 @@ Deno.test('Zuschnitt: Leiste, Ansichten, eigene Instanz', () => {
   const e = fn('eiRender');
   assert(/kontextprofilAus\(/.test(e) && /shortcodeAus\(/.test(e) && /config-src/.test(e) && /\?c=/.test(e) && /kooperationsvereinbarung/.test(e) && /bedarfe-technik/.test(e) && /relihub-steuerkonsole/.test(e) && /relihub-leiste/.test(e), 'Vorschau und Schnipsel');
   assert(/"c"/.test(fn('kontextprofilAus')) || /c:/.test(fn('kontextprofilAus')), 'Kontextprofil trägt den Zuschnitt');
-  const d = Deno.readTextFileSync(new URL('../docs/leiste.md', import.meta.url));
+  const d = Deno.readTextFileSync(new URL('../../docs/leiste.md', import.meta.url));
   assert(/zuschnitt/.test(d), 'docs/leiste.md');
 });
 
@@ -205,10 +205,10 @@ Deno.test('aktion: Reaktion und Zusage nur mit 64-Hex-Event-Kennung', () => {
 });
 
 Deno.test('ADR-0009 und README nennen die Etappe', async () => {
-  const adr = await Deno.readTextFile(new URL('../docs/adr/0009-beziehungsgefuege-mitmachen-anmeldung.md', import.meta.url));
+  const adr = await Deno.readTextFile(new URL('../../docs/adr/0009-beziehungsgefuege-mitmachen-anmeldung.md', import.meta.url));
   assert(/^# ADR-0009/.test(adr) && /## Status/.test(adr) && /## Entscheidung/.test(adr) && /e6875f0b/.test(adr) && /bfa727b9/.test(adr) && /NIP-07/.test(adr) && /\?c=/.test(adr) && /ohne Rollenprüfung|Mitgliederrollen/.test(adr) && /purplepag/.test(adr));
   assert(!/Arbeitspaket|Meilenstein|Förderkennzeichen|Projektträger|Zwischenbericht/.test(adr), 'Projektsprache');
-  const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
+  const r = await Deno.readTextFile(new URL('../../README.md', import.meta.url));
   assert(/0009-beziehungsgefuege-mitmachen-anmeldung/.test(r) && /Ökosystem/.test(r) && /Mitmachen/.test(r) && /Anmeldung|anmelden/.test(r), 'README');
 });
 

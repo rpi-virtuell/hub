@@ -11,8 +11,8 @@ const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
 /** @type {import('eslint').Linter.Config[]} */
 export default [
   includeIgnoreFile(gitignorePath),
-  // Prototyp: bleibt bis Phase 5 unverändert
-  { ignores: ['*-lib.js', 'static/*-lib.js', 'tests/**', 'tools/**'] },
+  // Prototyp: Vorlage, bleibt unverändert
+  { ignores: ['prototyp/**', 'static/*-lib.js'] },
   js.configs.recommended,
   ...svelte.configs.recommended,
   prettier,

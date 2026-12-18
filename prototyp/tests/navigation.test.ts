@@ -23,7 +23,7 @@ Deno.test('Schnappschuss-Skript und Doku vorhanden', async () => {
   assert(/schnappschuss:termine/.test(t) && /31923/.test(t) && !/groups\.edufeed\.org/.test(t));
   assert(t.includes('\\u003c'), 'Skript maskiert < nicht');
   assert(!/<\//.test(appScript().match(/let RT_RAW = .*/)![0]), 'RT_RAW enthält </');
-  const d = await Deno.readTextFile(new URL('../docs/daten.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/daten.md', import.meta.url));
   assert(/hubFetch/.test(d) && /Stand vom/.test(d) && /Nachbau/.test(d));
   const dj = JSON.parse(await Deno.readTextFile(new URL('../deno.json', import.meta.url)));
   assert(dj.tasks.schnappschuss, 'deno task schnappschuss fehlt');
@@ -76,7 +76,7 @@ Deno.test('Leiste: eigenständiges Widget, klar von der Konsole unterschieden', 
   assert(/Vier plus ich/.test(c) && /\.cap\{/.test(c), 'Konsole ohne Überschrift');
   const rt = block(/function route\(\)[\s\S]*?window\.scrollTo/), si = rt.indexOf('setItems(leisteItems())');
   assert(si > 0 && si < rt.indexOf('return'), 'setItems läuft nicht bei jedem Routenaufruf');
-  const d = await Deno.readTextFile(new URL('../docs/leiste.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/leiste.md', import.meta.url));
   assert(/relihub-leiste-select/.test(d) && /setItems/.test(d) && /Vier plus ich/.test(d), 'docs/leiste.md unvollständig');
 });
 
@@ -93,7 +93,7 @@ Deno.test('rpi-virtuell: eigene Instanz in Leiste, Kachel, Konsole und Community
 
 Deno.test('Navigation: Tabelle, Farben in der Konsole, Lerninhalte in den Materialpool', async () => {
   const c = consoleScript(), s = appScript();
-  const d = await Deno.readTextFile(new URL('../docs/navigation.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/navigation.md', import.meta.url));
   assert(/\| Begriff \| Startseite \| Konsole \(Aktion\) \| Ziel \(Route\) \| Leiste \(Instanz\) \| Farbe \| Stand \|/.test(d), 'Tabellenkopf');
   for (const b of ['Material', 'Fortbildungen', 'Beiträge', 'Schreibtisch', 'Labor', 'Communities', 'Personen', 'Lerninhalte', 'Termin', 'Beitrag', 'Profil', 'Themen', 'Überblick', 'Mitmachen', 'Aufbauen', 'Rückmeldung', 'Teilnehmen', 'Start', 'Hilfe']) assert(new RegExp(`\\| ${b} \\|`).test(d), `Zeile ${b} fehlt`);
   assert(/this\.text\(bud, [^;]*s\.label[^;]*f\.ink, 'out'\)/.test(c) && !/\.out\{[^}]*fill:/.test(c), 'Knospen nicht in Bereichsfarbe');
@@ -126,14 +126,14 @@ Deno.test('Leiste konfigurierbar: pro Community und pro Person', async () => {
   assert(/const LEISTE_KONTEXT = \{[\s\S]*relilab: \{ aus: \['relidesk', 'oercommunity'\] \}/.test(s), 'Community-Konfiguration');
   assert(/speicher\('relihub-leiste-aus'/.test(s) && /LEISTE_KONTEXT\[/.test(block(/function leisteItems\(\)[\s\S]*?\n  \}/)), 'leisteItems filtert nicht');
   assert(html.includes('id="leisteCfg"') && /Reihenfolge ändern folgt/.test(html), 'Panel');
-  const d = await Deno.readTextFile(new URL('../docs/leiste.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/leiste.md', import.meta.url));
   assert(/relihub-leiste-config/.test(d) && /LEISTE_KONTEXT|pro Community/.test(d), 'Doku');
 });
 
 Deno.test('Nacharbeit: ehrliche Kennzeichnung der Communities-Ansichten', async () => {
   assert(/id="v-community" data-stand="nachbau:/.test(html), 'Community-Raum ist Nachbau mit Beispielinhalten');
   assert(html.includes('id="v-communities" data-stand="stand:26.10.2026 · Texte teils Beispiel"'), 'Communities: Texte teils Beispiel');
-  const d = await Deno.readTextFile(new URL('../docs/daten.md', import.meta.url));
+  const d = await Deno.readTextFile(new URL('../../docs/daten.md', import.meta.url));
   assert(/`v-community` \| Nachbau · Beispielinhalte/.test(d) && /Texte teils Beispiel/.test(d), 'Tabelle in docs/daten.md');
 });
 
@@ -174,7 +174,7 @@ Deno.test('Nacharbeit: fehlerhafter Profil-Haken hält das Ereignis nicht auf', 
 });
 
 Deno.test('Nacharbeit: ehrliche Wortwahl in README und rpi-virtuell', async () => {
-  const r = await Deno.readTextFile(new URL('../README.md', import.meta.url));
+  const r = await Deno.readTextFile(new URL('../../README.md', import.meta.url));
   assert(!/Ansichten laden live/.test(r) && /relilab-Termine und rpi-virtuell laden live/.test(r), 'README');
   const foot = hblock(/<footer class="rv-foot">[\s\S]*?<\/footer>/);
 });
