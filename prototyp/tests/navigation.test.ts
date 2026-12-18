@@ -18,15 +18,11 @@ Deno.test('Datenschicht: Grenzen und Rückfall', () => {
   assert(!/Arbeitspaket|Meilenstein|Förderkennzeichen|Projektträger|Zwischenbericht/.test(html), 'Projektsprache in index.html');
 });
 
-Deno.test('Schnappschuss-Skript und Doku vorhanden', async () => {
-  const t = await Deno.readTextFile(new URL('../tools/schnappschuss.ts', import.meta.url));
-  assert(/schnappschuss:termine/.test(t) && /31923/.test(t) && !/groups\.edufeed\.org/.test(t));
-  assert(t.includes('\\u003c'), 'Skript maskiert < nicht');
+// Das Erneuerungsskript ist entfallen (ADR-0024); der eingebettete Schnappschuss bleibt als Rückfall.
+Deno.test('Schnappschuss und Doku vorhanden', async () => {
   assert(!/<\//.test(appScript().match(/let RT_RAW = .*/)![0]), 'RT_RAW enthält </');
   const d = await Deno.readTextFile(new URL('../../docs/daten.md', import.meta.url));
   assert(/hubFetch/.test(d) && /Stand vom/.test(d) && /Nachbau/.test(d));
-  const dj = JSON.parse(await Deno.readTextFile(new URL('../deno.json', import.meta.url)));
-  assert(dj.tasks.schnappschuss, 'deno task schnappschuss fehlt');
 });
 
 Deno.test('Konsole: Aktivieren meldet sich sofort', () => {

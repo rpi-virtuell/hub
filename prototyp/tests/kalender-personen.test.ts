@@ -36,8 +36,6 @@ Deno.test('kalLaden: eine Abfrage für Kalender und rpi-virtuell, feste Quellen'
   assert(/RT_RAW\.filter\(ev => RT_HEX\[ev\.pubkey\]\)/.test(s), 'relilab filtert den Schnappschuss');
   assert(/'termine\.finden': 'finden\/fortbildungen'/.test(s), 'Konsole');
   assert(/id="v-fortbildungen"/.test(html) && /keine Angabe/.test(block(/function kaRender\(\)[\s\S]*?\n  \}/)), 'Ansicht und ehrliche Merkmale');
-  const t = await Deno.readTextFile(new URL('../tools/schnappschuss.ts', import.meta.url));
-  assert(new Set(t.match(/npub1[0-9a-z]{58}/g) || []).size >= 14, 'Schnappschuss kennt alle Quellen');
   assert(/#finden\/fortbildungen/.test(await Deno.readTextFile(new URL('../../docs/navigation.md', import.meta.url))));
 });
 
