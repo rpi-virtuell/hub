@@ -1,6 +1,7 @@
 // Materialien (AMB, kind 30142) aus index.html: ambWerte, ambJsonLd, mpMaterial.
 import { lizenzLabel, lizenzStand } from './lizenz.js';
 import { sichereUrl } from './sichere-url.js';
+import { VOKABULAR } from '$lib/config/vokabular.js';
 import { tagWert, tagWerte } from './tags.js';
 
 /** @typedef {{ tags?: string[][], content?: string, created_at?: number }} AmbEvent */
@@ -30,6 +31,7 @@ export function ambWerte(ev, feld) {
       id: e.id,
       label:
         e.label ||
+        VOKABULAR[e.id.replace(/^http:/, 'https:')] ||
         e.id
           .replace(/[/#]+$/, '')
           .split(/[/#]/)

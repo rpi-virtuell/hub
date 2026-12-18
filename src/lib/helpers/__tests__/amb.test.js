@@ -96,3 +96,28 @@ describe('materialAus', () => {
     expect(m.datum).toBe(Date.parse('2026-01-02') / 1000);
   });
 });
+
+describe('ambWerte: Bezeichnung aus dem Vokabular, wenn das Event keine mitbringt', () => {
+  it('Fach und Art ohne prefLabel', () => {
+    const ev = /** @type {any} */ ({
+      tags: [
+        ['about:id', 'https://w3id.org/kim/hochschulfaechersystematik/n0'],
+        ['learningResourceType:id', 'https://w3id.org/kim/hcrt/text'],
+        ['educationalLevel:id', 'http://w3id.org/kim/educationalLevel/level_A']
+      ]
+    });
+    expect(ambWerte(ev, 'about')[0].label).toBe('Fachübergreifend');
+    expect(ambWerte(ev, 'learningResourceType')[0].label).toBe('Textdokument');
+    expect(ambWerte(ev, 'educationalLevel')[0].label).toBe('Hochschule');
+  });
+  it('mitgebrachte Bezeichnung geht vor, Unbekanntes bleibt das Ende der Adresse', () => {
+    const ev = /** @type {any} */ ({
+      tags: [
+        ['about:id', 'https://w3id.org/kim/hochschulfaechersystematik/n0'],
+        ['about:prefLabel:de', 'Eigenes'],
+        ['about:id', 'https://example.org/x/unbekannt']
+      ]
+    });
+    expect(ambWerte(ev, 'about').map((w) => w.label)).toEqual(['Eigenes', 'unbekannt']);
+  });
+});
