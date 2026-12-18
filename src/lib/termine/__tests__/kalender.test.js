@@ -19,7 +19,7 @@ const institut = /** @type {(typeof KAL_QUELLEN)[number]} */ (
 const fremd = 'ab'.repeat(32);
 const ev = (/** @type {string} */ pubkey, /** @type {string[][]} */ tags) =>
   /** @type {any} */ ({ kind: 31923, pubkey, created_at: 1, content: '', tags, id: '', sig: '' });
-const leer = { logik: '', merkmal: [], q: '', quelle: '' };
+const leer = { logik: '', merkmal: [], q: '', community: [] };
 
 describe('kalenderFilter', () => {
   const f = kalenderFilter(1_000_000_000);
@@ -45,14 +45,30 @@ describe('filterAus / filterSuche', () => {
       logik: 'labor',
       merkmal: ['online', 'kostenfrei'],
       q: 'Bibliolog',
-      quelle: institut.npub
+      community: [institut.npub]
     });
     expect(filterAus(new URLSearchParams('logik=x&quelle=npub1quatsch'))).toEqual(leer);
-    expect(filterAus(new URLSearchParams('quelle=weitere')).quelle).toBe('weitere');
+    expect(filterAus(new URLSearchParams('quelle=weitere')).community).toEqual(['weitere']);
   });
+  it('mehrere Communities, unbekannte und doppelte fallen weg', () =>
+    expect(
+      filterAus(
+        new URLSearchParams(
+          `community=weitere&community=npub1quatsch&community=${labor[0].npub}&community=weitere`
+        )
+      ).community
+    ).toEqual([labor[0].npub, 'weitere']));
   it('hin und zurück', () => {
-    const f = { logik: 'institut', merkmal: ['praesenz', 'anmeldung'], q: 'a b', quelle: '' };
+    const f = {
+      logik: 'institut',
+      merkmal: ['praesenz', 'anmeldung'],
+      q: 'a b',
+      community: [institut.npub, 'weitere']
+    };
     expect(filterAus(new URLSearchParams(filterSuche(/** @type {any} */ (f))))).toEqual(f);
+    expect(filterSuche(/** @type {any} */ ({ ...leer, community: ['weitere'] }))).toBe(
+      'community=weitere'
+    );
     expect(filterSuche(/** @type {any} */ (leer))).toBe('');
   });
 });
@@ -108,11 +124,16 @@ describe('passt', () => {
     expect(passt(ohne, f({ merkmal: ['praesenz'] }))).toBe(false);
     expect(passt(weitere, f({ merkmal: ['praesenz'] }))).toBe(true);
   });
-  it('Quelle und weitere', () => {
-    expect(passt(ohne, f({ quelle: institut.npub }))).toBe(true);
-    expect(passt(online, f({ quelle: institut.npub }))).toBe(false);
-    expect(passt(weitere, f({ quelle: 'weitere' }))).toBe(true);
-    expect(passt(ohne, f({ quelle: 'weitere' }))).toBe(false);
+  it('Communities und weitere', () => {
+    expect(passt(ohne, f({ community: [institut.npub] }))).toBe(true);
+    expect(passt(online, f({ community: [institut.npub] }))).toBe(false);
+    expect(passt(weitere, f({ community: ['weitere'] }))).toBe(true);
+    expect(passt(ohne, f({ community: ['weitere'] }))).toBe(false);
+  });
+  it('mehrere Communities: oder, mit den anderen Filtern: und', () => {
+    const zwei = f({ community: [institut.npub, 'weitere'] });
+    expect([online, ohne, weitere].map((e) => passt(e, zwei))).toEqual([false, true, true]);
+    expect(passt(weitere, { ...zwei, merkmal: ['online'] })).toBe(false);
   });
   it('Suche ohne Groß-/Kleinschreibung', () => {
     expect(passt(online, f({ q: 'bibLIOlog' }))).toBe(true);

@@ -6,7 +6,7 @@ import { evToTermin, terminLogik, terminMerkmale } from '$lib/helpers/termin.js'
 import { istHex64 } from '$lib/helpers/tags.js';
 
 /** @typedef {import('nostr-tools').Event} NostrEvent */
-/** @typedef {{ logik: ''|'labor'|'institut', merkmal: string[], q: string, quelle: string }} KalFilter */
+/** @typedef {{ logik: ''|'labor'|'institut', merkmal: string[], q: string, community: string[] }} KalFilter */
 
 /** Nur diese beiden Relays, nie das AMB- oder Gruppen-Relay. */
 export const KAL_RELAYS = ['wss://relay.edufeed.org', 'wss://relay-rpi.edufeed.org'];
@@ -17,6 +17,12 @@ export const MERKMALE = /** @type {const} */ ([
   ['anmeldung', 'mit Anmeldung'],
   ['kostenfrei', 'kostenfrei']
 ]);
+
+/** Wahl „Communities“: npub einer festen Quelle oder `weitere` (alle anderen Absender). */
+export const COMMUNITIES = [
+  ...KAL_QUELLEN.map((q) => /** @type {[string, string]} */ ([q.npub, q.name])),
+  /** @type {[string, string]} */ (['weitere', 'weitere (über Community)'])
+];
 
 const TAG = 86400;
 const BK_HEX = /** @type {string} */ (
@@ -44,18 +50,19 @@ export function kalenderFilter(jetzt) {
 }
 
 /**
- * Filter aus der Adresse; unbekannte Werte fallen weg.
+ * Filter aus der Adresse; unbekannte Werte fallen weg. `community` steht mehrfach, das alte
+ * einzelne `quelle` gilt weiter.
  * @param {URLSearchParams} p
  * @returns {KalFilter}
  */
 export function filterAus(p) {
   const logik = p.get('logik');
-  const quelle = p.get('quelle') || '';
+  const gewaehlt = [...p.getAll('community'), ...p.getAll('quelle')];
   return {
     logik: logik === 'labor' || logik === 'institut' ? logik : '',
     merkmal: MERKMALE.map((m) => m[0]).filter((m) => p.getAll('merkmal').includes(m)),
     q: (p.get('q') || '').trim(),
-    quelle: quelle === 'weitere' || KAL_QUELLEN.some((q) => q.npub === quelle) ? quelle : ''
+    community: COMMUNITIES.map((c) => c[0]).filter((c) => gewaehlt.includes(c))
   };
 }
 
@@ -68,7 +75,7 @@ export function filterSuche(f) {
   if (f.logik) p.set('logik', f.logik);
   for (const m of f.merkmal) p.append('merkmal', m);
   if (f.q) p.set('q', f.q);
-  if (f.quelle) p.set('quelle', f.quelle);
+  for (const c of f.community) p.append('community', c);
   return p.toString();
 }
 
@@ -96,11 +103,8 @@ export function bevorstehend(events, jetzt) {
  * @param {KalFilter} f
  */
 export function passt({ ev, t, logik, m }, f) {
-  const quelle = !f.quelle
-    ? true
-    : f.quelle === 'weitere'
-      ? !KAL_HEX.has(ev.pubkey)
-      : KAL_HEX.get(ev.pubkey)?.npub === f.quelle;
+  const npub = KAL_HEX.get(ev.pubkey)?.npub || 'weitere';
+  const quelle = !f.community.length || f.community.includes(npub);
   const merkmal = f.merkmal.every((k) =>
     k === 'online'
       ? m.online === true

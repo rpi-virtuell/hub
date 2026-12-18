@@ -5,12 +5,12 @@
   import { page } from '$app/state';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
   import { useTimeline } from '$lib/stores/timeline.svelte.js';
-  import { KAL_QUELLEN } from '$lib/config/quellen.js';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import TerminAnsicht from '$lib/termine/TerminAnsicht.svelte';
   import {
+    COMMUNITIES,
     KAL_RELAYS,
     MERKMALE,
     bevorstehend,
@@ -82,11 +82,17 @@
     );
   }
 
+  /** @param {string[]} liste @param {string} x */
+  const mitOhne = (liste, x) => (liste.includes(x) ? liste.filter((y) => y !== x) : [...liste, x]);
   /** @param {string} m */
-  const umschalten = (m) =>
-    setze({
-      merkmal: f.merkmal.includes(m) ? f.merkmal.filter((x) => x !== m) : [...f.merkmal, m]
-    });
+  const umschalten = (m) => setze({ merkmal: mitOhne(f.merkmal, m) });
+  const communityText = $derived(
+    !f.community.length
+      ? 'Alle'
+      : f.community.length === 1
+        ? COMMUNITIES.find((c) => c[0] === f.community[0])?.[1]
+        : f.community.length + ' gewählt'
+  );
 </script>
 
 <Seite
@@ -117,14 +123,32 @@
     {/each}
   </fieldset>
   <form class="filter" aria-label="Filter" onsubmit={(e) => e.preventDefault()}>
-    <label
-      >Quelle
-      <select value={f.quelle} onchange={(e) => setze({ quelle: e.currentTarget.value })}>
-        <option value="">Alle Quellen</option>
-        {#each KAL_QUELLEN as q (q.npub)}<option value={q.npub}>{q.name}</option>{/each}
-        <option value="weitere">weitere (über Community)</option>
-      </select>
-    </label>
+    <!-- 15 Möglichkeiten: als Liste zum Aufklappen statt als Chips -->
+    <div class="wahl">
+      <span id="communities-titel">Communities</span>
+      <details>
+        <summary aria-describedby="communities-titel">{communityText}</summary>
+        <fieldset aria-labelledby="communities-titel">
+          <label class="kreuz"
+            ><input
+              type="checkbox"
+              checked={!f.community.length}
+              disabled={!f.community.length}
+              onchange={() => setze({ community: [] })}
+            />Alle</label
+          >
+          {#each COMMUNITIES as [wert, text] (wert)}
+            <label class="kreuz"
+              ><input
+                type="checkbox"
+                checked={f.community.includes(wert)}
+                onchange={() => setze({ community: mitOhne(f.community, wert) })}
+              />{text}</label
+            >
+          {/each}
+        </fieldset>
+      </details>
+    </div>
     <label
       >Suche
       <input
@@ -245,7 +269,8 @@
     background: var(--nt-termine);
   }
   .chips button:focus-visible,
-  select:focus-visible,
+  summary:focus-visible,
+  .kreuz input:focus-visible,
   input:focus-visible,
   h3 a:focus-visible {
     outline: 3px solid var(--ink);
@@ -265,7 +290,18 @@
     font-weight: 600;
     color: var(--muted);
   }
-  select,
+  .wahl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  details {
+    position: relative;
+  }
+  summary,
   input {
     min-height: 44px;
     padding: 9px 10px;
@@ -275,6 +311,39 @@
     font: inherit;
     font-weight: 400;
     color: var(--ink);
+  }
+  summary {
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+  details fieldset {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    margin: 4px 0 0;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+  }
+  .kreuz {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .kreuz input {
+    min-height: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--nx-termine);
   }
   .werkzeug {
     display: flex;
