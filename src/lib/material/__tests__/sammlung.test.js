@@ -127,13 +127,36 @@ describe('naddrLesen', () => {
 });
 
 describe('lizenzAktionen', () => {
-  it('offen: Sammlung, Ansehen, Kopieren gehen; geschützt: nur Ansehen und Kopieren', () => {
-    const geht = (/** @type {'offen'|'geschuetzt'} */ s) =>
-      lizenzAktionen(s)
-        .filter((a) => !a.grund)
-        .map((a) => a.id);
-    expect(geht('offen')).toEqual(['sammlung', 'ansehen', 'kopieren']);
-    expect(geht('geschuetzt')).toEqual(['ansehen', 'kopieren']);
-    expect(lizenzAktionen('unbekannt')[0].grund).toBe('nur mit offener Lizenz');
+  const geht = (/** @type {'offen'|'geschuetzt'|'unbekannt'} */ s, /** @type {boolean} */ an) =>
+    lizenzAktionen(s, an)
+      .filter((a) => !a.grund)
+      .map((a) => a.id);
+  it('eine Reihe ohne Schreibtisch: empfehlen, weiter, sammlung, gefaellt, kopieren', () => {
+    expect(lizenzAktionen('offen').map((a) => a.id)).toEqual([
+      'empfehlen',
+      'weiter',
+      'sammlung',
+      'gefaellt',
+      'kopieren'
+    ]);
+  });
+  it('angemeldet: offen geht alles; geschützt kein Weiterbearbeiten und Sammeln', () => {
+    expect(geht('offen', true)).toEqual([
+      'empfehlen',
+      'weiter',
+      'sammlung',
+      'gefaellt',
+      'kopieren'
+    ]);
+    expect(geht('geschuetzt', true)).toEqual(['empfehlen', 'gefaellt', 'kopieren']);
+    expect(geht('unbekannt', true)).toEqual(['empfehlen', 'gefaellt', 'kopieren']);
+  });
+  it('abgemeldet: nur Link kopieren; die Lizenz geht als Grund vor der Anmeldung', () => {
+    expect(geht('offen', false)).toEqual(['kopieren']);
+    const grund = (/** @type {'offen'|'geschuetzt'} */ s) =>
+      Object.fromEntries(lizenzAktionen(s).map((a) => [a.id, a.grund]));
+    expect(grund('offen').weiter).toBe('geht nach der Anmeldung');
+    expect(grund('geschuetzt').weiter).toBe('nur mit offener Lizenz');
+    expect(grund('geschuetzt').empfehlen).toBe('geht nach der Anmeldung');
   });
 });
