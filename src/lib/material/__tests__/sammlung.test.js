@@ -141,7 +141,13 @@ describe('lizenzAktionen', () => {
     ]);
   });
   it('angemeldet: offen geht alles; geschützt kein Weiterbearbeiten und Sammeln', () => {
-    expect(geht('offen', true)).toEqual(['empfehlen', 'weiter', 'sammlung', 'gefaellt', 'kopieren']);
+    expect(geht('offen', true)).toEqual([
+      'empfehlen',
+      'weiter',
+      'sammlung',
+      'gefaellt',
+      'kopieren'
+    ]);
     expect(geht('geschuetzt', true)).toEqual(['empfehlen', 'gefaellt', 'kopieren']);
     expect(geht('unbekannt', true)).toEqual(['empfehlen', 'gefaellt', 'kopieren']);
   });

@@ -13,7 +13,10 @@
   import ZurSammlung from '$lib/sammlungen/ZurSammlung.svelte';
   import { FO_HEX } from '$lib/config/quellen.js';
   import { naddrLesen } from '$lib/material/naddr.js';
-  import { lizenzAktionen, lizenzSatz } from '$lib/material/aktionen.js';
+  import { NUR_OFFEN, lizenzAktionen, lizenzSatz } from '$lib/material/aktionen.js';
+  import { ich } from '$lib/stores/ich.svelte.js';
+  import { anmeldeDialog } from '$lib/anmeldung/dialog.svelte.js';
+  import Empfehlen from '$lib/teilen/Empfehlen.svelte';
   import { ambJsonLd, ambWerte, materialAus } from '$lib/helpers/amb.js';
   import { lizenzLabel } from '$lib/helpers/lizenz.js';
   import { datumKurz } from '$lib/helpers/datum.js';
@@ -96,6 +99,8 @@
   });
 
   let meldung = $state('');
+  let empfehlenOffen = $state(false);
+  let weiterOffen = $state(false);
   /** @param {string} text @param {string} ok */
   function kopiere(text, ok) {
     navigator.clipboard.writeText(text).then(
@@ -148,15 +153,30 @@
       {#if bildnachweis}<p class="klein">Bildnachweis: {bildnachweis}</p>{/if}
       <p class="satz">{lizenzSatz(m.lizenzStand, m.lizenz)}</p>
       <div class="aktionen">
-        {#each lizenzAktionen(m.lizenzStand) as a (a.id)}
+        {#each lizenzAktionen(m.lizenzStand, !!ich()?.kannSignieren) as a (a.id)}
           {#if a.grund}
-            <span class="aus" title={a.grund}
-              ><Knopf variante="rand" ding="material" disabled>{a.label}</Knopf><small
-                >{a.grund}</small
-              ></span
+            <span class="aktion" title={a.grund}
+              ><Knopf variante="rand" ding="material" disabled>{a.label}</Knopf>
+              {#if a.grund === NUR_OFFEN}<small>{a.grund}</small>{:else}<small
+                  >geht nach der <button
+                    type="button"
+                    class="an"
+                    onclick={() => (anmeldeDialog.offen = true)}>Anmeldung</button
+                  ></small
+                >{/if}</span
+            >
+          {:else if a.id === 'empfehlen'}
+            <Knopf variante="rand" ding="material" onclick={() => (empfehlenOffen = true)}
+              >{a.label}</Knopf
+            >
+          {:else if a.id === 'weiter'}
+            <Knopf variante="rand" ding="material" onclick={() => (weiterOffen = true)}
+              >{a.label}</Knopf
             >
           {:else if a.id === 'sammlung'}
             <ZurSammlung adr={adresse} label={a.label} />
+          {:else if a.id === 'gefaellt'}
+            <AktionKnopf was="gefaellt" ziel={ev} ding="material" />
           {:else if a.id === 'kopieren'}
             <Knopf
               variante="rand"
@@ -166,6 +186,15 @@
           {/if}
         {/each}
       </div>
+      {#if empfehlenOffen}
+        <Empfehlen bind:offen={empfehlenOffen} {ev} onmeldung={(t) => (meldung = t)} />
+      {/if}
+      {#if weiterOffen}
+        <!-- erst beim Öffnen geladen: das Formular bringt den AMB-Umwandler mit -->
+        {#await import('$lib/material/MaterialFormular.svelte') then f}
+          <f.default bind:offen={weiterOffen} basis={ev} />
+        {/await}
+      {/if}
       <p class="meldung" role="status">{meldung}</p>
       {#if sammlungen.length}
         <section class="sammlungen" aria-labelledby="in-sammlungen">
@@ -186,7 +215,6 @@
           </ul>
         </section>
       {/if}
-      <p><AktionKnopf was="gefaellt" ziel={ev} ding="material" /></p>
       <p class="pruef">
         {#if tagWerte(ev, 'l').includes('geprueft')}
           Nach den Qualitätskriterien geprüft.
@@ -292,15 +320,19 @@
     font-size: 16px;
     line-height: 1.5;
   }
+  /* eine Reihe, Knöpfe oben bündig; Hinweise hängen darunter */
   .aktionen {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 10px;
   }
+  .aktionen > :global(*) {
+    flex: 0 0 auto;
+  }
   /* .mp-aktionen button im Prototyp: eckig mit dunklem Rand; was nicht geht, gestrichelt auf grauer Fläche */
   .aktionen :global(.knopf) {
-    min-height: 0;
+    min-height: 44px;
     padding: 9px 16px;
     border: 2px solid var(--nx-material);
     border-radius: 10px;
@@ -314,15 +346,25 @@
     color: var(--lic-geschuetzt-x);
     opacity: 0.9;
   }
-  .aus {
+  .aktion {
     display: inline-flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 2px;
   }
-  .aus small {
+  .aktion small {
     font-size: 12.5px;
     color: var(--muted);
+    text-align: center;
+  }
+  .an {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--x-hub);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
   .meldung {
     min-height: 1.5em;

@@ -3,6 +3,7 @@
   // Nach edufeed-app src/lib/components/educational/ResourceFormWizard.svelte (Stand 07fac479e),
   // gekürzt für rpi-virtuell. Gesendet wird nur auf Klick auf „Veröffentlichen“.
   import { resolve } from '$app/paths';
+  import { untrack } from 'svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import FormDialog from '$lib/teilen/FormDialog.svelte';
   import Chips from '$lib/teilen/Chips.svelte';
@@ -24,20 +25,26 @@
     SCHRITTE,
     STUFEN,
     leeresMaterial,
+    materialFelderAus,
     materialPruefen,
     materialVorlage
   } from './vorlage.js';
 
-  /** @type {{ offen: boolean, raum?: string, raumName?: string }} */
-  let { offen = $bindable(), raum, raumName } = $props();
+  // `basis`: Weiterbearbeiten eines Materials; vorausgefüllt, eigenes neues d, isBasedOn auf das Original
+  /** @type {{ offen: boolean, raum?: string, raumName?: string, basis?: import('nostr-tools').Event }} */
+  let { offen = $bindable(), raum, raumName, basis } = $props();
 
   const raumH = useRaum(
     () => raum,
     () => raumName
   );
-  const leer = JSON.stringify(leeresMaterial());
+  // Das Formular wird je Öffnen neu gebaut; die Basis wechselt darin nicht
+  const start = untrack(() => (basis ? materialFelderAus(basis) : leeresMaterial()));
+  const leer = JSON.stringify(start);
+  const neuD = untrack(() => (basis ? crypto.randomUUID() : undefined));
+  const basisTitel = untrack(() => (basis ? tagWert(basis, 'name') : ''));
 
-  let f = $state(leeresMaterial());
+  let f = $state(start);
   let schritt = $state(1);
   /** @type {string[]} */
   let auswahl = $state([]);
@@ -80,10 +87,13 @@
     try {
       const vorlage = materialVorlage($state.snapshot(f), {
         pubkey: hex,
-        raum: raumH()?.h || undefined
+        raum: raumH()?.h || undefined,
+        d: neuD,
+        basis
       });
       const d = tagWert(vorlage, 'd');
-      const alt = ersetzenOk === d ? null : await vorhandenesMaterial(hex, d);
+      // ein frisches d ersetzt nichts
+      const alt = neuD || ersetzenOk === d ? null : await vorhandenesMaterial(hex, d);
       if (alt) {
         ersetzenOk = d;
         meldung = `Du hast diese Adresse am ${datumKurz(alt.created_at)} schon veröffentlicht. Noch einmal auf „Veröffentlichen“ klicken ersetzt den bisherigen Eintrag.`;
@@ -111,6 +121,9 @@
   {laeuft}
 >
   {#snippet children(/** @type {() => void} */ zu)}
+    {#if basis}
+      <p class="hinweis">Bearbeitung von „{basisTitel}“</p>
+    {/if}
     {#if raumH()}
       <p class="hinweis">
         {raumH()?.h
@@ -161,6 +174,10 @@
         placeholder="Worum geht es, wofür eignet sich das Material?"
         bind:value={f.beschreibung}
       ></textarea>
+      {#if basis}
+        <label class="feld" for="mf-bild">Vorschaubild (Adresse)</label>
+        <input id="mf-bild" type="url" placeholder="https://…" bind:value={f.bild} />
+      {/if}
     {:else if schritt === 4}
       <p class="hinweis">Bildungsbereich: <b>{f.bereich}</b></p>
       <label class="feld" for="mf-stufe">{schule ? 'Bildungsstufe' : 'Arbeitsfeld'}</label>
@@ -211,6 +228,8 @@
         <dd>{name(FAECHER, f.fach)} · {name(ARTEN, f.art)}</dd>
         <dt>Lizenz</dt>
         <dd>{LIZENZEN.find((l) => l.id === f.lizenz)?.label}</dd>
+        {#if f.bild}<dt>Vorschaubild</dt>
+          <dd>{f.bild}</dd>{/if}
         <dt>Schlagworte</dt>
         <dd>{f.tags.map((t) => '#' + t).join(' ') || '–'}</dd>
       </dl>

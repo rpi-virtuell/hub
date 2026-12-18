@@ -376,7 +376,13 @@ describe('Material weiterbearbeiten', () => {
     });
   });
   it('Unbekanntes fällt auf die Vorgabe; Konfi am Schlagwort', () => {
-    const f = materialFelderAus({ ...orig, tags: [['d', 'x'], ['keywords', 'konfi']] });
+    const f = materialFelderAus({
+      ...orig,
+      tags: [
+        ['d', 'x'],
+        ['keywords', 'konfi']
+      ]
+    });
     expect(f.bereich).toBe('Konfi-Arbeit');
     expect(f.lizenz).toBe(leeresMaterial().lizenz);
     expect(f.fach).toBe(leeresMaterial().fach);

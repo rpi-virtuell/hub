@@ -200,10 +200,7 @@ export function materialVorlage(f, { pubkey, raum, d, basis }) {
   }
   const r = ambToNostr(/** @type {any} */ (amb), { pubkey, relatedEvents });
   if (!r.success || !r.data) throw new Error('Die Angaben ließen sich nicht umwandeln.');
-  const tags = [
-    ...r.data.tags.map((t) => (d && t[0] === 'd' ? ['d', d] : t)),
-    ['r', f.url.trim()]
-  ];
+  const tags = [...r.data.tags.map((t) => (d && t[0] === 'd' ? ['d', d] : t)), ['r', f.url.trim()]];
   if (raum) tags.push(['h', raum]);
   return { kind: 30142, tags, content: r.data.content ?? '' };
 }

@@ -12,8 +12,13 @@
   import { unique } from '$lib/helpers/unique.js';
   import { engagiert, mitgliedIn, suchform } from './teilen.js';
 
-  /** @type {{ auswahl?: string[], ohne?: string}} */
-  let { auswahl = $bindable([]), ohne = '' } = $props();
+  /** @type {{ auswahl?: string[], ohne?: string, legende?: string, hinweis?: string }} */
+  let {
+    auswahl = $bindable([]),
+    ohne = '',
+    legende = 'Mit Communities teilen (optional)',
+    hinweis = 'Geteilt wird einmal für alle gewählten Communities, nachdem dein Eintrag angenommen ist.'
+  } = $props();
 
   const eigene = useEigene();
   const mitglied = $derived(mitgliedIn(eigene(), ich()?.hex));
@@ -44,15 +49,13 @@
 </script>
 
 <fieldset class="teilen">
-  <legend>Mit Communities teilen (optional)</legend>
+  <legend>{legende}</legend>
   {#if !hexe.length}
     <p class="hinweis">
       Du bist noch in keiner Community. <a href={resolve('/communities')}>Communities finden ›</a>
     </p>
   {:else}
-    <p class="hinweis">
-      Geteilt wird einmal für alle gewählten Communities, nachdem dein Eintrag angenommen ist.
-    </p>
+    <p class="hinweis">{hinweis}</p>
     {#if gewaehlt.length}
       <ul class="chips" aria-label="Gewählt">
         {#each gewaehlt as hex (hex)}
