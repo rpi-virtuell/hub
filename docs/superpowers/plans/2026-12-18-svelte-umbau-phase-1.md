@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Eine lauffähige, leere SvelteKit-App neben dem Prototyp: Werkzeuge, Gestaltungsvariablen, die aus edufeed-app kopierte Nostr-Schicht mit Datenstand je Ansicht, Kopfzeile, alle neuen Adressen als Gerüst, Weiterleitung der alten Rauten-Adressen und ein Release-Archiv.
+**Goal:** Eine lauffähige, leere SvelteKit-App neben dem Prototyp: Werkzeuge, Gestaltungsvariablen, die aus edufeed-app kopierte Nostr-Schicht mit Datenstand je Ansicht, Kopfzeile, alle neuen Adressen als Gerüst und ein Release-Archiv.
 
 **Architecture:** SvelteKit 2 mit `adapter-static` und Rückfall auf `index.html` (Routing im Browser, `ssr = false`). Ein gemeinsamer applesauce-EventStore mit IDB-Zwischenspeicher; Ansichten laden über genau einen Helfer `ladeAnsicht`, der den Datenstand („live“ / „Stand vom …“ / „leer“) mitliefert. Der Prototyp bleibt in Phase 1 unverändert an der Wurzel liegen, damit die heutige Auslieferung weiterläuft.
 
@@ -32,7 +32,7 @@
 
 1. **Relay-Sperre durch schnelles Hin und Her:** Wer zwischen zwei Ansichten mehrfach wechselt oder neu lädt, darf binnen 60 s kein zweites `REQ` derselben Ansicht senden. Test in Task 3 (`ladeAnsicht fragt binnen RETRY_MS nicht erneut`).
 2. **Alle Relays tot oder gesperrt:** Die Ansicht endet nicht im Dauer-Laden, sondern zeigt Zwischenspeicher mit „Stand vom …“ oder „leer“. Test in Task 3 (`ohne Antwort und ohne Zwischenspeicher: leer`).
-3. **Alte Links mit fremden oder kaputten Parametern** (`#person?p=kein-npub`, `#material?d=` ohne `p`, unbekannte Raute): keine Ausnahme, sondern Weiterleitung auf die Liste bzw. Startseite. Test in Task 4.
+3. **Adressen mit kaputten Kennungen** (`/personen/kein-npub`, `/material/kein-naddr`): keine Ausnahme, sondern eine Seite „Nicht gefunden“. Test kommt mit der jeweiligen Ansicht in Phase 2.
 4. **Privates Fenster / IndexedDB gesperrt:** Die App läuft ohne Zwischenspeicher weiter. Test in Task 3 (`cacheRequest ohne IndexedDB liefert []`).
 5. **Vitest greift die Deno-Tests des Prototyps** (`tests/*.test.ts` importieren `jsr:`): `pnpm test` muss nur `src/**` sammeln. Prüfung in Task 1, Schritt „Tests laufen“.
 
@@ -99,36 +99,22 @@
 - [ ] **Step 5: Run** `pnpm test && pnpm check` → PASS, 0 Fehler.
 - [ ] **Step 6: Commit** `"Nostr-Schicht aus edufeed-app, Datenstand je Ansicht"`
 
-### Task 4: Kopf, Adressen und Weiterleitung
+### Task 4: Kopf und Adressen
 
 **Files:**
-- Create: `src/lib/components/Kopf.svelte`, `src/lib/components/Datenstand.svelte`, `src/lib/navigation/alte-adressen.js`, `src/lib/navigation/__tests__/alte-adressen.test.js`, Routen-Gerüst: `src/routes/suche/+page.svelte`, `material/+page.svelte`, `material/[naddr]/+page.svelte`, `termine/+page.svelte`, `termine/[naddr]/+page.svelte`, `news/+page.svelte`, `news/[naddr]/+page.svelte`, `communities/+page.svelte`, `communities/[npub]/+page.svelte`, `personen/+page.svelte`, `personen/[npub]/+page.svelte`, `personen/[npub]/kontakt/+page.svelte`, `aktivitaeten/+page.svelte`, `ich/+page.svelte`, `ich/sammlung/+page.svelte`, `orte/[kennung]/+page.svelte`, `eigene-instanz/+page.svelte`, `src/lib/__tests__/regeln.test.js`
+- Create: `src/lib/components/Kopf.svelte`, `src/lib/components/Datenstand.svelte`, Routen-Gerüst: `src/routes/suche/+page.svelte`, `material/+page.svelte`, `material/[naddr]/+page.svelte`, `termine/+page.svelte`, `termine/[naddr]/+page.svelte`, `news/+page.svelte`, `news/[naddr]/+page.svelte`, `communities/+page.svelte`, `communities/[npub]/+page.svelte`, `personen/+page.svelte`, `personen/[npub]/+page.svelte`, `personen/[npub]/kontakt/+page.svelte`, `aktivitaeten/+page.svelte`, `ich/+page.svelte`, `ich/sammlung/+page.svelte`, `orte/[kennung]/+page.svelte`, `eigene-instanz/+page.svelte`, `src/lib/__tests__/regeln.test.js`
 - Modify: `src/routes/+layout.svelte`
 
 **Interfaces:**
 - Consumes: `ladeAnsicht` (Task 3) für `Datenstand.svelte`.
 - Produces:
-  - `neueAdresse(hash: string): string | null` in `alte-adressen.js` (Eingabe `location.hash` inkl. `#`, Ausgabe Pfad mit Suchteil oder `null` ohne Raute).
   - `Kopf.svelte`: Marke „rpi-virtuell“ mit Unterzeile „offen · vernetzt · digital“ (Link `/`), rechts „Mein Profil“ (`/ich`) und Knopf „Anmelden“ (in Phase 1 Link auf `/ich`). Zeichen: `logo/` ist noch offen (Übergabe 11), in Phase 1 die Blume aus `logo/` wie im Prototyp.
   - `Datenstand.svelte`: Prop `stand` aus `ladeAnsicht`; zeigt „live“, „Stand vom <TT.MM.JJJJ>“ oder „Keine Daten erreichbar“.
 
-- [ ] **Step 1: Test schreiben** `alte-adressen.test.js`, Fälle exakt nach Spec 6.4:
-  - `#start` → `/`; `#oekosystem?q=Advent` → `/suche?q=Advent`; `#oekosystem?q=x&wahl=y` → `/suche?q=x&wahl=y`
-  - `#material` → `/material`; `#material?d=<d>&p=<hex64>` → `/material/<naddr kind 30142>`; `#material?d=abc` (ohne `p`) → `/material`
-  - `#finden/fortbildungen` → `/termine`; `#termin?a=31923:<hex64>:<d>` → `/termine/<naddr>`
-  - `#news` → `/news`; `#news?b=<hex64>:<d>` → `/news/<naddr kind 30023>`
-  - `#communities` → `/communities`; `#community?c=<npub>` → `/communities/<npub>`
-  - `#kooperieren/personen` → `/personen`; `#person?p=<npub>` → `/personen/<npub>`; `#person?p=kein-npub` → `/personen`; `#kooperieren/personen?kontakt=1&an=<npub>` → `/personen/<npub>/kontakt`
-  - `#mitmachen?c=<npub>` → `/aktivitaeten?c=<npub>`; `#profil` → `/ich`; `#finden/sammlung` → `/ich/sammlung`; `#ort?o=relilab&w=2` → `/orte/relilab?w=2`; `#eigene-instanz` → `/eigene-instanz`
-  - `#materialpool`, `#relidesk`, `#oercommunity`, `#unbekannt` → `/`; `''` → `null`
-  - Werte mit `<script>` werden kodiert, nie roh übernommen.
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: `neueAdresse` schreiben**, naddr/npub über `nostr-tools/nip19` (`naddrEncode`, `decode` zur Prüfung).
-- [ ] **Step 4: Run** → PASS.
-- [ ] **Step 5: Layout und Routen.** `+layout.svelte` ruft beim ersten Laden `neueAdresse(location.hash)` und bei Treffer `goto(ziel, { replaceState: true })`; rendert `Kopf` und `<main>`. Ein `?c=<npub>` (Zuschnitt) bleibt beim Weiterleiten erhalten. Jede Route zeigt nur Überschrift und den Satz „Diese Ansicht entsteht gerade.“ – keine Beispielinhalte (Regel 1).
-- [ ] **Step 6: Regeltest** `regeln.test.js` liest alle Dateien unter `src/` als Text und prüft: kein `ReliHub`; kein `SimplePool`; kein `localStorage`/`sessionStorage`-Zugriff außer in `datenstand.svelte.js`; keine `href="http` außer in Elementen mit dem Text „Zur Quelle“.
-- [ ] **Step 7: Run** `pnpm test && pnpm check && pnpm build` → PASS. `pnpm preview`, im Browser `/#person?p=<gültiger npub>` öffnen → landet auf `/personen/<npub>`.
-- [ ] **Step 8: Commit** `"Kopf, neue Adressen, Weiterleitung der alten"`
+- [ ] **Step 1: Layout und Routen.** `+layout.svelte` rendert `Kopf` und `<main>`. Jede Route zeigt nur Überschrift und den Satz „Diese Ansicht entsteht gerade.“ – keine Beispielinhalte (Regel 1).
+- [ ] **Step 2: Regeltest** `regeln.test.js` liest alle Dateien unter `src/` als Text und prüft: kein `ReliHub`; kein `SimplePool`; kein `localStorage`/`sessionStorage`-Zugriff außer in `datenstand.svelte.js`; keine `href="http` außer in Elementen mit dem Text „Zur Quelle“.
+- [ ] **Step 3: Run** `pnpm test && pnpm check && pnpm build` → PASS.
+- [ ] **Step 4: Commit** `"Kopf und neue Adressen"`
 
 ### Task 5: Release-Archiv
 

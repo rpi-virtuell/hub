@@ -14,7 +14,7 @@ Der Prototyp (`index.html`, rund 8.200 Zeilen, ein Skript, Hash-Routing) hat Ges
    - alle Ansichten, die die Übergabe als „echt“ führt (Abschnitt 4 der Übergabe),
    - die heute echten Schreibaktionen: Folgen, Beitreten, Zusagen/Vielleicht, Gefällt mir, eigenes Profil, Sammlung speichern,
    - die drei Formulare veröffentlichen wirklich: Termin (NIP-52), Material (AMB, kind 30142), Beitrag (kind 30023), jeweils mit „Mit Communities teilen“ nach ADR-0003.
-4. Die offenen Punkte 1–9 aus Abschnitt 9 der Übergabe werden beim Bauen erledigt (ein Knopf, ein Dialog-Muster, Variablen statt fester Farben, neue Adressnamen mit Weiterleitung, nur benötigte Schriften, kein festes Datum im Termin-Formular, eigene Adresse für Termine).
+4. Die offenen Punkte 1–9 aus Abschnitt 9 der Übergabe werden beim Bauen erledigt (ein Knopf, ein Dialog-Muster, Variablen statt fester Farben, neue Adressnamen, nur benötigte Schriften, kein festes Datum im Termin-Formular, eigene Adresse für Termine).
 
 ## 3. Nicht-Ziele (erste Fassung)
 
@@ -91,9 +91,9 @@ Nicht kopiert: Termi und Agenten, webxdc, Anrufe, Kanban, Formulare, Wiki, Grupp
 
 ### 6.4 Adressen
 
-Echte Pfade statt Raute, Namen nach den Wörtern der Oberfläche. Alte Rauten-Adressen leitet das Wurzel-Layout einmal beim Laden weiter.
+Echte Pfade statt Raute, Namen nach den Wörtern der Oberfläche. Alte Rauten-Adressen werden nicht weitergeleitet: Es wurden noch keine geteilt (Entscheidung laoc). Die Tabelle zeigt, welche Ansicht des Prototyps wohin wandert.
 
-| Alt | Neu |
+| Prototyp | App |
 |---|---|
 | `#start` | `/` |
 | `#oekosystem?q=&wahl=` | `/suche?q=&wahl=` |
@@ -127,7 +127,7 @@ Blume, Leiste und Steuerkonsole hängen nicht am Router und nicht an globalen St
 
 ### 6.7 Prüfungen
 
-- Vitest für Logik (Loader-Filter, Listen-Regel, Umwandlung von Events, Weiterleitung alter Adressen) und für die Zusagen der Übergabe, die als Regel prüfbar sind: kein früherer Name in Quelltext und Texten, kein Ziel auf einer anderen Instanz außer „Zur Quelle“, kein `localStorage` und kein `sessionStorage` mit Schlüsselmaterial, Kontraste aus `tokens.css`, ein `REQ` je Ansicht (gemessen am Pool-Aufruf).
+- Vitest für Logik (Loader-Filter, Listen-Regel, Umwandlung von Events) und für die Zusagen der Übergabe, die als Regel prüfbar sind: kein früherer Name in Quelltext und Texten, kein Ziel auf einer anderen Instanz außer „Zur Quelle“, kein `localStorage` und kein `sessionStorage` mit Schlüsselmaterial, Kontraste aus `tokens.css`, ein `REQ` je Ansicht (gemessen am Pool-Aufruf).
 - Die Deno-Tests des Prototyps ziehen mit nach `prototyp/` und laufen dort weiter, bis er entfernt wird.
 - Vor der Freigabe einer Phase einmal mit Playwright durch alle Routen: Ansicht wechseln und zurück darf kein neues `REQ` auslösen.
 
@@ -140,7 +140,7 @@ Blume, Leiste und Steuerkonsole hängen nicht am Router und nicht an globalen St
 
 ## 8. Reihenfolge
 
-1. **Gerüst:** Prototyp nach `prototyp/`, SvelteKit-App, kopierte Nostr-Schicht, `tokens.css`, Wurzel-Layout mit Kopf, Leiste, Blume am Rand, Weiterleitung alter Adressen, `.ngit/release.yaml` und `scripts/release.sh`.
+1. **Gerüst:** Prototyp nach `prototyp/`, SvelteKit-App, kopierte Nostr-Schicht, `tokens.css`, Wurzel-Layout mit Kopf, Leiste, Blume am Rand, `.ngit/release.yaml` und `scripts/release.sh`.
 2. **Lesen:** Startseite und Suche, Material, Termine, News, Communities, Personen, Aktivitäten, Orte, Zuschnitt.
 3. **Anmelden und einfache Aktionen:** Anmeldedialog, `/ich`, Sammlung, Folgen, Beitreten, Zusagen, Gefällt mir, Profil bearbeiten.
 4. **Formulare:** Termin, Material, Beitrag, Teilen in Communities.
