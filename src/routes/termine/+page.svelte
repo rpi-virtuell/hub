@@ -9,6 +9,7 @@
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
+  import Beitragen from '$lib/teilen/Beitragen.svelte';
   import {
     KAL_RELAYS,
     MERKMALE,
@@ -114,6 +115,7 @@
     </label>
   </form>
   <div class="werkzeug">
+    <Beitragen was="termin" />
     <Knopf
       ding="termine"
       disabled={!liste.length}

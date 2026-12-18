@@ -4,6 +4,7 @@
   import BeitragKarte from '$lib/components/BeitragKarte.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
+  import Beitragen from '$lib/teilen/Beitragen.svelte';
   import MaterialKarte from '$lib/components/MaterialKarte.svelte';
   import Seite from '$lib/components/Seite.svelte';
   import TerminKarte from '$lib/components/TerminKarte.svelte';
@@ -172,6 +173,13 @@
         </p>
       {/if}
       <p><AktionKnopf was="beitreten" ziel={hex} {name} ding="communities" /></p>
+      {#if !co?.eigene}
+        <p class="beitragen" aria-label="Beitragen">
+          <Beitragen was="beitrag" raum={hex} raumName={name} />
+          <Beitragen was="material" raum={hex} raumName={name} />
+          <Beitragen was="termin" raum={hex} raumName={name} />
+        </p>
+      {/if}
       <Knopf href="/communities" ding="communities" variante="leise">‹ Alle Communities</Knopf>
     </div>
   </div>
@@ -308,6 +316,11 @@
 {/snippet}
 
 <style>
+  .beitragen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
   .kopf {
     display: flex;
     gap: 20px;

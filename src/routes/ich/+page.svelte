@@ -4,6 +4,7 @@
   import { resolve } from '$app/paths';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
+  import Beitragen from '$lib/teilen/Beitragen.svelte';
   import MaterialKarte from '$lib/components/MaterialKarte.svelte';
   import BeitragKarte from '$lib/components/BeitragKarte.svelte';
   import TerminKarte from '$lib/components/TerminKarte.svelte';
@@ -117,6 +118,11 @@
 
     <section>
       <h2>Meine Veröffentlichungen</h2>
+      <p class="beitragen">
+        <Beitragen was="beitrag" />
+        <Beitragen was="material" />
+        <Beitragen was="termin" />
+      </p>
       {#if pubs.length}
         <div class="pubs">
           {#each pubs as x (x.ev.id)}<x.Karte ev={x.ev} />{/each}
@@ -148,6 +154,11 @@
 </Seite>
 
 <style>
+  .beitragen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
   .kopf {
     display: flex;
     gap: 20px;

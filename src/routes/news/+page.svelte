@@ -1,4 +1,5 @@
 <script>
+  import Beitragen from '$lib/teilen/Beitragen.svelte';
   // News: längere Beiträge der Redaktion, des Schaufensters und der Hub-Communities (index.html: nwOpen).
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
   import { useTimeline } from '$lib/stores/timeline.svelte.js';
@@ -32,6 +33,7 @@
   erneut={ansicht.start}
   leit="Längere Beiträge aus den Instituten und Communities: Berichte, Einblicke und Hintergründe."
 >
+  <p><Beitragen was="beitrag" /></p>
   {#if communities.length > 1}
     <label class="wahl"
       >Community
