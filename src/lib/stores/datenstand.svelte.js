@@ -9,6 +9,7 @@ import { RELAYS, RETRY_MS } from '$lib/config/relays.js';
  */
 
 /** @type {Map<string, Eintrag>} je Ansicht, über Wechsel der Ansicht hinweg */
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- reaktiv ist nur stand, nicht die Tabelle
 const eintraege = new Map();
 
 /** @param {string} name */
