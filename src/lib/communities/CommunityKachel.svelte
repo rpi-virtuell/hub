@@ -145,26 +145,9 @@
   .av {
     position: relative;
     flex: 0 0 auto;
-    width: 104px;
-    height: 86px;
+    width: 76px;
+    height: 76px;
     margin: 2px 0 10px;
-  }
-  .av::before,
-  .av::after {
-    content: '';
-    position: absolute;
-    top: 4px;
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: var(--nx-communities);
-    opacity: 0.2;
-  }
-  .av::before {
-    left: 0;
-  }
-  .av::after {
-    right: 0;
   }
   .av span,
   .av img {
