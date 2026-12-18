@@ -13,7 +13,8 @@ const CACHEABLE_KINDS = new Set([
   1985, // labels (NIP-32)
   10222, // communities
   30000, // follow sets (d=communities)
-  30004, // collections
+  30003, // Sammlungen (bookmark sets)
+  30004, // Kataloge, Filterlisten
   30023, // articles
   30142, // AMB learning resources
   31922, // date-based calendar events

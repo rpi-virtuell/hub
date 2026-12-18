@@ -9,7 +9,7 @@ const M2 = `30142:${PK}:m2`;
 const liste = (tags) =>
   /** @type {import('nostr-tools').Event} */ ({
     id: 'f'.repeat(64),
-    kind: 30004,
+    kind: 30003,
     pubkey: PK,
     created_at: 1,
     content: '',
@@ -76,7 +76,7 @@ describe('sammlungKurz', () => {
 });
 
 describe('sammlungenMitFilter', () => {
-  it('kind 30004 mit #a des Materials', () => {
-    expect(sammlungenMitFilter(M1)).toEqual({ kinds: [30004], '#a': [M1], limit: 50 });
+  it('kind 30003 mit #a des Materials', () => {
+    expect(sammlungenMitFilter(M1)).toEqual({ kinds: [30003], '#a': [M1], limit: 50 });
   });
 });

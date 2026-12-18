@@ -1,16 +1,19 @@
-// Sammlungen: eigene Auswahl von Materialien als NIP-51-Liste kind 30004 (wie edufeed-app:
-// d, title, description, ein a-Tag je Material). docs/daten.md „Verbraucher: Sammlungen“.
+// Sammlungen: eigene Auswahl von Materialien als NIP-51-Lesezeichenliste kind 30003, wie edufeed-app
+// (stores/personal-bookmarks: d, title, description, ein a-Tag je Material). docs/daten.md „Verbraucher: Sammlungen“.
 import { aTagLesen } from '$lib/helpers/adresse.js';
 import { tagWert, tagWerte } from '$lib/helpers/tags.js';
 
 /** @typedef {import('nostr-tools').Event} NostrEvent */
+
+/** kind der Sammlungen (NIP-51 bookmark set), wie edufeed-app. */
+export const SAMMLUNG_KIND = 30003;
 
 /** Wie oft eine Sammlung auf einer Seite höchstens gezählt wird. */
 export const SAMMLUNGEN_MAX = 50;
 
 /** Öffentliche Sammlungen, in denen das Material steht. @param {string} adr `30142:<pubkey>:<d>` */
 export const sammlungenMitFilter = (adr) => ({
-  kinds: [30004],
+  kinds: [SAMMLUNG_KIND],
   '#a': [adr],
   limit: SAMMLUNGEN_MAX
 });

@@ -8,7 +8,7 @@ import { useTimeline } from '$lib/stores/timeline.svelte.js';
 import { communitiesAus, communitySchluessel, personFilter, ueberAus } from './logik.js';
 import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
 import { naddrFuer } from '$lib/helpers/adresse.js';
-import { sammlungKurz } from '$lib/sammlungen/logik.js';
+import { SAMMLUNG_KIND, sammlungKurz } from '$lib/sammlungen/logik.js';
 
 /**
  * @param {() => string | null | undefined} getHex gültiger Hex-Schlüssel oder null
@@ -45,7 +45,7 @@ export function usePerson(getHex, { name = 'person' } = {}) {
   const materialien = pubs(30142);
   const beitraege = pubs(30023);
   const termine = pubs(31923);
-  const listen = pubs(30004);
+  const listen = pubs(SAMMLUNG_KIND);
   // je d einmal (d ist fremde Eingabe und Schlüssel im each)
   const sammlungen = $derived(
     listen()

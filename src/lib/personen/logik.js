@@ -3,6 +3,7 @@ import { CO_SCHLUESSEL, FO_HEX } from '$lib/config/quellen.js';
 import { npubFuer } from '$lib/helpers/adresse.js';
 import { istHex64, tagWert, tagWerte } from '$lib/helpers/tags.js';
 import { unique } from '$lib/helpers/unique.js';
+import { SAMMLUNG_KIND } from '$lib/sammlungen/logik.js';
 
 /** @typedef {{ pubkey: string, kind: number, created_at: number, content: string, tags: string[][] }} Ev */
 
@@ -38,7 +39,7 @@ export const personFilter = (hex) => [
   { kinds: [0], authors: [FO_HEX], limit: 1 }, // Gesundheitsblick: belegt eine Relay-Antwort
   { kinds: [0, 10015], authors: [hex], limit: 4 },
   { kinds: [30000], authors: [hex], '#d': ['communities'], limit: 1 },
-  { kinds: [30004], authors: [hex], limit: PUBS_MAX } // Sammlungen, Zahl „100+“ wie die übrigen
+  { kinds: [SAMMLUNG_KIND], authors: [hex], limit: PUBS_MAX } // Sammlungen, Zahl „100+“ wie die übrigen
 ];
 
 /**

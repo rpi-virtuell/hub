@@ -23,7 +23,7 @@ const { sammlungenSpeichern, ausSammlung } = await import('../sammeln.js');
 
 /** @param {string} d @param {string[][]} tags */
 const liste = (d, tags) => ({
-  kind: 30004,
+  kind: 30003,
   pubkey: HEX_ICH,
   created_at: 100,
   content: '',
@@ -40,10 +40,10 @@ describe('sammlungenSpeichern', () => {
   it('hängt das Material an, alles Übrige bleibt, created_at hinter der alten Fassung', async () => {
     relays.reli = liste('reli', [['a', M2]]);
     const m = await sammlungenSpeichern(M, { hinzu: ['reli'], weg: [], neu: '' });
-    expect(listeFrischHolen).toHaveBeenCalledWith(30004, 'reli');
+    expect(listeFrischHolen).toHaveBeenCalledWith(30003, 'reli');
     expect(senden).toHaveBeenCalledTimes(1);
     expect(senden.mock.calls[0][0]).toEqual({
-      kind: 30004,
+      kind: 30003,
       content: '',
       created_at: 101,
       tags: [
@@ -76,7 +76,7 @@ describe('sammlungenSpeichern', () => {
   it('legt eine neue Sammlung mit Titel an', async () => {
     await sammlungenSpeichern(M, { hinzu: [], weg: [], neu: '  Advent  ' });
     const v = senden.mock.calls[0][0];
-    expect(v.kind).toBe(30004);
+    expect(v.kind).toBe(30003);
     expect(v.tags[0][0]).toBe('d');
     expect(v.tags[0][1]).toMatch(/^advent-[a-z0-9]{6}$/);
     expect(v.tags.slice(1)).toEqual([

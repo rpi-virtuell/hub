@@ -18,7 +18,7 @@ const frischHolen = vi.fn(async () => {
   ]))
     eventStore.add(
       finalizeEvent(
-        { kind: 30004, created_at: 10, content: '', tags: [['d', d], ['title', 'T ' + d], ...a] },
+        { kind: 30003, created_at: 10, content: '', tags: [['d', d], ['title', 'T ' + d], ...a] },
         SK
       )
     );

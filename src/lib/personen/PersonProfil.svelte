@@ -14,7 +14,7 @@
   import Ungueltig from '$lib/personen/Ungueltig.svelte';
   import { usePerson } from '$lib/personen/person.svelte.js';
   import { PUBS_MAX } from '$lib/personen/logik.js';
-  import { sammlungKurz } from '$lib/sammlungen/logik.js';
+  import { SAMMLUNG_KIND, sammlungKurz } from '$lib/sammlungen/logik.js';
 
   /** @type {{ npub: string }} */
   let { npub } = $props();
@@ -62,7 +62,7 @@
         lizenz: m.lizenz ?? ''
       };
     }
-    if (ev.kind === 30004) {
+    if (ev.kind === SAMMLUNG_KIND) {
       const s = sammlungKurz(ev);
       return {
         href: resolve('/sammlungen/[naddr]', { naddr }),

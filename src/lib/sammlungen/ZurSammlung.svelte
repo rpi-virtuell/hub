@@ -1,5 +1,5 @@
 <script>
-  // „Zur Sammlung hinzufügen“: eigene Sammlungen (kind 30004) als Häkchen, dazu eine neue. Beim Öffnen
+  // „Zur Sammlung hinzufügen“: eigene Sammlungen (kind 30003) als Häkchen, dazu eine neue. Beim Öffnen
   // werden die eigenen Listen frisch gelesen; gesendet wird erst auf „Speichern“.
   import { untrack } from 'svelte';
   import Knopf from '$lib/components/Knopf.svelte';
@@ -9,7 +9,7 @@
   import { frischHolen } from '$lib/stores/senden.js';
   import { useTimeline } from '$lib/stores/timeline.svelte.js';
   import { sammlungenSpeichern } from '$lib/aktionen/sammeln.js';
-  import { sammlungKurz } from './logik.js';
+  import { SAMMLUNG_KIND, sammlungKurz } from './logik.js';
   import { tagWert, tagWerte } from '$lib/helpers/tags.js';
   import { eventStore } from '$lib/stores/nostr-infrastructure.svelte.js';
 
@@ -17,7 +17,7 @@
   let { adr, label = 'Zur Sammlung hinzufügen' } = $props();
 
   const hex = $derived(ich()?.kannSignieren ? ich()?.hex : undefined);
-  const listen = useTimeline(() => (hex ? [{ kinds: [30004], authors: [hex] }] : null));
+  const listen = useTimeline(() => (hex ? [{ kinds: [SAMMLUNG_KIND], authors: [hex] }] : null));
   // je d einmal: die Timeline liefert neueste zuerst; d ist fremde Eingabe (Schlüssel im each)
   const sammlungen = $derived(
     listen()
@@ -49,7 +49,7 @@
     meldung = '';
     neu = '';
     try {
-      await frischHolen({ kinds: [30004], authors: [/** @type {string} */ (hex)] });
+      await frischHolen({ kinds: [SAMMLUNG_KIND], authors: [/** @type {string} */ (hex)] });
     } catch {
       fehler = 'Die Relays antworten gerade nicht; deine Sammlungen lassen sich nicht lesen.';
       return;
@@ -57,7 +57,12 @@
     // Häkchen aus den frisch gelesenen Listen, direkt aus dem Store (die Timeline folgt erst nach)
     drin = [
       ...new Set(
-        [...eventStore.getByFilters({ kinds: [30004], authors: [/** @type {string} */ (hex)] })]
+        [
+          ...eventStore.getByFilters({
+            kinds: [SAMMLUNG_KIND],
+            authors: [/** @type {string} */ (hex)]
+          })
+        ]
           .filter((ev) => tagWerte(ev, 'a').includes(adr))
           .map((ev) => tagWert(ev, 'd'))
       )

@@ -1,6 +1,6 @@
 <script>
   // Mein Profil (docs/daten.md „Anmeldung und Schreiben“; index.html: ichOpen, ichRender).
-  // Eine Abfrage: die der Profilseite einer Person, mit den eigenen Sammlungen (kind 30004).
+  // Eine Abfrage: die der Profilseite einer Person, mit den eigenen Sammlungen (kind 30003).
   import Inhalt from '$lib/components/Inhalt.svelte';
   import { resolve } from '$app/paths';
   import Seite from '$lib/components/Seite.svelte';

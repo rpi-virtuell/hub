@@ -1,7 +1,7 @@
-// Material in eigene Sammlungen (kind 30004) aufnehmen oder herausnehmen; nach der Listen-Regel
+// Material in eigene Sammlungen (kind 30003, SAMMLUNG_KIND) aufnehmen oder herausnehmen; nach der Listen-Regel
 // (frisch holen, nacheinander schreiben). Gesendet wird nur auf „Speichern“ im Dialog.
 import { listeSchreiben } from './liste.js';
-import { neueKennung } from '$lib/sammlungen/logik.js';
+import { SAMMLUNG_KIND, neueKennung } from '$lib/sammlungen/logik.js';
 
 const weiter = async () => true;
 
@@ -15,12 +15,12 @@ export async function sammlungenSpeichern(adr, { hinzu, weg, neu }) {
   /** @param {string} d @param {{ tags?: string[][], ohne?: string[][], titel?: string }} x */
   const schreibe = (d, { tags = [], ohne = [], titel }) =>
     listeSchreiben({
-      kind: 30004,
+      kind: SAMMLUNG_KIND,
       d,
       tags,
       ohne,
       basis: {
-        kind: 30004,
+        kind: SAMMLUNG_KIND,
         content: '',
         tags: [['d', d], ...(titel ? [['title', titel]] : [])]
       },

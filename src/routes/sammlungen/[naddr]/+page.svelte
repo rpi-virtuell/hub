@@ -1,5 +1,5 @@
 <script>
-  // Eine Sammlung (kind 30004; docs/daten.md „Verbraucher: Sammlungen“). Erst die Liste mit dem Profil
+  // Eine Sammlung (kind 30003; docs/daten.md „Verbraucher: Sammlungen“). Erst die Liste mit dem Profil
   // ihres Besitzers, dann alle Einträge in einer gebündelten Abfrage.
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
@@ -11,16 +11,16 @@
   import { tagWert } from '$lib/helpers/tags.js';
   import { aufloesen, kurzHash } from '$lib/communities/katalog.js';
   import { zielFilter } from '$lib/loaders/community.js';
-  import { listenEintraege, sammlungKurz } from '$lib/sammlungen/logik.js';
+  import { SAMMLUNG_KIND, listenEintraege, sammlungKurz } from '$lib/sammlungen/logik.js';
   import { ausSammlung } from '$lib/aktionen/sammeln.js';
   import Seite from '$lib/components/Seite.svelte';
   import Inhalt from '$lib/components/Inhalt.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import MaterialKarte from '$lib/components/MaterialKarte.svelte';
 
-  const adr = $derived(naddrLesen(page.params.naddr, 30004));
+  const adr = $derived(naddrLesen(page.params.naddr, SAMMLUNG_KIND));
   const listenFilter = $derived(
-    adr ? [{ kinds: [30004], authors: [adr.pk], '#d': [adr.d], limit: 2 }] : null
+    adr ? [{ kinds: [SAMMLUNG_KIND], authors: [adr.pk], '#d': [adr.d], limit: 2 }] : null
   );
   let ansicht = $state.raw(/** @type {ReturnType<typeof ladeAnsicht> | null} */ (null));
   $effect(() => {
