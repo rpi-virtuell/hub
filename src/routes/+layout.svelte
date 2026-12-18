@@ -13,6 +13,7 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import Kopf from '$lib/components/Kopf.svelte';
+  import { mitZuschnitt, zuschnittHex } from '$lib/zuschnitt/zuschnitt.svelte.js';
   import BlumeAmRand from '$lib/navigation/BlumeAmRand.svelte';
   import {
     DINGE,
@@ -26,25 +27,32 @@
 
   let { children } = $props();
 
+  // Der Zuschnitt (?c=) bleibt beim Wechsel über die Navigation erhalten.
+  const z = (/** @type {string} */ href) => mitZuschnitt(href, zuschnittHex());
+
   // Zweiter Weg jedes Streifens braucht die Anmeldung (Phase 3): bis dahin ohne Ziel, also grau.
-  const streifen = STREIFEN.map((ding) => {
-    const d = /** @type {(typeof DINGE)[number]} */ (DINGE.find((x) => x.ding === ding));
-    return {
-      ding,
-      name: d.name,
-      href: resolve(d.pfad),
-      wege: [
-        { wort: d.raus[0], label: d.raus[1], href: resolve(d.pfad) },
-        { wort: d.rein[0], label: d.rein[1] }
-      ]
-    };
-  });
-  const orte = ORTE.map((o) => ({
-    id: o.id,
-    label: o.name,
-    href: resolve(ortPfad(o)),
-    hinweis: o.ohne ? 'noch ohne Inhalte im Datenraum' : undefined
-  }));
+  const streifen = $derived(
+    STREIFEN.map((ding) => {
+      const d = /** @type {(typeof DINGE)[number]} */ (DINGE.find((x) => x.ding === ding));
+      return {
+        ding,
+        name: d.name,
+        href: z(resolve(d.pfad)),
+        wege: [
+          { wort: d.raus[0], label: d.raus[1], href: z(resolve(d.pfad)) },
+          { wort: d.rein[0], label: d.rein[1] }
+        ]
+      };
+    })
+  );
+  const orte = $derived(
+    ORTE.map((o) => ({
+      id: o.id,
+      label: o.name,
+      href: z(resolve(ortPfad(o))),
+      hinweis: o.ohne ? 'noch ohne Inhalte im Datenraum' : undefined
+    }))
+  );
 
   const ortId = $derived(page.route.id === '/orte/[kennung]' ? page.params.kennung || '' : '');
   const ort = $derived.by(() => {
@@ -57,10 +65,10 @@
       (wege[ding] ||= []).push({
         wort,
         label: wegLabel(w) + ' bei ' + o.name,
-        href: resolve('/orte/[kennung]', { kennung: o.id }) + '?w=' + encodeURIComponent(w)
+        href: z(resolve('/orte/[kennung]', { kennung: o.id }) + '?w=' + encodeURIComponent(w))
       });
     }
-    return { name: o.name, href: resolve('/orte/[kennung]', { kennung: o.id }), wege };
+    return { name: o.name, href: z(resolve('/orte/[kennung]', { kennung: o.id })), wege };
   });
 </script>
 
@@ -68,7 +76,9 @@
 <BlumeAmRand
   {streifen}
   {orte}
-  start={page.url.pathname === resolve('/') ? null : { label: 'rpi-virtuell', href: resolve('/') }}
+  start={page.url.pathname === resolve('/')
+    ? null
+    : { label: 'rpi-virtuell', href: z(resolve('/')) }}
   aktuell={dingVonPfad(page.url.pathname)}
   ortAktuell={ortId || (dingVonPfad(page.url.pathname) === 'material' ? 'materialpool' : '')}
   {ort}

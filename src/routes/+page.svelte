@@ -7,12 +7,15 @@
   import Blume from '$lib/navigation/Blume.svelte';
   import { DINGE } from '$lib/navigation/dinge.js';
   import { sucheSuchteil } from '$lib/suche/adresse.js';
+  import { mitZuschnitt, zuschnittHex } from '$lib/zuschnitt/zuschnitt.svelte.js';
 
-  const blaetter = DINGE.map((d) => ({
-    ding: d.ding,
-    label: d.name,
-    href: resolve(d.pfad)
-  }));
+  const blaetter = $derived(
+    DINGE.map((d) => ({
+      ding: d.ding,
+      label: d.name,
+      href: mitZuschnitt(resolve(d.pfad), zuschnittHex())
+    }))
+  );
 
   let wort = $state('');
   let gezeigt = $state('');

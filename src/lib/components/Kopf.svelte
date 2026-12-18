@@ -3,10 +3,12 @@
   // vielfarbige Blume (die Wahl des Zeichens ist noch offen, Übergabe Abschnitt 11).
   import { resolve } from '$app/paths';
   import blume from '$lib/assets/rpi-virtuell-blume.svg';
+  import { mitZuschnitt, zuschnittHex } from '$lib/zuschnitt/zuschnitt.svelte.js';
 </script>
 
 <header class="kopf">
-  <a class="marke" href={resolve('/')}>
+  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus Zuschnitt (?c=) -->
+  <a class="marke" href={mitZuschnitt(resolve('/'), zuschnittHex())}>
     <img src={blume} alt="" width="40" height="40" />
     <span class="wort"><b>rpi-virtuell</b><span>Netzwerk</span></span>
   </a>
