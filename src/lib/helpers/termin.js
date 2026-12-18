@@ -3,7 +3,7 @@
 import { KAL_HEX, RL_HEX } from '$lib/config/quellen.js';
 import { naddrFuer, npubFuer } from './adresse.js';
 import { sichereUrl } from './sichere-url.js';
-import { tagWert, tagWerte } from './tags.js';
+import { tagWert, tagWerte, zeitWert } from './tags.js';
 
 /** @typedef {import('nostr-tools').Event} NostrEvent */
 
@@ -29,8 +29,8 @@ export function evToTermin(ev) {
   return {
     d: tagWert(ev, 'd'),
     titel: tagWert(ev, 'title'),
-    start: +tagWert(ev, 'start') || 0,
-    ende: +tagWert(ev, 'end') || 0,
+    start: zeitWert(tagWert(ev, 'start')),
+    ende: zeitWert(tagWert(ev, 'end')),
     kurz,
     ort: /zoom/i.test(ort) ? 'Online (Zoom)' : /^https?:/.test(ort) ? 'Online' : ort,
     schlagworte: [...new Set(tagWerte(ev, 't').filter((t) => t !== 'relilab'))],

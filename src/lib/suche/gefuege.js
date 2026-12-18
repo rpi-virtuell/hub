@@ -3,7 +3,7 @@
 import { CO_SCHLUESSEL, FO_HEX, KAL_QUELLEN, PERSONEN_LISTE } from '$lib/config/quellen.js';
 import { aTagLesen, naddrFuer, npubFuer, repostZiel } from '$lib/helpers/adresse.js';
 import { materialAus } from '$lib/helpers/amb.js';
-import { istHex64, tagWert, tagWerte } from '$lib/helpers/tags.js';
+import { istHex64, tagWert, tagWerte, zeitWert } from '$lib/helpers/tags.js';
 import { unique } from '$lib/helpers/unique.js';
 
 /**
@@ -161,8 +161,8 @@ export function terminZeitraum(ev) {
     const ende = tag(tagWert(ev, 'end'));
     return { start, ende: (ende >= start && ende ? ende : start) + 86400 };
   }
-  const start = +tagWert(ev, 'start') || 0;
-  const ende = +tagWert(ev, 'end') || 0;
+  const start = zeitWert(tagWert(ev, 'start'));
+  const ende = zeitWert(tagWert(ev, 'end'));
   return { start, ende: ende >= start && ende ? ende : start };
 }
 
@@ -317,7 +317,7 @@ const datum = (e) =>
       ? 0
       : e.ev.kind === 30142
         ? materialAus(e.ev).datum
-        : +tagWert(e.ev, 'published_at') || e.ev.created_at;
+        : zeitWert(tagWert(e.ev, 'published_at')) || e.ev.created_at;
 
 /**
  * Personen und Communities nach Punkten, dann Name; Inhalte mit Community-Bezug zuerst, dann Datum

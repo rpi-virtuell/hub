@@ -2,7 +2,7 @@
 // (docs/daten.md „Zweiter Verbraucher“, „Inhalte aus Events“; index.html: nwListe, nwCs).
 import { CO_SCHLUESSEL, FO_HEX, RV_NEWS_HEX, RV_NEWS_NAME } from '$lib/config/quellen.js';
 import { RELAYS } from '$lib/config/relays.js';
-import { tagWert, tagWerte } from '$lib/helpers/tags.js';
+import { tagWert, tagWerte, zeitWert } from '$lib/helpers/tags.js';
 
 /** @typedef {import('nostr-tools').Event} NostrEvent */
 
@@ -24,7 +24,7 @@ export const istNews = (ev) =>
   !tagWerte(ev, 'l').includes('seite');
 
 /** Zeitpunkt eines Beitrags: `published_at`, sonst `created_at`. @param {NostrEvent} ev */
-export const newsZeit = (ev) => +tagWert(ev, 'published_at') || ev.created_at;
+export const newsZeit = (ev) => zeitWert(tagWert(ev, 'published_at')) || ev.created_at;
 
 /**
  * Hub-Communities eines Beitrags: die er in `h`-Tags nennt und die, unter deren Schlüssel er erschien.

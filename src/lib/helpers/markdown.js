@@ -27,27 +27,53 @@ export function mdSeite(src) {
   if (!src) return '';
   /** @type {string[]} */
   const teile = []; // Bilder als Platzhalter, damit die Link-Regel sie nicht erfasst
+  /** Maskierte Adresse aus dem Text zurück in Klartext, dann geprüft und einmal maskiert. @param {string} u */
+  const adresse = (u) =>
+    sichereUrl(
+      u.replace(
+        /&(amp|lt|gt|quot|#39);/g,
+        (_m, e) =>
+          /** @type {Record<string, string>} */ ({
+            amp: '&',
+            lt: '<',
+            gt: '>',
+            quot: '"',
+            '#39': "'"
+          })[e]
+      )
+    );
+  /** @param {string} t */
+  const format = (t) =>
+    t
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\*([^*\s][^*]*?)\*/g, '<i>$1</i>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  /** @param {string} html */
+  const platz = (html) => {
+    teile.push(html);
+    return '\uE000' + (teile.length - 1) + '\uE000';
+  };
+  // Bilder und Links werden Platzhalter, bevor Fett, Kursiv und Code laufen: sonst griffe die
+  // Auszeichnung in die Adresse. Begrenzte Längen halten lange Zeilen aus [ schnell.
   /** @param {string} t */
   const inline = (t) => {
-    t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt, u) => {
-      // u ist maskiert; &amp; zurück, damit die Adresse stimmt, und für das Attribut wieder maskiert
-      const ok = sichereUrl(u.replace(/&amp;/g, '&'));
-      teile.push(
+    t = t.replace(/!\[([^\]\n]{0,300})\]\(([^)\s]{1,2000})\)/g, (_m, alt, u) => {
+      const ok = adresse(u);
+      return platz(
         ok
           ? `<figure><img loading="lazy" alt="${alt}" src="${esc(ok)}"></figure>`
           : `<span class="img-fehlt">Bild: ${alt}</span>`
       );
-      return '\uE000' + (teile.length - 1) + '\uE000';
     });
-    t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text, u) => {
-      const ok = sichereUrl(u.replace(/&amp;/g, '&'));
-      return ok ? `<a href="${esc(ok)}" target="_blank" rel="noopener">${text}</a>` : text;
+    t = t.replace(/\[([^\]\n]{1,300})\]\(([^)\s]{1,2000})\)/g, (_m, text, u) => {
+      const ok = adresse(u);
+      return ok
+        ? platz(
+            `<a href="${esc(ok)}" target="_blank" rel="noopener noreferrer">${format(text)}</a>`
+          )
+        : text;
     });
-    t = t
-      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-      .replace(/\*([^*\s][^*]*?)\*/g, '<i>$1</i>')
-      .replace(/`([^`]+)`/g, '<code>$1</code>');
-    return t.replace(/\uE000(\d+)\uE000/g, (_m, i) => teile[+i]);
+    return format(t).replace(/\uE000(\d+)\uE000/g, (_m, i) => teile[+i] ?? '');
   };
   /** @type {string[]} */
   const out = [];
@@ -68,7 +94,9 @@ export function mdSeite(src) {
     puffer = [];
     art = '';
   };
-  for (const roh of String(src).replace(/\r/g, '').split('\n')) {
+  for (const roh of String(src)
+    .replace(/[\r\uE000]/g, '')
+    .split('\n')) {
     const z = esc(roh);
     let m;
     if (!z.trim()) {

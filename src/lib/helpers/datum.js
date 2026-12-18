@@ -1,3 +1,5 @@
+import { zeitWert } from './tags.js';
+
 const kurz = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
   month: '2-digit',
@@ -5,4 +7,4 @@ const kurz = new Intl.DateTimeFormat('de-DE', {
 });
 
 /** Nostr-Zeit (Sekunden) als `TT.MM.JJJJ`; ohne Zeit ''. @param {number|undefined} sek */
-export const datumKurz = (sek) => (sek ? kurz.format(sek * 1000) : '');
+export const datumKurz = (sek) => (zeitWert(sek) ? kurz.format(zeitWert(sek) * 1000) : '');
