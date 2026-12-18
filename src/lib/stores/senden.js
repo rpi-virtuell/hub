@@ -122,3 +122,23 @@ export function listeErgaenzen(alt, tag) {
     created_at: (alt.created_at ?? 0) + 1
   };
 }
+
+/**
+ * Nimmt den Tag (Name und Wert) aus der Liste; alles Übrige bleibt. Fehlt er, kommt `alt` unverändert
+ * zurück: dann nichts senden.
+ * @template {Vorlage} T
+ * @param {T} alt
+ * @param {string[]} tag
+ * @returns {T | Vorlage}
+ */
+export function listeOhne(alt, tag) {
+  const tags = alt.tags ?? [];
+  const rest = tags.filter((t) => !(t[0] === tag[0] && t[1] === tag[1]));
+  if (rest.length === tags.length) return alt;
+  return {
+    kind: alt.kind,
+    tags: rest,
+    content: alt.content ?? '',
+    created_at: (alt.created_at ?? 0) + 1
+  };
+}

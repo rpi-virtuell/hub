@@ -1,7 +1,7 @@
 // Katalog je Community (docs/daten.md, „Verbraucher: Katalog je Community“; index.html: listeEintraege, katRender).
-import { aTagLesen } from '$lib/helpers/adresse.js';
+import { listenEintraege } from '$lib/sammlungen/logik.js';
 import { sichereUrl } from '$lib/helpers/sichere-url.js';
-import { tagWert, tagWerte } from '$lib/helpers/tags.js';
+import { tagWert } from '$lib/helpers/tags.js';
 
 /**
  * @typedef {import('nostr-tools').Event} NostrEvent
@@ -23,23 +23,7 @@ export function katalogListen(events, hex) {
     )
     .map((ev) => {
       const d = tagWert(ev, 'd');
-      /** @type {Eintrag[]} */
-      const eintraege = [];
-      let unaufloesbar = 0;
-      for (const w of new Set(tagWerte(ev, 'a'))) {
-        const a = aTagLesen(w);
-        if (!a) unaufloesbar++;
-        else
-          eintraege.push({
-            adr: w,
-            kind: a.kind,
-            pk: a.pk,
-            d: a.d,
-            ev: null,
-            geteilt: null,
-            zeit: 0
-          });
-      }
+      const { eintraege, unaufloesbar } = listenEintraege(ev);
       return {
         ev,
         d,

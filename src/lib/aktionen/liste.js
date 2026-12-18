@@ -1,7 +1,7 @@
 // Gemeinsames der Aktionen (docs/daten.md „Anmeldung und Schreiben“; index.html: listeSchreiben, aktion).
 import { istHex64, tagWert } from '$lib/helpers/tags.js';
 import { ich } from '$lib/stores/ich.svelte.js';
-import { listeErgaenzen, listeFrischHolen, senden } from '$lib/stores/senden.js';
+import { listeErgaenzen, listeFrischHolen, listeOhne, senden } from '$lib/stores/senden.js';
 
 /** @typedef {import('$lib/stores/senden.js').Vorlage} Vorlage */
 
@@ -25,10 +25,10 @@ export function zielAdresse(ev) {
 }
 
 /**
- * Listen-Regel: Liste frisch holen (wirft, wenn nicht jedes Relay geantwortet hat), Tags anhängen, bei
- * Bedarf fragen, senden. Ist schon alles enthalten, wird nichts gesendet.
+ * Listen-Regel: Liste frisch holen (wirft, wenn nicht jedes Relay geantwortet hat), Tags anhängen
+ * (`tags`) oder herausnehmen (`ohne`), bei Bedarf fragen, senden. Ändert sich nichts, wird nichts gesendet.
  * @param {{
- *   kind: number, d?: string, tags: string[][], basis: Vorlage,
+ *   kind: number, d?: string, tags: string[][], ohne?: string[][], basis: Vorlage,
  *   frage: (alt: import('nostr-tools').Event | null) => string,
  *   schon: string, erfolg: string, fragen: (text: string) => Promise<boolean>
  * }} a
@@ -52,6 +52,7 @@ async function listeSchreibenJetzt(a) {
   const start = alt ?? a.basis;
   let neu = start;
   for (const t of a.tags) neu = listeErgaenzen(neu, t);
+  for (const t of a.ohne ?? []) neu = listeOhne(neu, t);
   if (neu === start) return a.schon;
   // eine Sekunde hinter der alten Fassung, auch wenn mehrere Tags dazukommen
   neu = { ...neu, created_at: (alt?.created_at ?? 0) + 1 };
