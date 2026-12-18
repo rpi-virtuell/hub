@@ -9,47 +9,18 @@
   import Seite from '$lib/components/Seite.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import { istHex64 } from '$lib/helpers/tags.js';
-  import { profilAus } from '$lib/helpers/profil.js';
-  import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
-  import { useTimeline } from '$lib/stores/timeline.svelte.js';
   import SucheBlume from '$lib/suche/SucheBlume.svelte';
   import { sucheLesen, sucheSuchteil, suchwort } from '$lib/suche/adresse.js';
   import * as gf from '$lib/suche/gefuege.js';
+  import { useGefuege } from '$lib/suche/gefuege.svelte.js';
 
   /** @typedef {import('$lib/suche/gefuege.js').Ent} Ent */
 
-  const ansicht = ladeAnsicht('suche', gf.sucheFilter());
-  $effect(() => ansicht.start());
-
-  const events = useTimeline(() => gf.sucheLeseFilter());
-  const profilEvents = useTimeline(() => [{ kinds: [0] }]);
-  const profile = $derived(
-    new Map(
-      profilEvents()
-        .map((ev) => /** @type {const} */ ([ev.pubkey, profilAus(ev)]))
-        .filter((x) => x[1] !== null)
-        .map((x) => /** @type {[string, import('$lib/helpers/profil.js').Profil]} */ (x))
-    )
-  );
-  const quellen = $derived(gf.quellenAus(events()));
-  const g = $derived(gf.bzBauen(quellen));
-  /** @type {import('$lib/suche/gefuege.js').Kontext} */
-  const k = $derived({
-    g,
-    profile,
-    personenListe: new Set(quellen.personenListe),
-    jetzt: Math.floor(Date.now() / 1000)
-  });
-
-  // Eine abhängige Profilabfrage nach der ersten Antwort (bzLaden).
-  let profilGefragt = false;
-  $effect(() => {
-    if (profilGefragt || ansicht.stand.art === 'laedt' || !events().length) return;
-    profilGefragt = true;
-    const fehlt = untrack(() => gf.profilFehlend(quellen, new Set(profile.keys())));
-    if (fehlt.length)
-      ladeAnsicht('suche:profile', [{ kinds: [0], authors: fehlt, limit: 150 }]).start();
-  });
+  const gef = useGefuege();
+  const ansicht = gef.ansicht;
+  const profile = $derived(gef.profile);
+  const g = $derived(gef.g);
+  const k = $derived(gef.k);
 
   // Adresse: die Auswahl, sonst das Suchwort. Das Feld folgt der Adresse nur, wenn sie ein anderes Wort nennt.
   const adresse = $derived(sucheLesen(page.url.searchParams));

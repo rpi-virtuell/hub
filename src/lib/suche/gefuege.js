@@ -5,6 +5,7 @@ import { aTagLesen, naddrFuer, npubFuer, repostZiel } from '$lib/helpers/adresse
 import { materialAus } from '$lib/helpers/amb.js';
 import { istHex64, tagWert, tagWerte, zeitWert } from '$lib/helpers/tags.js';
 import { unique } from '$lib/helpers/unique.js';
+import { labelFilter, labelLesen } from '$lib/communities/art.js';
 
 /**
  * @typedef {import('nostr-tools').Event} NostrEvent
@@ -70,7 +71,8 @@ export function sucheFilter(jetzt = Math.floor(Date.now() / 1000)) {
     { kinds: [10222], limit: 60 },
     { kinds: [0], authors: unique([...HUB, ...kal]).slice(0, 60), limit: 60 },
     { kinds: [31925], limit: 200 },
-    { kinds: [7], '#k': INHALT.map(String), limit: 200 }
+    { kinds: [7], '#k': INHALT.map(String), limit: 200 },
+    ...labelFilter()
   ];
 }
 
@@ -93,6 +95,7 @@ function neueste(liste) {
 
 /**
  * Events der Ansicht als Quellen für bzBauen. Personen-Liste: die neueste von einem der beiden erlaubten Autoren.
+ * Communities (cyMitArt): die Hub-Schlüssel und Autoren einer Definition (10222), die das Hub-Konto eingeordnet hat.
  * @param {NostrEvent[]} events
  * @returns {Quellen}
  */
@@ -106,6 +109,7 @@ export function quellenAus(events) {
       PERSONEN_LISTE.autoren.includes(e.pubkey)
   );
   const liste = listen.toSorted((a, b) => b.created_at - a.created_at)[0];
+  const label = labelLesen(art([1985]));
   return {
     materialien: art([30142]),
     beitraege: art([30023]),
@@ -115,7 +119,12 @@ export function quellenAus(events) {
     zusagen: art([31925]),
     reaktionen: art([7]),
     personenListe: liste ? unique(tagWerte(liste, 'p').filter(istHex64)) : [],
-    communities: unique([...HUB, ...art([10222]).map((e) => e.pubkey)]).filter(istHex64)
+    communities: unique([
+      ...HUB,
+      ...art([10222])
+        .map((e) => e.pubkey)
+        .filter((h) => label.get(h)?.length)
+    ]).filter(istHex64)
   };
 }
 
@@ -489,4 +498,46 @@ export function appPfad(e) {
   const naddr = e.ev ? naddrFuer(e.ev) : '';
   if (!naddr) return '';
   return `/${e.typ === 'event' ? 'termine' : e.ev?.kind === 30023 ? 'news' : 'material'}/${naddr}`;
+}
+
+/** Konten, die das Team aus der Personen-Ansicht nimmt, weil sie nicht zu religionsbezogener Bildung gehören (Hex; ADR-0017). */
+export const PERSONEN_AUS = /** @type {string[]} */ ([]);
+
+/**
+ * Alle Personen des Gefüges (peRender, ADR-0017): sichtbar (Profilname und mindestens eine Kante), nicht
+ * ausgenommen, kein automatisches Konto; nach Punkten, dann Name. Je Person ihre Communities aus den Kanten.
+ * @param {Kontext} k
+ * @returns {{ e: Ent, p: Profil, comms: Ent[] }[]}
+ */
+export function personenAus(k) {
+  const alle = [...k.g.ents.values()].filter(
+    (e) => e.typ === 'person' && sichtbar(k, e) && !PERSONEN_AUS.includes(e.pk)
+  );
+  return sortiert(k, alle, 'person')
+    .map((e) => ({ e, p: k.profile.get(e.pk), comms: nachbarn(k.g, e.id, 'community') }))
+    .filter((x) => !!x.p && !x.p.bot)
+    .map((x) => ({ ...x, p: /** @type {Profil} */ (x.p) }));
+}
+
+/**
+ * Auswahl „Community“ über den Personen (cFilterListe): [Kennung, Name, Zahl], die meisten zuerst.
+ * @param {Kontext} k @param {{ comms: Ent[] }[]} personen
+ * @returns {[string, string, number][]}
+ */
+export function communityWahl(k, personen) {
+  /** @type {Map<string, number>} */
+  const zahl = new Map();
+  personen.forEach((x) =>
+    unique(x.comms.map((c) => c.id)).forEach((id) => zahl.set(id, (zahl.get(id) || 0) + 1))
+  );
+  return [...zahl]
+    .map(
+      ([id, z]) =>
+        /** @type {[string, string, number]} */ ([
+          id,
+          name(k, /** @type {Ent} */ (k.g.ents.get(id))),
+          z
+        ])
+    )
+    .sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1], 'de'));
 }

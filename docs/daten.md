@@ -61,7 +61,7 @@ Jede Ansicht außer der Startseite trägt direkt unter ihrer Kopfzeile eine Stan
 | `v-rpi-virtuell` | Nachbau · Termine und News laden → live | `kalLaden()` (Abfrage `kalender`) und `hubFetch('rpi-virtuell-news', …)`, kein eigener Schnappschuss |
 | `v-fortbildungen` | Stand vom `RT_STAND` (beim Laden aus der Konstante gesetzt) → live | Schnappschuss (`RT_RAW`), dann `kalLaden()` |
 | `v-sammlung` | Nachbau · Materialien laden → live | `mpLaden()` und, bei gesetztem Community-Filter, `coLaden(hex)`; keine eigene Abfrage |
-| `v-personen` | Stand vom 04.11.2026 · Teamseite, Personen-Liste fehlt → live | `peLaden()` (Abfrage `personen`, dann `personen:profile`) |
+| `v-personen` | live | Beziehungsgefüge (Abfrage `suche`, dann `suche:profile`) |
 | `v-person` | Nachbau · Profil laden → live | `prOpen(qs)` (Abfrage `person:<hex>`); ohne Relay-Antwort „Nachbau · Relays nicht erreichbar“ |
 | `v-community`, Tab Katalog | Nachbau · Beispielinhalte → live (nur im Tab Katalog) | `coLaden(hex)`; „live · <n> geteilt · <k> Listen“, „noch nichts geteilt“ oder „Nachbau · Relays nicht erreichbar“ |
 
@@ -211,13 +211,9 @@ Prüf-Marker (Stufe B): Trägt das Event ein Tag `l` mit dem Wert `geprueft`, st
 
 ### Verbraucher: Personen
 
-`#kooperieren/personen` zeigt nur Menschen, die in der Personen-Liste stehen. Die Liste ist ein `kind:30000` (Follow-Liste) mit `d=personen` und `p`-Tags; sie gilt als Einverständnis der Genannten, nie wird jemand allein wegen einer Community-Mitgliedschaft aufgeführt. Angenommen wird sie nur vom Schaufenster-Schlüssel oder vom Community-Schlüssel rpi-virtuell (`PERSONEN_LISTE.autoren`, beide beim Team); liegen beide vor, gewinnt das neuere `created_at`. Die Pflege der Liste ist Sache des Teams.
-
-`peLaden()` fragt einmal je Sitzung in höchstens zwei Schritten: (1) `{kinds:[30000], authors:<feste Autoren>, '#d':['personen'], limit:2}` plus ein Gesundheitsblick (`kind:0` der Community-Schlüssel, `limit:5`), damit „Relays antworten nicht“ von „Liste noch nicht angelegt“ unterscheidbar ist; (2) nur wenn die Liste da ist: `{kinds:[0], authors:<p-Tags>}` und `{kinds:[30000], authors:<p-Tags>, '#d':['communities']}`. Es zählen nur gültige Hex-Schlüssel (`istHex64`), höchstens 150. Die Mitgliedschaften (`p`-Tags der Liste `d=communities`) werden über die Hex-Schlüssel von `CO_SCHLUESSEL` auf Namen abgebildet; unbekannte Communities zählen nicht.
+`/personen` zeigt alle Menschen des Beziehungsgefüges (ADR-0017 „Alle Personen“, ersetzt ADR-0008 Punkt 4; index.html: `peRender`): wer ein Profil mit Namen hat und mit einer Community, einem Material, einem Termin, einer Zusage oder Reaktion verbunden ist (`sichtbar`, siehe Beziehungsgefüge). Automatische Konten (`"bot": true`) bleiben draußen, ebenso die Schlüssel der Ausschlussliste `PERSONEN_AUS` (noch leer). Die Seite stellt dieselbe Abfrage wie die vernetzte Suche (`useGefuege`, Name `suche`, plus die abhängige Profilabfrage `suche:profile`). Reihenfolge nach `punkte`, dann Name. Je Karte die Communities aus den Kanten (höchstens vier), dazu ein Suchfeld (Name) und die Auswahl „Community“ (`communityWahl`: Kennung, Name, Zahl der Personen). Communities aus `kind:10222` zählen nur, wenn das Hub-Konto sie per Label eingeordnet hat (`cyMitArt`); sonst wären Einzelkonten mit Definition keine Personen mehr. `/personen/<npub>/kontakt` zeigt dieselbe Liste schmal links neben dem Schreibfenster.
 
 `profilAus(ev)`: `name` aus `display_name` oder `name` (höchstens 80 Zeichen), ohne Namen kein Profil; `about` auf 160 Zeichen am Wortende gekürzt; `picture` und `website` über `sichereUrl`; `nip05` nur als `name@domain`; alle Texte über `esc`. Bot-Regel: Profile mit `"bot": true` stehen nicht in der Liste (auf der Profilseite mit Hinweis „automatisches Konto“); Profile mit Mastodon-Brücke erscheinen wie alle anderen.
-
-Rückfall: Fehlt die Liste, zeigt die Seite die Teamseite aus dem Schaufenster (`OC_TEAM`, Schnappschuss, „Stand vom 04.11.2026“) mit dem Satz, dass die Liste noch nicht angelegt ist; antwortet gar kein Relay, steht stattdessen „Die Relays antworten gerade nicht.“. „Folgen“ ist bis zur Anmeldung mit Schlüssel ausgegraut. Stand-Zeile mit Liste: `live · <n> Personen · Liste vom <Datum>`.
 
 ### Verbraucher: Person
 

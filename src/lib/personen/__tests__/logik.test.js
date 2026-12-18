@@ -1,54 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { CO_SCHLUESSEL, FO_HEX, PERSONEN_LISTE } from '$lib/config/quellen.js';
-import {
-  gespraechLesen,
-  kurzHash,
-  listeSchluessel,
-  listeWaehlen,
-  mitgliedschaften,
-  ueberAus,
-  weitereCommunities
-} from '../logik.js';
+import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
+import { communitiesAus, gespraechLesen, ueberAus } from '../logik.js';
 
 const A = 'a'.repeat(64);
-const B = 'b'.repeat(64);
 const fremd = 'f'.repeat(64);
-const [rv] = PERSONEN_LISTE.autoren.filter((h) => h !== FO_HEX);
 
 /** @param {Partial<import('../logik.js').Ev>} x */
 const ev = (x) => ({ pubkey: A, kind: 1, created_at: 100, content: '', tags: [], ...x });
 
-describe('Personen-Liste', () => {
-  it('nur feste Autoren, die neuere gewinnt', () => {
-    const alt = ev({ pubkey: FO_HEX, kind: 30000, created_at: 1, tags: [['d', 'personen']] });
-    const neu = ev({ pubkey: rv, kind: 30000, created_at: 2, tags: [['d', 'personen']] });
-    const falsch = ev({ pubkey: fremd, kind: 30000, created_at: 9, tags: [['d', 'personen']] });
-    const andereD = ev({ pubkey: FO_HEX, kind: 30000, created_at: 9, tags: [['d', 'x']] });
-    expect(listeWaehlen([alt, falsch, neu, andereD])).toBe(neu);
-    expect(listeWaehlen([falsch, andereD])).toBeNull();
-  });
-
-  it('nur gültige Schlüssel, ohne Doppelte, höchstens 150', () => {
-    const tags = [
-      ['p', A],
-      ['p', A],
-      ['p', 'kaputt'],
-      ['p', B.toUpperCase()],
-      ['p', B]
-    ];
-    expect(listeSchluessel(ev({ tags }))).toEqual([A, B]);
-    const viele = Array.from({ length: 200 }, (_, i) => ['p', i.toString(16).padStart(64, '0')]);
-    expect(listeSchluessel(ev({ tags: viele }))).toHaveLength(150);
-  });
-
-  it('Hash hängt nur von der Menge ab', () => {
-    expect(kurzHash([A, B])).toBe(kurzHash([B, A]));
-    expect(kurzHash([A])).not.toBe(kurzHash([B]));
-  });
-});
-
 describe('Mitgliedschaften', () => {
-  it('nur Hub-Communities, unbekannte werden gezählt', () => {
+  it('Hub-Communities und benannte fremde, ohne Namen nur gezählt', () => {
     const [eins, zwei] = CO_SCHLUESSEL;
     const liste = ev({
       kind: 30000,
@@ -61,9 +22,16 @@ describe('Mitgliedschaften', () => {
         ['p', zwei.hex]
       ]
     });
-    expect(mitgliedschaften(liste).map((c) => c.name)).toEqual([eins.name, zwei.name]);
-    expect(weitereCommunities(liste)).toBe(1); // eigener Schlüssel A zählt nicht
-    expect(mitgliedschaften(null)).toEqual([]);
+    expect(communitiesAus(liste, new Map()).comms.map((c) => c.name)).toEqual([
+      eins.name,
+      zwei.name
+    ]);
+    expect(communitiesAus(liste, new Map()).weitere).toBe(1); // eigener Schlüssel A zählt nicht
+    // fremde Community mit Profilname erscheint mit Namen
+    expect(
+      communitiesAus(liste, new Map([[fremd, 'Open Theology Hub']])).comms.map((c) => c.name)
+    ).toEqual([eins.name, 'Open Theology Hub', zwei.name]);
+    expect(communitiesAus(null, new Map())).toEqual({ comms: [], weitere: 0 });
   });
 });
 
