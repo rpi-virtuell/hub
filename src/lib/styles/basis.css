@@ -16,3 +16,11 @@ h3 {
   font-family: var(--font-titel);
   line-height: 1.2;
 }
+/* Unterseiten eines Dings sind eckig wie im Prototyp (html.marke-rpi .mk-eckig); runde Bilder bleiben rund */
+.eckig
+  :is(a, button, input, select, textarea, article, section, li, div, form, span, p):not(
+    [class*='av'],
+    .punkt
+  ) {
+  border-radius: 0 !important;
+}
