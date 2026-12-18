@@ -15,10 +15,13 @@
       .filter(istNews)
       .toSorted((a, b) => newsZeit(b) - newsZeit(a))
   );
-  // Nur Communities, die unter den Beiträgen vorkommen
-  const communities = $derived([
-    ...new Map(beitraege.flatMap(communitiesVon).map((c) => [c.id, c])).values()
-  ]);
+  // Nur Communities, die unter den Beiträgen vorkommen, mit der Zahl ihrer Beiträge (index.html: cFilterListe)
+  const communities = $derived(
+    [...Map.groupBy(beitraege.flatMap(communitiesVon), (c) => c.id).values()].map((cs) => ({
+      ...cs[0],
+      n: cs.length
+    }))
+  );
   let wahl = $state('');
   const zeigt = $derived(
     wahl ? beitraege.filter((ev) => communitiesVon(ev).some((c) => c.id === wahl)) : beitraege
@@ -39,13 +42,14 @@
       >Community
       <select bind:value={wahl}>
         <option value="">Alle Communities</option>
-        {#each communities as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+        {#each communities as c (c.id)}<option value={c.id}>{c.name} ({c.n})</option>{/each}
       </select>
     </label>
   {/if}
   {#if zeigt.length}
     <div class="raster">
-      {#each zeigt as ev (ev.id)}<BeitragKarte {ev} />{/each}
+      <!-- wie im Prototyp: die neuesten 30 -->
+      {#each zeigt.slice(0, 30) as ev (ev.id)}<BeitragKarte {ev} />{/each}
     </div>
   {:else if ansicht.stand.art === 'laedt'}
     <p class="leer">Die Beiträge werden geladen …</p>
@@ -57,18 +61,17 @@
 <style>
   .wahl {
     display: inline-flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0 0 20px;
-    font-size: 14px;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
     font-weight: 600;
-    color: var(--muted);
   }
   select {
+    max-width: min(100%, 320px);
     min-height: 44px;
-    padding: 9px 10px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
     background: var(--card);
     color: var(--ink);
     font: inherit;

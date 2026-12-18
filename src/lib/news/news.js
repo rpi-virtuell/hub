@@ -36,10 +36,23 @@ export const communitiesVon = (ev) => {
 };
 
 /**
- * Name des Absenders: Profil, sonst der feste Name der Redaktion oder einer Hub-Community, sonst ''.
+ * Name des Absenders: das Schaufenster heißt OER-Community (index.html: nwKarte), sonst Profil, sonst der feste
+ * Name der Redaktion oder einer Hub-Community, sonst ''.
  * @param {string} pk
  * @param {{ name: string } | undefined} profil
  */
 export const absenderName = (pk, profil) =>
+  (pk === FO_HEX ? 'OER-Community' : '') ||
   profil?.name ||
   (pk === RV_NEWS_HEX ? RV_NEWS_NAME : CO_SCHLUESSEL.find((c) => c.hex === pk)?.name || '');
+
+/** Auszug für die Kachel: `summary`, sonst der Text ohne Markdown-Zeichen, höchstens 240 Zeichen. @param {NostrEvent} ev */
+export function auszug(ev) {
+  const t =
+    tagWert(ev, 'summary') ||
+    String(ev.content || '')
+      .replace(/[#>*_`[\]()!]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  return t.length > 240 ? t.slice(0, 240).trimEnd() + ' …' : t;
+}
