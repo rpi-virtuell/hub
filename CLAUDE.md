@@ -1,9 +1,11 @@
 # rpi-virtuell (reli-hub): Hinweise für Agenten
 
-Zwei Dinge liegen in diesem Repo nebeneinander, bis Phase 5 des Umbaus sie trennt:
+App und Prototyp liegen seit dem Umbau getrennt:
 
-- **Der Prototyp** an der Wurzel (`index.html`, `anmeldung.html`, `*-lib.js`, `tests/` mit Deno). Er ist die Vorlage und bleibt unverändert. Prüfung: `deno task test`.
-- **Die SvelteKit-App** (`src/`, `package.json`). Prüfungen: `pnpm test`, `pnpm check`, `pnpm lint`, `pnpm build`.
+- **Die SvelteKit-App** an der Wurzel (`src/`, `static/`, `package.json`). Prüfungen: `pnpm test`, `pnpm check`, `pnpm lint`, `pnpm build`. Release: `scripts/release.sh`, `.ngit/release.yaml` (siehe `docs/betrieb.md`).
+- **Der Prototyp** unter `prototyp/` (`index.html`, Nebenseiten, `*-lib.js`, `tests/` mit Deno). Er ist die Vorlage und bleibt unverändert. Prüfung: `cd prototyp && deno task test`; die Tests lesen auch `docs/` und `README.md`.
+- `static/anmeldung.html` und `static/schluessel-lib.js` sind der Anmeldeweg zum Konto anlegen (ADR-0025). Sie laufen als Rahmen ohne Verbindung nach außen und werden nicht in Svelte überführt.
+- `.woodpecker/*.yaml` und `app.yaml` nicht ändern: Wie ausgeliefert wird, entscheiden die Betreiber (`docs/betrieb.md`).
 
 Verbindlich sind die Regeln in `docs/uebergabe-umbau.md`, Abschnitt 2, und der Entwurf `docs/superpowers/specs/2026-12-18-svelte-umbau-design.md`. Die Oberfläche ist deutsch, der frühere Name der Seite steht in keinem Text.
 
@@ -12,11 +14,11 @@ Verbindlich sind die Regeln in `docs/uebergabe-umbau.md`, Abschnitt 2, und der E
 Die Nostr-Schicht ist aus edufeed-app kopiert (Kopfvermerk in jeder Datei). Bei Fehlern dort nachsehen, ob edufeed-app sie schon behoben hat.
 
 - **Nie `SimplePool` aus nostr-tools.** Abfragen laufen über `fetchEvents(relays, filters, { cache })` aus `$lib/loaders/base.js`.
-- **Eine Ansicht, eine Abfrage:** `ladeAnsicht(name, filters)` aus `$lib/stores/datenstand.svelte.js` stellt alle Filter der Ansicht in einem `REQ`, fragt binnen 60 s nicht erneut und liefert den Datenstand („live“, „Stand vom …“, leer). Die Relays sperren einen Anschluss bei vielen schnellen Anfragen für etwa eine Stunde.
+- **Eine Ansicht, eine Abfrage:** `ladeAnsicht(name, filters)` aus `$lib/stores/datenstand.svelte.js` stellt alle Filter der Ansicht in einem `REQ`, fragt binnen 60 s nicht erneut und liefert den Datenstand („live“, „Stand vom …“, leer). Die Relays sperren einen Anschluss bei vielen schnellen Anfragen für etwa eine Stunde. Rückfall ist der IndexedDB-Zwischenspeicher, kein Schnappschuss (ADR-0024).
 - **Loader, Modell, Komponente:** Loader füllen den `eventStore`, Modelle lesen nur aus ihm, Komponenten verbinden beides in einem `$effect` mit Aufräumen.
 - **Store zuerst:** Zeigen, was der `eventStore` schon hat; Ladeanzeigen nur, solange nichts da ist.
 - **Gelöschtes:** Listen über `eventStore.model(TimelineModel, …)`, nicht `eventStore.timeline(…)`, damit gelöschte Events herausfallen.
-- **Schreiben** nur auf Klick des Knopfes, der die Aktion nennt. Kein Schlüsselmaterial in `localStorage`, `sessionStorage` oder IndexedDB (ADR-0021).
+- **Schreiben** nur auf Klick des Knopfes, der die Aktion nennt. Kein Schlüsselmaterial in `localStorage`, `sessionStorage` oder IndexedDB (ADR-0021); signiert wird mit applesauce-signers (ADR-0025).
 
 ## Svelte 5
 
