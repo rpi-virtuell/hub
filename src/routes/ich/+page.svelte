@@ -177,7 +177,6 @@
     gap: 8px 16px;
     margin: 10px clamp(16px, 4vw, 40px) 0;
     padding: 14px 18px;
-    border-radius: 16px;
     background: var(--t-hub);
     border-left: 6px solid var(--c-hub);
     font-size: 15.5px;
@@ -193,6 +192,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  /* .an-btn in der Fassung rpi-virtuell: eckig */
+  .bsp-k :global(.knopf) {
+    border-radius: 0;
   }
   .beitragen {
     display: flex;
