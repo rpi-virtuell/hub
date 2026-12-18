@@ -12,6 +12,7 @@
   import Avatar from '$lib/personen/Avatar.svelte';
   import Ungueltig from '$lib/personen/Ungueltig.svelte';
   import { usePerson } from '$lib/personen/person.svelte.js';
+  import { PUBS_MAX } from '$lib/personen/logik.js';
 
   /** @type {{ npub: string }} */
   let { npub } = $props();
@@ -25,10 +26,18 @@
   const u = $derived(person.ueber);
   const titel = $derived(p ? p.name : 'Profil');
   const abschnitte = $derived([
-    { titel: 'Materialien', evs: person.materialien.slice(0, 10) },
-    { titel: 'Beiträge', evs: person.beitraege.slice(0, 10) },
-    { titel: 'Termine', evs: person.termine.slice(0, 10) }
+    { titel: 'Materialien', evs: person.materialien },
+    { titel: 'Beiträge', evs: person.beitraege },
+    { titel: 'Termine', evs: person.termine }
   ]);
+  const ERSTE = 10;
+  /** @param {unknown[]} evs */
+  const zahl = (evs) => (evs.length >= PUBS_MAX ? `${PUBS_MAX}+` : String(evs.length));
+  // Aufgeklappte Abschnitte (Titel); keine Liste zeigt alle Einträge einer Person, darum klappt das Profil auf.
+  let offen = $state(/** @type {string[]} */ ([]));
+  /** @param {string} t */
+  const umschalten = (t) =>
+    (offen = offen.includes(t) ? offen.filter((x) => x !== t) : [...offen, t]);
 
   /** Einfache Karte wie eintragKarte: Titel (sonst die Kennung d), darunter Art und Datum. @param {import('nostr-tools').Event} ev */
   function eintrag(ev) {
@@ -131,11 +140,24 @@
       {/if}
 
       {#each abschnitte as a (a.titel)}
+        {@const alle = offen.includes(a.titel)}
+        {@const mehr = a.evs.length > ERSTE}
         <section>
-          <h2>{a.titel}</h2>
+          <h2>
+            {#if mehr}
+              <button
+                type="button"
+                class="art"
+                aria-expanded={alle}
+                onclick={() => umschalten(a.titel)}>{a.titel} <span>· {zahl(a.evs)}</span></button
+              >
+            {:else}
+              {a.titel}{#if a.evs.length}&nbsp;<span>· {zahl(a.evs)}</span>{/if}
+            {/if}
+          </h2>
           {#if a.evs.length}
             <div class="pubs">
-              {#each a.evs as ev (ev.id)}
+              {#each alle ? a.evs : a.evs.slice(0, ERSTE) as ev (ev.id)}
                 {@const x = eintrag(ev)}
                 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href kommt schon aus resolve() -->
                 <a class="eintrag" href={x.href}>
@@ -145,6 +167,13 @@
                 </a>
               {/each}
             </div>
+            {#if mehr}
+              <p class="mehr">
+                <Knopf variante="leise" ding="personen" onclick={() => umschalten(a.titel)}
+                  >{alle ? 'Weniger zeigen' : `Alle zeigen (${zahl(a.evs)})`}</Knopf
+                >
+              </p>
+            {/if}
           {:else}
             <p class="leer">noch nichts veröffentlicht</p>
           {/if}
@@ -245,6 +274,24 @@
   .zeile a:focus-visible {
     outline: 3px solid var(--ink);
     outline-offset: 2px;
+  }
+  h2 span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .art {
+    all: unset;
+    cursor: pointer;
+  }
+  .art:hover {
+    text-decoration: underline;
+  }
+  .art:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .mehr {
+    margin: 12px 0 0;
   }
   .pubs {
     display: grid;

@@ -28,9 +28,13 @@ export function communitiesAus(ev, namen) {
   return { comms, weitere };
 }
 
+/** Höchstzahl je Art auf der Profilseite; wer sie erreicht, hat womöglich mehr. */
+export const PUBS_MAX = 100;
+
 /** Die eine Abfrage der Profilseite (auch für die Kontakt-Voransicht). @param {string} hex */
 export const personFilter = (hex) => [
-  { kinds: [30142, 30023, 31923], authors: [hex], limit: 30 },
+  // je Art ein eigenes limit, damit viele Termine die Materialien nicht verdrängen; das Profil zeigt alle
+  ...[30142, 30023, 31923].map((k) => ({ kinds: [k], authors: [hex], limit: PUBS_MAX })),
   { kinds: [0], authors: [FO_HEX], limit: 1 }, // Gesundheitsblick: belegt eine Relay-Antwort
   { kinds: [0, 10015], authors: [hex], limit: 4 },
   { kinds: [30000], authors: [hex], '#d': ['communities'], limit: 1 }

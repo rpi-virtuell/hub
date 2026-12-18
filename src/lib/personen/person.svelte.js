@@ -39,7 +39,7 @@ export function usePerson(getHex, { name = 'person', mehr = () => [] } = {}) {
   const pubs = (kind) =>
     useTimeline(() => {
       const hex = getHex();
-      return hex ? [{ kinds: [kind], authors: [hex], limit: 10 }] : null;
+      return hex ? [{ kinds: [kind], authors: [hex] }] : null;
     });
   const materialien = pubs(30142);
   const beitraege = pubs(30023);
