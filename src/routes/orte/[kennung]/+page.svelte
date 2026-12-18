@@ -37,7 +37,7 @@
   <p class="ort-zeile" role="status">
     <span>Du bist bei <b>{ort.name}</b></span>
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- dieselbe Seite wie im Rahmen, nach außen -->
-    <a href={sichereUrl(ziel)} target="_blank" rel="noopener noreferrer">in neuem Tab öffnen</a>
+    <a href={sichereUrl(ziel)} target="_blank" rel="noopener noreferrer">Zur Quelle ›</a>
   </p>
 {:else if !ort}
   <Seite titel="Diesen Ort gibt es hier nicht">
