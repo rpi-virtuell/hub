@@ -5,7 +5,8 @@
   import { GRUPPEN_RELAY } from '$lib/config/relays.js';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
   import { useProfileMap, useTimeline } from '$lib/stores/timeline.svelte.js';
-  import { GESPRAECH_FILTER, gespraechLesen, zeitRelativ } from './logik.js';
+  import Avatar from './Avatar.svelte';
+  import { GESPRAECH_FILTER, gespraechLesen, gespraechText, zeitRelativ } from './logik.js';
 
   const ansicht = ladeAnsicht('gespraech', GESPRAECH_FILTER, { relays: [GRUPPEN_RELAY] });
   $effect(() => ansicht.start());
@@ -47,14 +48,22 @@
   {#if zeilen.length}
     <ul class="liste">
       {#each zeilen as c (c.id)}
+        {@const p = profile().get(c.pk)}
+        {@const text = gespraechText(c.text)}
         <li>
-          <span class="zeit">{zeitRelativ(c.zeit)}</span>
-          <span
-            >{@render wer(c.pk)}
-            {c.thema ? 'eröffnet' : 'schreibt'} im Kanal „{c.gruppe}“{c.thema
-              ? ' ein Thema'
-              : ''}{c.text ? `: „${c.text}“` : ''}</span
-          >
+          <span class="bild">
+            {#if p}<Avatar profil={p} klein />{:else}<span class="leer" aria-hidden="true"
+              ></span>{/if}
+          </span>
+          <div class="inhalt">
+            <p class="kopf">
+              <span class="name">{@render wer(c.pk)}</span>
+              <span class="kanal">#{c.gruppe}</span>
+              {#if c.thema}<span class="marke">neues Thema</span>{/if}
+              <time class="zeit">{zeitRelativ(c.zeit)}</time>
+            </p>
+            {#if text}<p class="text">{text}</p>{/if}
+          </div>
         </li>
       {/each}
     </ul>
@@ -119,18 +128,69 @@
   .liste li {
     display: flex;
     gap: 12px;
-    align-items: baseline;
-    padding: 8px 10px;
+    align-items: flex-start;
+    padding: 10px 4px;
     border-bottom: 1px solid var(--line);
-    font-size: 15px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
   }
-  .zeit {
-    flex: 0 0 auto;
-    min-width: 6.5em;
+  .liste li:last-child {
+    border-bottom: 0;
+  }
+  .bild {
+    flex: none;
+    width: 32px;
+  }
+  .leer {
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--nt-personen);
+  }
+  .inhalt {
+    min-width: 0;
+    flex: 1;
+  }
+  .kopf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    align-items: baseline;
+    margin: 0;
     font-size: 13px;
     color: var(--muted);
+  }
+  .name {
+    font-size: 14px;
+  }
+  .name :global(a) {
+    text-decoration: none;
+  }
+  .name :global(a:hover) {
+    text-decoration: underline;
+  }
+  .kanal {
+    overflow-wrap: anywhere;
+  }
+  .marke {
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--nt-personen);
+    color: var(--nx-personen);
+  }
+  .zeit {
+    margin-left: auto;
+  }
+  .text {
+    margin: 2px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   a {
     font-weight: 600;
