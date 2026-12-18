@@ -1,0 +1,43 @@
+/* Gestaltungsvariablen aus dem Prototyp (index.html, :root; ADR-0001).
+   c = Farbe für Flächen, Balken, Ränder; x = dunkle Fassung für Schrift (4,5:1 auf paper, card und eigener Fläche); t = helle Fläche. */
+:root {
+  --c-hub: #0073aa;
+  --x-hub: #005a87;
+  --t-hub: #e3f1f8;
+
+  --n-material: #85992c;
+  --n-termine: #dab000;
+  --n-news: #f1693e;
+  --n-communities: #b549f0;
+  --n-personen: #af4112;
+
+  --nx-material: #4e5b13;
+  --nx-termine: #6b5600;
+  --nx-news: #a63a14;
+  --nx-communities: #7a1fb5;
+  --nx-personen: #8f330b;
+
+  --nt-material: #eef1dd;
+  --nt-termine: #faf1cc;
+  --nt-news: #fde6dd;
+  --nt-communities: #f1e0fc;
+  --nt-personen: #f7e3da;
+
+  --ink: #1d1d1b;
+  --muted: #5f5e5a;
+  --line: #e7e4dc;
+  --paper: #fbfaf7;
+  --card: #ffffff;
+
+  /* Lizenzpillen: Fläche plus Schrift */
+  --lic-offen: #ddf1e3;
+  --lic-offen-x: #14532d;
+  --lic-geschuetzt: #e9e8e4;
+  --lic-geschuetzt-x: #44433f;
+  --lic-unbekannt: #fbefc9;
+  --lic-unbekannt-x: #6b4a00;
+
+  --font-titel: 'Space Grotesk', system-ui, sans-serif;
+  --font-text: 'Barlow', system-ui, sans-serif;
+  --font-schmal: 'Barlow Condensed', system-ui, sans-serif;
+}

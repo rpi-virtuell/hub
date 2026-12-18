@@ -1,0 +1,18 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: 1.5;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-titel);
+  line-height: 1.2;
+}
