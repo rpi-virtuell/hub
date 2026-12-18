@@ -1,6 +1,6 @@
 // Der eine Sendeweg und die Listen-Regel (docs/daten.md, „Sendeweg“ und „Listen-Regel“).
 // Gesendet wird nur auf Klick des Knopfes, der die Aktion nennt; „nur ansehen“ hat keinen Signer.
-import { lastValueFrom, toArray } from 'rxjs';
+import { lastValueFrom, takeWhile, timeout, toArray } from 'rxjs';
 import { RELAYS } from '$lib/config/relays.js';
 import { eventStore, pool } from '$lib/stores/nostr-infrastructure.svelte.js';
 import { ich, signer } from '$lib/stores/ich.svelte.js';
@@ -64,16 +64,26 @@ export async function frischHolen(filter) {
   try {
     antworten = await Promise.all(
       RELAYS.map((url) =>
+        // req statt request: request endet auch bei einem stillen CLOSE ohne Fehler, als wäre nichts da.
         lastValueFrom(
-          pool.relay(url).request(filter, { timeout: RELAY_MS, reconnect: 0 }).pipe(toArray())
+          pool
+            .relay(url)
+            .req(filter)
+            .pipe(
+              takeWhile((m) => m.type !== 'EOSE' && m.type !== 'CLOSED', true),
+              timeout(RELAY_MS),
+              toArray()
+            )
         )
       )
     );
   } catch {
-    throw new Error('Nicht alle Relays haben geantwortet; nichts gesendet.');
+    antworten = null;
   }
+  if (!antworten || antworten.some((l) => l.at(-1)?.type !== 'EOSE'))
+    throw new Error('Nicht alle Relays haben geantwortet; nichts gesendet.');
   // Der eventStore prüft die Signatur und hält je Adresse die neueste Fassung, auch die gesendete.
-  for (const e of antworten.flat()) eventStore.add(e);
+  for (const l of antworten) for (const m of l) if (m.type === 'EVENT') eventStore.add(m.event);
 }
 
 /**

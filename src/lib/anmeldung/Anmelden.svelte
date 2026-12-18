@@ -34,6 +34,10 @@
   const erweiterung = $derived(
     anmeldeDialog.offen && typeof window !== 'undefined' && !!(/** @type {any} */ (window).nostr)
   );
+  // Geschlossen: Eingetipptes vergessen, auch nach einem gescheiterten Versuch.
+  $effect(() => {
+    if (!anmeldeDialog.offen) schluessel = passwort = bunker = '';
+  });
   const geschuetzt = $derived(schluessel.trim().startsWith('ncryptsec1'));
 
   /** Ein Anmeldeweg: Fehler zeigen, sonst Dialog zu, Rahmen weg, Eingaben vergessen. @param {() => unknown} tun */
@@ -95,7 +99,7 @@
   function nachricht(e) {
     const d = e.data;
     if (!rahmen || e.source !== rahmen.contentWindow || e.origin !== location.origin) return;
-    if (!d || d.relihub !== 'anmeldung') return;
+    if (!d || d.relihub !== 'anmeldung' || laeuft) return;
     if (d.was === 'fertig')
       versuche(() => anmeldenMitSchluessel(d.eingabe)).then(async (ok) => {
         if (!ok) return;

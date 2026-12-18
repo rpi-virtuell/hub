@@ -1,5 +1,6 @@
 // Gemeinsames der Aktionen (docs/daten.md „Anmeldung und Schreiben“; index.html: listeSchreiben, aktion).
 import { istHex64, tagWert } from '$lib/helpers/tags.js';
+import { ich } from '$lib/stores/ich.svelte.js';
 import { listeErgaenzen, listeFrischHolen, senden } from '$lib/stores/senden.js';
 
 /** @typedef {import('$lib/stores/senden.js').Vorlage} Vorlage */
@@ -46,6 +47,7 @@ let reihe = Promise.resolve();
 
 /** @param {Parameters<typeof listeSchreiben>[0]} a */
 async function listeSchreibenJetzt(a) {
+  const wer = ich()?.hex;
   const alt = await listeFrischHolen(a.kind, a.d);
   const start = alt ?? a.basis;
   let neu = start;
@@ -55,5 +57,7 @@ async function listeSchreibenJetzt(a) {
   neu = { ...neu, created_at: (alt?.created_at ?? 0) + 1 };
   const text = a.frage(alt);
   if (text && !(await a.fragen(text))) return '';
+  // Wer zwischendurch das Konto gewechselt hat, schriebe sonst die Liste des anderen über die eigene.
+  if (ich()?.hex !== wer) throw new Error('Das Konto hat gewechselt; bitte noch einmal.');
   return meldung(a.erfolg, await senden(neu));
 }

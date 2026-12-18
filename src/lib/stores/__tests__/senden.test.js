@@ -22,7 +22,18 @@ vi.mock('$lib/stores/nostr-infrastructure.svelte.js', async (orig) => {
         request: () =>
           antwort[url] instanceof Error
             ? throwError(() => antwort[url])
-            : of(...(antwort[url] ?? []))
+            : of(...(antwort[url] ?? [])),
+        // REQ-Nachrichten wie applesauce: EVENT…, dann EOSE; `still` endet ohne EOSE (stilles CLOSE)
+        req: () => {
+          const a = antwort[url];
+          if (a instanceof Error) return throwError(() => a);
+          const ev = (/** @type {any[]} */ l) =>
+            l.map((event) => ({ type: 'EVENT', from: url, id: 'x', event }));
+          if (a?.still) return of(...ev(a.still));
+          if (a?.closed)
+            return of({ type: 'CLOSED', from: url, id: 'x', reason: 'too many subscriptions' });
+          return of(...ev(a ?? []), { type: 'EOSE', from: url, id: 'x' });
+        }
       })
     }
   };
@@ -115,5 +126,16 @@ describe('Listen-Regel', () => {
       tags: [['p', hex]],
       content: ''
     });
+  });
+});
+
+describe('frischHolen verlangt EOSE von jedem Relay', () => {
+  it('ein Relay, das ohne EOSE endet, gilt nicht als Antwort', async () => {
+    antwort = { [r1]: [], [r2]: [], [r3]: { still: [] } };
+    await expect(listeFrischHolen(30000, 'communities')).rejects.toThrow('nichts gesendet');
+  });
+  it('ein CLOSED ohne Präfix gilt nicht als Antwort', async () => {
+    antwort = { [r1]: [], [r2]: [], [r3]: { closed: true } };
+    await expect(listeFrischHolen(30000, 'communities')).rejects.toThrow('nichts gesendet');
   });
 });

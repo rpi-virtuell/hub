@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 /** @type {any} */
 let relayListe = null;
+let konto = 'a'.repeat(64);
+vi.mock('$lib/stores/ich.svelte.js', () => ({ ich: () => ({ hex: konto }) }));
 vi.mock('$lib/stores/senden.js', async (orig) => {
   const echt = /** @type {any} */ (await orig());
   return {
@@ -21,16 +23,16 @@ vi.mock('$lib/stores/senden.js', async (orig) => {
 
 const { listeSchreiben } = await import('../liste.js');
 
-/** @param {string} hex */
-const folgen = (hex) =>
+/** @param {string} hex @param {(t: string) => Promise<boolean>} [fragen] */
+const folgen = (hex, fragen = async () => true) =>
   listeSchreiben({
     kind: 3,
     tags: [['p', hex]],
     basis: { kind: 3, tags: [], content: '' },
-    frage: () => '',
+    frage: () => 'Wirklich?',
     schon: 'schon',
     erfolg: 'ok',
-    fragen: async () => true
+    fragen
   });
 
 describe('Listen-Regel unter gleichzeitigen Klicks', () => {
@@ -41,5 +43,15 @@ describe('Listen-Regel unter gleichzeitigen Klicks', () => {
       .filter((/** @type {string[]} */ t) => t[0] === 'p')
       .map((/** @type {string[]} */ t) => t[1]);
     expect(p).toEqual(['a'.repeat(64), 'b'.repeat(64)]);
+  });
+  it('wechselt das Konto während der Rückfrage, wird nichts gesendet', async () => {
+    relayListe = null;
+    const wechsel = async () => {
+      konto = 'c'.repeat(64);
+      return true;
+    };
+    await expect(folgen('d'.repeat(64), wechsel)).rejects.toThrow('Konto hat gewechselt');
+    expect(relayListe).toBeNull();
+    konto = 'a'.repeat(64);
   });
 });
