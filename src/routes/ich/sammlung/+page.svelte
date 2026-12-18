@@ -138,6 +138,7 @@
 <Seite
   titel="Sammlung"
   ding="material"
+  titelart="farbig"
   stand={ansicht?.stand}
   erneut={ansicht?.start}
   zahl={alle.length

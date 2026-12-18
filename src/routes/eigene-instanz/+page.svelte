@@ -98,6 +98,7 @@
 
 <Seite
   titel="Eigene Instanz"
+  titelart="schlicht"
   leit="Schneide diese Seite auf deine Community zu, prüfe die Vorschau und nimm den Schnipsel mit auf deine Seite."
 >
   <form class="wahl" onsubmit={uebernehmen}>

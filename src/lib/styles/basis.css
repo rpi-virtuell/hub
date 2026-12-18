@@ -8,6 +8,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
+  font-size: 17px;
   line-height: 1.5;
 }
 h1,

@@ -53,9 +53,10 @@
   stand={ansicht?.stand}
   erneut={ansicht?.start}
 >
-  <p class="zurueck"><a href={resolve('/news')}>‹ Alle News</a></p>
-  {#if ev}
-    <article>
+  {#snippet vor()}
+    <!-- wie im Prototyp (nw-lesen): Rückweg und Absender über dem Titel -->
+    <p class="zurueck"><a href={resolve('/news')}>‹ Alle News</a></p>
+    {#if ev}
       <p class="meta">
         <a
           href={absenderCommunity
@@ -64,6 +65,10 @@
         >
         · {datumLang(newsZeit(ev))}
       </p>
+    {/if}
+  {/snippet}
+  {#if ev}
+    <article>
       {#if bild}<img class="kopfbild" src={bild} alt="" />{/if}
       <!-- mdSeite maskiert zuerst und lässt nur http(s)-Adressen durch -->
       <!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -83,6 +88,7 @@
 <style>
   .zurueck {
     margin: 0 0 12px;
+    padding-top: 6px;
   }
   .zurueck a {
     color: var(--nx-news);
@@ -99,18 +105,18 @@
     overflow-wrap: anywhere;
   }
   .meta {
+    margin: 16px 0 20px;
     font-size: 14px;
     font-weight: 600;
     color: var(--nx-news);
   }
-  article a {
+  .meta a {
     color: var(--nx-news);
-    font-weight: 600;
   }
   article :global(a) {
     color: var(--nx-news);
   }
-  article a:focus-visible,
+  .meta a:focus-visible,
   article :global(a:focus-visible) {
     outline: 3px solid var(--ink);
     outline-offset: 2px;

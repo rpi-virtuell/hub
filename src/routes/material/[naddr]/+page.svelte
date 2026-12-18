@@ -91,10 +91,13 @@
 <Seite
   titel={m ? m.titel : laedt ? 'Material' : 'Material nicht gefunden'}
   ding="material"
+  tun
   stand={ansicht?.stand}
   erneut={ansicht?.start}
 >
-  <p class="zurueck"><a href={resolve('/material')}>‹ Alles Material</a></p>
+  {#snippet vor()}
+    <p class="zurueck"><a href={resolve('/material')}>‹ Alles Material</a></p>
+  {/snippet}
   {#if ev && m}
     <div class="detail">
       {#if m.bild}<img class="bild" src={m.bild} alt="" loading="lazy" />{/if}
@@ -176,8 +179,10 @@
 </Seite>
 
 <style>
+  /* wie .mp-zurueck über dem Titel im Prototyp */
   .zurueck {
-    margin: 0 0 14px;
+    margin: 0 0 24px;
+    padding-top: 12px;
   }
   .zurueck a {
     color: var(--nx-material);
