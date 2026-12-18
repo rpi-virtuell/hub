@@ -166,8 +166,7 @@
       art: `${gf.BLATT_NAME[gf.blattVon(wahl)]} · ${gf.kurzangabe(k, wahl)}`,
       name: gf.name(k, wahl),
       satz: gf.satz(k, wahl) || gf.zahlen(k, wahl).join(' · ') || 'Noch keine Verbindungen',
-      // Detailrouten entstehen in anderen Teilen der Phase 2; resolve() kennt sie hier noch nicht.
-      href: pfad ? resolve(/** @type {'/'} */ (pfad)) : ''
+      href: pfad ? resolve(pfad) : ''
     };
   });
   const kanten = $derived([...g.kanten.values()].reduce((a, s) => a + s.size, 0) / 2);

@@ -36,13 +36,8 @@
   const profil = useProfile(() => adr?.pk);
   const name = $derived(adr ? absenderName(adr.pk, profil()) : '');
   // Ein Community-Schlüssel führt zur Community, jeder andere zur Person
-  const absenderHref = $derived(
-    adr
-      ? CO_SCHLUESSEL.some((c) => c.hex === adr.pk)
-        ? `/communities/${npubFuer(adr.pk)}`
-        : `/personen/${npubFuer(adr.pk)}`
-      : ''
-  );
+  const absenderCommunity = $derived(!!adr && CO_SCHLUESSEL.some((c) => c.hex === adr.pk));
+  const absenderNpub = $derived(adr ? npubFuer(adr.pk) : '');
   const bild = $derived(ev ? sichereUrl(tagWert(ev, 'image')) : '');
   const laedt = $derived(!ev && !!adr && (!ansicht || ansicht.stand.art === 'laedt'));
 </script>
@@ -61,10 +56,14 @@
   {#if ev}
     <article>
       <p class="meta">
-        <a href={resolve(/** @type {'/'} */ (absenderHref))}>{name || 'Zur Person'}</a>
+        <a
+          href={absenderCommunity
+            ? resolve('/communities/[npub]', { npub: absenderNpub })
+            : resolve('/personen/[npub]', { npub: absenderNpub })}>{name || 'Zur Person'}</a
+        >
         · {datumKurz(newsZeit(ev))}
         {#each communitiesVon(ev) as c (c.id)}
-          · <a href={resolve(/** @type {'/'} */ (`/communities/${c.npub}`))}>{c.name}</a>
+          · <a href={resolve('/communities/[npub]', { npub: c.npub })}>{c.name}</a>
         {/each}
       </p>
       {#if bild}<img class="kopfbild" src={bild} alt="" />{/if}

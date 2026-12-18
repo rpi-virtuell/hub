@@ -81,7 +81,7 @@
         <h2>Communities</h2>
         <p class="zeile" style:--c="var(--nt-communities)" style:--t="var(--nx-communities)">
           {#each person.comms as c (c.hex)}
-            <a href={resolve(/** @type {'/'} */ (`/communities/${c.npub}`))}>{c.name}</a>
+            <a href={resolve('/communities/[npub]', { npub: c.npub })}>{c.name}</a>
           {/each}
           {#if person.weitere}<i>und {person.weitere} weitere</i>{/if}
         </p>

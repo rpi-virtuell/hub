@@ -14,7 +14,7 @@
   let bildFehlt = $state(false);
 </script>
 
-<!-- Die Detailrouten entstehen in Phase 2; resolve() kennt sie erst dann, daher der Typ '/' -->
+<!-- href kommt als Prop: ein Pfad dieser App, der Typ '/' nur für resolve() -->
 <a
   class="karte"
   href={resolve(/** @type {'/'} */ (href))}

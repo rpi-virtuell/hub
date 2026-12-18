@@ -26,18 +26,15 @@
 
   let { children } = $props();
 
-  // Die Seiten der Dinge entstehen in anderen Teilen der Phase 2; resolve() kennt sie hier noch nicht.
-  const pfad = (/** @type {string} */ p) => resolve(/** @type {'/'} */ (p));
-
   // Zweiter Weg jedes Streifens braucht die Anmeldung (Phase 3): bis dahin ohne Ziel, also grau.
   const streifen = STREIFEN.map((ding) => {
     const d = /** @type {(typeof DINGE)[number]} */ (DINGE.find((x) => x.ding === ding));
     return {
       ding,
       name: d.name,
-      href: pfad(d.pfad),
+      href: resolve(d.pfad),
       wege: [
-        { wort: d.raus[0], label: d.raus[1], href: pfad(d.pfad) },
+        { wort: d.raus[0], label: d.raus[1], href: resolve(d.pfad) },
         { wort: d.rein[0], label: d.rein[1] }
       ]
     };
@@ -45,7 +42,7 @@
   const orte = ORTE.map((o) => ({
     id: o.id,
     label: o.name,
-    href: pfad(ortPfad(o)),
+    href: resolve(ortPfad(o)),
     hinweis: o.ohne ? 'noch ohne Inhalte im Datenraum' : undefined
   }));
 

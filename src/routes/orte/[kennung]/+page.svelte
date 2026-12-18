@@ -14,8 +14,6 @@
   const bringt = $derived(
     (ort?.bringt || []).map((d) => DINGE.find((x) => x.ding === d)?.name).filter(Boolean)
   );
-  // Die Seiten der Communities entstehen in anderen Teilen der Phase 2; resolve() kennt sie hier noch nicht.
-  const pfad = (/** @type {string} */ p) => resolve(/** @type {'/'} */ (p));
 </script>
 
 <svelte:head><title>{ort?.name || 'Ort'} · rpi-virtuell</title></svelte:head>
@@ -32,10 +30,12 @@
   >
     <div class="zeile">
       {#if ort.app}
-        <Knopf href={pfad(ort.app)}>Zu {ort.name}</Knopf>
+        <Knopf href={resolve(ort.app)}>Zu {ort.name}</Knopf>
       {/if}
       {#if ort.npub}
-        <Knopf href={pfad(`/communities/${ort.npub}`)} variante="rand">Im Netzwerk ansehen</Knopf>
+        <Knopf href={resolve('/communities/[npub]', { npub: ort.npub })} variante="rand"
+          >Im Netzwerk ansehen</Knopf
+        >
       {/if}
       {#if ort.web}<ZurQuelle href={ziel || ort.web} />{/if}
     </div>

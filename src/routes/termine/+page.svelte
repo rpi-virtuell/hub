@@ -142,10 +142,7 @@
         >
         <div>
           <h3>
-            <!-- die Detailroute kennt resolve() erst mit allen Routen der Phase 2 -->
-            <a href={resolve(/** @type {'/'} */ (`/termine/${t.naddr}`))}
-              >{t.titel || 'ohne Titel'}</a
-            >
+            <a href={resolve('/termine/[naddr]', { naddr: t.naddr })}>{t.titel || 'ohne Titel'}</a>
           </h3>
           <p class="meta">
             {t.absender}<span class="pille {logik}">{logik === 'labor' ? 'Labor' : 'Institut'}</span

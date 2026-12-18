@@ -58,8 +58,8 @@
 
   /** @param {Event & { currentTarget: HTMLSelectElement }} e */
   function waehle(e) {
-    const ziel = mitZuschnitt('/aktivitaeten', e.currentTarget.value);
-    goto(resolve(/** @type {'/'} */ (ziel)), {
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus Suchteil
+    goto(mitZuschnitt(resolve('/aktivitaeten'), e.currentTarget.value), {
       replaceState: true,
       keepFocus: true,
       noScroll: true
@@ -132,8 +132,7 @@
           <span class="zeit">{zeitRelativ(a.zeit)}</span>
           <span class="satz">
             {#each a.teile as t, i (i)}
-              <!-- Pfade dieser App; resolve() kennt die Routen der Phase 2 noch nicht, daher der Typ '/' -->
-              {#if t.href}<a href={resolve(/** @type {'/'} */ (t.href))}>{t.t}</a>{:else}{t.t}{/if}
+              {#if t.href}<a href={resolve(t.href)}>{t.t}</a>{:else}{t.t}{/if}
             {/each}
             {#if a.zitat}<q>{a.zitat}</q>{/if}
           </span>

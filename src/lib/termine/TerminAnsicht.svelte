@@ -72,8 +72,7 @@
       {#if wer}
         <p class="leise">
           Eingetragen von
-          <!-- die Personenroute kennt resolve() erst mit allen Routen der Phase 2 -->
-          <a href={resolve(/** @type {'/'} */ (`/personen/${npubFuer(ev.pubkey)}`))}>{wer}</a>
+          <a href={resolve('/personen/[npub]', { npub: npubFuer(ev.pubkey) })}>{wer}</a>
         </p>
       {/if}
       <p class="leise">

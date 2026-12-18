@@ -6,7 +6,7 @@ import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
 
 /**
  * Die fünf Blätter, Material oben, dann im Uhrzeigersinn. `raus` geht immer, `rein` braucht die Anmeldung.
- * @type {{ ding: Ding, name: string, pfad: string, satz: string, raus: [string, string], rein: [string, string] }[]}
+ * @type {{ ding: Ding, name: string, pfad: import('$app/types').Pathname, satz: string, raus: [string, string], rein: [string, string] }[]}
  */
 export const DINGE = [
   {
@@ -67,7 +67,7 @@ const npub = (id) => CO_SCHLUESSEL.find((c) => c.id === id)?.npub || '';
  * `wege`: Navigationspunkte der eigenen Seite je Weg (`<ding>.<weg>`), nur https. `npub`: Raum der Community in
  * dieser App. `ohne`: noch kein Schlüssel im Datenraum. `tab`: die Seite verbietet das Einbetten.
  * Die Nachbauten des Prototyps (Materialpool, relidesk, OER-Community) entfallen; der Materialpool ist `/material`.
- * @type {{ id: string, name: string, art: string[], bringt: Ding[], app?: string, web?: string, npub?: string,
+ * @type {{ id: string, name: string, art: string[], bringt: Ding[], app?: import('$app/types').Pathname, web?: string, npub?: string,
  *   wege?: Record<string, string>, ohne?: boolean, tab?: boolean }[]}
  */
 export const ORTE = [
@@ -161,7 +161,10 @@ export function wegLabel(weg) {
 /** @param {string} id */
 export const ortVon = (id) => ORTE.find((o) => o.id === id) || null;
 
-/** Ziel einer Ranke: die Seite in dieser App, sonst die Seite des Orts. @param {(typeof ORTE)[number]} o */
+/**
+ * Ziel einer Ranke: die Seite in dieser App, sonst die Seite des Orts.
+ * @param {(typeof ORTE)[number]} o @returns {import('$app/types').Pathname}
+ */
 export const ortPfad = (o) => o.app || `/orte/${o.id}`;
 
 /**

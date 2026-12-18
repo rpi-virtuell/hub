@@ -20,8 +20,7 @@
 
 {#snippet wer(/** @type {string} */ pk)}
   {@const p = profile().get(pk)}
-  {#if p}<a href={resolve(/** @type {'/'} */ (`/personen/${p.npub}`))}>{p.name}</a
-    >{:else}Jemand{/if}
+  {#if p}<a href={resolve('/personen/[npub]', { npub: p.npub })}>{p.name}</a>{:else}Jemand{/if}
 {/snippet}
 
 <section class="band" aria-labelledby="pgTitel">

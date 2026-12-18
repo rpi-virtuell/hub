@@ -32,7 +32,7 @@
 </script>
 
 {#if href && !disabled}
-  <!-- href ist ein Pfad dieser App; die Routen der Phase 2 kennt resolve() noch nicht -->
+  <!-- href kommt als Prop: ein Pfad dieser App, der Typ '/' nur für resolve() -->
   <a class="knopf {variante}" style={farben} href={resolve(/** @type {'/'} */ (href))} {onclick}
     >{@render children()}</a
   >

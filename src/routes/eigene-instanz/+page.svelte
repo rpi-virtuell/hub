@@ -14,9 +14,10 @@
   const zuschnitt = useZuschnitt();
   const z = $derived(zuschnitt());
 
-  /** @param {string} pfad */
+  /** @param {string} pfad aus mitZuschnitt(resolve(…)) */
   const gehe = (pfad) =>
-    goto(resolve(/** @type {'/'} */ (pfad)), { keepFocus: true, noScroll: true });
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus Suchteil
+    goto(pfad, { keepFocus: true, noScroll: true });
 
   let eingabe = $state('');
   let fehler = $state('');
@@ -25,7 +26,7 @@
     e.preventDefault();
     const hex = zuschnittAus(eingabe);
     fehler = hex ? '' : 'Das ist kein gültiger npub oder Schlüssel.';
-    if (hex) gehe(mitZuschnitt('/eigene-instanz', hex));
+    if (hex) gehe(mitZuschnitt(resolve('/eigene-instanz'), hex));
   }
 
   const schnipsel = $derived.by(() => {
@@ -88,7 +89,7 @@
       Community
       <select
         value={z?.hex || ''}
-        onchange={(e) => gehe(mitZuschnitt('/eigene-instanz', e.currentTarget.value))}
+        onchange={(e) => gehe(mitZuschnitt(resolve('/eigene-instanz'), e.currentTarget.value))}
       >
         <option value="">Bitte wählen</option>
         {#if z && !CO_SCHLUESSEL.some((c) => c.hex === z.hex)}

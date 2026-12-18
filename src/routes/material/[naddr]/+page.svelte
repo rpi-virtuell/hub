@@ -66,7 +66,13 @@
       : ''
   );
   const roh = $derived(ev ? JSON.stringify(ambJsonLd(ev), null, 2) : '');
-  const kriterien = `/news/${nip19.naddrEncode({ kind: 30023, pubkey: FO_HEX, identifier: 'spielregeln-qualitaetskriterien' })}`;
+  const kriterien = resolve('/news/[naddr]', {
+    naddr: nip19.naddrEncode({
+      kind: 30023,
+      pubkey: FO_HEX,
+      identifier: 'spielregeln-qualitaetskriterien'
+    })
+  });
 
   let meldung = $state('');
   /** @param {string} text @param {string} ok */
@@ -78,7 +84,7 @@
   }
   /** @param {string} param @param {string} wert */
   const sammlungHref = (param, wert) =>
-    `/ich/sammlung?${new URLSearchParams([[param, wert]]).toString()}`;
+    resolve('/ich/sammlung') + '?' + new URLSearchParams([[param, wert]]);
 </script>
 
 <Seite
@@ -98,9 +104,8 @@
           <dd>
             {#each f.werte as w (w.id)}
               {#if f.param}
-                <a class="chip" href={resolve(/** @type {'/'} */ (sammlungHref(f.param, w.label)))}
-                  >{w.label}</a
-                >
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus Suchteil -->
+                <a class="chip" href={sammlungHref(f.param, w.label)}>{w.label}</a>
               {:else}
                 <span class="chip">{w.label}</span>
               {/if}
@@ -151,7 +156,7 @@
           Nach den Qualitätskriterien geprüft.
         {:else}
           Noch nicht nach den Qualitätskriterien geprüft.
-          <a href={resolve(/** @type {'/'} */ (kriterien))}>Zu den Kriterien ›</a>
+          <a href={kriterien}>Zu den Kriterien ›</a>
         {/if}
       </p>
       <details class="roh">

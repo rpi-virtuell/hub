@@ -8,11 +8,10 @@
   import { DINGE } from '$lib/navigation/dinge.js';
   import { sucheSuchteil } from '$lib/suche/adresse.js';
 
-  // Die Seiten der Dinge entstehen in anderen Teilen der Phase 2; resolve() kennt sie hier noch nicht.
   const blaetter = DINGE.map((d) => ({
     ding: d.ding,
     label: d.name,
-    href: resolve(/** @type {'/'} */ (d.pfad))
+    href: resolve(d.pfad)
   }));
 
   let wort = $state('');

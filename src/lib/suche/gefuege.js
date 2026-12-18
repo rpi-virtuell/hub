@@ -477,7 +477,10 @@ export function kurzangabe(k, e) {
   return ev.kind === 30142 ? materialAus(ev).arten[0]?.label || 'Material' : 'Beitrag';
 }
 
-/** Seite dieser App zum Eintrag (Detailrouten aus dem Entwurf, Abschnitt 6.4); '' ohne gültigen Schlüssel. @param {Ent} e */
+/**
+ * Seite dieser App zum Eintrag (Detailrouten aus dem Entwurf, Abschnitt 6.4); '' ohne gültigen Schlüssel.
+ * @param {Ent} e @returns {import('$app/types').Pathname | ''}
+ */
 export function appPfad(e) {
   if (e.typ === 'person' || e.typ === 'community') {
     const npub = npubFuer(e.pk);

@@ -4,7 +4,7 @@ import { aTagLesen, naddrFuer, npubFuer, repostZiel } from '$lib/helpers/adresse
 import { istHex64, tagWert, tagWerte } from '$lib/helpers/tags.js';
 
 /** @typedef {import('nostr-tools').Event} NostrEvent */
-/** @typedef {{ t: string, href?: string }} Teil */
+/** @typedef {{ t: string, href?: import('$app/types').Pathname }} Teil */
 /**
  * @typedef {{ id: string, zeit: number, kind: number, pk: string, teile: Teil[], zitat: string, communities: string[] }} Aktivitaet
  */
@@ -95,9 +95,13 @@ const kurz = (t, n) => {
   return x.length > n ? x.slice(0, n).trimEnd() + '…' : x;
 };
 
-/** Pfad der Detailansicht eines Inhalts. @param {NostrEvent} ev */
+/** Pfad der Detailansicht eines Inhalts. @param {NostrEvent} ev @returns {Teil['href']} */
 const inhaltPfad = (ev) =>
-  (ev.kind === 30142 ? '/material/' : ev.kind === 30023 ? '/news/' : '/termine/') + naddrFuer(ev);
+  ev.kind === 30142
+    ? `/material/${naddrFuer(ev)}`
+    : ev.kind === 30023
+      ? `/news/${naddrFuer(ev)}`
+      : `/termine/${naddrFuer(ev)}`;
 
 /**
  * Ein Eintrag aus einem Event oder null.
@@ -122,12 +126,13 @@ export function aktivitaet(ev, bekannt, communities, name) {
     href: inhaltPfad(z)
   });
   /** @param {string} h @returns {Teil} */
-  const comm = (h) => ({ t: name(h), href: '/communities/' + npubFuer(h) });
+  const comm = (h) => ({ t: name(h), href: `/communities/${npubFuer(h)}` });
   /** @param {string[]} hs @returns {Teil[]} */
   const liste = (hs) => hs.slice(0, 3).flatMap((h, i) => (i ? [{ t: ', ' }, comm(h)] : [comm(h)]));
+  /** @type {Teil} */
   const wer = communities.has(ev.pubkey)
     ? comm(ev.pubkey)
-    : { t: name(ev.pubkey), href: '/personen/' + npubFuer(ev.pubkey) };
+    : { t: name(ev.pubkey), href: `/personen/${npubFuer(ev.pubkey)}` };
   const hs = [...new Set(tagWerte(ev, 'h').filter((h) => communities.has(h)))];
   /** @param {Teil[]} teile @param {string[]} coms @param {string} [zitat] @returns {Aktivitaet} */
   const fertig = (teile, coms, zitat = '') => ({
