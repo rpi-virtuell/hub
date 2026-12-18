@@ -1,0 +1,129 @@
+<script>
+  // Ein Beitrag als Lesefassung (index.html: nwRender mit ?b=). Store zuerst, sonst eine gezielte Abfrage.
+  import { page } from '$app/state';
+  import { resolve } from '$app/paths';
+  import { eventStore } from '$lib/stores/nostr-infrastructure.svelte.js';
+  import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
+  import { useProfile, useTimeline } from '$lib/stores/timeline.svelte.js';
+  import { naddrLesen } from '$lib/material/naddr.js';
+  import { absenderName, communitiesVon, newsZeit } from '$lib/news/news.js';
+  import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
+  import { npubFuer } from '$lib/helpers/adresse.js';
+  import { datumKurz } from '$lib/helpers/datum.js';
+  import { mdSeite } from '$lib/helpers/markdown.js';
+  import { sichereUrl } from '$lib/helpers/sichere-url.js';
+  import { tagWert } from '$lib/helpers/tags.js';
+  import Seite from '$lib/components/Seite.svelte';
+  import Knopf from '$lib/components/Knopf.svelte';
+
+  const adr = $derived(naddrLesen(page.params.naddr, 30023));
+  const filter = $derived(adr ? [{ kinds: [30023], authors: [adr.pk], '#d': [adr.d] }] : null);
+  const treffer = useTimeline(() => filter);
+  const ev = $derived(treffer()[0]);
+
+  let ansicht = $state.raw(/** @type {ReturnType<typeof ladeAnsicht> | null} */ (null));
+  $effect(() => {
+    ansicht = null;
+    if (!adr || eventStore.hasReplaceable(30023, adr.pk, adr.d)) return;
+    const a = ladeAnsicht(`beitrag:30023:${adr.pk}:${adr.d}`, [
+      { kinds: [30023], authors: [adr.pk], '#d': [adr.d], limit: 2 },
+      { kinds: [0], authors: [adr.pk], limit: 1 }
+    ]);
+    ansicht = a;
+    a.start();
+  });
+
+  const profil = useProfile(() => adr?.pk);
+  const name = $derived(adr ? absenderName(adr.pk, profil()) : '');
+  // Ein Community-Schlüssel führt zur Community, jeder andere zur Person
+  const absenderHref = $derived(
+    adr
+      ? CO_SCHLUESSEL.some((c) => c.hex === adr.pk)
+        ? `/communities/${npubFuer(adr.pk)}`
+        : `/personen/${npubFuer(adr.pk)}`
+      : ''
+  );
+  const bild = $derived(ev ? sichereUrl(tagWert(ev, 'image')) : '');
+  const laedt = $derived(!ev && !!adr && (!ansicht || ansicht.stand.art === 'laedt'));
+</script>
+
+<Seite
+  titel={ev
+    ? tagWert(ev, 'title') || tagWert(ev, 'd')
+    : laedt
+      ? 'Beitrag'
+      : 'Beitrag nicht gefunden'}
+  ding="news"
+  stand={ansicht?.stand}
+  erneut={ansicht?.start}
+>
+  <p class="zurueck"><Knopf variante="leise" ding="news" href="/news">‹ Alle News</Knopf></p>
+  {#if ev}
+    <article>
+      <p class="meta">
+        <a href={resolve(/** @type {'/'} */ (absenderHref))}>{name || 'Zur Person'}</a>
+        · {datumKurz(newsZeit(ev))}
+        {#each communitiesVon(ev) as c (c.id)}
+          · <a href={resolve(/** @type {'/'} */ (`/communities/${c.npub}`))}>{c.name}</a>
+        {/each}
+      </p>
+      {#if bild}<img class="kopfbild" src={bild} alt="" />{/if}
+      <!-- mdSeite maskiert zuerst und lässt nur http(s)-Adressen durch -->
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+      {@html mdSeite(ev.content)}
+    </article>
+  {:else if laedt}
+    <p class="leer">Der Beitrag wird geladen …</p>
+  {:else}
+    <p class="leer">
+      {adr
+        ? 'Diesen Beitrag gibt es nicht, oder die Relays antworten gerade nicht.'
+        : 'Diese Adresse führt zu keinem Beitrag.'}
+    </p>
+  {/if}
+</Seite>
+
+<style>
+  .zurueck {
+    margin: 0 0 12px;
+  }
+  article {
+    max-width: 760px;
+    font-size: 17.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .meta {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--nx-news);
+  }
+  article a {
+    color: var(--nx-news);
+    font-weight: 600;
+  }
+  article :global(a) {
+    color: var(--nx-news);
+  }
+  article a:focus-visible,
+  article :global(a:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .kopfbild {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    margin: 0 0 18px;
+    border-radius: 14px;
+  }
+  article :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 14px;
+  }
+  .leer {
+    color: var(--muted);
+  }
+</style>
