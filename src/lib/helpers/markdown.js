@@ -1,6 +1,7 @@
 // Aus index.html (mdSeite). Sicherheitsregel in docs/daten.md: Inhalte vom Relay sind fremder Text.
 // Jede Zeile wird zuerst maskiert, erst danach entsteht Auszeichnung; href und src nur über sichereUrl.
 import { sichereUrl } from './sichere-url.js';
+import { darstellung, nostrTeil, webTeil, zerlege } from './inhalt.js';
 
 /** @param {string} s */
 const esc = (s) =>
@@ -19,29 +20,39 @@ const esc = (s) =>
 /**
  * Markdown der Seiten und Beiträge als HTML: Überschriften eine Stufe tiefer, Absätze, Listen,
  * Zitate, Fett, Kursiv, Code, Trennlinie. Keine Tabellen, rohes HTML bleibt maskiert.
- * Die einzige Quelle für `{@html}`.
+ * Die einzige Quelle für `{@html}`. Freie Adressen und Nostr-Verweise werden kurze Links wie in
+ * `Inhalt.svelte` (helpers/inhalt.js); `finde` liefert das aufgelöste Event eines Verweises.
  * @param {unknown} src
+ * @param {(v: import('./inhalt.js').NostrTeil) => import('nostr-tools').Event | undefined} [finde]
  * @returns {string}
  */
-export function mdSeite(src) {
+export function mdSeite(src, finde) {
   if (!src) return '';
   /** @type {string[]} */
   const teile = []; // Bilder als Platzhalter, damit die Link-Regel sie nicht erfasst
-  /** Maskierte Adresse aus dem Text zurück in Klartext, dann geprüft und einmal maskiert. @param {string} u */
-  const adresse = (u) =>
-    sichereUrl(
-      u.replace(
-        /&(amp|lt|gt|quot|#39);/g,
-        (_m, e) =>
-          /** @type {Record<string, string>} */ ({
-            amp: '&',
-            lt: '<',
-            gt: '>',
-            quot: '"',
-            '#39': "'"
-          })[e]
-      )
+  /** Maskierter Text zurück in Klartext; Adressen werden danach geprüft und einmal maskiert. */
+  const unesc = (/** @type {string} */ u) =>
+    u.replace(
+      /&(amp|lt|gt|quot|#39);/g,
+      (_m, e) =>
+        /** @type {Record<string, string>} */ ({
+          amp: '&',
+          lt: '<',
+          gt: '>',
+          quot: '"',
+          '#39': "'"
+        })[e]
     );
+  const adresse = (/** @type {string} */ u) => sichereUrl(unesc(u));
+  /** Link aus einer Darstellung (inhalt.js); Text und Adresse maskiert. @param {import('./inhalt.js').Darstellung} d @param {string} [text] */
+  const verweis = (d, text = esc(d.text)) => {
+    const cls = `verweis${d.ding ? ' v-' + d.ding : ''}`;
+    if (!d.href) return `<span class="${cls}">${text}</span>`;
+    const ext = d.extern
+      ? ` target="_blank" rel="noopener noreferrer nofollow" title="${esc(d.titel ?? '')}"`
+      : '';
+    return `<a href="${esc(d.href)}" class="${cls}"${ext}>${text}</a>`;
+  };
   /** @param {string} t */
   const format = (t) =>
     t
@@ -67,12 +78,20 @@ export function mdSeite(src) {
     });
     t = t.replace(/\[([^\]\n]{1,300})\]\(([^)\s]{1,2000})\)/g, (_m, text, u) => {
       const ok = adresse(u);
-      return ok
-        ? platz(
-            `<a href="${esc(ok)}" target="_blank" rel="noopener noreferrer">${format(text)}</a>`
-          )
-        : text;
+      const teil = ok ? webTeil(ok) : nostrTeil(unesc(u));
+      if (!teil) return text;
+      const d = darstellung(teil, teil.art === 'nostr' ? finde?.(teil) : undefined);
+      // eine Adresse als Linktext wird zur kurzen Bezeichnung
+      return platz(verweis(d, /^https?:\/\//i.test(text) ? undefined : format(text)));
     });
+    // freie Adressen und nostr:-Verweise: zurück in Klartext, zerlegen, Text wieder maskiert
+    t = zerlege(unesc(t))
+      .map((x) =>
+        x.art === 'text'
+          ? esc(x.text)
+          : platz(verweis(darstellung(x, x.art === 'nostr' ? finde?.(x) : undefined)))
+      )
+      .join('');
     return format(t).replace(/\uE000(\d+)\uE000/g, (_m, i) => teile[+i] ?? '');
   };
   /** @type {string[]} */

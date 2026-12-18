@@ -19,7 +19,7 @@ describe('mdSeite', () => {
     expect(out).toMatch(/<blockquote>Zitat<\/blockquote>/);
   });
   it('sicherer Link, unsicherer wird Text', () => {
-    expect(out).toMatch(/<a href="https:\/\/oer\.community\/x"[^>]*rel="noopener noreferrer"/);
+    expect(out).toMatch(/<a href="https:\/\/oer\.community\/x"[^>]*rel="noopener noreferrer nofollow"/);
     expect(out).not.toMatch(/javascript:/);
     expect(out).toMatch(/böse/);
   });
@@ -33,7 +33,7 @@ describe('mdSeite', () => {
       '[a](https://x.org/"onmouseover="alert(1)) ![b" onerror="x](https://x.org/b.png)'
     );
     expect(x).not.toMatch(/"onmouseover=|" onerror=/);
-    expect(x).toContain('href="https://x.org/&quot;onmouseover=&quot;alert(1"');
+    expect(x).toContain('href="https://x.org/%22onmouseover=%22alert(1"');
     expect(x).not.toMatch(/" onmouseover|"onmouseover/);
   });
   it('& in Adressen bleibt eine Adresse', () =>
