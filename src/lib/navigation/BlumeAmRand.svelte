@@ -243,6 +243,15 @@
     padding: 2px 14px 12px 0;
     scrollbar-width: none;
   }
+  /* Die Spalte ist so breit wie der längste Streifen, auch eingefahren: Klicks nehmen nur Streifen und Leiste an */
+  .spalte,
+  .wege {
+    pointer-events: none;
+  }
+  .weg,
+  .spalte > :global(:not(.wege)) {
+    pointer-events: auto;
+  }
   .wege {
     display: grid;
     grid-template-rows: 0fr;

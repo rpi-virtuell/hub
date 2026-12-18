@@ -26,6 +26,7 @@
   } from '$lib/navigation/dinge.js';
 
   import { wiederherstellen } from '$lib/stores/ich.svelte.js';
+  import { anmeldeDialog } from '$lib/anmeldung/dialog.svelte.js';
 
   let { children } = $props();
   // Nach dem Neuladen: Anmeldung aus der Sitzung (nur Hex und Art), die Erweiterung meldet sich wieder an
@@ -86,6 +87,7 @@
   aktuell={dingVonPfad(page.url.pathname)}
   ortAktuell={ortId || (dingVonPfad(page.url.pathname) === 'material' ? 'materialpool' : '')}
   {ort}
+  onanmelden={() => (anmeldeDialog.offen = true)}
 />
 <main>
   {@render children()}
