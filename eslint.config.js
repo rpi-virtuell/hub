@@ -12,7 +12,7 @@ const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
 export default [
   includeIgnoreFile(gitignorePath),
   // Prototyp: bleibt bis Phase 5 unverändert
-  { ignores: ['*-lib.js', 'tests/**', 'tools/**'] },
+  { ignores: ['*-lib.js', 'static/*-lib.js', 'tests/**', 'tools/**'] },
   js.configs.recommended,
   ...svelte.configs.recommended,
   prettier,

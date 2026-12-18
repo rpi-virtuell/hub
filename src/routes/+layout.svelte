@@ -25,7 +25,11 @@
     wegLabel
   } from '$lib/navigation/dinge.js';
 
+  import { wiederherstellen } from '$lib/stores/ich.svelte.js';
+
   let { children } = $props();
+  // Nach dem Neuladen: Anmeldung aus der Sitzung (nur Hex und Art), die Erweiterung meldet sich wieder an
+  wiederherstellen();
 
   // Der Zuschnitt (?c=) bleibt beim Wechsel über die Navigation erhalten.
   const z = (/** @type {string} */ href) => mitZuschnitt(href, zuschnittHex());
