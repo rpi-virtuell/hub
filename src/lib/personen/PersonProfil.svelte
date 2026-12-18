@@ -2,6 +2,7 @@
   // Person (docs/daten.md, „Verbraucher: Person“; index.html: prOpen, prRender, eintragKarte).
   import { resolve } from '$app/paths';
   import Seite from '$lib/components/Seite.svelte';
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import Lizenzpille from '$lib/components/Lizenzpille.svelte';
@@ -93,7 +94,7 @@
         <div>
           <h1>{p.name}</h1>
           {#if p.bot}<p class="chips"><span>automatisches Konto</span></p>{/if}
-          {#if !u.about && p.about}<p class="about">{p.about}</p>{/if}
+          {#if !u.about && p.about}<p class="about"><Inhalt text={p.about} /></p>{/if}
           {#if p.nip05}<p><small>{p.nip05}</small></p>{/if}
           {#if p.web}<p><small>{p.web.replace(/^https?:\/\//i, '')}</small></p>{/if}
           {#if hex}
@@ -110,7 +111,7 @@
       {#if u.about || u.bereiche.length || u.faecher.length || u.interessen.length || u.orte.length}
         <section>
           <h2>Über</h2>
-          {#if u.about}<p class="about lang">{u.about}</p>{/if}
+          {#if u.about}<p class="about lang"><Inhalt text={u.about} /></p>{/if}
           {@render zeile('Bildungsbereich', u.bereiche, 'material')}
           {@render zeile('Fächer', u.faecher, 'personen')}
           {@render zeile('Interessen', u.interessen, 'communities')}

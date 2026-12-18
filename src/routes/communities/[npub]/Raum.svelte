@@ -12,6 +12,7 @@
   import Beitragen from '$lib/teilen/Beitragen.svelte';
   import MaterialKarte from '$lib/components/MaterialKarte.svelte';
   import Seite from '$lib/components/Seite.svelte';
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import TerminKarte from '$lib/components/TerminKarte.svelte';
   import { naddrFuer, npubFuer } from '$lib/helpers/adresse.js';
   import { datumKurz } from '$lib/helpers/datum.js';
@@ -258,7 +259,7 @@
           </span>
           <h1>{name}</h1>
         </div>
-        {#if profil?.about}<p class="about">{profil.about}</p>{/if}
+        {#if profil?.about}<p class="about"><Inhalt text={profil.about} /></p>{/if}
         <p class="zeile">
           {#if zahl}<span class="meta">{zahl} {zahl === 1 ? 'Mitglied' : 'Mitglieder'}</span>{/if}
           {#each arten as a (a)}<span class="art">{ART_NAME[a]}</span>{/each}
@@ -400,7 +401,7 @@
               <section class="liste">
                 {#if l.bild}<img class="listbild" src={l.bild} alt="" loading="lazy" />{/if}
                 <h4>{l.titel}</h4>
-                {#if l.beschreibung}<p>{l.beschreibung}</p>{/if}
+                {#if l.beschreibung}<p><Inhalt text={l.beschreibung} /></p>{/if}
                 <p class="meta">
                   Stand vom {datumKurz(l.stand)} · {da} Einträge{u > 0
                     ? ` · ${u} nicht auflösbar`

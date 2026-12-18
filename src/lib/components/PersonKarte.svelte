@@ -1,6 +1,7 @@
 <script>
   // Karte einer Person (index.html: peRender, karte): Bild, Name, Kurztext, Adresse, Communities, Knöpfe.
   // `kontakt`: schmale Karte der Voransicht „kontaktieren“ mit „Anschreiben“ statt „Folgen“.
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import { unique } from '$lib/helpers/unique.js';
   import Knopf from './Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
@@ -22,7 +23,7 @@
   <div class="koerper">
     <b>{profil.name}</b>
     {#if !kontakt}
-      {#if profil.about}<p>{profil.about}</p>{/if}
+      {#if profil.about}<p><Inhalt text={profil.about} ohneLinks /></p>{/if}
       {#if profil.nip05}<small>{profil.nip05}</small>{/if}
       {#if communities.length}
         <p class="chips">

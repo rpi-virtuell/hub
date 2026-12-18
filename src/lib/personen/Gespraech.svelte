@@ -6,7 +6,8 @@
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
   import { useProfileMap, useTimeline } from '$lib/stores/timeline.svelte.js';
   import Avatar from './Avatar.svelte';
-  import { GESPRAECH_FILTER, gespraechLesen, gespraechText, zeitRelativ } from './logik.js';
+  import { GESPRAECH_FILTER, gespraechLesen, zeitRelativ } from './logik.js';
+  import Inhalt from '$lib/components/Inhalt.svelte';
 
   const ansicht = ladeAnsicht('gespraech', GESPRAECH_FILTER, { relays: [GRUPPEN_RELAY] });
   $effect(() => ansicht.start());
@@ -49,7 +50,6 @@
     <ul class="liste">
       {#each zeilen as c (c.id)}
         {@const p = profile().get(c.pk)}
-        {@const text = gespraechText(c.text)}
         <li>
           <span class="bild">
             {#if p}<Avatar profil={p} klein />{:else}<span class="leer" aria-hidden="true"
@@ -62,7 +62,7 @@
               {#if c.thema}<span class="marke">neues Thema</span>{/if}
               <time class="zeit">{zeitRelativ(c.zeit)}</time>
             </p>
-            {#if text}<p class="text">{text}</p>{/if}
+            {#if c.text.trim()}<p class="text"><Inhalt text={c.text} /></p>{/if}
           </div>
         </li>
       {/each}

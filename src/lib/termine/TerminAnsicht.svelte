@@ -3,9 +3,11 @@
   // direkt aufgerufen als eigene Seite. Store zuerst, sonst eine Abfrage.
   import { resolve } from '$app/paths';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
-  import { useProfile, useTimeline } from '$lib/stores/timeline.svelte.js';
+  import { useProfile, useTimeline, useVerweise } from '$lib/stores/timeline.svelte.js';
   import { npubFuer } from '$lib/helpers/adresse.js';
   import { mdSeite } from '$lib/helpers/markdown.js';
+  import { verweiseAus, zerlege } from '$lib/helpers/inhalt.js';
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import { evToTermin } from '$lib/helpers/termin.js';
   import Seite from '$lib/components/Seite.svelte';
   import Dialog from '$lib/components/Dialog.svelte';
@@ -69,7 +71,8 @@
           nbsp: ' '
         })[w]
     );
-  const text = $derived(ev?.content.trim() ? mdSeite(klar(ev.content)) : '');
+  const finde = useVerweise(() => verweiseAus(zerlege(ev?.content)));
+  const text = $derived(ev?.content.trim() ? mdSeite(klar(ev.content), finde) : '');
   const nichtDa = $derived(!adr || (!ev && gefragt && ansicht?.stand.art !== 'laedt'));
 </script>
 
@@ -89,7 +92,7 @@
         <!-- eslint-disable-next-line svelte/no-at-html-tags -- mdSeite maskiert fremden Text -->
         <div class="text">{@html text}</div>
       {:else if t.kurz}
-        <p class="text">{klar(t.kurz)}</p>
+        <p class="text"><Inhalt text={klar(t.kurz)} /></p>
       {/if}
       {#if t.mit.length}<p><b>Mit:</b> {t.mit.join(', ')}</p>{/if}
       {#if t.schlagworte.length}

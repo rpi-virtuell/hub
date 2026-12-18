@@ -15,6 +15,7 @@
   import { datumKurz } from '$lib/helpers/datum.js';
   import { tagWert, tagWerte } from '$lib/helpers/tags.js';
   import Seite from '$lib/components/Seite.svelte';
+  import Inhalt from '$lib/components/Inhalt.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
   import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import Lizenzpille from '$lib/components/Lizenzpille.svelte';
@@ -101,7 +102,7 @@
   {#if ev && m}
     <div class="detail">
       {#if m.bild}<img class="bild" src={m.bild} alt="" loading="lazy" />{/if}
-      {#if m.beschreibung}<p class="beschr">{m.beschreibung}</p>{/if}
+      {#if m.beschreibung}<p class="beschr"><Inhalt text={m.beschreibung} /></p>{/if}
       <dl>
         {#each felder as f (f.titel)}
           <dt>{f.titel}</dt>
