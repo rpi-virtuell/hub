@@ -1,0 +1,204 @@
+<script>
+  // Person (docs/daten.md, „Verbraucher: Person“; index.html: prOpen, prRender).
+  import { page } from '$app/state';
+  import { resolve } from '$app/paths';
+  import Seite from '$lib/components/Seite.svelte';
+  import Knopf from '$lib/components/Knopf.svelte';
+  import MaterialKarte from '$lib/components/MaterialKarte.svelte';
+  import BeitragKarte from '$lib/components/BeitragKarte.svelte';
+  import TerminKarte from '$lib/components/TerminKarte.svelte';
+  import { hexAusNpub, npubFuer } from '$lib/helpers/adresse.js';
+  import { datumKurz } from '$lib/helpers/datum.js';
+  import Avatar from '$lib/personen/Avatar.svelte';
+  import Ungueltig from '$lib/personen/Ungueltig.svelte';
+  import { usePerson } from '$lib/personen/person.svelte.js';
+
+  const npub = $derived(page.params.npub ?? '');
+  // Rückprobe: nur ein npub, der genau so wieder entsteht, gilt.
+  const hex = $derived.by(() => {
+    const h = hexAusNpub(npub);
+    return h && npubFuer(h) === npub ? h : null;
+  });
+  const person = usePerson(() => hex);
+  const p = $derived(person.profil);
+  const u = $derived(person.ueber);
+  const titel = $derived(p ? p.name : 'Profil');
+  const abschnitte = $derived([
+    { titel: 'Materialien', evs: person.materialien.slice(0, 10), Karte: MaterialKarte },
+    { titel: 'Beiträge', evs: person.beitraege.slice(0, 10), Karte: BeitragKarte },
+    { titel: 'Termine', evs: person.termine.slice(0, 10), Karte: TerminKarte }
+  ]);
+</script>
+
+<svelte:head><title>{titel} · rpi-virtuell</title></svelte:head>
+
+{#snippet zeile(
+  /** @type {string} */ name,
+  /** @type {string[]} */ liste,
+  /** @type {string} */ ding
+)}
+  {#if liste.length}
+    <p class="zeile" style:--c="var(--nt-{ding})" style:--t="var(--nx-{ding})">
+      <span>{name}</span>
+      {#each liste as x (x)}<i>{x}</i>{/each}
+    </p>
+  {/if}
+{/snippet}
+
+<Seite {titel} ding="personen" stand={person.stand} erneut={person.erneut}>
+  {#if !hex}
+    <Ungueltig satz="Kein gültiges Profil in der Adresse." />
+  {:else if p}
+    <div class="kopf">
+      <Avatar profil={p} gross />
+      <div>
+        {#if p.bot}<p class="chips"><span>automatisches Konto</span></p>{/if}
+        {#if !u.about && p.about}<p class="about">{p.about}</p>{/if}
+        {#if p.nip05}<p><small>{p.nip05}</small></p>{/if}
+        {#if p.web}<p><small>{p.web.replace(/^https?:\/\//i, '')}</small></p>{/if}
+        {#if person.k0}<p><small>Profil vom {datumKurz(person.k0.created_at)}</small></p>{/if}
+        {#if !p.bot}
+          <p class="aktion">
+            <Knopf href="/personen/{npub}/kontakt" ding="personen">Nachricht schreiben ›</Knopf>
+          </p>
+        {/if}
+      </div>
+    </div>
+
+    {#if u.about || u.bereiche.length || u.faecher.length || u.interessen.length || u.orte.length}
+      <section>
+        <h2>Über</h2>
+        {#if u.about}<p class="about lang">{u.about}</p>{/if}
+        {@render zeile('Bildungsbereich', u.bereiche, 'material')}
+        {@render zeile('Fächer', u.faecher, 'personen')}
+        {@render zeile('Interessen', u.interessen, 'communities')}
+        {@render zeile('Orte', u.orte, 'termine')}
+      </section>
+    {/if}
+
+    {#if person.comms.length || person.weitere}
+      <section>
+        <h2>Communities</h2>
+        <p class="zeile" style:--c="var(--nt-communities)" style:--t="var(--nx-communities)">
+          {#each person.comms as c (c.hex)}
+            <a href={resolve(/** @type {'/'} */ (`/communities/${c.npub}`))}>{c.name}</a>
+          {/each}
+          {#if person.weitere}<i>und {person.weitere} weitere</i>{/if}
+        </p>
+      </section>
+    {/if}
+
+    {#each abschnitte as a (a.titel)}
+      <section>
+        <h2>{a.titel}</h2>
+        {#if a.evs.length}
+          <div class="pubs">
+            {#each a.evs as ev (ev.id)}<a.Karte {ev} />{/each}
+          </div>
+        {:else}
+          <p class="leer">noch nichts veröffentlicht</p>
+        {/if}
+      </section>
+    {/each}
+    <p class="zurueck">
+      <Knopf href="/personen" ding="personen" variante="rand">Zu den Personen ›</Knopf>
+    </p>
+  {:else if !person.stand || person.stand.art === 'laedt'}
+    <p class="satz">Profil wird geladen …</p>
+  {:else if !person.antwort}
+    <Ungueltig satz="Die Relays antworten gerade nicht." />
+  {:else}
+    <Ungueltig satz="Zu diesem Schlüssel liegt kein Profil vor." />
+  {/if}
+</Seite>
+
+<style>
+  .kopf {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin: 0 0 8px;
+  }
+  .kopf p {
+    margin: 0 0 6px;
+  }
+  small {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .about {
+    max-width: 68ch;
+    color: var(--ink);
+  }
+  .lang {
+    font-size: 17px;
+    white-space: pre-line;
+  }
+  .aktion {
+    margin-top: 10px;
+  }
+  .chips {
+    display: flex;
+    gap: 6px;
+  }
+  .chips span {
+    border-radius: 999px;
+    padding: 1px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--nt-personen);
+    color: var(--nx-personen);
+  }
+  h2 {
+    margin: 26px 0 10px;
+    font: 600 20px/1.3 var(--font-titel);
+    color: var(--nx-personen);
+  }
+  .zeile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .zeile span {
+    margin-right: 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .zeile i,
+  .zeile a {
+    font-style: normal;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 3px 12px;
+    background: var(--c);
+    color: var(--t);
+    text-decoration: none;
+  }
+  .zeile a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .pubs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+  }
+  .leer {
+    margin: 0;
+    color: var(--muted);
+  }
+  .zurueck {
+    margin-top: 26px;
+  }
+  .satz {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--nt-personen);
+    color: var(--nx-personen);
+    max-width: 68ch;
+  }
+</style>
