@@ -41,51 +41,58 @@
   const laedt = $derived(!ev && !!adr && (!ansicht || ansicht.stand.art === 'laedt'));
 </script>
 
-<Seite
-  titel={ev
-    ? tagWert(ev, 'title') || tagWert(ev, 'd')
-    : laedt
-      ? 'Beitrag'
-      : 'Beitrag nicht gefunden'}
-  ding="news"
-  tun
-  zahl={ev ? 'Beitrag' : ''}
-  stand={ansicht?.stand}
-  erneut={ansicht?.start}
->
-  {#snippet vor()}
-    <!-- wie im Prototyp (nw-lesen): Rückweg und Absender über dem Titel -->
-    <p class="zurueck"><a href={resolve('/news')}>‹ Alle News</a></p>
+<div class="lesen">
+  <Seite
+    titel={ev
+      ? tagWert(ev, 'title') || tagWert(ev, 'd')
+      : laedt
+        ? 'Beitrag'
+        : 'Beitrag nicht gefunden'}
+    ding="news"
+    tun
+    zahl={ev ? 'Beitrag' : ''}
+    stand={ansicht?.stand}
+    erneut={ansicht?.start}
+  >
+    {#snippet vor()}
+      <!-- wie im Prototyp (nw-lesen): Rückweg und Absender über dem Titel -->
+      <p class="zurueck"><a href={resolve('/news')}>‹ Alle News</a></p>
+      {#if ev}
+        <p class="meta">
+          <a
+            href={absenderCommunity
+              ? resolve('/communities/[npub]', { npub: absenderNpub })
+              : resolve('/personen/[npub]', { npub: absenderNpub })}>{name || 'Zur Person'}</a
+          >
+          · {datumLang(newsZeit(ev))}
+        </p>
+      {/if}
+    {/snippet}
     {#if ev}
-      <p class="meta">
-        <a
-          href={absenderCommunity
-            ? resolve('/communities/[npub]', { npub: absenderNpub })
-            : resolve('/personen/[npub]', { npub: absenderNpub })}>{name || 'Zur Person'}</a
-        >
-        · {datumLang(newsZeit(ev))}
+      <article>
+        {#if bild}<img class="kopfbild" src={bild} alt="" />{/if}
+        <!-- mdSeite maskiert zuerst und lässt nur http(s)-Adressen durch -->
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        {@html mdSeite(ev.content)}
+      </article>
+    {:else if laedt}
+      <p class="leer">Der Beitrag wird geladen …</p>
+    {:else}
+      <p class="leer">
+        {adr
+          ? 'Diesen Beitrag gibt es nicht, oder die Relays antworten gerade nicht.'
+          : 'Diese Adresse führt zu keinem Beitrag.'}
       </p>
     {/if}
-  {/snippet}
-  {#if ev}
-    <article>
-      {#if bild}<img class="kopfbild" src={bild} alt="" />{/if}
-      <!-- mdSeite maskiert zuerst und lässt nur http(s)-Adressen durch -->
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-      {@html mdSeite(ev.content)}
-    </article>
-  {:else if laedt}
-    <p class="leer">Der Beitrag wird geladen …</p>
-  {:else}
-    <p class="leer">
-      {adr
-        ? 'Diesen Beitrag gibt es nicht, oder die Relays antworten gerade nicht.'
-        : 'Diese Adresse führt zu keinem Beitrag.'}
-    </p>
-  {/if}
-</Seite>
+  </Seite>
+</div>
 
 <style>
+  /* nw-lesen: Titel und Text in einer Spalte von 760px */
+  .lesen :global(h1) {
+    max-width: 760px;
+    line-height: 1.08;
+  }
   .zurueck {
     margin: 0 0 12px;
     padding-top: 6px;
