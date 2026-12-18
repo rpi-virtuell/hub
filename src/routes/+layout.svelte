@@ -40,17 +40,37 @@
   // Der Zuschnitt (?c=) bleibt beim Wechsel über die Navigation erhalten.
   const z = (/** @type {string} */ href) => mitZuschnitt(href, zuschnittHex());
 
-  // Zweiter Weg jedes Streifens braucht die Anmeldung (Phase 3): bis dahin ohne Ziel, also grau.
+  // Zweiter Weg jedes Streifens braucht die Anmeldung: bis dahin ohne Ziel, also grau (öffnet die Anmeldung).
+  // Angemeldet öffnet er das Formular (Material, Termine, News) oder führt zur Seite, auf der es weitergeht
+  // (Personen: wen kontaktieren; Communities: eigene und gründen), wie STREIFEN im Prototyp.
+  const FORMULAR = /** @type {const} */ ({
+    material: 'material',
+    termine: 'termin',
+    news: 'beitrag'
+  });
+  const FORM = {
+    termin: () => import('$lib/termine/TerminFormular.svelte'),
+    material: () => import('$lib/material/MaterialFormular.svelte'),
+    beitrag: () => import('$lib/news/BeitragFormular.svelte')
+  };
+  let formular = $state(/** @type {'termin'|'material'|'beitrag'|null} */ (null));
+  let formularOffen = $state(false);
   const streifen = $derived(
     STREIFEN.map((ding) => {
       const d = /** @type {(typeof DINGE)[number]} */ (DINGE.find((x) => x.ding === ding));
+      const f = FORMULAR[/** @type {keyof typeof FORMULAR} */ (ding)];
+      const rein = !ich()?.kannSignieren
+        ? {}
+        : f
+          ? { tun: () => ((formular = f), (formularOffen = true)) }
+          : { href: z(resolve(d.pfad)) };
       return {
         ding,
         name: d.name,
         href: z(resolve(d.pfad)),
         wege: [
           { wort: d.raus[0], label: d.raus[1], href: z(resolve(d.pfad)) },
-          { wort: d.rein[0], label: d.rein[1] }
+          { wort: d.rein[0], label: d.rein[1], ...rein }
         ]
       };
     })
@@ -104,6 +124,11 @@
   ich={ich() ? { label: 'Mein rpi-virtuell', href: z(resolve('/ich')) } : { label: 'Anmelden' }}
   onanmelden={() => (anmeldeDialog.offen = true)}
 />
+{#if formular && formularOffen}
+  {#await FORM[formular]() then m}
+    <m.default bind:offen={formularOffen} />
+  {/await}
+{/if}
 <main class:eckig class:kuehl>
   {@render children()}
 </main>

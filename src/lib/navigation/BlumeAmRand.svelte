@@ -10,7 +10,7 @@
 
   /**
    * @typedef {'material'|'termine'|'news'|'communities'|'personen'} Ding
-   * @typedef {{ wort: string, label: string, href?: string }} Weg
+   * @typedef {{ wort: string, label: string, href?: string, tun?: () => void }} Weg
    */
 
   /**
@@ -174,6 +174,8 @@
 {#snippet weg(/** @type {Weg} */ w)}
   {#if w.href}
     <a href={w.href} data-wort={w.label}>{w.wort}</a>
+  {:else if w.tun}
+    <button type="button" data-wort={w.label} aria-label={w.label} onclick={w.tun}>{w.wort}</button>
   {:else}
     <button
       type="button"
