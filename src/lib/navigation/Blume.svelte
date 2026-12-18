@@ -2,29 +2,23 @@
   // Die große Blume der Startseite (ADR-0020): fünf Blätter ohne Knospen, jedes führt direkt zu seinem Ding,
   // in der Mitte der Name. Wie das Zeichen: fünf Kreise (r 100) im Abstand 98 um die Mitte (Steuerkonsole im Prototyp).
   // Kein Router, kein Store: Ziele kommen fertig als Props, gezeigte Blätter meldet `onzeige` (später als Web Component).
+  // Die Wörter stehen ohne Hintergrund im Blatt (Steuerkonsole `beschriftet`). `onmitte` macht die Mitte zum Knopf.
 
   /**
    * @type {{
    *   blaetter: { ding: 'material'|'termine'|'news'|'communities'|'personen', label: string, href: string }[],
    *   mitte?: string,
    *   mitteHref?: string,
-   *   mitteUnter?: string,
    *   size?: number,
-   *   onzeige?: (ding: string) => void
+   *   onzeige?: (ding: string) => void,
+   *   onmitte?: () => void
    * }}
    */
-  let {
-    blaetter,
-    mitte = 'rpi-virtuell',
-    mitteHref = '',
-    mitteUnter = '',
-    size = 400,
-    onzeige
-  } = $props();
+  let { blaetter, mitte = 'rpi-virtuell', mitteHref = '', size = 400, onzeige, onmitte } = $props();
 
   const R = 100;
   const D = 98;
-  const VB = R + D + 22;
+  const VB = R + D + 6;
   const lage = $derived(
     blaetter.map((b, i) => {
       const a = ((-90 + (360 / blaetter.length) * i) * Math.PI) / 180;
@@ -48,33 +42,29 @@
       href={b.href}
       class="blatt"
       style:--c="var(--n-{b.ding})"
-      style:--x="var(--nx-{b.ding})"
       style:--dx="{16 * b.ux}px"
       style:--dy="{16 * b.uy}px"
       onmouseenter={() => onzeige?.(b.ding)}
       onfocus={() => onzeige?.(b.ding)}
     >
       <circle cx={D * b.ux} cy={D * b.uy} r={R} />
-      <g transform="translate({(D + 40) * b.ux} {(D + 40) * b.uy})">
-        <rect
-          x={-(b.label.length * 7.5 + 18)}
-          y="-17"
-          width={b.label.length * 15 + 36}
-          height="34"
-          rx="17"
-        />
-        <text y="1">{b.label}</text>
-      </g>
+      <text x={(D + 40) * b.ux} y={(D + 40) * b.uy + 1}>{b.label}</text>
     </a>
   {/each}
   {#snippet mitteBild()}
     <rect x={-mBreit / 2} y="-24" width={mBreit} height="48" rx="8" />
     <text y="1">{mitte}</text>
-    {#if mitteUnter}<text class="unter" y="44">{mitteUnter}</text>{/if}
   {/snippet}
   {#if mitteHref}
-    <!-- Die Mitte ist „ich“: unter dem Namen steht klein, wohin der Klick führt -->
-    <a class="mitte link" href={mitteHref} aria-label={mitteUnter || mitte}>{@render mitteBild()}</a
+    <!-- Die Mitte ist „ich“: ohne Anmeldung steht dort „anmelden“, danach führt sie zum eigenen Profil -->
+    <a
+      class="mitte link"
+      href={mitteHref}
+      onclick={(e) => {
+        if (!onmitte) return;
+        e.preventDefault();
+        onmitte();
+      }}>{@render mitteBild()}</a
     >
   {:else}
     <g class="mitte" aria-hidden="true">{@render mitteBild()}</g>
@@ -108,21 +98,18 @@
   .blatt:focus-visible {
     outline: none;
   }
-  .blatt:focus-visible rect {
+  .blatt:focus-visible circle {
     stroke: var(--ink);
     stroke-width: 3;
   }
-  .blatt rect {
-    fill: var(--card);
-  }
   text {
-    font: 600 22px var(--font-titel);
+    font: 600 22px var(--font-text);
     text-anchor: middle;
     dominant-baseline: middle;
     pointer-events: none;
   }
   .blatt text {
-    fill: var(--x);
+    fill: var(--ink);
   }
   .mitte:not(.link) {
     pointer-events: none;
@@ -133,13 +120,6 @@
   .mitte.link:focus-visible rect {
     stroke: var(--ink);
     stroke-width: 3;
-  }
-  .mitte .unter {
-    fill: var(--x-hub);
-    font: 600 17px var(--font-text);
-    paint-order: stroke;
-    stroke: var(--card);
-    stroke-width: 5px;
   }
   .mitte rect {
     fill: var(--c-hub);
