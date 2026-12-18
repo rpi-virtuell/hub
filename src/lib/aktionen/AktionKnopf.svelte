@@ -126,11 +126,17 @@
 {/if}
 
 <style>
+  /* Wie .an-knopf im Prototyp: der Hinweis steht unter dem Knopf, der Knopf ist so breit wie er */
   .aktion {
     display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .aktion :global(button.knopf:disabled) {
+    opacity: 1;
+    background: var(--paper);
+    color: var(--muted);
   }
   .zustand {
     display: inline-flex;
@@ -141,10 +147,10 @@
     color: var(--muted);
   }
   small {
+    font-size: 12px;
     color: var(--muted);
   }
   .meldung {
-    flex-basis: 100%;
     color: var(--ink);
   }
   .an {

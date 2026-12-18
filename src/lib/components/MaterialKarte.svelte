@@ -4,8 +4,9 @@
   import Karte from './Karte.svelte';
   import Lizenzpille from './Lizenzpille.svelte';
 
-  /** @type {{ ev: import('nostr-tools').Event }} */
-  let { ev } = $props();
+  /** `schlicht`: ohne Bild und Balken, wie die Karten der Sammlung im Prototyp (.mp-card) */
+  /** @type {{ ev: import('nostr-tools').Event, schlicht?: boolean }} */
+  let { ev, schlicht = false } = $props();
   const m = $derived(materialAus(ev));
   const zeile = $derived(
     [m.arten.map((a) => a.label).join(', '), m.quelle, m.stufen.map((s) => s.label).join(', ')]
@@ -14,7 +15,12 @@
   );
 </script>
 
-<Karte href="/material/{naddrFuer(ev)}" ding="material" bild={m.bild}>
+<Karte
+  href="/material/{naddrFuer(ev)}"
+  ding="material"
+  bild={schlicht ? '' : m.bild}
+  balken={!schlicht}
+>
   <b>{m.titel}</b>
   {#if zeile}<p>{zeile}</p>{/if}
   <span><Lizenzpille url={m.lizenz} /></span>

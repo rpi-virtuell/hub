@@ -44,3 +44,20 @@ export function lizenzStand(url) {
     return 'geschuetzt';
   return 'unbekannt';
 }
+
+/**
+ * Ampel der Lizenzpille: `gruen` (CC0, PDM, CC BY, CC BY-SA), `orange` (andere CC), `rot` (Urheberrecht,
+ * Bildportale), sonst '' (ohne Ampel, Farbe nach lizenzStand).
+ * @param {unknown} url
+ * @returns {''|'gruen'|'orange'|'rot'}
+ */
+export function lizenzAmpel(url) {
+  const u = String(url || '')
+    .trim()
+    .toLowerCase();
+  if (!u) return '';
+  if (/creativecommons\.org\/publicdomain\/(zero|mark)\//.test(u + '/')) return 'gruen';
+  const cc = u.match(/creativecommons\.org\/licenses\/([a-z-]+)\//);
+  if (cc) return /^(by|by-sa)$/.test(cc[1]) ? 'gruen' : 'orange';
+  return /wikipedia\.org\/wiki\/urheberrecht|unsplash\.|pixabay\.|canva\./.test(u) ? 'rot' : '';
+}

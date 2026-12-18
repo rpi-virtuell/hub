@@ -123,6 +123,8 @@
     ['unbekannt', 'unbekannt', 'Unbekannt']
   ]);
 
+  let einbetten = $state(false);
+  let abonnieren = $state(false);
   let meldung = $state('');
   /** @param {string} text @param {string} ok */
   function kopiere(text, ok) {
@@ -138,6 +140,9 @@
   ding="material"
   stand={ansicht?.stand}
   erneut={ansicht?.start}
+  zahl={alle.length
+    ? `${treffer.length} von ${alle.length} Materialien${nichtAuffindbar ? ` · ${nichtAuffindbar} geteilt, aber nicht auffindbar` : ''}`
+    : ''}
   leit="Stelle dir aus den Materialien der Communities eine Auswahl zusammen und nimm sie mit auf deine Seite."
 >
   <form class="filter" aria-label="Filter" onsubmit={(e) => e.preventDefault()}>
@@ -192,9 +197,11 @@
 
   <div class="aus">
     <Knopf ding="material" onclick={() => kopiere(location.href, 'Adresse kopiert.')}>Teilen</Knopf>
+    <Knopf ding="material" onclick={() => (einbetten = true)}>Einbetten</Knopf>
+    <Knopf ding="material" onclick={() => (abonnieren = true)}>Abonnieren</Knopf>
   </div>
   <p class="meldung" role="status">{meldung}</p>
-  <details class="box">
+  <details class="box" bind:open={einbetten}>
     <summary>Einbetten</summary>
     <p>WordPress (Plugin amb_nostr):</p>
     <pre>{shortcode}</pre>
@@ -207,7 +214,7 @@
       >Kontextprofil kopieren</Knopf
     >
   </details>
-  <details class="box">
+  <details class="box" bind:open={abonnieren}>
     <summary>Abonnieren</summary>
     <p>
       Der Nostr-Filter, in jeder Nostr-App als Abfrage nutzbar. Fach, Stufe und Lizenz prüft diese
@@ -227,15 +234,9 @@
     <p>Ein Feed zu einem beliebigen Filter braucht einen Server; hier gibt es keinen.</p>
   </details>
 
-  {#if alle.length}
-    <p class="zahl">
-      {treffer.length} von {alle.length} Materialien{#if nichtAuffindbar}
-        · {nichtAuffindbar} geteilt, aber nicht auffindbar{/if}
-    </p>
-  {/if}
   {#if treffer.length}
     <div class="liste">
-      {#each treffer.slice(0, zahl) as x (x.ev.id)}<MaterialKarte ev={x.ev} />{/each}
+      {#each treffer.slice(0, zahl) as x (x.ev.id)}<MaterialKarte ev={x.ev} schlicht />{/each}
     </div>
     {#if treffer.length > zahl}
       <p>
@@ -368,13 +369,13 @@
     font-size: 14px;
     color: var(--muted);
   }
-  .zahl,
   .leer {
     color: var(--muted);
   }
   .liste {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    /* 300 statt 320 wie im Prototyp: neben der Blume ist die Spalte schmaler, so bleiben es drei Karten */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: 14px;
   }
 </style>
