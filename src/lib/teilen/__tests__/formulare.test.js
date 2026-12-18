@@ -375,7 +375,7 @@ describe('Material weiterbearbeiten', () => {
       bild: 'https://example.org/bild.png'
     });
   });
-  it('Unbekanntes fällt auf die Vorgabe; Konfi am Schlagwort', () => {
+  it('Unbekanntes fällt auf die Vorgabe, ohne Original-Lizenz keine; Konfi am Schlagwort', () => {
     const f = materialFelderAus({
       ...orig,
       tags: [
@@ -384,7 +384,7 @@ describe('Material weiterbearbeiten', () => {
       ]
     });
     expect(f.bereich).toBe('Konfi-Arbeit');
-    expect(f.lizenz).toBe(leeresMaterial().lizenz);
+    expect(f.lizenz).toBe('');
     expect(f.fach).toBe(leeresMaterial().fach);
     expect(f.titel).toBe('');
   });

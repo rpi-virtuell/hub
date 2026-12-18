@@ -22,6 +22,7 @@
     BEREICHE_OFFEN,
     FAECHER,
     LIZENZEN,
+    lizenzenFuerBearbeitung,
     SCHRITTE,
     STUFEN,
     leeresMaterial,
@@ -43,6 +44,12 @@
   const leer = JSON.stringify(start);
   const neuD = untrack(() => (basis ? crypto.randomUUID() : undefined));
   const basisTitel = untrack(() => (basis ? tagWert(basis, 'name') : ''));
+  // Weiterbearbeiten: nur Lizenzen, die zur Lizenz des Originals passen (ShareAlike bleibt SA)
+  const lizenzen = untrack(() =>
+    basis
+      ? lizenzenFuerBearbeitung(tagWert(basis, 'license:id') || tagWert(basis, 'license'))
+      : LIZENZEN
+  );
 
   let f = $state(start);
   let schritt = $state(1);
@@ -74,12 +81,12 @@
   }
 
   function weiter() {
-    fehler = materialPruefen(f, schritt);
+    fehler = materialPruefen(f, schritt, lizenzen);
     if (!fehler) schritt += 1;
   }
 
   async function los() {
-    fehler = materialPruefen(f, 7);
+    fehler = materialPruefen(f, 7, lizenzen);
     const hex = ich()?.hex;
     if (fehler || !hex) return;
     laeuft = true;
@@ -201,7 +208,14 @@
         <legend class="hinweis"
           >Offene Lizenzen machen dein Material im ganzen Netzwerk nutzbar.</legend
         >
-        {#each LIZENZEN as l (l.id)}
+        {#if basis && lizenzen.length < LIZENZEN.length}
+          <p class="hinweis">
+            Das Original steht unter einer Lizenz, die für Bearbeitungen {lizenzen.length === 1
+              ? 'dieselbe Lizenz'
+              : 'Namensnennung'} verlangt.
+          </p>
+        {/if}
+        {#each lizenzen as l (l.id)}
           <label><input type="radio" bind:group={f.lizenz} value={l.id} /> {l.label}</label>
         {/each}
       </fieldset>
@@ -227,7 +241,7 @@
         <dt>Fach / Materialart</dt>
         <dd>{name(FAECHER, f.fach)} · {name(ARTEN, f.art)}</dd>
         <dt>Lizenz</dt>
-        <dd>{LIZENZEN.find((l) => l.id === f.lizenz)?.label}</dd>
+        <dd>{lizenzen.find((l) => l.id === f.lizenz)?.label}</dd>
         {#if f.bild}<dt>Vorschaubild</dt>
           <dd>{f.bild}</dd>{/if}
         <dt>Schlagworte</dt>

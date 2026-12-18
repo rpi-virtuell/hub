@@ -69,6 +69,21 @@ export const LIZENZEN = [
 ].map((id) => ({ id, label: lizenzLabel(id) }));
 
 /**
+ * Lizenzen, unter denen eine Bearbeitung des Originals stehen darf: CC0 und Public Domain erlauben alle,
+ * BY verlangt Namensnennung (BY, BY-SA), BY-SA verlangt wieder BY-SA (ältere Fassungen dürfen in 4.0).
+ * Ohne Original alle; eine unbekannte oder nicht offene Lizenz erlaubt keine.
+ * @param {string} original Lizenz-URL des Originals, '' ohne Original
+ */
+export function lizenzenFuerBearbeitung(original) {
+  if (!original) return LIZENZEN;
+  const u = original.toLowerCase();
+  if (/creativecommons\.org\/publicdomain\/(zero|mark)\//.test(u)) return LIZENZEN;
+  if (/creativecommons\.org\/licenses\/by-sa\//.test(u)) return LIZENZEN.slice(2);
+  if (/creativecommons\.org\/licenses\/by\//.test(u)) return LIZENZEN.slice(1);
+  return [];
+}
+
+/**
  * @typedef {{
  *   bereich: string, url: string, titel: string, beschreibung: string,
  *   stufe: string, fach: string, art: string, lizenz: string, tags: string[], bild: string
@@ -117,7 +132,12 @@ export function materialFelderAus(ev) {
     stufe,
     fach: treffer(FAECHER, m.faecher) ?? leer.fach,
     art: treffer(ARTEN, m.arten) ?? leer.art,
-    lizenz: LIZENZEN.find((l) => norm(l.id) === norm(m.lizenz))?.id ?? leer.lizenz,
+    // nur, was zur Lizenz des Originals passt (lizenzenFuerBearbeitung); sonst bleibt die Wahl leer
+    lizenz: (() => {
+      if (!m.lizenz) return '';
+      const erlaubt = lizenzenFuerBearbeitung(m.lizenz);
+      return (erlaubt.find((l) => norm(l.id) === norm(m.lizenz)) ?? erlaubt[0])?.id ?? '';
+    })(),
     tags: schlag.filter((t) => t !== stufe),
     bild: m.bild
   };
@@ -127,16 +147,17 @@ export function materialFelderAus(ev) {
  * Fehler des Schritts (1–7); im letzten Schritt alle Pflichtfelder (AMB: id, name, Lizenz).
  * @param {MaterialFelder} f
  * @param {number} schritt
+ * @param {{ id: string }[]} [erlaubt] Lizenzen, die gewählt werden dürfen (Weiterbearbeiten: lizenzenFuerBearbeitung)
  * @returns {string} '' = weiter
  */
-export function materialPruefen(f, schritt) {
+export function materialPruefen(f, schritt, erlaubt = LIZENZEN) {
   const alle = schritt === 7;
   if ((alle || schritt === 1) && !BEREICHE_OFFEN.includes(f.bereich))
     return 'Wähle einen Bildungsbereich mit Editor.';
   if ((alle || schritt === 2) && !sichereUrl(f.url.trim()))
     return 'Gib die Adresse des Materials ein (https://…).';
   if ((alle || schritt === 3) && !f.titel.trim()) return 'Gib einen Titel ein.';
-  if ((alle || schritt === 5) && !LIZENZEN.some((l) => l.id === f.lizenz))
+  if ((alle || schritt === 5) && !erlaubt.some((l) => l.id === f.lizenz))
     return 'Wähle eine Lizenz.';
   return '';
 }
