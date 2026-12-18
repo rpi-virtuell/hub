@@ -261,6 +261,22 @@
     align-items: flex-start;
     gap: 10px;
   }
+  /* .mp-aktionen button im Prototyp: eckig mit dunklem Rand; was nicht geht, gestrichelt auf grauer Fläche */
+  .aktionen :global(.knopf) {
+    min-height: 0;
+    padding: 9px 16px;
+    border: 2px solid var(--nx-material);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--nx-material);
+  }
+  .aktionen :global(.knopf:disabled) {
+    border-style: dashed;
+    border-color: var(--muted);
+    background: var(--lic-geschuetzt);
+    color: var(--lic-geschuetzt-x);
+    opacity: 0.9;
+  }
   .aus {
     display: inline-flex;
     flex-direction: column;
