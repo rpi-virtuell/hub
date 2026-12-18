@@ -49,9 +49,11 @@
   <div class="innen">
     <div class="seite vorn">
       <div class="av">
-        <span>{kuerzel}</span>
+        <!-- Kürzel nur ohne Bild, sonst ragen seine Ecken hinter dem runden Bild hervor -->
         {#if bild && !bildFehlt}
           <img src={bild} alt="" loading="lazy" onerror={() => (bildFehlt = true)} />
+        {:else}
+          <span class="av-kuerzel">{kuerzel}</span>
         {/if}
       </div>
       <h3>{name}</h3>
@@ -176,12 +178,16 @@
   .av span {
     display: grid;
     place-items: center;
+    border-radius: 50%;
     background: var(--nx-communities);
     color: var(--card);
     font: 600 25px var(--font-schmal);
   }
   .av img {
+    box-sizing: border-box;
+    border: 3px solid var(--card);
     border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line);
     object-fit: cover;
     background: var(--card);
   }
