@@ -23,7 +23,7 @@ export function lizenzAktionen(stand) {
       label: 'In der Community weiterbearbeiten',
       grund: offen ? ANMELDUNG : NUR_OFFEN
     },
-    { id: 'sammlung', label: 'In der Sammlung zeigen', grund: offen ? '' : NUR_OFFEN },
+    { id: 'sammlung', label: 'Zur Sammlung hinzufügen', grund: offen ? '' : NUR_OFFEN },
     { id: 'ansehen', label: 'Ansehen', grund: '' },
     { id: 'kopieren', label: 'Link kopieren', grund: '' },
     { id: 'empfehlen', label: 'Empfehlen', grund: ANMELDUNG }
