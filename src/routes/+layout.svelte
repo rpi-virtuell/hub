@@ -25,7 +25,8 @@
     wegLabel
   } from '$lib/navigation/dinge.js';
 
-  import { wiederherstellen } from '$lib/stores/ich.svelte.js';
+  import blume from '$lib/assets/rpi-virtuell-blume.svg';
+  import { ich, wiederherstellen } from '$lib/stores/ich.svelte.js';
   import { anmeldeDialog } from '$lib/anmeldung/dialog.svelte.js';
 
   let { children } = $props();
@@ -59,6 +60,11 @@
     }))
   );
 
+  // Unterseiten eines Dings sind eckig (Prototyp MK_UNTER, auch die Sammlung)
+  const eckig = $derived(
+    !!dingVonPfad(page.url.pathname) || page.url.pathname.startsWith(resolve('/ich/sammlung'))
+  );
+
   const ortId = $derived(page.route.id === '/orte/[kennung]' ? page.params.kennung || '' : '');
   const ort = $derived.by(() => {
     const o = ortVon(ortId);
@@ -87,8 +93,36 @@
   aktuell={dingVonPfad(page.url.pathname)}
   ortAktuell={ortId || (dingVonPfad(page.url.pathname) === 'material' ? 'materialpool' : '')}
   {ort}
+  ich={ich() ? { label: 'Mein rpi-virtuell', href: z(resolve('/ich')) } : { label: 'Anmelden' }}
   onanmelden={() => (anmeldeDialog.offen = true)}
 />
-<main>
+<main class:eckig>
   {@render children()}
 </main>
+<footer class="fuss">
+  <!-- die drei Relays aus $lib/config/relays.js -->
+  <span>Quelle: offener Datenraum, drei Relays</span>
+  <span class="marke"
+    ><img src={blume} alt="" width="22" height="22" /> ein Vorhaben von FOERBICO</span
+  >
+</footer>
+
+<style>
+  .fuss {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 46px;
+    padding: 22px max(clamp(16px, 4vw, 40px), calc((100% - 1100px) / 2)) 30px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .marke {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>

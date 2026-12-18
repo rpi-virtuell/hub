@@ -32,62 +32,88 @@
 
 <svelte:head><title>rpi-virtuell · Netzwerk</title></svelte:head>
 
-<section class="buehne">
-  <h1 class="sr">rpi-virtuell</h1>
-  <p class="leit">Keine weitere Plattform: rpi-virtuell verbindet, was es gibt.</p>
-  <form class="suche" role="search" aria-label="Suche bei rpi-virtuell" onsubmit={suchen}>
-    <label class="sr" for="start-suche">Wonach suchst du?</label>
-    <input
-      id="start-suche"
-      type="search"
-      autocomplete="off"
-      maxlength="200"
-      placeholder="Advent, Frieden, relilab"
-      bind:value={wort}
-    />
-    <Knopf type="submit" variante="rand">Suchen</Knopf>
-  </form>
+<div class="stage">
+  <!-- Große blasse Kreise an den Ecken wie auf der Startseite des Prototyps (.deco) -->
+  <span
+    class="deko"
+    style="width:520px;height:520px;background:var(--n-material);right:-220px;top:-120px"
+  ></span>
+  <span
+    class="deko"
+    style="width:420px;height:420px;background:var(--n-communities);left:-200px;top:260px"
+  ></span>
+  <span
+    class="deko"
+    style="width:300px;height:300px;background:var(--n-termine);right:-60px;bottom:-140px"
+  ></span>
+  <section class="buehne">
+    <h1 class="sr">rpi-virtuell</h1>
+    <p class="leit">Keine weitere Plattform: rpi-virtuell verbindet, was es gibt.</p>
+    <form class="suche" role="search" aria-label="Suche bei rpi-virtuell" onsubmit={suchen}>
+      <label class="sr" for="start-suche">Wonach suchst du?</label>
+      <input
+        id="start-suche"
+        type="search"
+        autocomplete="off"
+        maxlength="200"
+        placeholder="Advent, Frieden, relilab"
+        bind:value={wort}
+      />
+      <Knopf type="submit" variante="rand">Suchen</Knopf>
+    </form>
 
-  <div class="blume">
-    <Blume
-      {blaetter}
-      mitteHref={mitZuschnitt(resolve('/ich'), zuschnittHex())}
-      mitteUnter={ich() ? 'mein Profil' : 'anmelden'}
-      onzeige={(d) => (gezeigt = d)}
-    />
-    <p
-      class="satz"
-      aria-live="polite"
-      style:--hc={blatt ? `var(--n-${blatt.ding})` : 'var(--c-hub)'}
-    >
-      {blatt
-        ? blatt.satz
-        : 'Jedes Blatt führt zu einem Ding. Finden und lesen kannst du alles auch ohne Anmeldung.'}
-    </p>
-  </div>
+    <div class="blume">
+      <Blume
+        {blaetter}
+        mitteHref={mitZuschnitt(resolve('/ich'), zuschnittHex())}
+        mitteUnter={ich() ? 'mein Profil' : 'anmelden'}
+        onzeige={(d) => (gezeigt = d)}
+      />
+      <p
+        class="satz"
+        aria-live="polite"
+        style:--hc={blatt ? `var(--n-${blatt.ding})` : 'var(--c-hub)'}
+      >
+        {blatt
+          ? blatt.satz
+          : 'Jedes Blatt führt zu einem Ding. Finden und lesen kannst du alles auch ohne Anmeldung.'}
+      </p>
+    </div>
 
-  <ul class="antworten">
-    <li>
-      <b>Was du hier findest</b>Material, Termine und Artikel aus den religionspädagogischen
-      Instituten und Communities, an einem Ort.
-    </li>
-    <li>
-      <b>Was du hier tun kannst</b>Suchen, Eigenes teilen, Termine eintragen und Menschen finden,
-      die an deinen Themen arbeiten.
-    </li>
-    <li>
-      <b>Warum offen</b>Offenes Material darfst du an deine Lerngruppe anpassen und auf dich
-      abstimmen. Was du teilst, erscheint überall dort, wo es gebraucht wird.
-    </li>
-    <li>
-      <b>Was wir dir bieten</b>Kostenlose Beteiligung, technischen Support, Qualitätskriterien als
-      Hilfe und gemeinsames Arbeiten.
-    </li>
-  </ul>
-</section>
+    <ul class="antworten">
+      <li>
+        <b>Was du hier findest</b>Material, Termine und Artikel aus den religionspädagogischen
+        Instituten und Communities, an einem Ort.
+      </li>
+      <li>
+        <b>Was du hier tun kannst</b>Suchen, Eigenes teilen, Termine eintragen und Menschen finden,
+        die an deinen Themen arbeiten.
+      </li>
+      <li>
+        <b>Warum offen</b>Offenes Material darfst du an deine Lerngruppe anpassen und auf dich
+        abstimmen. Was du teilst, erscheint überall dort, wo es gebraucht wird.
+      </li>
+      <li>
+        <b>Was wir dir bieten</b>Kostenlose Beteiligung, technischen Support, Qualitätskriterien als
+        Hilfe und gemeinsames Arbeiten.
+      </li>
+    </ul>
+  </section>
+</div>
 
 <style>
+  .stage {
+    position: relative;
+    overflow: hidden;
+  }
+  .deko {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.1;
+    pointer-events: none;
+  }
   .buehne {
+    position: relative;
     max-width: 1180px;
     margin: 0 auto;
     padding: 18px clamp(16px, 4vw, 40px) 60px;
