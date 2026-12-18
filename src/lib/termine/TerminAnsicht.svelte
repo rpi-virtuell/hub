@@ -9,6 +9,7 @@
   import { evToTermin, terminLogik, terminMerkmale } from '$lib/helpers/termin.js';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import ZurQuelle from '$lib/components/ZurQuelle.svelte';
   import { icsLaden, merkmalWoerter, terminAdresse } from './kalender.js';
 
@@ -94,6 +95,8 @@
         </p>
       {/if}
       <div class="aktion">
+        <AktionKnopf was="zusagen" ziel={ev} ding="termine" />
+        <AktionKnopf was="vielleicht" ziel={ev} ding="termine" />
         <Knopf variante="rand" ding="termine" onclick={() => icsLaden([t], 'termin.ics')}
           >Als Kalenderdatei (.ics)</Knopf
         >

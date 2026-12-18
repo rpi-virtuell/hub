@@ -16,6 +16,7 @@
   import { tagWert, tagWerte } from '$lib/helpers/tags.js';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import Lizenzpille from '$lib/components/Lizenzpille.svelte';
   import ZurQuelle from '$lib/components/ZurQuelle.svelte';
 
@@ -151,6 +152,7 @@
         {/each}
       </div>
       <p class="meldung" role="status">{meldung}</p>
+      <p><AktionKnopf was="gefaellt" ziel={ev} ding="material" /></p>
       <p class="pruef">
         {#if tagWerte(ev, 'l').includes('geprueft')}
           Nach den Qualitätskriterien geprüft.

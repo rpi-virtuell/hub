@@ -8,6 +8,7 @@
   import { KAL_QUELLEN } from '$lib/config/quellen.js';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import {
     KAL_RELAYS,
     MERKMALE,
@@ -151,9 +152,13 @@
           <p class="merk">
             {#each merkmalWoerter(merk) as w (w)}<span>{w}</span>{/each}
           </p>
-          <Knopf variante="rand" ding="termine" onclick={() => icsLaden([t], 'termin.ics')}
-            >.ics<span class="weg">: {t.titel}</span></Knopf
-          >
+          <p class="akt">
+            <AktionKnopf was="zusagen" ziel={ev} ding="termine" />
+            <AktionKnopf was="vielleicht" ziel={ev} ding="termine" />
+            <Knopf variante="rand" ding="termine" onclick={() => icsLaden([t], 'termin.ics')}
+              >.ics<span class="weg">: {t.titel}</span></Knopf
+            >
+          </p>
         </div>
       </article>
     {/each}
@@ -167,6 +172,13 @@
 </Seite>
 
 <style>
+  .akt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0 0;
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;
