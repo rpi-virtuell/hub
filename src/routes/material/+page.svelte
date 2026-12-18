@@ -4,6 +4,7 @@
   // Vorhaben nach dem Umbau (Entwurf, Abschnitt 7).
   import { MT_POOL } from '$lib/config/quellen.js';
   import ZurQuelle from '$lib/components/ZurQuelle.svelte';
+  import Beitragen from '$lib/teilen/Beitragen.svelte';
 </script>
 
 <h1 class="unsichtbar">Material</h1>
@@ -14,7 +15,10 @@
   referrerpolicy="no-referrer"
 ></iframe>
 <p class="ort-zeile" role="status">
-  <span>Du bist im <b>Materialpool</b></span><ZurQuelle href={MT_POOL} />
+  <span>Du bist im <b>Materialpool</b></span><Beitragen
+    was="material"
+    zeile="Material teilen"
+  /><ZurQuelle href={MT_POOL} />
 </p>
 
 <style>
