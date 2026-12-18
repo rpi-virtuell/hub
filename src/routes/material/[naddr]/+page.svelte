@@ -61,6 +61,13 @@
   const laedt = $derived(!ev && !!adr && (!ansicht || ansicht.stand.art === 'laedt'));
 
   const m = $derived(ev ? materialAus(ev) : null);
+  // erst, was man mit dem Material tut; darunter Gefällt mir und Link kopieren
+  const reihen = $derived.by(() => {
+    if (!m) return [];
+    const alle = lizenzAktionen(m.lizenzStand, !!ich()?.kannSignieren);
+    const unten = (/** @type {{ id: string }} */ a) => a.id === 'gefaellt' || a.id === 'kopieren';
+    return [alle.filter((a) => !unten(a)), alle.filter(unten)].filter((r) => r.length);
+  });
   // Fach und Stufe führen zu „Material nach Fach und Stufe“ mit diesem Filter, die übrigen Felder sind nur Text
   const felder = $derived(
     ev
@@ -152,40 +159,43 @@
       </p>
       {#if bildnachweis}<p class="klein">Bildnachweis: {bildnachweis}</p>{/if}
       <p class="satz">{lizenzSatz(m.lizenzStand, m.lizenz)}</p>
-      <div class="aktionen">
-        {#each lizenzAktionen(m.lizenzStand, !!ich()?.kannSignieren) as a (a.id)}
-          {#if a.grund}
-            <span class="aktion" title={a.grund}
-              ><Knopf variante="rand" ding="material" disabled>{a.label}</Knopf>
-              {#if a.grund === NUR_OFFEN}<small>{a.grund}</small>{:else}<small
-                  >geht nach der <button
-                    type="button"
-                    class="an"
-                    onclick={() => (anmeldeDialog.offen = true)}>Anmeldung</button
-                  ></small
-                >{/if}</span
-            >
-          {:else if a.id === 'empfehlen'}
-            <Knopf variante="rand" ding="material" onclick={() => (empfehlenOffen = true)}
-              >{a.label}</Knopf
-            >
-          {:else if a.id === 'weiter'}
-            <Knopf variante="rand" ding="material" onclick={() => (weiterOffen = true)}
-              >{a.label}</Knopf
-            >
-          {:else if a.id === 'sammlung'}
-            <ZurSammlung adr={adresse} label={a.label} />
-          {:else if a.id === 'gefaellt'}
-            <AktionKnopf was="gefaellt" ziel={ev} ding="material" />
-          {:else if a.id === 'kopieren'}
-            <Knopf
-              variante="rand"
-              ding="material"
-              onclick={() => kopiere(location.href, 'Link kopiert.')}>{a.label}</Knopf
-            >
-          {/if}
-        {/each}
-      </div>
+      {#snippet knopf(/** @type {ReturnType<typeof lizenzAktionen>[number]} */ a)}
+        {#if a.grund}
+          <span class="aktion" title={a.grund}
+            ><Knopf variante="rand" ding="material" disabled>{a.label}</Knopf>
+            {#if a.grund === NUR_OFFEN}<small>{a.grund}</small>{:else}<small
+                >geht nach der <button
+                  type="button"
+                  class="an"
+                  onclick={() => (anmeldeDialog.offen = true)}>Anmeldung</button
+                ></small
+              >{/if}</span
+          >
+        {:else if a.id === 'empfehlen'}
+          <Knopf variante="rand" ding="material" onclick={() => (empfehlenOffen = true)}
+            >{a.label}</Knopf
+          >
+        {:else if a.id === 'weiter'}
+          <Knopf variante="rand" ding="material" onclick={() => (weiterOffen = true)}
+            >{a.label}</Knopf
+          >
+        {:else if a.id === 'sammlung'}
+          <ZurSammlung adr={adresse} label={a.label} />
+        {:else if a.id === 'gefaellt'}
+          <AktionKnopf was="gefaellt" ziel={ev} ding="material" />
+        {:else if a.id === 'kopieren'}
+          <Knopf
+            variante="rand"
+            ding="material"
+            onclick={() => kopiere(location.href, 'Link kopiert.')}>{a.label}</Knopf
+          >
+        {/if}
+      {/snippet}
+      {#each reihen as reihe, i (i)}
+        <div class="aktionen">
+          {#each reihe as a (a.id)}{@render knopf(a)}{/each}
+        </div>
+      {/each}
       {#if empfehlenOffen}
         <Empfehlen bind:offen={empfehlenOffen} {ev} onmeldung={(t) => (meldung = t)} />
       {/if}
@@ -326,6 +336,7 @@
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 10px;
+    margin-bottom: 14px;
   }
   .aktionen > :global(*) {
     flex: 0 0 auto;
