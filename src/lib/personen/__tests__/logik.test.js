@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CO_SCHLUESSEL } from '$lib/config/quellen.js';
-import { communitiesAus, gespraechLesen, ueberAus } from '../logik.js';
+import { communitiesAus, gespraechLesen, personFilter, ueberAus } from '../logik.js';
 
 const A = 'a'.repeat(64);
 const fremd = 'f'.repeat(64);
@@ -124,6 +124,17 @@ describe('gespraechLesen', () => {
     ];
     expect(gespraechLesen(events, jetzt).anrufe).toEqual([
       { id: '39004:offen', gruppe: 'Kanal offen', zeit: jetzt - 60, wer: [A] }
+    ]);
+  });
+});
+
+describe('personFilter', () => {
+  it('fragt Materialien, Beiträge und Termine je mit eigenem limit', () => {
+    const pubs = personFilter(A).filter((f) => [30142, 30023, 31923].includes(f.kinds[0]));
+    expect(pubs.map((f) => [f.kinds, f.authors, f.limit])).toEqual([
+      [[30142], [A], 100],
+      [[30023], [A], 100],
+      [[31923], [A], 100]
     ]);
   });
 });
