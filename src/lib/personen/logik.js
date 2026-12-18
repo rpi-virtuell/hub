@@ -38,7 +38,7 @@ export const personFilter = (hex) => [
   { kinds: [0], authors: [FO_HEX], limit: 1 }, // Gesundheitsblick: belegt eine Relay-Antwort
   { kinds: [0, 10015], authors: [hex], limit: 4 },
   { kinds: [30000], authors: [hex], '#d': ['communities'], limit: 1 },
-  { kinds: [30004], authors: [hex], limit: 30 } // Sammlungen
+  { kinds: [30004], authors: [hex], limit: PUBS_MAX } // Sammlungen, Zahl „100+“ wie die übrigen
 ];
 
 /**
