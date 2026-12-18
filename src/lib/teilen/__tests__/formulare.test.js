@@ -21,7 +21,8 @@ vi.mock('$lib/stores/ich.svelte.js', () => ({
   signer: () => ({})
 }));
 
-const { teilenVorlage, zielRelays, veroeffentlichen, mitgliedIn } = await import('../teilen.js');
+const { teilenVorlage, zielRelays, veroeffentlichen, mitgliedIn, engagiert, suchform } =
+  await import('../teilen.js');
 const { terminPruefen, terminVorlage, leererTermin } = await import('$lib/termine/vorlage.js');
 const { beitragVorlage, eindeutigerSlug, slugAus, beitragPruefen, leererBeitrag } =
   await import('$lib/news/vorlage.js');
@@ -164,6 +165,35 @@ describe('mitgliedIn', () => {
         tags: [['d', 'communities'], ...ps.map((p) => ['p', p])]
       });
     expect(mitgliedIn([l(1, [CO1]), l(2, [CO2, CO2])], ICH)).toEqual([CO2]);
+  });
+});
+
+describe('engagiert', () => {
+  const liste = /** @type {any} */ ({
+    kind: 30000,
+    pubkey: ICH,
+    created_at: 1,
+    tags: [
+      ['d', 'communities'],
+      ['p', CO1],
+      ['p', ICH]
+    ]
+  });
+  const def = (/** @type {string} */ pk) =>
+    /** @type {any} */ ({ kind: 10222, pubkey: pk, tags: [] });
+  it('eigene Community zuerst, dann die Mitgliedschaften, ohne Doppel', () => {
+    expect(engagiert([liste], ICH, [def(ICH)])).toEqual([ICH, CO1]);
+  });
+  it('fremde Definitionen machen nicht engagiert; abgemeldet nichts', () => {
+    expect(engagiert([], ICH, [def(CO2)])).toEqual([]);
+    expect(engagiert([liste], undefined, [def(ICH)])).toEqual([]);
+  });
+});
+
+describe('suchform', () => {
+  it('ohne Groß/klein und Akzente', () => {
+    expect(suchform(' Fröhliche Ökumene ')).toBe('frohliche okumene');
+    expect(suchform('Église')).toBe(suchform('eglise'));
   });
 });
 

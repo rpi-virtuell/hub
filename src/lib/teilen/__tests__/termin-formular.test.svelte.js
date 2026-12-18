@@ -10,7 +10,10 @@ vi.mock('$lib/aktionen/eigene.svelte.js', () => ({ useEigene: () => () => [] }))
 // keine Abfragen an echte Relays
 const ladeAnsicht = vi.fn(() => ({ stand: { art: 'live' }, start: () => {} }));
 vi.mock('$lib/stores/datenstand.svelte.js', () => ({ ladeAnsicht }));
-vi.mock('$lib/stores/timeline.svelte.js', () => ({ useProfileMap: () => () => new Map() }));
+vi.mock('$lib/stores/timeline.svelte.js', () => ({
+  useProfileMap: () => () => new Map(),
+  useTimeline: () => () => []
+}));
 const veroeffentlichen = vi.fn(async (/** @type {any} */ v) => ({
   ok: 2,
   von: 3,

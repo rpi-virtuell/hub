@@ -120,3 +120,20 @@ export function mitgliedIn(eigene, hex) {
     .toSorted((a, b) => b.created_at - a.created_at)[0];
   return liste ? [...new Set(tagWerte(liste, 'p').filter(istHex64))] : [];
 }
+
+/**
+ * Communities, in denen die Person mitmacht: die eigene (hat sie eine Definition kind 10222), dann die
+ * aus ihrer Mitgliedsliste. Nur in diese darf sie teilen.
+ * @param {NostrEvent[]} eigene
+ * @param {string | undefined} hex
+ * @param {NostrEvent[]} defs Definitionen (kind 10222) aus dem eventStore
+ */
+export const engagiert = (eigene, hex, defs) => [
+  ...new Set([
+    ...(hex && defs.some((d) => d.kind === 10222 && d.pubkey === hex) ? [hex] : []),
+    ...mitgliedIn(eigene, hex)
+  ])
+];
+
+/** Für die Suche: klein, ohne Akzente und Umlautpunkte („Müller“ findet „muller“). @param {string} s */
+export const suchform = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
