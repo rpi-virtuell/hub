@@ -19,7 +19,7 @@
     platzhalter = '',
     praefix = '',
     leer,
-    pruefen = (v) => v.replace(/^#/, '').trim(),
+    pruefen = (v) => v.replace(/^#/, '').trim().toLowerCase().replace(/\s+/g, '-'),
     ding
   } = $props();
 

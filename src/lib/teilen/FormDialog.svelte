@@ -9,15 +9,18 @@
    *   titel: string,
    *   ding: 'material'|'termine'|'news',
    *   geaendert: boolean,
+   *   laeuft?: boolean,
    *   children: import('svelte').Snippet<[() => void]>
    * }}
    */
-  let { offen = $bindable(), titel, ding, geaendert, children } = $props();
+  let { offen = $bindable(), titel, ding, geaendert, laeuft = false, children } = $props();
 
   let innen = $state(true);
   $effect(() => {
     if (innen || !offen) return;
-    if (geaendert && !confirm('Deine Eingaben gehen verloren. Verwerfen?')) innen = true;
+    // Während des Sendens bleibt der Dialog offen, sonst ginge das Ergebnis verloren.
+    if (laeuft) innen = true;
+    else if (geaendert && !confirm('Deine Eingaben gehen verloren. Verwerfen?')) innen = true;
     else offen = false;
   });
 </script>

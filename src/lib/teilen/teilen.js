@@ -30,12 +30,28 @@ export function teilenVorlage(ev, communityHexe) {
   return { kind: 16, tags, content: adressierbar ? '' : JSON.stringify(ev) };
 }
 
+/** Hosts im eigenen Rechner oder Netz: dahin schickt eine fremde Definition den Browser nicht. */
+const INTERN = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[|.*\.local$)/;
+
 /**
- * Relays einer Community aus ihrem kind 10222: alle `r`-Tags mit wss-Adresse.
+ * Relays einer Community aus ihrem kind 10222: höchstens drei öffentliche wss-Adressen. Die Definition
+ * ist fremde Eingabe; sie darf den Browser nicht zu beliebig vielen oder internen Hosts schicken.
  * @param {{ tags: string[][] } | undefined} def
  */
 export const communityRelays = (def) =>
-  (def ? tagWerte(def, 'r') : []).filter((u) => /^wss:\/\/[^\s]+$/.test(u));
+  (def ? tagWerte(def, 'r') : [])
+    .map((u) => {
+      try {
+        const url = new URL(u);
+        return url.protocol === 'wss:' && !INTERN.test(url.hostname) && !/["'<>\s]/.test(u)
+          ? url.href
+          : '';
+      } catch {
+        return '';
+      }
+    })
+    .filter(Boolean)
+    .slice(0, 3);
 
 /**
  * Die drei RELAYS und die Relays der Communities, ohne Doppel. Die Definitionen kommen aus dem
@@ -56,7 +72,7 @@ export function zielRelays(
  * Relay angenommen hat, einen Repost in die weiteren Communities. Wirft wie `senden`.
  * @param {Vorlage} vorlage
  * @param {string[]} teilen weitere Communities (ohne die des eigenen `h`-Tags)
- * @returns {Promise<{ ok: number, von: number, ev: NostrEvent, geteilt: { ok: number, von: number } | null }>}
+ * @returns {Promise<{ ok: number, von: number, ev: NostrEvent, geteilt: { ok: number, von: number, fehler?: string } | null }>}
  */
 export async function veroeffentlichen(vorlage, teilen) {
   const wer = ich()?.hex;
@@ -65,14 +81,21 @@ export async function veroeffentlichen(vorlage, teilen) {
   const weitere = teilen.filter((h) => !eigene.includes(h));
   if (r.ok === 0 || !weitere.length) return { ...r, geteilt: null };
   // Kein Kontowechsel zwischen Inhalt und Repost
-  if (ich()?.hex !== wer) throw new Error('Das Konto hat gewechselt; nicht geteilt.');
-  const g = await senden(teilenVorlage(r.ev, weitere), zielRelays(weitere));
-  return { ...r, geteilt: { ok: g.ok, von: g.von } };
+  if (ich()?.hex !== wer)
+    return { ...r, geteilt: { ok: 0, von: 0, fehler: 'Das Konto hat gewechselt; nicht geteilt.' } };
+  // Der Inhalt ist draußen: Scheitert nur das Teilen, gilt er trotzdem als veröffentlicht, sonst
+  // verleitete das offene Formular zu einem zweiten Klick und einem doppelten Eintrag.
+  try {
+    const g = await senden(teilenVorlage(r.ev, weitere), zielRelays(weitere));
+    return { ...r, geteilt: { ok: g.ok, von: g.von } };
+  } catch (e) {
+    return { ...r, geteilt: { ok: 0, von: 0, fehler: e instanceof Error ? e.message : String(e) } };
+  }
 }
 
 /**
  * Text des Ergebnisses für die Zeile unter dem Formular.
- * @param {{ ok: number, von: number, geteilt: { ok: number, von: number } | null }} r
+ * @param {{ ok: number, von: number, geteilt: { ok: number, von: number, fehler?: string } | null }} r
  * @param {number} anzahl gewählte Communities zum Teilen
  */
 export function ergebnisText(r, anzahl) {
@@ -82,7 +105,7 @@ export function ergebnisText(r, anzahl) {
     t +=
       r.geteilt.ok > 0
         ? ` Geteilt in ${anzahl} ${anzahl === 1 ? 'Community' : 'Communities'}: angenommen von ${r.geteilt.ok} von ${r.geteilt.von} Relays.`
-        : ' Das Teilen hat kein Relay angenommen.';
+        : ` Das Teilen hat nicht geklappt${r.geteilt.fehler ? ': ' + r.geteilt.fehler : '; kein Relay hat es angenommen.'}`;
   return t;
 }
 

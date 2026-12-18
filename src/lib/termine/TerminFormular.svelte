@@ -60,6 +60,7 @@
   titel="Neue Veranstaltung erstellen"
   ding="termine"
   geaendert={!fertig && (JSON.stringify(f) !== leer || auswahl.length > 0)}
+  {laeuft}
 >
   {#snippet children(/** @type {() => void} */ zu)}
     {#if raumH()}

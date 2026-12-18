@@ -111,6 +111,47 @@ describe('veroeffentlichen', () => {
     expect(senden).toHaveBeenCalledTimes(1);
     expect(r.geteilt).toBe(null);
   });
+  it('scheitert nur das Teilen, gilt der Inhalt als veröffentlicht (kein zweiter Klick nötig)', async () => {
+    senden.mockImplementationOnce(async (/** @type {any} */ v, /** @type {string[]} */ relays) => ({
+      ok: 1,
+      von: relays.length,
+      ev: { ...v, id: 'e'.repeat(64), pubkey: ICH, created_at: 1, sig: '' }
+    }));
+    senden.mockImplementationOnce(async () => {
+      throw new Error('Signieren abgebrochen.');
+    });
+    const r = await veroeffentlichen(vorlage, [CO2]);
+    expect(r.ok).toBe(1);
+    expect(r.geteilt).toEqual({ ok: 0, von: 0, fehler: 'Signieren abgebrochen.' });
+  });
+});
+
+describe('zielRelays mit fremden Community-Definitionen', () => {
+  it('nur öffentliche wss-Adressen, höchstens drei je Community, Host klein', () => {
+    const def = {
+      tags: [
+        ['r', 'wss://localhost:4869'],
+        ['r', 'wss://127.0.0.1'],
+        ['r', 'wss://192.168.0.1'],
+        ['r', 'wss://10.1.2.3'],
+        ['r', 'wss://172.20.0.1'],
+        ['r', 'wss://[::1]'],
+        ['r', 'wss://drucker.local'],
+        ['r', 'wss://evil"x'],
+        ['r', 'ws://klar.example'],
+        ['r', 'wss://EINS.example'],
+        ['r', 'wss://zwei.example'],
+        ['r', 'wss://drei.example'],
+        ['r', 'wss://vier.example']
+      ]
+    };
+    expect(zielRelays([CO1], [def])).toEqual([
+      ...RELAYS,
+      'wss://eins.example',
+      'wss://zwei.example',
+      'wss://drei.example'
+    ]);
+  });
 });
 
 describe('mitgliedIn', () => {
