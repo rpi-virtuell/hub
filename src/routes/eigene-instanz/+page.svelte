@@ -66,6 +66,22 @@
     ];
   });
 
+  // Seiten des Schaufensters, im Rahmen des Orts OER-Community (Prototyp: #oercommunity/<seite>)
+  const VEREINBARUNG = [
+    {
+      p: 'kooperationsvereinbarung',
+      titel: 'Kooperationsvereinbarung',
+      text: 'Was Community und Datenraum einander zusichern.',
+      link: 'Zur Vereinbarung'
+    },
+    {
+      p: 'bedarfe-technik',
+      titel: 'Technische Bedarfe',
+      text: 'Was deine Community technisch braucht und was der Datenraum bietet.',
+      link: 'Zu den Bedarfen'
+    }
+  ];
+
   let meldung = $state('');
   /** @param {string} wert */
   async function kopiere(wert) {
@@ -111,10 +127,14 @@
       Wähle eine Community oder füge einen npub ein; dann erscheinen Vorschau und Schnipsel.
     </p>
   {:else}
-    <p>
-      Gewählt: <b>{z.name}</b>.
-      <Knopf href={mitZuschnitt('/', z.hex)}>Vorschau: diese Seite zugeschnitten</Knopf>
+    <p class="sub gewaehlt">
+      Gewählt: <b>{z.name}</b>. Diese Seite ist darauf zugeschnitten.
+      <Knopf href="/eigene-instanz" variante="rand">Zuschnitt aufheben</Knopf>
     </p>
+    <h2>Vorschau</h2>
+    <div class="vorschau">
+      <Knopf href={mitZuschnitt('/', z.hex)}>Startseite im Zuschnitt ansehen ›</Knopf>
+    </div>
     <h2>Schnipsel</h2>
     <span class="meldung" role="status">{meldung}</span>
     {#each schnipsel as s, i (s.titel)}
@@ -122,40 +142,59 @@
         <h3>{i + 1} · {s.titel}</h3>
         <p>{s.text}</p>
         <pre>{s.wert}</pre>
-        <Knopf variante="leise" onclick={() => kopiere(s.wert)}>Kopieren</Knopf>
+        <Knopf onclick={() => kopiere(s.wert)}>Kopieren</Knopf>
       </section>
     {/each}
+    <h2>Vereinbarung</h2>
+    <div class="kacheln">
+      {#each VEREINBARUNG as v (v.p)}
+        <section class="schnipsel">
+          <h3>{v.titel}</h3>
+          <p>{v.text}</p>
+          <a href="{resolve('/orte/[kennung]', { kennung: 'oer-community' })}?p={v.p}">{v.link} ›</a
+          >
+        </section>
+      {/each}
+    </div>
   {/if}
 </Seite>
 
 <style>
+  /* Wie .ei-wrap im Prototyp: Wahl in einer Zeile, Felder als Pillen, Schnipsel als Karten */
   .wahl {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    align-items: flex-end;
-    margin-bottom: 22px;
+    gap: 10px 18px;
+    align-items: center;
+    margin: 0 0 20px;
   }
   label {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    gap: 8px;
+    width: min(100%, 32em);
+    font-size: 15px;
     font-weight: 600;
+    color: var(--x-hub);
   }
   select,
   input {
-    min-height: 44px;
-    padding: 6px 12px;
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    min-height: 40px;
+    padding: 7px 14px;
     border: 1.5px solid var(--line);
-    border-radius: 8px;
+    border-radius: 999px;
     background: var(--card);
     color: var(--ink);
     font: inherit;
     font-weight: 400;
   }
   select:focus-visible,
-  input:focus-visible {
-    outline: 3px solid var(--ink);
+  input:focus-visible,
+  .schnipsel a:focus-visible {
+    outline: 3px solid var(--c-hub);
     outline-offset: 2px;
   }
   .fehler {
@@ -163,28 +202,65 @@
     margin: 0;
     color: var(--nx-news);
   }
-  .sub,
+  .sub {
+    max-width: 62ch;
+    margin: 0 0 14px;
+    color: var(--muted);
+  }
+  .gewaehlt {
+    max-width: none;
+    color: var(--ink);
+  }
   .meldung {
     color: var(--muted);
   }
+  h2 {
+    margin: 26px 0 8px;
+    font-size: 22px;
+  }
+  .vorschau {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    padding: 22px 18px;
+    border: 1.5px dashed var(--line);
+    border-radius: 22px;
+    background: var(--t-hub);
+  }
   .schnipsel {
-    margin: 16px 0;
-    padding: 16px 18px;
+    margin: 0 0 14px;
+    padding: 14px 18px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--card);
   }
   .schnipsel h3 {
-    margin: 0 0 6px;
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+  .schnipsel p {
+    max-width: 70ch;
+    margin: 0 0 8px;
+  }
+  .schnipsel a {
+    font-weight: 600;
+    color: var(--x-hub);
   }
   pre {
-    margin: 8px 0;
+    margin: 0 0 10px;
     padding: 10px 12px;
-    overflow-x: auto;
-    border-radius: 8px;
-    background: var(--paper);
-    font-size: 13px;
+    overflow: auto;
+    border-radius: 10px;
+    background: var(--t-hub);
+    color: var(--x-hub);
+    font-size: 14px;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .kacheln {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
   }
 </style>

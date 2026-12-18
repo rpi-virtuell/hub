@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CO_SCHLUESSEL, PERSONEN_LISTE } from '$lib/config/quellen.js';
+import { KAL_QUELLEN } from '$lib/config/quellen.js';
 import { HUB_KONTO, LABEL_NS } from '$lib/communities/art.js';
 import {
   aehnlich,
@@ -19,7 +20,8 @@ import {
   sichtbar,
   sucheFilter,
   sucheLeseFilter,
-  treffer
+  treffer,
+  matFiltern
 } from '../gefuege.js';
 
 const hx = (/** @type {string} */ c) => c.repeat(64);
@@ -371,5 +373,53 @@ describe('Personen aus dem Gefüge', () => {
 
   it('Community-Auswahl zählt die Personen je Community', () => {
     expect(communityWahl(k, personenAus(k)).map((x) => x[2])).toEqual([1, 1]);
+  });
+});
+
+describe('Abfrage wie im Prototyp', () => {
+  it('bildung-kirchen.de nur mit eigener Grenze 50, nicht in der großen Kalendergruppe', () => {
+    const bk = KAL_QUELLEN.find((q) => q.name === 'bildung-kirchen.de')?.hex;
+    const mit = sucheFilter(0).filter(
+      (f) => f.kinds?.includes(31923) && f.authors?.includes(/** @type {string} */ (bk))
+    );
+    expect(mit).toEqual([expect.objectContaining({ authors: [bk], limit: 50 })]);
+  });
+});
+
+describe('matFiltern', () => {
+  const mat = (
+    /** @type {string} */ d,
+    /** @type {string} */ stufe,
+    /** @type {string} */ art
+  ) => ({
+    e: /** @type {any} */ ({
+      id: d,
+      typ: 'material',
+      pk: A,
+      ev: ev(30142, A, [
+        ['d', d],
+        ['educationalLevel:id', 'https://x/' + stufe],
+        ['educationalLevel:prefLabel:de', stufe],
+        ['learningResourceType:id', 'https://x/' + art],
+        ['learningResourceType:prefLabel:de', art]
+      ])
+    })
+  });
+  const z = [mat('1', 'Primar', 'Bild'), mat('2', 'Primar', 'Text'), mat('3', 'Sek I', 'Text')];
+
+  it('zählt Werte, filtert nach Stufe und Art', () => {
+    const r = matFiltern(z, { stufen: 'Primar', arten: 'Text' });
+    expect(r.wahl.stufen).toEqual([
+      ['Primar', 2],
+      ['Sek I', 1]
+    ]);
+    expect(r.zeilen.map((x) => x.e.id)).toEqual(['2']);
+    expect(r.alle).toBe(3);
+  });
+
+  it('ein unbekannter Wert gilt nicht', () => {
+    const r = matFiltern(z, { stufen: 'Hochschule', arten: '' });
+    expect(r.gilt.stufen).toBe('');
+    expect(r.zeilen).toHaveLength(3);
   });
 });

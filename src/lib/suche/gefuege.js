@@ -3,6 +3,7 @@
 import { CO_SCHLUESSEL, FO_HEX, KAL_QUELLEN, PERSONEN_LISTE } from '$lib/config/quellen.js';
 import { aTagLesen, naddrFuer, npubFuer, repostZiel } from '$lib/helpers/adresse.js';
 import { materialAus } from '$lib/helpers/amb.js';
+import { kalenderFilter } from '$lib/termine/kalender.js';
 import { istHex64, tagWert, tagWerte, zeitWert } from '$lib/helpers/tags.js';
 import { unique } from '$lib/helpers/unique.js';
 import { labelFilter, labelLesen } from '$lib/communities/art.js';
@@ -52,9 +53,8 @@ const MEHRZAHL = {
 };
 
 /**
- * Die eine Abfrage der Ansicht (ladeAnsicht): die Inhalte, die im Prototyp aus den Caches anderer Ansichten kamen
- * (Material, Beiträge und Termine des Schaufensters, Kalender, Community-Inhalte, Personen-Liste), dazu die Filter
- * von bzLaden (Mitgliedschaften, Community-Konten, deren Profile, Zusagen, Reaktionen).
+ * Die eine Abfrage der Ansicht (ladeAnsicht): die Abfragen, aus deren Caches der Prototyp das Gefüge baut
+ * (ozQuellenLaden: mpLaden, ocLaden, kalLaden, peLaden, bzLaden, coLaden je Hub-Community), mit deren Grenzen.
  * @param {number} [jetzt] Sekunden
  * @returns {Filter[]}
  */
@@ -62,10 +62,14 @@ export function sucheFilter(jetzt = Math.floor(Date.now() / 1000)) {
   const kal = KAL_QUELLEN.map((q) => q.hex);
   return [
     { kinds: [30142], limit: 500 },
+    { kinds: [30023], authors: [FO_HEX], '#l': ['seite'], limit: 40 },
     { kinds: [30023], authors: [FO_HEX], limit: 40 },
-    { kinds: [31923], authors: kal, since: jetzt - 365 * 86400, limit: 500 },
-    { kinds: INHALT, '#h': HUB, limit: 200 },
-    { kinds: [6, 16], '#h': HUB, limit: 150 },
+    { kinds: [31923], authors: [FO_HEX], limit: 200 },
+    ...kalenderFilter(jetzt),
+    ...CO_SCHLUESSEL.filter((c) => !c.eigene).flatMap((c) => [
+      { kinds: INHALT, '#h': [c.hex], limit: 150 },
+      { kinds: [6, 16], '#h': [c.hex], limit: 150 }
+    ]),
     { kinds: [30000], authors: PERSONEN_LISTE.autoren, '#d': [PERSONEN_LISTE.d], limit: 2 },
     { kinds: [30000], '#d': ['communities'], limit: 300 },
     { kinds: [10222], limit: 60 },
@@ -498,6 +502,48 @@ export function appPfad(e) {
   const naddr = e.ev ? naddrFuer(e.ev) : '';
   if (!naddr) return '';
   return `/${e.typ === 'event' ? 'termine' : e.ev?.kind === 30023 ? 'news' : 'material'}/${naddr}`;
+}
+
+/** @param {Ent} e @param {'stufen'|'arten'} feld */
+const matWerte = (e, feld) =>
+  e.ev?.kind === 30142
+    ? materialAus(e.ev)
+        [feld].map((w) => w.label)
+        .filter(Boolean)
+    : [];
+
+/**
+ * Filter im Materialblatt (ozMatFiltern): Stufe und Art aus den Angaben der Materialien. Die Auswahlwerte kommen
+ * aus der ungefilterten Liste (die zwölf häufigsten, dazu der gewählte); ein Wert, den die Liste nicht kennt, gilt nicht.
+ * @template {{ e: Ent }} Z
+ * @param {Z[]} zeilen @param {{ stufen: string, arten: string }} f
+ */
+export function matFiltern(zeilen, f) {
+  const wahl = {
+    stufen: /** @type {[string, number][]} */ ([]),
+    arten: /** @type {[string, number][]} */ ([])
+  };
+  const gilt = { stufen: '', arten: '' };
+  for (const k of /** @type {const} */ (['stufen', 'arten'])) {
+    /** @type {Map<string, number>} */
+    const z = new Map();
+    for (const x of zeilen)
+      for (const w of new Set(matWerte(x.e, k))) z.set(w, (z.get(w) || 0) + 1);
+    if (z.has(f[k])) gilt[k] = f[k];
+    wahl[k] = [...z]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'))
+      .filter((w, i) => i < 12 || w[0] === gilt[k]);
+  }
+  return {
+    zeilen: zeilen.filter((x) =>
+      /** @type {const} */ (['stufen', 'arten']).every(
+        (k) => !gilt[k] || matWerte(x.e, k).includes(gilt[k])
+      )
+    ),
+    wahl,
+    gilt,
+    alle: zeilen.length
+  };
 }
 
 /** Konten, die das Team aus der Personen-Ansicht nimmt, weil sie nicht zu religionsbezogener Bildung gehören (Hex; ADR-0017). */
