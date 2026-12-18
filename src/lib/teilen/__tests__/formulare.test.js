@@ -1,0 +1,269 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { nostrToAmb } from 'amb-nostr-converter';
+import { RELAYS } from '$lib/config/relays.js';
+
+const ICH = 'a'.repeat(64);
+const CO1 = 'b'.repeat(64);
+const CO2 = 'c'.repeat(64);
+
+/** @type {{ ok: number, von: number }[]} */
+let antworten = [];
+const senden = vi.fn(async (/** @type {any} */ v, /** @type {string[]} */ relays) => {
+  const a = antworten.shift() ?? { ok: 1, von: relays.length };
+  return { ...a, ev: { ...v, id: 'e'.repeat(64), pubkey: ICH, created_at: 1, sig: '' } };
+});
+vi.mock('$lib/stores/senden.js', async (orig) => ({
+  .../** @type {any} */ (await orig()),
+  senden
+}));
+vi.mock('$lib/stores/ich.svelte.js', () => ({
+  ich: () => ({ hex: ICH, npub: '', kannSignieren: true, art: 'schluessel' }),
+  signer: () => ({})
+}));
+
+const { teilenVorlage, zielRelays, veroeffentlichen, mitgliedIn } = await import('../teilen.js');
+const { terminPruefen, terminVorlage, leererTermin } = await import('$lib/termine/vorlage.js');
+const { beitragVorlage, eindeutigerSlug, slugAus, beitragPruefen, leererBeitrag } =
+  await import('$lib/news/vorlage.js');
+const { materialVorlage, materialAmb, materialPruefen, leeresMaterial } =
+  await import('$lib/material/vorlage.js');
+
+/** @param {any} v @param {string} n */
+const werte = (v, n) =>
+  v.tags.filter((/** @type {string[]} */ t) => t[0] === n).map((/** @type {string[]} */ t) => t[1]);
+
+beforeEach(() => {
+  senden.mockClear();
+  antworten = [];
+});
+
+describe('teilenVorlage', () => {
+  const ev = /** @type {any} */ ({
+    id: 'f'.repeat(64),
+    kind: 30023,
+    pubkey: ICH,
+    created_at: 1,
+    content: 'x',
+    sig: '',
+    tags: [['d', 'mein-beitrag']]
+  });
+  it('ein kind 16 mit e, a, k, p und einem h je Community', () => {
+    const v = teilenVorlage(ev, [CO1, CO2, CO1]);
+    expect(v.kind).toBe(16);
+    expect(v.content).toBe('');
+    expect(v.tags).toEqual([
+      ['e', ev.id],
+      ['a', `30023:${ICH}:mein-beitrag`],
+      ['k', '30023'],
+      ['p', ICH],
+      ['h', CO1],
+      ['h', CO2]
+    ]);
+  });
+  it('Nicht-Adressierbares ohne a, mit dem Event als Inhalt', () => {
+    const v = teilenVorlage({ ...ev, kind: 1, tags: [] }, [CO1]);
+    expect(werte(v, 'a')).toEqual([]);
+    expect(JSON.parse(/** @type {string} */ (v.content)).id).toBe(ev.id);
+  });
+});
+
+describe('zielRelays', () => {
+  it('RELAYS und die r-Tags der Communities, ohne Doppel', () => {
+    const defs = [
+      {
+        tags: [
+          ['r', 'wss://relay.edufeed.org/'],
+          ['r', 'wss://co.example']
+        ]
+      },
+      {
+        tags: [
+          ['r', 'wss://co.example'],
+          ['r', 'javascript:alert(1)']
+        ]
+      },
+      undefined
+    ];
+    expect(zielRelays([CO1, CO2, 'x'], defs)).toEqual([...RELAYS, 'wss://co.example']);
+  });
+});
+
+describe('veroeffentlichen', () => {
+  const vorlage = {
+    kind: 30023,
+    tags: [
+      ['d', 'x'],
+      ['h', CO1]
+    ],
+    content: ''
+  };
+  it('teilt erst nach mindestens einem OK, nur in die weiteren Communities', async () => {
+    const r = await veroeffentlichen(vorlage, [CO1, CO2]);
+    expect(senden).toHaveBeenCalledTimes(2);
+    const [teilen] = senden.mock.calls[1];
+    expect(teilen.kind).toBe(16);
+    expect(werte(teilen, 'h')).toEqual([CO2]);
+    expect(r.geteilt).toEqual({ ok: 1, von: RELAYS.length });
+  });
+  it('kein Teilen, wenn der Inhalt kein OK bekam', async () => {
+    antworten = [{ ok: 0, von: 3 }];
+    const r = await veroeffentlichen(vorlage, [CO2]);
+    expect(senden).toHaveBeenCalledTimes(1);
+    expect(r.geteilt).toBe(null);
+  });
+});
+
+describe('mitgliedIn', () => {
+  it('p-Tags der neuesten eigenen Mitgliedsliste', () => {
+    const l = (/** @type {number} */ t, /** @type {string[]} */ ps) =>
+      /** @type {any} */ ({
+        kind: 30000,
+        pubkey: ICH,
+        created_at: t,
+        tags: [['d', 'communities'], ...ps.map((p) => ['p', p])]
+      });
+    expect(mitgliedIn([l(1, [CO1]), l(2, [CO2, CO2])], ICH)).toEqual([CO2]);
+  });
+});
+
+describe('Termin', () => {
+  const basis = { ...leererTermin(), titel: 'Bibliolog', startDatum: '2027-03-01' };
+  it('ganztägig: 31922 mit Datum, Ende exklusiv', () => {
+    const v = terminVorlage(
+      { ...basis, ganztags: true, endDatum: '2027-03-02', tags: ['fortbildung'], ort: 'Kassel' },
+      { d: 'id1', tz: 'Europe/Berlin', raum: CO1 }
+    );
+    expect(v.kind).toBe(31922);
+    expect(v.tags).toEqual([
+      ['d', 'id1'],
+      ['title', 'Bibliolog'],
+      ['start', '2027-03-01'],
+      ['end', '2027-03-03'],
+      ['location', 'Kassel'],
+      ['t', 'fortbildung'],
+      ['h', CO1]
+    ]);
+  });
+  it('mit Zeit: 31923 mit Sekunden, Zeitzone und D-Tag', () => {
+    const v = terminVorlage(
+      { ...basis, startZeit: '16:00', endZeit: '18:00', links: ['https://x.example'] },
+      { d: 'id2', tz: 'Europe/Berlin' }
+    );
+    const start = Math.floor(new Date('2027-03-01T16:00').getTime() / 1000);
+    expect(v.kind).toBe(31923);
+    expect(werte(v, 'start')).toEqual([String(start)]);
+    expect(werte(v, 'end')).toEqual([String(start + 7200)]);
+    expect(werte(v, 'start_tzid')).toEqual(['Europe/Berlin']);
+    expect(werte(v, 'D')).toEqual([String(Math.floor(start / 86400))]);
+    expect(werte(v, 'r')).toEqual(['https://x.example']);
+    expect(werte(v, 'h')).toEqual([]);
+  });
+  it('prüft Titel, Beginn und Ende nicht vor Beginn', () => {
+    expect(terminPruefen(leererTermin())).toMatchObject({
+      titel: expect.any(String),
+      start: expect.any(String)
+    });
+    expect(terminPruefen({ ...basis, startZeit: '16:00', endZeit: '15:00' }).ende).toBeTruthy();
+    expect(terminPruefen({ ...basis, ganztags: true, endDatum: '2027-02-28' }).ende).toBeTruthy();
+    expect(
+      terminPruefen({ ...basis, startZeit: '16:00', endDatum: '2027-03-02' }).ende
+    ).toBeTruthy();
+    expect(terminPruefen({ ...basis, startZeit: '16:00', endZeit: '16:00' })).toEqual({});
+  });
+});
+
+describe('Beitrag', () => {
+  it('d aus dem Titel, eindeutig je Autor', () => {
+    expect(slugAus('Über Schöpfung & Frieden!')).toBe('ueber-schoepfung-frieden');
+    expect(slugAus('???')).toBe('beitrag');
+    expect(eindeutigerSlug('a', ['b'])).toBe('a');
+    let n = 0;
+    expect(eindeutigerSlug('a', ['a', 'a-x1'], () => 'x' + ++n)).toBe('a-x2');
+  });
+  it('kind 30023 mit title, summary, image, published_at, t und h', () => {
+    const v = beitragVorlage(
+      {
+        ...leererBeitrag(),
+        titel: ' T ',
+        zusammenfassung: 'S',
+        bild: 'https://b.example/x.png',
+        text: '# Hallo',
+        tags: ['a', 'a']
+      },
+      { d: 't', jetzt: 1700000000, raum: CO1 }
+    );
+    expect(v).toEqual({
+      kind: 30023,
+      content: '# Hallo',
+      tags: [
+        ['d', 't'],
+        ['title', 'T'],
+        ['summary', 'S'],
+        ['image', 'https://b.example/x.png'],
+        ['published_at', '1700000000'],
+        ['t', 'a'],
+        ['h', CO1]
+      ]
+    });
+  });
+  it('Titel nötig, Bild nur http(s)', () => {
+    expect(beitragPruefen({ ...leererBeitrag(), bild: 'javascript:x' })).toEqual({
+      titel: expect.any(String),
+      bild: expect.any(String)
+    });
+  });
+});
+
+describe('Material', () => {
+  const f = {
+    ...leeresMaterial(),
+    bereich: 'Schule',
+    url: 'https://example.org/stationen',
+    titel: 'Schöpfung erzählen',
+    beschreibung: 'Stationen',
+    stufe: 'https://w3id.org/kim/educationalLevel/level_2',
+    tags: ['schöpfung']
+  };
+  it('30142 über den Umwandler; zurückgewandelt dasselbe AMB', () => {
+    const v = materialVorlage(f, { pubkey: ICH, raum: CO1 });
+    expect(v.kind).toBe(30142);
+    expect(werte(v, 'd')).toEqual([f.url]);
+    expect(werte(v, 'license:id')).toEqual(['https://creativecommons.org/licenses/by-sa/4.0/']);
+    expect(werte(v, 'r')).toEqual([f.url]);
+    expect(werte(v, 'h')).toEqual([CO1]);
+    const ohneRaum = materialVorlage(f, { pubkey: ICH });
+    const rueck = nostrToAmb(/** @type {any} */ ({ ...ohneRaum, pubkey: ICH, created_at: 1 }));
+    expect(rueck.success).toBe(true);
+    expect(rueck.data).toEqual(materialAmb(f));
+  });
+  it('Pflichtfelder: Bereich, Adresse, Titel, Lizenz', () => {
+    expect(materialPruefen({ ...f, bereich: 'Hochschule' }, 1)).toBeTruthy();
+    expect(materialPruefen({ ...f, url: 'ftp://x' }, 2)).toBeTruthy();
+    expect(materialPruefen({ ...f, titel: ' ' }, 3)).toBeTruthy();
+    expect(materialPruefen({ ...f, lizenz: '' }, 5)).toBeTruthy();
+    expect(materialPruefen(f, 7)).toBe('');
+    expect(() => materialVorlage({ ...f, url: '' }, { pubkey: ICH })).toThrow();
+  });
+});
+
+describe('ganztägiger Termin in der Ansicht', async () => {
+  const { evToTermin } = await import('$lib/helpers/termin.js');
+  it('31922: Datum als Mitternacht, Ende ist der letzte Tag', () => {
+    const v = terminVorlage(
+      {
+        ...leererTermin(),
+        ganztags: true,
+        titel: 'x',
+        startDatum: '2027-03-01',
+        endDatum: '2027-03-02'
+      },
+      { d: 'd', tz: '' }
+    );
+    const t = evToTermin(
+      /** @type {any} */ ({ ...v, pubkey: ICH, id: '', created_at: 1, sig: '' })
+    );
+    expect(t.ganztags).toBe(true);
+    expect(t.start).toBe(new Date('2027-03-01T00:00:00').getTime() / 1000);
+    expect(t.ende).toBe(new Date('2027-03-02T00:00:00').getTime() / 1000);
+  });
+});
