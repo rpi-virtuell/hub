@@ -12,7 +12,7 @@
   import { evToTermin } from '$lib/helpers/termin.js';
   import { coEintraege, communityFilter, zielFilter } from '$lib/loaders/community.js';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
-  import { useProfileMap, useTimeline } from '$lib/stores/timeline.svelte.js';
+  import { useTimeline } from '$lib/stores/timeline.svelte.js';
   import { ART_NAME, HUB_KONTO, LABEL_NS, artVon, labelLesen } from '$lib/communities/art.js';
   import { aufloesen, eigeneEintraege, katalogListen, kurzHash } from '$lib/communities/katalog.js';
   import {
@@ -139,16 +139,8 @@
         : 'ohne Rollenprüfung'
   );
 
-  // Mitglieder nur bei moderierten, nicht privaten Gruppen; Profile ohne Namen und Bots bleiben draußen.
+  // Nur die Zahl: niemand wird allein wegen einer Mitgliedschaft namentlich gezeigt (ADR-0008).
   const mitglieder = $derived(gruppe && !gruppe.privat ? [...gruppe.mitglieder] : []);
-  const mitProfil = useProfileMap(() => mitglieder.slice(0, 100));
-  const gezeigt = $derived(
-    mitglieder
-      .map((pk) => mitProfil().get(pk))
-      .filter((p) => p && !p.bot)
-      .map((p) => /** @type {import('$lib/helpers/profil.js').Profil} */ (p))
-      .toSorted((a, b) => a.name.localeCompare(b.name, 'de'))
-  );
 
   const geteiltVon = (/** @type {string} */ pk) =>
     CO_SCHLUESSEL.find((c) => c.hex === pk)?.name || npubFuer(pk).slice(0, 14) + '…';
@@ -186,16 +178,6 @@
     <section>
       <h2>Mitglieder</h2>
       <p class="meta">{mitglieder.length} {mitglieder.length === 1 ? 'Mitglied' : 'Mitglieder'}</p>
-      {#if gezeigt.length}
-        <ul class="mitglieder">
-          {#each gezeigt as p (p.pk)}
-            <!-- Pfad dieser App; resolve() kennt die Routen der Phase 2 noch nicht -->
-            <li>
-              <Knopf href="/personen/{p.npub}" ding="personen" variante="rand">{p.name}</Knopf>
-            </li>
-          {/each}
-        </ul>
-      {/if}
     </section>
   {/if}
 
@@ -343,13 +325,6 @@
     max-width: 68ch;
   }
   .arten,
-  .mitglieder {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 0;
-    list-style: none;
-  }
   .arten span {
     border-radius: 999px;
     padding: 1px 10px;
