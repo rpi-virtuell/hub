@@ -133,14 +133,19 @@ export function merkmalWoerter(m) {
 }
 
 /**
- * Adresse eines Termins aus einem naddr (nur kind 31923), sonst null.
+ * Adresse eines Termins aus einem naddr (kind 31923, oder 31922 ganztägig), sonst null.
  * @param {string} naddr
  * @returns {{ kind: number, pk: string, d: string } | null}
  */
 export function terminAdresse(naddr) {
   try {
     const r = nip19.decode(naddr);
-    if (r.type !== 'naddr' || r.data.kind !== 31923 || !istHex64(r.data.pubkey)) return null;
+    if (
+      r.type !== 'naddr' ||
+      (r.data.kind !== 31923 && r.data.kind !== 31922) ||
+      !istHex64(r.data.pubkey)
+    )
+      return null;
     return { kind: r.data.kind, pk: r.data.pubkey, d: r.data.identifier };
   } catch {
     return null;

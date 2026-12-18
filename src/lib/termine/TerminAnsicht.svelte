@@ -42,9 +42,11 @@
   });
   const fZeit = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
   const zeit = $derived(
-    t?.start
-      ? `${fTag.format(t.start * 1000)}, ${fZeit.format(t.start * 1000)}${t.ende ? '–' + fZeit.format(t.ende * 1000) : ''} Uhr`
-      : ''
+    t?.start && t.ganztags
+      ? fTag.format(t.start * 1000) + (t.ende > t.start ? ' bis ' + fTag.format(t.ende * 1000) : '')
+      : t?.start
+        ? `${fTag.format(t.start * 1000)}, ${fZeit.format(t.start * 1000)}${t.ende ? '–' + fZeit.format(t.ende * 1000) : ''} Uhr`
+        : ''
   );
   // manche Quellen liefern den Text schon mit Zeichenkürzeln; sonst stünde „&amp;“ im Text
   /** @param {string} x */
