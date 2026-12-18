@@ -23,6 +23,7 @@
   let laeuft = $state(false);
   let schluessel = $state('');
   let passwort = $state('');
+  let nutzer = $state('');
   let bunker = $state('');
   let freigabe = $state('');
   let npub = $state('');
@@ -61,7 +62,10 @@
   /** @param {SubmitEvent} e */
   function mitSchluessel(e) {
     e.preventDefault();
-    versuche(() => anmeldenMitSchluessel(schluessel, passwort));
+    versuche(async () => {
+      await anmeldenMitSchluessel(schluessel, passwort);
+      nutzer = ich()?.npub ?? '';
+    });
   }
   /** @param {SubmitEvent} e */
   function mitBunker(e) {
@@ -159,7 +163,17 @@
       {/if}
       <form onsubmit={mitSchluessel}>
         <!-- Für den Passwortspeicher: Anhänger und Schlüssel als Anmeldung (ADR-0021, Punkt 5) -->
-        <input type="hidden" name="username" autocomplete="username" value="rpi-virtuell" />
+        <!-- Benutzername wie beim Konto-Anlegen: der npub. Sichtbar versteckt, nicht type=hidden,
+             damit der Passwortspeicher ihn füllt und keinen zweiten Eintrag anlegt. -->
+        <input
+          class="neben"
+          type="text"
+          name="username"
+          autocomplete="username"
+          tabindex="-1"
+          aria-hidden="true"
+          bind:value={nutzer}
+        />
         <label for="an-schluessel">Schlüssel (nsec1… oder ncryptsec1…)</label>
         <input
           id="an-schluessel"
@@ -269,5 +283,12 @@
     width: 100%;
     height: min(70vh, 640px);
     border: 0;
+  }
+  .neben {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
   }
 </style>

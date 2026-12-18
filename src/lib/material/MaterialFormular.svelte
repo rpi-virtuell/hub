@@ -11,6 +11,9 @@
   import { ergebnisText, veroeffentlichen } from '$lib/teilen/teilen.js';
   import { ich } from '$lib/stores/ich.svelte.js';
   import { naddrFuer } from '$lib/helpers/adresse.js';
+  import { datumKurz } from '$lib/helpers/datum.js';
+  import { tagWert } from '$lib/helpers/tags.js';
+  import { vorhandenesMaterial } from './vorhanden.js';
   import {
     ARBEITSFELDER,
     ARTEN,
@@ -43,6 +46,8 @@
   let laeuft = $state(false);
   let meldung = $state('');
   let href = $state('');
+  /** d, dessen Ersetzen die Person mit einem zweiten Klick bestätigt hat */
+  let ersetzenOk = '';
   const fertig = $derived(!!href);
   const schule = $derived(f.bereich === 'Schule');
 
@@ -77,6 +82,13 @@
         pubkey: hex,
         raum: raumH()?.h || undefined
       });
+      const d = tagWert(vorlage, 'd');
+      const alt = ersetzenOk === d ? null : await vorhandenesMaterial(hex, d);
+      if (alt) {
+        ersetzenOk = d;
+        meldung = `Du hast diese Adresse am ${datumKurz(alt.created_at)} schon veröffentlicht. Noch einmal auf „Veröffentlichen“ klicken ersetzt den bisherigen Eintrag.`;
+        return;
+      }
       const r = await veroeffentlichen(vorlage, auswahl);
       meldung = ergebnisText(r, auswahl.length);
       if (r.ok) href = '/material/' + naddrFuer(r.ev);

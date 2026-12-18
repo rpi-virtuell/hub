@@ -16,6 +16,16 @@ const TAG = 86400;
 /** @param {string} datum @param {string} zeit */
 const sekunden = (datum, zeit) => Math.floor(new Date(`${datum}T${zeit}`).getTime() / 1000);
 
+/** Gibt es diese Uhrzeit an diesem Tag? Nicht in der Lücke der Zeitumstellung. @param {string} datum @param {string} zeit */
+const gibtEs = (datum, zeit) => {
+  const d = new Date(`${datum}T${zeit}`);
+  return (
+    `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` ===
+    zeit.slice(0, 5)
+  );
+};
+const LUECKE = 'Diese Uhrzeit gibt es wegen der Zeitumstellung an diesem Tag nicht.';
+
 /** @param {string} datum YYYY-MM-DD @param {number} n */
 const plusTage = (datum, n) =>
   new Date(Date.parse(datum + 'T00:00:00Z') + n * TAG * 1000).toISOString().slice(0, 10);
@@ -49,6 +59,9 @@ export function terminPruefen(f) {
   if (f.bild.trim() && !sichereUrl(f.bild.trim()))
     e.bild = 'Das Bild braucht eine http(s)-Adresse.';
   if (e.start) return e;
+  if (!f.ganztags && !gibtEs(f.startDatum, f.startZeit)) e.start = LUECKE;
+  if (!f.ganztags && f.endZeit && !gibtEs(f.endDatum || f.startDatum, f.endZeit)) e.ende = LUECKE;
+  if (e.start || e.ende) return e;
   if (f.ganztags) {
     if (f.endDatum && f.endDatum < f.startDatum) e.ende = 'Das Ende liegt vor dem Beginn.';
   } else if (f.endDatum || f.endZeit) {

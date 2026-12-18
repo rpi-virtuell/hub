@@ -11,6 +11,12 @@ import { tagWert, tagWerte, zeitWert } from './tags.js';
 const tagSek = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) ? zeitWert(new Date(s + 'T00:00:00').getTime() / 1000) : 0;
 
+/** Der Tag vor `s` als YYYY-MM-DD, im Kalender gerechnet (nicht 86400 s: Zeitumstellung). @param {string} s */
+const vortag = (s) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(s)
+    ? new Date(Date.parse(s + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10)
+    : '';
+
 /**
  * Ein Termin-Event als flaches Objekt. Kurztext aus summary (sonst content), höchstens rund 300 Zeichen;
  * Ort ohne Zoom-Links; Mitwirkende erst performer, dann contributor; Absender ist der Name aus
@@ -35,10 +41,7 @@ export function evToTermin(ev) {
     titel: tagWert(ev, 'title'),
     start: ev.kind === 31922 ? tagSek(tagWert(ev, 'start')) : zeitWert(tagWert(ev, 'start')),
     // 31922: das Ende ist exklusiv (NIP-52), gezeigt wird der letzte Tag
-    ende:
-      ev.kind === 31922
-        ? Math.max(0, tagSek(tagWert(ev, 'end')) - 86400)
-        : zeitWert(tagWert(ev, 'end')),
+    ende: ev.kind === 31922 ? tagSek(vortag(tagWert(ev, 'end'))) : zeitWert(tagWert(ev, 'end')),
     ganztags: ev.kind === 31922,
     kurz,
     ort: /zoom/i.test(ort) ? 'Online (Zoom)' : /^https?:/.test(ort) ? 'Online' : ort,
