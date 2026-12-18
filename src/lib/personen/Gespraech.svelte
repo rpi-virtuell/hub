@@ -58,6 +58,7 @@
         </li>
       {/each}
     </ul>
+    <p class="mehr"><a href={resolve('/aktivitaeten')}>Alle Aktivitäten ansehen ›</a></p>
   {:else if !gr.anrufe.length}
     <p class="satz">
       {#if ansicht.stand.art === 'laedt'}
@@ -72,11 +73,16 @@
 </section>
 
 <style>
+  /* #peGespraech im Prototyp: ein Kasten mit Rand */
   .band {
-    margin: 0 0 26px;
+    margin: 0 0 22px;
+    padding: 4px 18px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
   }
   h2 {
-    margin: 0 0 6px;
+    margin: 12px 0 4px;
     font: 600 20px/1.3 var(--font-titel);
     color: var(--nx-personen);
   }
@@ -129,6 +135,13 @@
   a {
     font-weight: 600;
     color: inherit;
+  }
+  .mehr {
+    margin: 18px 0 0;
+    font-size: 17px;
+  }
+  .mehr a {
+    color: var(--x-hub);
   }
   .liste a {
     color: var(--nx-personen);
