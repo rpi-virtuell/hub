@@ -3,6 +3,7 @@
   import { GRUPPEN_RELAY } from '$lib/config/relays.js';
   import BeitragKarte from '$lib/components/BeitragKarte.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import MaterialKarte from '$lib/components/MaterialKarte.svelte';
   import Seite from '$lib/components/Seite.svelte';
   import TerminKarte from '$lib/components/TerminKarte.svelte';
@@ -170,6 +171,7 @@
           {#each arten as a (a)}<span>{ART_NAME[a]}</span>{/each}
         </p>
       {/if}
+      <p><AktionKnopf was="beitreten" ziel={hex} {name} ding="communities" /></p>
       <Knopf href="/communities" ding="communities" variante="leise">‹ Alle Communities</Knopf>
     </div>
   </div>

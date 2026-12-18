@@ -4,6 +4,7 @@
   import { untrack } from 'svelte';
   import Seite from '$lib/components/Seite.svelte';
   import PersonKarte from '$lib/components/PersonKarte.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import { profilAus } from '$lib/helpers/profil.js';
   import { datumKurz } from '$lib/helpers/datum.js';
   import { ladeAnsicht } from '$lib/stores/datenstand.svelte.js';
@@ -77,7 +78,10 @@
     {#if personen.length}
       <div class="liste">
         {#each personen as { p, comms } (p.pk)}
-          <PersonKarte profil={p} communities={comms} />
+          <div class="person">
+            <PersonKarte profil={p} communities={comms} />
+            <AktionKnopf was="folgen" ziel={p.pk} name={p.name} ding="personen" />
+          </div>
         {/each}
       </div>
     {:else if stand.art === 'laedt'}
@@ -106,6 +110,11 @@
     margin: 0 0 12px;
     font-size: 14px;
     color: var(--muted);
+  }
+  .person {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 6px;
   }
   .liste {
     display: grid;

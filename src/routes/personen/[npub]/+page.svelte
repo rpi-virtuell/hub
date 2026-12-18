@@ -4,6 +4,7 @@
   import { resolve } from '$app/paths';
   import Seite from '$lib/components/Seite.svelte';
   import Knopf from '$lib/components/Knopf.svelte';
+  import AktionKnopf from '$lib/aktionen/AktionKnopf.svelte';
   import MaterialKarte from '$lib/components/MaterialKarte.svelte';
   import BeitragKarte from '$lib/components/BeitragKarte.svelte';
   import TerminKarte from '$lib/components/TerminKarte.svelte';
@@ -57,9 +58,12 @@
         {#if p.nip05}<p><small>{p.nip05}</small></p>{/if}
         {#if p.web}<p><small>{p.web.replace(/^https?:\/\//i, '')}</small></p>{/if}
         {#if person.k0}<p><small>Profil vom {datumKurz(person.k0.created_at)}</small></p>{/if}
-        {#if !p.bot}
+        {#if hex}
           <p class="aktion">
-            <Knopf href="/personen/{npub}/kontakt" ding="personen">Nachricht schreiben ›</Knopf>
+            <AktionKnopf was="folgen" ziel={hex} name={p.name} ding="personen" />
+            {#if !p.bot}<Knopf href="/personen/{npub}/kontakt" ding="personen"
+                >Nachricht schreiben ›</Knopf
+              >{/if}
           </p>
         {/if}
       </div>
@@ -135,6 +139,10 @@
     white-space: pre-line;
   }
   .aktion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
     margin-top: 10px;
   }
   .chips {
