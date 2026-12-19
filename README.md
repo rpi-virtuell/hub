@@ -1,26 +1,59 @@
-# ReliHub
+# rpi-virtuell Netzwerk (reli-hub)
 
-**Aktuelle Fassung zum Ausprobieren:** https://hub.rpi-virtuell.net. Quelle ist dieses Repo auf gitworkshop.dev; ausgeliefert wird der Stand von `main` aus der Forgejo-Arbeitskopie.
+**Aktuelle Fassung zum Ausprobieren:** https://hub.rpi-virtuell.net. Quelle ist dieses Repo auf gitworkshop.dev (`nostr://laoc.xyz/relay.ngit.dev/reli-hub`).
 
-Prototyp des ReliHub: eine einzelne HTML-Datei ohne Build und ohne Framework (`index.html`). Alle Ansichten sind Blöcke in einer Seite, umgeschaltet per Hash-Routing; dazu gehören die Nachbauten Materialpool (mit Material-Detail), relilab und relidesk sowie rpi-virtuell als eigene Instanz (Material, Fortbildungen, News) und das Schaufenster mit den Spielregeln; dazu die Sammlung (gefilterte Materialien zum Teilen, Einbetten und Abonnieren), der Fortbildungskalender über alle Quellen, die Personen-Liste mit Profilseite und der Tab „Katalog“ im Community-Raum; dazu das Ökosystem (Beziehungsgefüge aus Menschen, Terminen, Communities und Materialien), der Raum Mitmachen mit Aktivitätsprotokoll, die Seite „Eigene Instanz“ (Zuschnitt auf eine Community über `?c=<npub>`) und die Anmeldung über NIP-07 oder „nur ansehen“; die Steuerkonsole ist als Web Component angelegt. Leiste unten links (Orte) und Steuerkonsole (vier plus ich: Menschen, Communities, Materialien, Termine und „ich“) sind zwei getrennte Elemente: siehe [docs/leiste.md](docs/leiste.md); Begriffe, Farben und Ziele von Startseite, Konsole und Leiste stehen in [docs/navigation.md](docs/navigation.md). Die Datei kann direkt im Browser geöffnet werden.
+rpi-virtuell zeigt, was im offenen Datenraum der religiösen Bildung liegt, und führt zu den Orten, an denen es entsteht: Material, Termine, News, Communities und Personen, dazu die vernetzte Suche (das frühere Ökosystem), Aktivitäten (früher Mitmachen), der Zuschnitt auf eine Community über `?c=<npub>` und die Anmeldung mit eigenem Schlüssel. Die Seite ist eine SvelteKit-App; alle Daten kommen über Nostr von den edufeed-Relays.
 
-**Herkunft:** Entwurf von Jens Dechow (`npub17z39pld9w3z7w872zx0a6cte4s7ezhcy8w69jjzku7d8xv295q8s6dmu40`), Prototyp 5 vom 26.10.2026, geschenkt zum Start des ReliHub-Repos im Oktober 2026. Die Konstruktionsbeschreibung in `docs/konstruktion.md` ist aus der Datei rekonstruiert (Jörg Lohrer) und beschreibt Leitidee, Funktionsmodell und Bauweise.
+## Starten
 
-**Arbeitsweise:** Zuerst wird dieser HTML-Entwurf ausgefeilt, danach kommt der Svelte-Stack obendrauf. Änderungen kommen als Pull Requests über Nostr (`pr/`-Branches, gitworkshop.dev); Maintainer mergen nach `main`.
+Voraussetzung: Node (Version in `.nvmrc`) und pnpm.
 
-**Lizenz:** Inhalte und Code unter CC BY 4.0, Urheber Jens Dechow und Comenius-Institut (FOERBICO/rpi-virtuell).
+```bash
+pnpm install
+pnpm dev        # Entwicklung unter http://localhost:5173
+pnpm build      # fertige Seite nach build/
+pnpm preview    # build/ lokal ansehen
+```
+
+Prüfungen vor jedem Pull Request:
+
+```bash
+pnpm test       # Vitest, nur src/
+pnpm check      # svelte-check
+pnpm lint       # Prettier und ESLint
+pnpm build
+```
+
+Release und Auslieferung: [docs/betrieb.md](docs/betrieb.md). Hinweise für Agenten: [CLAUDE.md](CLAUDE.md).
+
+## Der Prototyp
+
+Unter `prototyp/` liegt die frühere Fassung: eine einzelne HTML-Datei ohne Build (`prototyp/index.html`) mit den Nebenseiten, den Bündeln `schluessel-lib.js` und `bunker-lib.js`, den Avataren und den Werkzeugen. Er ist die Vorlage für die App und wird nicht mehr geändert. Er läuft direkt im Browser, `prototyp/logo` verweist auf `logo/` an der Wurzel. Neben den Ansichten, die die App übernommen hat, enthält er Nachbauten, die nicht übernommen werden: Materialpool, relilab, relidesk und das Schaufenster mit den Spielregeln. Im Prototyp: relilab-Termine und rpi-virtuell laden live von den Relays, mit eingebettetem Schnappschuss als Startzustand und Rückfall ([docs/daten.md](docs/daten.md)). Seine Tests:
+
+```bash
+cd prototyp && deno task test
+```
+
+Sie prüfen den Quelltext als Text (Syntax, Farbkontraste, Struktur, ADRs, sparsame Abfragen, Sperren des Anmeldewegs) und lesen dazu auch `docs/` und dieses README.
+
+**Herkunft:** Entwurf von Jens Dechow (`npub17z39pld9w3z7w872zx0a6cte4s7ezhcy8w69jjzku7d8xv295q8s6dmu40`), Prototyp 5 vom 26.10.2026, geschenkt zum Start dieses Repos im Oktober 2026. Die Konstruktionsbeschreibung in `docs/konstruktion.md` ist aus der Datei rekonstruiert (Jörg Lohrer) und beschreibt Leitidee, Funktionsmodell und Bauweise.
+
+**Arbeitsweise:** Änderungen kommen als Pull Requests über Nostr (`pr/`-Branches, gitworkshop.dev); Maintainer mergen nach `main`.
+
+**Lizenz:** Inhalte und der Prototyp unter CC BY 4.0, Urheber Jens Dechow und Comenius-Institut (FOERBICO/rpi-virtuell). Der Code der App (`src/`, `scripts/`) steht unter AGPL-3.0-only (`LICENSE`), weil er Teile aus edufeed-app übernimmt.
 
 ## Dokumentation
 
-- [docs/konstruktion.md](docs/konstruktion.md): Leitidee, Funktionsmodell, Bauweise
+- [docs/uebergabe-umbau.md](docs/uebergabe-umbau.md): Regeln, die die App vom Prototyp übernimmt
+- [docs/daten.md](docs/daten.md): Relays, eine Abfrage je Ansicht, Zwischenspeicher, Anmelden und Schreiben
+- [docs/betrieb.md](docs/betrieb.md): Build, Release, Auslieferung
 - [docs/navigation.md](docs/navigation.md): Begriffe, Farben und Ziele von Startseite, Konsole und Leiste
-- [docs/leiste.md](docs/leiste.md): die Leiste unten links als eigenständiges Widget
-- [docs/daten.md](docs/daten.md): Live-Abfrage, Schnappschuss, Datenstand je Ansicht
-- [docs/betrieb.md](docs/betrieb.md): Auslieferung und laufender Betrieb
+- [docs/leiste.md](docs/leiste.md): die Leiste der Orte
+- [docs/konstruktion.md](docs/konstruktion.md): Leitidee, Funktionsmodell, Bauweise des Prototyps
 
 ## Grundentscheidungen
 
-Die Grundentscheidungen des Prototyps stehen als ADRs in `docs/adr/` (Vorlage und Regeln in [docs/adr/README.md](docs/adr/README.md)). Sie sind Referenzpunkte, auch wenn sich etwas ändert: Eine Änderung ist ein neues ADR, das das alte ersetzt.
+Die Grundentscheidungen stehen als ADRs in `docs/adr/` (Vorlage und Regeln in [docs/adr/README.md](docs/adr/README.md)). Sie sind Referenzpunkte, auch wenn sich etwas ändert: Eine Änderung ist ein neues ADR, das das alte ersetzt.
 
 | Nr. | Titel | Status |
 |---|---|---|
@@ -33,9 +66,7 @@ Die Grundentscheidungen des Prototyps stehen als ADRs in `docs/adr/` (Vorlage un
 | [0007](docs/adr/0007-inhalte-aus-events.md) | Inhalte aus Events: Seiten, Beiträge, Materialien, Lizenzstand | angenommen |
 | [0008](docs/adr/0008-community-inhalte-und-listen.md) | Community-Inhalte und Listen: Kataloge, Sammlung, Fortbildungskalender, Personen | angenommen |
 | [0009](docs/adr/0009-beziehungsgefuege-mitmachen-anmeldung.md) | Beziehungsgefüge, Mitmachen, Zuschnitt, Anmeldung | angenommen |
+| [0024](docs/adr/0024-zwischenspeicher-statt-schnappschuss.md) | Zwischenspeicher statt Schnappschuss | angenommen |
+| [0025](docs/adr/0025-signieren-mit-applesauce-signers.md) | Signieren mit applesauce-signers | angenommen |
 
-**Prüfungen:** `deno task test` führt textbasierte Prüfungen über `index.html` aus (Syntax aller Inline-Skripte, Farbkontraste aus den Variablen, Struktur der Ansichten, ADRs). Kein Build; die Datei bleibt direkt im Browser lauffähig.
-
-**Daten:** relilab-Termine und rpi-virtuell laden live von den edufeed-Relays, ebenso das Schaufenster (Seiten, Beiträge), der Materialpool (Materialien), die Sammlung, der Fortbildungskalender, der Katalog je Community (was mit der Community geteilt wurde, ohne Rollenprüfung) und die Personen (nur wer in der Personen-Liste steht), ebenso das Beziehungsgefüge des Ökosystems und die Communities (`kind:10222`), das Protokoll im Raum Mitmachen (die einzige dauerhafte Subscription, nur lesend) und die Menschen im relilab; mit Anmeldung schreibt der Hub nur auf Klick (Folgen, Beitreten, Zusagen, Gefällt mir, Sammlung speichern), nie ohne Signer; die übrigen Ansichten zeigen einen Schnappschuss oder einen gekennzeichneten Nachbau (siehe [docs/daten.md](docs/daten.md)); bei relilab und den Beiträgen des Schaufensters ist der eingebettete Schnappschuss Startzustand und Rückfall, ohne Netz bleibt die Datei vorführbar. Jede Ansicht nennt ihren Datenstand (`live`, `Stand vom …` oder `Nachbau`). Vor Vorführungen den Schnappschuss mit `deno task schnappschuss` erneuern: siehe [docs/daten.md](docs/daten.md).
-
-**Betrieb:** Forgejo-Arbeitskopie `Comenius-Institut/hub`, Auslieferung unter `hub.rpi-virtuell.net` (seit 04.11.2026 ohne GitHub Pages): siehe [docs/betrieb.md](docs/betrieb.md).
+Die vollständige Liste steht in [docs/adr/README.md](docs/adr/README.md).

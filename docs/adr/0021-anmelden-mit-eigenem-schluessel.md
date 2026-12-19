@@ -2,6 +2,7 @@
 
 ## Status
 Angenommen · 08.12.2026 · ändert ADR-0009 (Punkt 5: Anmeldung nur über NIP-07 oder „nur ansehen“)
+Punkt 4 (Bündel `schluessel-lib.js`) für die App geändert durch ADR-0025 am 18.12.2026; der Grundsatz „keine eigene Kryptografie“ gilt weiter.
 
 ## Kontext
 Bisher ließ sich im Hub nur mitmachen, wer eine Browser-Erweiterung für seinen Schlüssel eingerichtet hatte. Ohne Erweiterung blieb „nur ansehen“. In Erprobungen endete die Anmeldung damit für viele an dieser Stelle: am Handy, an Dienstrechnern ohne Erweiterungen und bei allen, die ihren Schlüssel nach dem Anmeldeweg im Passwortspeicher des Browsers abgelegt haben.

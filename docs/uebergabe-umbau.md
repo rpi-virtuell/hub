@@ -1,6 +1,8 @@
 # Übergabe für den Umbau
 
-Stand 16.12.2026. Dieses Dokument ist der Einstieg für alle, die den Prototyp in eine gebaute Anwendung überführen. Es sagt, was gilt, was echt ist, was Attrappe ist und was vor dem Umbau noch vereinheitlicht werden sollte. Einzelheiten stehen in den verlinkten Dokumenten.
+Stand 16.12.2026, ergänzt 18.12.2026. Dieses Dokument ist der Einstieg für alle, die den Prototyp in eine gebaute Anwendung überführen. Es sagt, was gilt, was echt ist, was Attrappe ist und was vor dem Umbau noch vereinheitlicht werden sollte. Einzelheiten stehen in den verlinkten Dokumenten.
+
+**Nachtrag 18.12.2026:** Der Umbau ist gebaut. Die App liegt an der Wurzel, der Prototyp unter `prototyp/`. Die Abschnitte 3 bis 7 und 13 beschreiben den Prototyp; die Pfade sind relativ zu `prototyp/`, außer `logo/` und `docs/`.
 
 ## 1. Was die Seite ist
 
@@ -20,7 +22,7 @@ Stand 16.12.2026. Dieses Dokument ist der Einstieg für alle, die den Prototyp i
 7. **Das Gruppen-Relay wird nur gelesen**, sparsam und mit einer Abfrage. Private und versteckte Kanäle bleiben draußen.
 8. **Der Anmeldeweg behält seine Sperren**: keine Verbindung nach außen, kein Speicher im Browser, Bilder nur als Daten in der Seite.
 
-## 3. Aufbau heute
+## 3. Aufbau des Prototyps
 
 | Datei | Inhalt |
 |---|---|
@@ -32,7 +34,7 @@ Stand 16.12.2026. Dieses Dokument ist der Einstieg für alle, die den Prototyp i
 | `tests/` | 206 Tests, sie lesen den Quelltext als Text |
 | `docs/adr/` | 23 Entscheidungen |
 
-Es gibt keinen Build. Die Seite wird so ausgeliefert, wie sie im Repo liegt.
+Der Prototyp hat keinen Build. Bis zum Umbau wurde er so ausgeliefert, wie er im Repo lag; ausgeliefert wird jetzt die App (`docs/betrieb.md`).
 
 ## 4. Ansichten und Adressen
 
@@ -84,7 +86,7 @@ Ausführlich in `docs/daten.md`. Das Wichtigste:
 - **Eine dauerhafte Subscription** je Relay für neue Aktivitäten. Mehr gibt es nicht.
 - **Achtung Sperre:** Die Relays sperren einen Anschluss bei vielen schnellen Anfragen für etwa eine Stunde. Schnelles Neuladen oder schnelle Wechsel der Ansicht lösen das aus. Der Umbau braucht deshalb einen gemeinsamen Speicher für Antworten, der Wechsel der Ansicht ohne neue Anfrage übersteht, und er darf fehlgeschlagene Abfragen nicht sofort wiederholen.
 - **Arten von Einträgen:** Material 30142, Beitrag 30023, Termin 31922 und 31923, Zusage 31925, Reaktion 7, Kommentar 1111, kurzer Beitrag 1, Profil 0, Community 10222, Listen 30000 und 30004, Label 1985. Vom Gruppen-Relay: Gruppe 39000, Mitglieder 39001 und 39002, laufender Anruf 39004, Chat 9, Thema 11.
-- **Schnappschuss als Rückfall** (ADR-0006): Antwortet kein Relay, zeigt die Seite den gespeicherten Stand und sagt das.
+- **Schnappschuss als Rückfall** (ADR-0006): Antwortet kein Relay, zeigt die Seite den gespeicherten Stand und sagt das. In der App übernimmt das der Zwischenspeicher in IndexedDB (ADR-0024).
 
 ## 7. Anmelden und Schreiben
 
@@ -146,11 +148,11 @@ Offen, nach Wirkung geordnet:
 | Dokument | Stand |
 |---|---|
 | `docs/adr/` | gilt. Ältere Einträge nennen den früheren Namen, das ist Geschichte. |
-| `docs/daten.md` | gilt für die Datenschicht. Es fehlen das Band „Gerade im Gespräch“ und die Abfrage an das Gruppen-Relay für Kanäle und Anrufe. |
+| `docs/daten.md` | gilt für die Datenschicht: oben die App, danach der Prototyp als Vorlage der Filter. |
 | `docs/navigation.md`, `docs/leiste.md` | gelten für Steuerkonsole und Leiste |
 | `docs/konstruktion.md` | veraltet in Namen und Zahl der Ansichten, als Herleitung lesbar |
-| `docs/betrieb.md` | veraltet. Die Seite wird über das Forgejo-Repo und dessen CI ausgeliefert, nicht mehr über den dort beschriebenen Weg. |
+| `docs/betrieb.md` | gilt: Build, Release und Auslieferung der App. Offen ist, ob die Woodpecker-Auslieferung `build/` ausliefert. |
 
 ## 13. Tests
 
-`deno test --allow-read tests/` läuft ohne Netz in einer Sekunde. Die Tests sichern Regeln ab, nicht Verhalten im Browser: kein Ziel auf einer anderen Instanz, kein früherer Name, Sperren des Anmeldewegs, sparsame Abfragen. Für den Umbau sind sie als Liste der Zusagen lesbar, nicht als Testgerüst übertragbar.
+`cd prototyp && deno task test` läuft ohne Netz in einer Sekunde. Die Tests sichern Regeln ab, nicht Verhalten im Browser: kein Ziel auf einer anderen Instanz, kein früherer Name, Sperren des Anmeldewegs, sparsame Abfragen. Für den Umbau sind sie als Liste der Zusagen lesbar, nicht als Testgerüst übertragbar.

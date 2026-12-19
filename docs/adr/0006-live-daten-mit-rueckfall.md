@@ -2,6 +2,7 @@
 
 ## Status
 angenommen · 03.11.2026 · Entscheidung der Maintainer · Bezug: Issue „Leiste unten links als eigenständiges Widget“ (`4e76e4e8…`, gitworkshop) und Faden „rpi-virtuell eigene Community?“ (`99083258…`) · ersetzt Punkt 1 von ADR-0002
+Punkt 1 (Schnappschuss als Rückfall) und das Erneuern vor Vorführungen (Punkt 3) ersetzt durch ADR-0024 am 18.12.2026; Punkt 2 und die Bündelung aus Punkt 3 gelten weiter.
 
 ## Kontext
 ADR-0002 legt fest, dass Instanzen im Hub nachgebaut werden und ihre Inhalte als Schnappschuss mit Datenstand tragen. Seitdem sind alle Inhalte des Prototyps eingebettet: Materialien, Communities, Beiträge, Termine, Team. Was auf den Relays neu entsteht, erscheint nicht. Wer den Hub ausprobiert, kann nicht unterscheiden, was echt ist und was Attrappe. Zugleich soll die Leiste als Widget in andere Software-Stacks wandern und braucht dafür eine Datenschicht, die nicht aus einer HTML-Datei kopiert wird. Die Relays weisen Adressen ab, die viele Anfragen gleichzeitig stellen; ein Hub, der je Eintrag eine Subscription öffnet, sperrt sich selbst aus.

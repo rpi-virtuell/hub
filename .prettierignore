@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+/static/
+# Prototyp: Vorlage, bleibt unverändert
+/prototyp/
+/docs/
+/logo/
+/README.md
+/CLAUDE.md

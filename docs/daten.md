@@ -1,12 +1,43 @@
-# Datenschicht: Live von den Relays, Schnappschuss als Rückfall
+# Datenschicht: Live von den Relays, Zwischenspeicher als Rückfall
 
-Umsetzung von [ADR-0006](adr/0006-live-daten-mit-rueckfall.md). Die Datenschicht steht im Anwendungsskript von `index.html` (letzter `<script>`-Block), direkt nach den Farbkonstanten.
+## Die App
+
+Die App liest und schreibt nur über applesauce. Die Bausteine stehen in `src/lib/`; die Regeln für Agenten in `CLAUDE.md`.
+
+| Konstante (`src/lib/config/relays.js`) | Wert | Bedeutung |
+|---|---|---|
+| `RELAYS` | `wss://relay.edufeed.org`, `wss://relay-rpi.edufeed.org`, `wss://amb-relay.edufeed.org` | die Relays zum Lesen und Schreiben |
+| `GRUPPEN_RELAY` | `wss://groups.edufeed.org` | wird nur gelesen, je Ansicht mit einer Abfrage: das Band „Gerade im Gespräch“ (39000, 39004, 9, 11) und die Mitglieder einer moderierten Community (39001, 39002). Private und versteckte Gruppen bleiben draußen. Geschrieben wird dorthin nie. |
+| `RETRY_MS` | 60000 | binnen einer Minute fragt dieselbe Ansicht nicht erneut |
+
+- **Eine Ansicht, eine Abfrage** ([ADR-0024](adr/0024-zwischenspeicher-statt-schnappschuss.md)): `ladeAnsicht(name, filters)` aus `src/lib/stores/datenstand.svelte.js` stellt alle Filter einer Ansicht in einem `REQ` (`fetchEvents` aus `src/lib/loaders/base.js`, höchstens 10 s) und liefert den Datenstand: „live“, „Stand vom …“ oder leer. Nach einem Versuch, auch einem gescheiterten und auch nach dem Neuladen, fragt dieselbe Ansicht 60 s lang nicht erneut. Dafür stehen im Speicher des Browsers nur die Zeitpunkte des letzten Versuchs und der letzten Antwort je Ansicht.
+- **Zwischenspeicher:** Der `eventStore` hält die Events über den Wechsel der Ansicht. IndexedDB (`nostr-idb`, `src/lib/stores/event-cache.svelte.js`) hält Profile, Listen, Labels, Communities, Beiträge, Materialien, Termine, Zusagen und Löschungen über das Neuladen, höchstens 20.000 Events. Ohne IndexedDB läuft die App ohne ihn. Der eingebettete Schnappschuss des Prototyps entfällt.
+- **Gelöschtes:** Listen lesen über `TimelineModel`; Events mit einer Löschung (kind 5) ihres Autors fallen heraus.
+- **Die eine Subscription** bleibt die des Aktivitätsprotokolls (`/aktivitaeten`).
+- **Anmelden** ([ADR-0025](adr/0025-signieren-mit-applesauce-signers.md)): Erweiterung (NIP-07), Schlüssel im Arbeitsspeicher (`nsec` oder `ncryptsec`), Bunker (NIP-46) oder „nur ansehen“, über applesauce-accounts und -signers ohne Speichern. In `sessionStorage` (`relihub-ich`) steht nur `{ hex, art }`. Konto anlegen läuft im Rahmen `static/anmeldung.html`.
+- **Schreiben** über `senden` (`src/lib/stores/senden.js`) an die drei `RELAYS`; Inhalte mit `h`-Tag und Teilungen (kind 16) gehen zusätzlich an die Relays der Community. Die Listen-Regel unten gilt unverändert.
+
+### Verbraucher: Sammlungen
+
+Eine Sammlung ist eine eigene Auswahl von Materialien als NIP-51-Liste `kind:30003`, im selben Format wie edufeed-app: `d`, `title`, optional `description`, ein `a`-Tag `30142:<pubkey>:<d>` je Material (`src/lib/sammlungen/`).
+
+- **Zur Sammlung hinzufügen** (Material-Detail, nur offen lizenziert): Der Dialog liest beim Öffnen die eigenen `kind:30003` frisch (`frischHolen`, `authors: [ich]`) und zeigt sie als Häkchen (gesetzt, wenn das Material schon drinsteht), dazu „Neue Sammlung …“. Gesendet wird erst auf „Speichern“, je geänderte Liste einmal nach der Listen-Regel (`listeSchreiben`, nacheinander): Anhängen über `listeErgaenzen` (kein doppelter `a`-Tag), Herausnehmen über `listeOhne`. Eine neue Sammlung bekommt `d` = Titel als Wortkette plus sechs Zufallszeichen (`neueKennung`); das trifft nie die Listen aus dem Filter (`sammlung-<8 Hex>`) oder `d=sammlung`. Ohne Schlüssel bleibt der Knopf gesperrt mit „geht nach der Anmeldung“.
+- **In diesen Sammlungen** (Material-Detail): Die eine Abfrage der Seite (`material:<pk>:<d>`) trägt `{ kinds: [30003], '#a': [<Adresse>], limit: 50 }`; der Filter für das Material selbst fällt weg, wenn der `eventStore` es schon hat. Gezeigt werden Titel, Besitzer (Profil über `useProfileMap`) und Zahl der Einträge; ohne Treffer entfällt der Abschnitt.
+- **Seite einer Sammlung** (`/sammlungen/<naddr>`): eine Abfrage `sammlung-liste:<pk>:<d>` (die Liste und `kind:0` des Besitzers), danach alle Einträge in einer gebündelten Abfrage `sammlung-eintraege:<pk>:<d>:<Hash>` (`zielFilter`). Nicht Auffindbares steht als Karte „nicht gefunden“. Wer die Sammlung besitzt, sieht je Eintrag „Entfernen“.
+- **Meine Sammlungen** (`/ich`) und **Sammlungen** (`/personen/<npub>`): alle `kind:30003` (Lesezeichenlisten) der Person, aus der Abfrage der Profilseite (`personFilter`, `limit: 100`), dazu die aus dem Filter gespeicherten Listen.
+- „Material nach Fach und Stufe“ (`/ich/sammlung`) ist die frühere Sammlung: ein Filter über den Materialpool, ohne eigene Liste, bis man ihn als Nostr-Liste speichert.
+
+Die Abschnitte ab hier beschreiben die Datenschicht des Prototyps (`prototyp/index.html`). Sie bleiben die Vorlage für Filter und Verbraucher der App.
+
+## Der Prototyp
+
+Umsetzung von [ADR-0006](adr/0006-live-daten-mit-rueckfall.md). Die Datenschicht steht im Anwendungsskript von `prototyp/index.html` (letzter `<script>`-Block), direkt nach den Farbkonstanten.
 
 ## Relays und Grenzen
 
 | Konstante | Wert | Bedeutung |
 |---|---|---|
-| `RELAYS` | `wss://relay.edufeed.org`, `wss://relay-rpi.edufeed.org`, `wss://amb-relay.edufeed.org` | die einzigen Relays, von denen der Hub liest; das Gruppen-Relay wird nie gelesen |
+| `RELAYS` | `wss://relay.edufeed.org`, `wss://relay-rpi.edufeed.org`, `wss://amb-relay.edufeed.org` | die Relays, von denen der Hub liest; das Gruppen-Relay (`GRUPPEN_RELAY`) liest er nur mit `gruppen: true`, für Mitgliederlisten und das Band „Gerade im Gespräch“ |
 | `TIMEOUT_MS` | 8000 | eine Abfrage schließt spätestens nach 8 s, auch ohne `EOSE` |
 | `MAX_CONN` | 3 | höchstens drei WebSockets gleichzeitig; weitere warten in einer Warteschlange |
 | `RETRY_MS` | 60000 | innerhalb einer Minute liefert eine erneute Abfrage derselben Ansicht den Zwischenspeicher, ohne Netz |
@@ -40,7 +71,7 @@ Jede Ansicht außer der Startseite trägt direkt unter ihrer Kopfzeile eine Stan
 | `v-rpi-virtuell` | Nachbau · Termine und News laden → live | `kalLaden()` (Abfrage `kalender`) und `hubFetch('rpi-virtuell-news', …)`, kein eigener Schnappschuss |
 | `v-fortbildungen` | Stand vom `RT_STAND` (beim Laden aus der Konstante gesetzt) → live | Schnappschuss (`RT_RAW`), dann `kalLaden()` |
 | `v-sammlung` | Nachbau · Materialien laden → live | `mpLaden()` und, bei gesetztem Community-Filter, `coLaden(hex)`; keine eigene Abfrage |
-| `v-personen` | Stand vom 04.11.2026 · Teamseite, Personen-Liste fehlt → live | `peLaden()` (Abfrage `personen`, dann `personen:profile`) |
+| `v-personen` | live | Beziehungsgefüge (Abfrage `suche`, dann `suche:profile`) |
 | `v-person` | Nachbau · Profil laden → live | `prOpen(qs)` (Abfrage `person:<hex>`); ohne Relay-Antwort „Nachbau · Relays nicht erreichbar“ |
 | `v-community`, Tab Katalog | Nachbau · Beispielinhalte → live (nur im Tab Katalog) | `coLaden(hex)`; „live · <n> geteilt · <k> Listen“, „noch nichts geteilt“ oder „Nachbau · Relays nicht erreichbar“ |
 
@@ -166,7 +197,7 @@ Drei Ausgänge: **Teilen** kopiert die Adresse mit dem Filter. **Einbetten** erz
 `#community?c=<id>&zu=katalog` (Alias `tab=katalog`, `zu` gewinnt) öffnet im Community-Raum den Tab „Katalog“; er steht auch im eingebetteten Raum der Instanzen. `katRender(c)` füllt den Platzhalter `#katRoot` und zeichnet zwei Schichten:
 
 1. **In der Community geteilt** (Grundschicht): `coLaden(hex)` und `coEintraege` liefern die Einträge, `eintraegeAufloesen` holt die Ziele, `eintragKarte` zeichnet sie. Gruppiert nach Material (30142), Beiträge (30023) und Termine (31923); je Gruppe die neuesten zwölf Karten, der Knopf „mehr“ klappt den Rest auf. Termine zeigen nur bevorstehende, vergangene stehen als Zahl. Die Zeile „zuletzt geteilt am …“ nennt das Datum des neuesten Eintrags und die Grenze „ohne Rollenprüfung“.
-2. **Vom Redaktionskreis zusammengestellt** (Kuratierung): je `kind 30004` des Community-Schlüssels mit `d = katalog` oder `katalog-<name>` ein Abschnitt mit Titel, Beschreibung, Bild (nur `http(s)`), „Stand vom <created_at>“, Zahl der Einträge, bei Bedarf „<u> nicht auflösbar“ (ungültige Adressen plus Ziele, die auf keinem Relay liegen) und eine Karte je Eintrag. „Teilen“ kopiert `nostr:naddr…` der Liste. Fehlt jede Liste, entfällt die Schicht.
+2. **Vom Redaktionskreis zusammengestellt** (Kuratierung): je `kind 30003` des Community-Schlüssels mit `d = katalog` oder `katalog-<name>` ein Abschnitt mit Titel, Beschreibung, Bild (nur `http(s)`), „Stand vom <created_at>“, Zahl der Einträge, bei Bedarf „<u> nicht auflösbar“ (ungültige Adressen plus Ziele, die auf keinem Relay liegen) und eine Karte je Eintrag. „Teilen“ kopiert `nostr:naddr…` der Liste. Fehlt jede Liste, entfällt die Schicht.
 
 Zustände: Lädt, noch nichts geteilt (mit Einladung und Link `https://edufeed.org/c/<npub>`), Relays antworten nicht (gleicher Link, Stand-Zeile „Nachbau · Relays nicht erreichbar“), Katalog mit Einträgen (Stand-Zeile „live · <n> geteilt · <k> Listen · ohne Rollenprüfung“). Communities ohne Eintrag in `CO_SCHLUESSEL` zeigen nur den Hinweis, dass Kataloge Communities mit eigenem Schlüssel vorbehalten sind. Auf allen anderen Tabs steht die Stand-Zeile wieder auf „Nachbau · Beispielinhalte“. Das Ergebnis wird je Community einmal je Sitzung gehalten, damit Neuzeichnen keine zweite Abfrage auslöst.
 
@@ -182,7 +213,11 @@ Grenze der Rollenprüfung: Der Katalog einer moderierten Community zeigt nur, wa
 
 Die Felder Fach, Bildungsstufe, Art und Zielgruppe kommen aus `ambWerte(ev, feld)` (`feld:id` plus folgendes `feld:prefLabel:de`, ältere Events mit bloßem `feld`), je Wert ein Chip, der auf die Kennung im Vokabular verweist (`sichereUrl`, sonst ohne Link). Der Bildnachweis erscheint nur mit `image:license:id` oder `image:creator:name`.
 
-Lizenzstand-Regel (`lizenzStand`, Aktionen aus `lizenzAktionen(stand, m)`): bei `offen` gehen alle sechs Aktionen (auf den Schreibtisch holen, in der Community weiterbearbeiten, in der Sammlung zeigen, ansehen, Link kopieren, empfehlen); bei `geschuetzt` und `unbekannt` (gilt als geschützt) gehen nur die letzten drei, die ersten drei bleiben sichtbar und ausgegraut („nur mit offener Lizenz“).
+Lizenzstand-Regel (`lizenzStand`, Aktionen aus `lizenzAktionen(stand, angemeldet)`): Die Aktionen stehen in einer Reihe, „Gefällt mir“ eingeschlossen: in Communities empfehlen, weiterbearbeiten, zur Sammlung hinzufügen, gefällt mir, Link kopieren. Weiterbearbeiten und Sammeln gehen nur bei `offen`; bei `geschuetzt` und `unbekannt` (gilt als geschützt) bleiben sie sichtbar und ausgegraut („nur mit offener Lizenz“). Empfehlen ist keine Nachnutzung und geht bei jeder Lizenz. Ohne Anmeldung ist alles außer „Link kopieren“ ausgegraut, darunter „geht nach der Anmeldung“ mit dem Weg zum Anmeldedialog.
+
+„In Communities empfehlen“ öffnet die Auswahl der eigenen Communities (`Teilen`) und sendet auf „Empfehlen“ genau einen Repost (kind 16, `teilenVorlage`) mit einem `h` je gewählter Community an die RELAYS und die Relays dieser Communities (`empfehlen`, `zielRelays`; ADR-0003). Das Ergebnis steht in der Statuszeile der Seite.
+
+„Weiterbearbeiten“ öffnet das Material-Formular vorausgefüllt aus dem Original (`materialFelderAus`: Titel, Beschreibung, Fach, Stufe, Art, Schlagworte, Lizenz, Adresse, Vorschaubild) mit dem Hinweis „Bearbeitung von „<Titel>““. Veröffentlicht wird ein neues Material unter dem eigenen Schlüssel: frisches `d` (UUID, daher keine Ersetzen-Warnung) und `isBasedOn` auf das Original wie in edufeed-app (`isBasedOn:id` als `nostr:naddr…` ohne Relays, `isBasedOn:name`, `["a", "30142:<pubkey>:<d>", "", "isBasedOn"]`).
 
 Rohdaten: `ambJsonLd(ev)` bildet das AMB-Objekt allein aus den Tags (Kontext `https://w3id.org/kim/amb/context.jsonld`); ein neues Objekt je Feld beginnt bei `feld:id`, bei `feld:name` oder `feld:type`, wenn das aktuelle Objekt den Schlüssel schon hat; `feld:prefLabel:<sprache>` wird zu `prefLabel: { <sprache>: … }`. Fehlende Felder fehlen, nichts wird ergänzt.
 
@@ -190,13 +225,9 @@ Prüf-Marker (Stufe B): Trägt das Event ein Tag `l` mit dem Wert `geprueft`, st
 
 ### Verbraucher: Personen
 
-`#kooperieren/personen` zeigt nur Menschen, die in der Personen-Liste stehen. Die Liste ist ein `kind:30000` (Follow-Liste) mit `d=personen` und `p`-Tags; sie gilt als Einverständnis der Genannten, nie wird jemand allein wegen einer Community-Mitgliedschaft aufgeführt. Angenommen wird sie nur vom Schaufenster-Schlüssel oder vom Community-Schlüssel rpi-virtuell (`PERSONEN_LISTE.autoren`, beide beim Team); liegen beide vor, gewinnt das neuere `created_at`. Die Pflege der Liste ist Sache des Teams.
-
-`peLaden()` fragt einmal je Sitzung in höchstens zwei Schritten: (1) `{kinds:[30000], authors:<feste Autoren>, '#d':['personen'], limit:2}` plus ein Gesundheitsblick (`kind:0` der Community-Schlüssel, `limit:5`), damit „Relays antworten nicht“ von „Liste noch nicht angelegt“ unterscheidbar ist; (2) nur wenn die Liste da ist: `{kinds:[0], authors:<p-Tags>}` und `{kinds:[30000], authors:<p-Tags>, '#d':['communities']}`. Es zählen nur gültige Hex-Schlüssel (`istHex64`), höchstens 150. Die Mitgliedschaften (`p`-Tags der Liste `d=communities`) werden über die Hex-Schlüssel von `CO_SCHLUESSEL` auf Namen abgebildet; unbekannte Communities zählen nicht.
+`/personen` zeigt alle Menschen des Beziehungsgefüges (ADR-0017 „Alle Personen“, ersetzt ADR-0008 Punkt 4; index.html: `peRender`): wer ein Profil mit Namen hat und mit einer Community, einem Material, einem Termin, einer Zusage oder Reaktion verbunden ist (`sichtbar`, siehe Beziehungsgefüge). Automatische Konten (`"bot": true`) bleiben draußen, ebenso die Schlüssel der Ausschlussliste `PERSONEN_AUS` (noch leer). Die Seite stellt dieselbe Abfrage wie die vernetzte Suche (`useGefuege`, Name `suche`, plus die abhängige Profilabfrage `suche:profile`). Reihenfolge nach `punkte`, dann Name. Je Karte die Communities aus den Kanten (höchstens vier), dazu ein Suchfeld (Name) und die Auswahl „Community“ (`communityWahl`: Kennung, Name, Zahl der Personen). Communities aus `kind:10222` zählen nur, wenn das Hub-Konto sie per Label eingeordnet hat (`cyMitArt`); sonst wären Einzelkonten mit Definition keine Personen mehr. `/personen/<npub>/kontakt` zeigt dieselbe Liste schmal links neben dem Schreibfenster.
 
 `profilAus(ev)`: `name` aus `display_name` oder `name` (höchstens 80 Zeichen), ohne Namen kein Profil; `about` auf 160 Zeichen am Wortende gekürzt; `picture` und `website` über `sichereUrl`; `nip05` nur als `name@domain`; alle Texte über `esc`. Bot-Regel: Profile mit `"bot": true` stehen nicht in der Liste (auf der Profilseite mit Hinweis „automatisches Konto“); Profile mit Mastodon-Brücke erscheinen wie alle anderen.
-
-Rückfall: Fehlt die Liste, zeigt die Seite die Teamseite aus dem Schaufenster (`OC_TEAM`, Schnappschuss, „Stand vom 04.11.2026“) mit dem Satz, dass die Liste noch nicht angelegt ist; antwortet gar kein Relay, steht stattdessen „Die Relays antworten gerade nicht.“. „Folgen“ ist bis zur Anmeldung mit Schlüssel ausgegraut. Stand-Zeile mit Liste: `live · <n> Personen · Liste vom <Datum>`.
 
 ### Verbraucher: Person
 
@@ -327,11 +358,11 @@ Die Seite `#eigene-instanz?c=<npub>` zeigt die Vorschau (zweite Steuerkonsole un
 
 ## Anmeldung und Schreiben
 
-Angemeldet wird nur über eine Browser-Erweiterung nach NIP-07 (`window.nostr`, zum Beispiel nos2x oder Alby) oder mit „nur ansehen“ über einen npub. Der Hub fragt nie nach einem `nsec`, hält keinen privaten Schlüssel und merkt sich in der Sitzung nur den öffentlichen (`sessionStorage`, Schlüssel `relihub-ich`: Hex und ob signiert werden kann). Der Anmeldedialog (ein `<dialog>` mit der Kennung `anmelden`, keine Route) öffnet sich über „Anmelden“ in den Kopfzeilen; angemeldet heißt der Knopf „Mein Profil“ und führt nach `#profil`.
+Angemeldet wird über eine Browser-Erweiterung nach NIP-07 (`window.nostr`, zum Beispiel nos2x oder Alby), ohne Erweiterung mit dem eigenen Schlüssel im Arbeitsspeicher (ADR-0021) oder mit „nur ansehen“ über einen npub. Der Hub speichert keinen privaten Schlüssel und merkt sich in der Sitzung nur den öffentlichen (`sessionStorage`, Schlüssel `relihub-ich`: Hex und ob signiert werden kann). Der Anmeldedialog (ein `<dialog>` mit der Kennung `anmelden`, keine Route) öffnet sich über „Anmelden“ in den Kopfzeilen; angemeldet heißt der Knopf „Mein Profil“ und führt nach `#profil`.
 
 - `anmelden()`: ohne Erweiterung die Meldung, dass sie fehlt und man sich direkt mit dem Schlüssel anmeldet; sonst `getPublicKey()`, Schlüssel prüfen (`istHex64`), `ICH = { hex, kann: true }`, Profil laden, Dialog schließen, Ansicht neu.
 - `nurAnsehen(npub)`: gültiger npub (Prüfsumme über die Rückwandlung), `ICH.kann = false`; alle Knöpfe zum Mitmachen bleiben aus.
-- Der Dialog trägt keine eigene Ansicht mehr, nur den Anmeldeweg `anmeldung.html` als Rahmen (`anWegZeigen()`, kein Link nach außen). Der Weg ist Konto anlegen und Anmelden in einem: Die erste Seite unterscheidet „Ich möchte mitmachen“ und „Ich habe schon einen Schlüssel“; der zweite Knopf führt im Rahmen zum Schritt `anmelden` mit dem Feld für den Schlüssel, „nur ansehen“, dem Beispielprofil und, wenn eine Erweiterung da ist, einem Knopf dafür. Die Seite im Rahmen behält ihre Richtlinie ohne Verbindung nach außen und meldet per `postMessage` nur an dieselbe Herkunft (`{ relihub: 'anmeldung', was, … }`, geprüft auf Rahmen und Herkunft): `schluessel` (Eingabe und Passwort) und `fertig` (der eben erzeugte Schlüssel) rufen `anmeldenMitSchluessel`, `erweiterung` ruft `anmelden()`, `ansehen` ruft `nurAnsehen(npub)`, `beispiel` schließt den Dialog und zeigt das Beispielprofil. Nach `fertig` öffnet sich das eigene Profil. Der Schlüssel liegt danach nur in `ichSk` im Arbeitsspeicher. Der Rahmen überlebt das Schließen des Dialogs, damit ein noch nicht gesicherter Schlüssel nicht verloren geht; `anFertig` entfernt ihn. Fehlermeldungen stehen über dem Rahmen (`anFehler`). Beim neuen Konto gibt `fertig` auch das Profil mit (`{ name, ueber, bild }`, bei „Anonym bleiben“ `null`): `profilAusWeg` veröffentlicht daraus über `signierenUndSenden` ein kind 0 mit `name`, `display_name`, `about` und `picture`. Der letzte Knopf im Weg heißt dann „Profil veröffentlichen und loslegen“. Als Bild gibt es zehn Blüten: freie Bilder (CC0) im Datenraum, Dateien, Adressen und Lizenznachweise (kind 1063 des ReliHub-Kontos) stehen in `avatare/` und `avatare/liste.json`. Der Weg zeichnet sie aus der Seite selbst und gibt nur den Fingerabdruck des gewählten Bilds weiter. Statt einer Blüte kann die Person eine eigene https-Adresse angeben (`adresse`, ohne Vorschau, weil der Weg nichts von außen lädt); hochgeladen wird im Hub nichts, der Knopf dafür ist gesperrt mit dem Hinweis auf die Verifizierung des Kontos. Der pädagogische Kontext wird noch nicht gespeichert. Im Kasten bleibt die Leiste mit Zurück und Weiter am unteren Rand stehen.
+- Der Dialog trägt keine eigene Ansicht mehr, nur den Anmeldeweg `anmeldung.html` als Rahmen (`anWegZeigen()`, kein Link nach außen). Der Weg ist Konto anlegen und Anmelden in einem: Die erste Seite unterscheidet „Ich möchte mitmachen“ und „Ich habe schon einen Schlüssel“; der zweite Knopf führt im Rahmen zum Schritt `anmelden` mit dem Feld für den Schlüssel, „nur ansehen“, dem Beispielprofil und, wenn eine Erweiterung da ist, einem Knopf dafür. Die Seite im Rahmen behält ihre Richtlinie ohne Verbindung nach außen und meldet per `postMessage` nur an dieselbe Herkunft (`{ relihub: 'anmeldung', was, … }`, geprüft auf Rahmen und Herkunft): `schluessel` (Eingabe und Passwort) und `fertig` (der eben erzeugte Schlüssel) rufen `anmeldenMitSchluessel`, `erweiterung` ruft `anmelden()`, `ansehen` ruft `nurAnsehen(npub)`, `beispiel` schließt den Dialog und zeigt das Beispielprofil. Nach `fertig` öffnet sich das eigene Profil. Der Schlüssel liegt danach nur in `ichSk` im Arbeitsspeicher. Der Rahmen überlebt das Schließen des Dialogs, damit ein noch nicht gesicherter Schlüssel nicht verloren geht; `anFertig` entfernt ihn. Fehlermeldungen stehen über dem Rahmen (`anFehler`). Beim neuen Konto gibt `fertig` auch das Profil mit (`{ name, ueber, bild }`, bei „Anonym bleiben“ `null`): `profilAusWeg` veröffentlicht daraus über `signierenUndSenden` ein kind 0 mit `name`, `display_name`, `about` und `picture`. Der letzte Knopf im Weg heißt dann „Profil veröffentlichen und loslegen“. Als Bild gibt es zehn Blüten: freie Bilder (CC0) im Datenraum, Dateien, Adressen und Lizenznachweise (kind 1063 des ReliHub-Kontos) stehen in `prototyp/avatare/` und `prototyp/avatare/liste.json`. Der Weg zeichnet sie aus der Seite selbst und gibt nur den Fingerabdruck des gewählten Bilds weiter. Statt einer Blüte kann die Person eine eigene https-Adresse angeben (`adresse`, ohne Vorschau, weil der Weg nichts von außen lädt); hochgeladen wird im Hub nichts, der Knopf dafür ist gesperrt mit dem Hinweis auf die Verifizierung des Kontos. Der pädagogische Kontext wird noch nicht gespeichert. Im Kasten bleibt die Leiste mit Zurück und Weiter am unteren Rand stehen.
 - Neu laden: die Sitzung (`relihub-ich`) stellt den Schlüssel wieder her; signieren kann sie nur, wenn `window.nostr.signEvent` da ist, sonst gilt `ICH.kann = false` und die Knöpfe bleiben aus und zeigen den Hinweis. Hängt sich die Erweiterung erst nach dem Laden ein, wird `kann` dann gesetzt.
 - `abmelden()`: `ICH` leeren, Sitzung löschen, Ansicht neu. `LOGGED` folgt `ICH.hex`.
 - Profil: eine Abfrage `ich:<hex>` mit `kind:0`, `kind:30000 d=communities`, `kind:3` und `kind:10015` (Interessen), je `authors: [hex]`, `limit: 1`. Die Profilseite holt dazu einmal `ich:inhalte:<hex>` (eigene `30142`, `30023`, `31923`, eigene `30004`, dazu ein Gesundheitsblick auf das Schaufenster-Profil). „Meine Communities“ sind die Kanten der Person im Beziehungsgefüge, ergänzt um die eigene Mitgliedsliste; „Meine Sammlungen“ sind eigene `kind:30004` mit `d`, das mit `sammlung` beginnt. Stand-Zeile `live · angemeldet` oder `live · nur ansehen`; ohne Antwort `Nachbau · Relays nicht erreichbar · …`. Nicht angemeldet bleibt die Persona (`Nachbau · Persona Luca Beispiel`).
@@ -352,25 +383,19 @@ Reaktionen (`kind:7`) und Zusagen (`kind:31925`) gehen nur an Einträge mit 64-s
 | Zusagen, Vielleicht | Fortbildungskalender, Auswahl im Ökosystem | `kind:31925`, `d` = `rsvp-<Adresse>`, `a`, `e`, `p`, `status` `accepted` oder `tentative` | „Zugesagt“, „Vielleicht zugesagt“ (eigene Zusagen aus Gefüge-Abfrage und Sitzung) |
 | Gefällt mir | Material-Detail, Auswahl im Ökosystem | `kind:7`, `content: '+'`, `e`, `p`, `a`, `k` | „Gefällt dir“ |
 | Als Nostr-Liste speichern | Sammlung, Kasten „Abonnieren“ | `kind:30004` aus `sammlungListe(f, treffer)`: `d` = `sammlung-<Hash des Filters>`, `title`, `description`, `a`-Tags der ersten 100 Treffer; eine schon gespeicherte Liste wird ergänzt | „Diese Sammlung ist schon gespeichert.“ (Toast) |
-| Zur eigenen Sammlung (öffentliche Liste) | Material-Detail (dritte Aktion, nur offen lizenziert) | `kind:30004 d=sammlung` ergänzt um `a` des Materials | „Das Material ist schon in deiner Sammlung.“ (Toast) |
+| Zur eigenen Sammlung (öffentliche Liste) | Material-Detail (dritte Aktion, nur offen lizenziert) | `kind:30004 d=sammlung` ergänzt um `a` des Materials | „Das Material ist schon in deiner Sammlung.“ (Toast); die App wählt stattdessen im Dialog „Zur Sammlung hinzufügen“ unter allen eigenen Sammlungen (oben, „Verbraucher: Sammlungen“) |
 
 Ohne Anmeldung und bei „nur ansehen“ bleiben alle Knöpfe sichtbar, deaktiviert und mit dem Hinweis „braucht Anmeldung mit Schlüssel“; „Zur eigenen Sammlung“ zeigt dann den Hinweis und öffnet die Sammlung mit dem Material. Der Hub setzt keinen eigenen `client`-Tag; Tags einer bisherigen Liste bleiben, wie sie sind.
 
-## Schnappschuss erneuern
+## Schnappschuss
 
-```bash
-deno task schnappschuss
-```
-
-`tools/schnappschuss.ts` sendet die Termin-Abfrage in drei `REQ` nacheinander (3 s Pause) an `relay.edufeed.org`: (a) die drei relilab-Schlüssel, (b) die übrigen Quellen außer bildung-kirchen.de, (c) bildung-kirchen.de mit `limit: 50`, je `{"kinds":[31923],"authors":[…Hex-Schlüssel…]}` (die Konstante `ABSENDER` mit den 14 Quellen spiegelt `KAL_QUELLEN` in `index.html`; beide gemeinsam ändern); je Gruppe wartet es bis `EOSE` (höchstens 25 s) und gibt Zahl und bei 500 Events „Grenze erreicht“ aus, führt alles zusammen, behält Termine, die noch laufen oder höchstens 30 Tage vorbei sind, kürzt die Events auf `id, pubkey, created_at, kind, tags, content` (`content` leer, wenn ein `summary`-Tag da ist), maskiert `<` als `\u003c` (damit kein `</script>` aus Relay-Inhalten das Skript beendet), sortiert nach `created_at`, dedupliziert nach `id` und schreibt den Block zwischen `/* schnappschuss:termine */` und `/* /schnappschuss:termine */` in `index.html` neu (`RT_RAW` und `RT_STAND` mit dem heutigen Datum). Ausgabe: `<n> Termine, Stand <Datum>`. Liefert das Relay nichts, bleibt die Datei unverändert und das Skript endet mit Code 1.
-
-Vor jeder Vorführung erneuern, damit der Rückfall nicht veraltet. Der Schnappschuss ist spätestens alle 120 Tage zu erneuern, sonst fehlen Labortermine, die älter als das Live-Fenster sind. Nicht in schneller Folge wiederholen (Adresssperre der Relays).
+Der Prototyp trägt seinen Stand zwischen `/* schnappschuss:termine */` und `/* /schnappschuss:beitraege */` eingebettet. Das Skript, das ihn erneuerte (`tools/schnappschuss.ts`), ist entfallen ([ADR-0024](adr/0024-zwischenspeicher-statt-schnappschuss.md)); der Stand bleibt, wie er ist.
 
 ## Grenzen
 
-- Das Relay liefert je `REQ` höchstens etwa 500 Events (neueste zuerst). Das Skript meldet je Gruppe „Grenze erreicht“; früher angelegte Termine können dann fehlen.
+- Das Relay liefert je `REQ` höchstens etwa 500 Events (neueste zuerst); früher angelegte Termine können dann fehlen.
 - Die Live-Abfrage der relilab-Termine holt nur in den letzten 30 Tagen angelegte Termine; ältere kommen aus dem Schnappschuss. Der Fortbildungskalender fragt für die Institute 365 Tage zurück, für die Labor-Quellen 120 Tage (ältere bevorstehende Labortermine kommen aus dem Schnappschuss), in zwei Gruppen mit je höchstens 500 Events; der stillstehende Import bildung-kirchen.de hat einen eigenen Filter mit höchstens 50. Erreicht eine Gruppe die 500 in der Antwort, hängt die Stand-Zeile „· Relay-Grenze erreicht, ältere Termine können fehlen“ an.
-- Löschungen (kind 5) werden nicht ausgewertet; ein gelöschter Termin bleibt bis zum nächsten Schnappschuss sichtbar.
+- Löschungen (kind 5) werden nicht ausgewertet; ein gelöschter Termin bleibt im Prototyp sichtbar.
 - Live sind bisher die relilab-Termine, der Fortbildungskalender und die Ansicht rpi-virtuell (Fortbildungen, News). Die übrigen Ansichten zeigen ihren eingebetteten Stand oder sind als Nachbau gekennzeichnet.
 
 ## Startblume und Streifen am Rand (ADR-0020)

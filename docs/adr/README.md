@@ -1,6 +1,6 @@
 # Architekturentscheidungen (ADR)
 
-Hier liegen die Grundentscheidungen des ReliHub-Prototyps als kurze, nummerierte Dokumente. Sie sind Referenzpunkte: Wer eine Entscheidung ändern will, schreibt ein neues ADR, das das alte ersetzt, statt das alte umzuschreiben. So bleibt nachvollziehbar, was wann aus welchem Grund galt.
+Hier liegen die Grundentscheidungen von rpi-virtuell, erst des Prototyps, jetzt der App, als kurze, nummerierte Dokumente. Sie sind Referenzpunkte: Wer eine Entscheidung ändern will, schreibt ein neues ADR, das das alte ersetzt, statt das alte umzuschreiben. So bleibt nachvollziehbar, was wann aus welchem Grund galt.
 
 ## Vorlage
 
@@ -50,3 +50,5 @@ Regeln: Deutsch; Produktsicht (keine Projektverwaltung, keine Berichtsbezüge); 
 | [0021](0021-anmelden-mit-eigenem-schluessel.md) | Ohne Erweiterung anmelden mit dem eigenen Schlüssel oder seiner geschützten Fassung; der Schlüssel bleibt im Arbeitsspeicher des Tabs, wird nicht gespeichert und nicht versendet; die Erweiterung bleibt empfohlen; ändert ADR-0009 Punkt 5 |
 | [0022](0022-vergleich-zweier-fassungen.md) | Zur Entscheidung: dieselbe Seite umschaltbar als „ReliHub“ oder als „rpi-virtuell“, mit Marke, Namen, Orten und eckigen Unterseiten; an den Daten ändert sich nichts |
 | [0023](0023-eine-marke-rpi-virtuell.md) | Die Seite heißt rpi-virtuell: Fassung „ReliHub“ und Umschalter entfallen, „Netzwerk“ statt „Portal“, Zeichen ist die Blüte aus fünf Ringen, Kopfleiste blau; löst ADR-0022 ab |
+| [0024](0024-zwischenspeicher-statt-schnappschuss.md) | Zwischenspeicher statt Schnappschuss: Events in IndexedDB, eine Abfrage je Ansicht, 60 s Ruhe nach jedem Versuch; `tools/schnappschuss.ts` entfällt; ersetzt Punkt 1 von ADR-0006 | angenommen |
+| [0025](0025-signieren-mit-applesauce-signers.md) | Signieren mit applesauce-signers statt eigener Bündel; Schlüssel nur im Arbeitsspeicher, in der Sitzung nur `{ hex, art }`; Konto anlegen bleibt in `static/anmeldung.html`; ändert ADR-0021 Punkt 4 | angenommen |
