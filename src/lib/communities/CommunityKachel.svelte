@@ -89,7 +89,9 @@
         >
       {/if}
       <span class="platz"></span>
-      <a class="raum" href={resolve('/communities/[npub]', { npub })}>Community-Raum öffnen ›</a>
+      <a class="raum" href={resolve('/communities/[npub]', { npub })}
+        >Community-Raum öffnen&nbsp;›</a
+      >
       <div class="bei"><AktionKnopf was="beitreten" ziel={hex} {name} ding="communities" /></div>
     </div>
   </div>
@@ -259,7 +261,8 @@
   }
   .raum {
     margin-top: 8px;
-    padding: 9px 24px;
+    padding: 9px 12px;
+    text-wrap: balance;
     background: var(--c-hub);
     color: var(--card);
     font-size: 15px;
