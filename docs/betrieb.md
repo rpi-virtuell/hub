@@ -40,6 +40,10 @@ Die Version muss in `package.json` stehen. Das Archiv ist reproduzierbar (sortie
 
 Die Woodpecker-Abläufe `.woodpecker/deploy_vorschau.yaml` (`main` → hub.rpi-virtuell.net) und `.woodpecker/deploy_released.yaml` (`released` → relihub.net) melden sich per SSH auf dem Zielserver an und führen dort ein Skript aus, das nur als Woodpecker-Secret vorliegt (`deploy_script`, `deploy_script_released`). Dieses Repo sieht das Skript nicht. `app.yaml` (`kind: static`, `subdomain: hub.rpi-virtuell.net`) wird von der Server-Seite gelesen.
 
+**Vorschau (hub.rpi-virtuell.net):** Das Skript auf der Hetzner-VM (Repo `Comenius-Institut/WebAppDeployment`, `Hetzner/scripts/deploy-app.sh`) baut ein vorhandenes `Containerfile` des App-Repos statt des Templates `app-static`. Das `Containerfile` hier baut die App mit pnpm und liefert nur `build/` mit Rückfall auf `index.html` aus; `.dockerignore` hält `.git`, `node_modules` und den Prototyp heraus.
+
+**relihub.net** (rpivirt02, `RpiVirt02/relihub.net/bin/deploy-app.sh`) spiegelt dagegen per `rsync` die Dateien von `released` ohne Build. Bevor `released` auf den neuen Stand vorrückt, muss dieses Skript bauen (oder das Release-Archiv holen) und den Apache-Rückfall auf `index.html` bekommen.
+
 Bis zum Umbau lieferten beide Wege die Repo-Wurzel ohne Build aus. Dort liegt jetzt keine `index.html` mehr. **Ob das Skript baut und `build/` mit Rückfall auf `index.html` ausliefert, ist offen und muss mit den Betreibern von hub.rpi-virtuell.net geklärt sein, bevor dieser Stand nach `main` geht.** Sonst ist die Vorschau nach dem Merge leer. Möglich sind: das Skript baut selbst (`pnpm install && pnpm build`) und liefert `build/` aus, oder es holt das Release-Archiv. `.woodpecker/*.yaml` und `app.yaml` bleiben bis zu dieser Entscheidung unverändert.
 
 ## Freigabe nach relihub.net (Zweig `released`)
