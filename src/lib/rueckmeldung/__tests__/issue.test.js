@@ -11,6 +11,12 @@ describe('issueVorlage', () => {
     });
     expect(v.kind).toBe(1621);
     expect(v.tags).toContainEqual(['a', REPO.koordinate, REPO.relays[0]]);
+    // die Ankündigung auf den Grasp-Relays, sonst lehnen sie Issues von Nicht-Maintainern ab
+    expect(v.tags).toContainEqual([
+      'a',
+      '30617:3c35fc4a95a306b4ca418d678d03c91376a759d4078043436d11095efa5a25c9:reli-hub',
+      REPO.relays[0]
+    ]);
     for (const pk of REPO.maintainer) expect(v.tags).toContainEqual(['p', pk, REPO.relays[0]]);
     expect(v.tags).toContainEqual(['subject', 'Knopf hängt']);
     expect(v.tags).toContainEqual(['t', 'bug']);

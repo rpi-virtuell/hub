@@ -44,7 +44,12 @@ export function issueVorlage({ betreff, text, art, kontext }) {
     kind: 1621,
     content: `${(text || '').trim()}\n\n---\n${kontext}`,
     tags: [
+      // Wie ngit: jede Maintainer-Ankündigung, denn die Grasp-Relays nehmen ein Issue nur an, wenn es ein
+      // Repo nennt, das bei ihnen angekündigt ist (dort steht 3c35…s, nicht laocs). laocs geht als Maintainer durch.
       ['a', REPO.koordinate, hint],
+      ...REPO.maintainer
+        .filter((p) => !REPO.koordinate.includes(p))
+        .map((p) => ['a', `30617:${p}:reli-hub`, hint]),
       ...REPO.maintainer.map((p) => ['p', p, hint]),
       ['subject', subject],
       ['t', art === 'idee' ? 'feature' : 'bug'],
