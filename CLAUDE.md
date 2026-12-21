@@ -2,10 +2,17 @@
 
 App und Prototyp liegen seit dem Umbau getrennt:
 
-- **Die SvelteKit-App** an der Wurzel (`src/`, `static/`, `package.json`). Prüfungen: `pnpm test`, `pnpm check`, `pnpm lint`, `pnpm build`. Release: `scripts/release.sh`, `.ngit/release.yaml` (siehe `docs/betrieb.md`).
+- **Die SvelteKit-App** an der Wurzel (`src/`, `static/`, `package.json`): SvelteKit 2, Svelte 5, Vite, applesauce, pnpm; `adapter-static` mit `fallback: 'index.html'`, `ssr = false`. Prüfungen: `pnpm test`, `pnpm check`, `pnpm lint`, `pnpm build`. Release: `scripts/release.sh`, `.ngit/release.yaml` (siehe `docs/betrieb.md`).
 - **Der Prototyp** unter `prototyp/` (`index.html`, Nebenseiten, `*-lib.js`, `tests/` mit Deno). Er ist die Vorlage und bleibt unverändert. Prüfung: `cd prototyp && deno task test`; die Tests lesen auch `docs/` und `README.md`.
 - `static/anmeldung.html` und `static/schluessel-lib.js` sind der Anmeldeweg zum Konto anlegen (ADR-0025). Sie laufen als Rahmen ohne Verbindung nach außen und werden nicht in Svelte überführt.
 - `.woodpecker/*.yaml` und `app.yaml` nicht ändern: Wie ausgeliefert wird, entscheiden die Betreiber (`docs/betrieb.md`).
+- **Rückmeldungen** aus der App (Fuß „Rückmeldung geben“, Fehlerseite „Fehler melden“) werden ngit-Issues mit `t in-app-report` (`src/lib/rueckmeldung/`).
+
+## Remotes und Auslieferung
+
+- `origin` (ngit, `nostr://laoc.xyz/relay.ngit.dev/reli-hub`) ist die Quelle: PRs und Issues dort. Dazu `rpi` (`git@git.rpi-virtuell.de:Comenius-Institut/hub.git`) und `github` (`git@github.com:rpi-virtuell/hub.git`); `main` geht auf alle drei. In einem frischen Klon fehlen `rpi` und `github`: mit `git remote add` anlegen.
+- **Ein Push von `main` auf `rpi` liefert sofort aus** nach hub.rpi-virtuell.net (Woodpecker → Hetzner, Repo `Comenius-Institut/WebAppDeployment`). Der Server baut das `Containerfile` dieses Repos (Build mit pnpm, nur `build/`, Rückfall auf `index.html`). Was `pnpm install` braucht, kopiert es einzeln vor dem Rest (`package.json`, Lockfile, `pnpm-workspace.yaml`, `.npmrc`, `patches/`): Kommt dafür eine Datei dazu, gehört sie dort hinein. Vor dem Push `docker build -f Containerfile .` prüfen.
+- `released` → relihub.net (rpivirt02, Apache, `rsync` ohne Build). Nicht vorrücken, bis das Skript dort baut (`docs/betrieb.md`, „Auslieferung“).
 
 Verbindlich sind die Regeln in `docs/uebergabe-umbau.md`, Abschnitt 2, und der Entwurf `docs/superpowers/specs/2026-12-18-svelte-umbau-design.md`. Die Oberfläche ist deutsch, der frühere Name der Seite steht in keinem Text.
 
