@@ -7,7 +7,7 @@
    * @type {{
    *   offen: boolean,
    *   titel: string,
-   *   ding: 'material'|'termine'|'news',
+   *   ding: ''|'material'|'termine'|'news',
    *   geaendert: boolean,
    *   laeuft?: boolean,
    *   children: import('svelte').Snippet<[() => void]>

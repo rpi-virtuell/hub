@@ -32,6 +32,8 @@
   import blume from '$lib/assets/rpi-virtuell-blume.svg';
   import { ich, wiederherstellen } from '$lib/stores/ich.svelte.js';
   import { anmeldeDialog } from '$lib/anmeldung/dialog.svelte.js';
+  import Rueckmeldung from '$lib/rueckmeldung/Rueckmeldung.svelte';
+  import { rueckmeldung, rueckmeldungOeffnen } from '$lib/rueckmeldung/dialog.svelte.js';
 
   let { children } = $props();
   // Nach dem Neuladen: Anmeldung aus der Sitzung (nur Hex und Art), die Erweiterung meldet sich wieder an
@@ -129,12 +131,16 @@
     <m.default bind:offen={formularOffen} />
   {/await}
 {/if}
+{#if rueckmeldung.offen}
+  <Rueckmeldung bind:offen={rueckmeldung.offen} />
+{/if}
 <main class:eckig class:kuehl>
   {@render children()}
 </main>
 <footer class="fuss">
   <!-- die drei Relays aus $lib/config/relays.js -->
   <span>Quelle: offener Datenraum, drei Relays</span>
+  <button type="button" class="rm" onclick={() => rueckmeldungOeffnen()}>Rückmeldung geben</button>
   <span class="marke"
     ><img src={blume} alt="" width="22" height="22" /> ein Vorhaben von FOERBICO</span
   >
@@ -158,6 +164,20 @@
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 14px;
+  }
+  .rm {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--x-hub);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rm:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
   }
   .marke {
     display: inline-flex;
